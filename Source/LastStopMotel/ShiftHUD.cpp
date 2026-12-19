@@ -312,9 +312,9 @@ void AShiftHUD::DrawHUD()
         {
             const auto& Room=Site.Status(I);
             const auto& Stay=D.Stays[I];
-            const float Y=320+I*47;
-            Panel(49,Y-6,365,1,FLinearColor(.075f,.13f,.14f));
-            Line(FString::FromInt(101+I),49,Y+3,21,Cream);
+            const float RowY=320+I*47;
+            Panel(49,RowY-6,365,1,FLinearColor(.075f,.13f,.14f));
+            Line(FString::FromInt(101+I),49,RowY+3,21,Cream);
             FString Info;
             FLinearColor Tint=Mint;
             if(Stay.Visitor>=0)
@@ -336,7 +336,7 @@ void AShiftHUD::DrawHUD()
                 Info=FString::Join(Tasks,TEXT("  /  "));
                 Tint=Gold;
             }
-            Line(Info,109,Y+4,19,Tint);
+            Line(Info,109,RowY+4,19,Tint);
         }
         Panel(49,504,365,1,Muted);
         if(D.Receipts.IsEmpty()) Line("No payments collected yet.",49,523,18,Muted);
