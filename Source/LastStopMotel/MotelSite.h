@@ -4,12 +4,14 @@
 #include "Housekeeping.h"
 #include "HandWork.h"
 #include "Reception.h"
+#include "Supplier.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
 class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
+class UMaterialInterface;
 
 USTRUCT()
 struct FTravelerRig
@@ -51,6 +53,15 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
 };
 
+USTRUCT()
+struct FParcelRig
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Root;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Stripes[2];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> Labels[4];
+};
+
 UCLASS()
 class AMotelSite : public AActor
 {
@@ -76,7 +87,20 @@ public:
     const FRoomTurnover& Status(int32 Index) const { return Rooms[Index]; }
     const FSupplyBag& Supplies() const { return Bag; }
     const FSupplyStock& Stock() const { return Store; }
-    void OrderEmptyCases();
+    // Seconds between paying for an order and the boxes appearing at the lobby entrance.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.5"))
+    float DeliverySeconds = 60.f;
+    const FSupplier& Shop() const { return Supplier; }
+    const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
+    // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
+    int32 BoxesOf(int32 Item, bool Shipped=true) const;
+    int32 Carrying() const { return HeldParcel==INDEX_NONE?INDEX_NONE:Parcels[HeldParcel].Item; }
+    int32 PendingBoxes() const;
+    int32 WaitingBoxes() const;
+    float NextDelivery() const;
+    int32 Deliveries() const { return Delivered; }
+    int32 LastDeliverySize() const { return LastDelivery; }
+    FString DropParcel(const AActor* Who, FRotator Facing);
     bool Started() const { return HasKey; }
     bool Done() const;
     const FReception& Desk() const { return Register; }
@@ -136,6 +160,23 @@ private:
     void OpenStock();
     void StockGrip(bool Pressed);
     void StockGuide();
+    FSupplier Supplier;
+    TArray<FShipment> Shipments;
+    static constexpr int32 MaxParcels=FSupplier::MaxBoxes;
+    FParcel Parcels[MaxParcels];
+    UPROPERTY() FParcelRig ParcelRigs[MaxParcels];
+    int32 HeldParcel=INDEX_NONE;
+    int32 Delivered=0;
+    int32 LastDelivery=0;
+    FTimerHandle DeliveryTimer;
+    void BuildParcels();
+    void ShowParcels();
+    void OpenComputer();
+    FString ShopClick(int32 Button);
+    void ScheduleDelivery();
+    void Deliver();
+    FString PickUp(int32 Index);
+    FString ShelveParcel();
     UPROPERTY() TObjectPtr<USceneComponent> Key;
     UMaterialInstanceDynamic* Color(const FString& Hex);
     USceneComponent* Part(USceneComponent* Component, FVector Pos, USceneComponent* Parent = nullptr);

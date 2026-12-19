@@ -83,16 +83,6 @@ void AMotelSite::StockGuide()
         TEXT("Click Fill bag for all supplies, or click individual items.");
 }
 
-void AMotelSite::OrderEmptyCases()
-{
-    if(Hands.Task!=Chore::Stockroom || Hands.Grab!=INDEX_NONE) return;
-    int32 Filled=0;
-    for(int32& N:Store.Cases)
-        if(N==0) { N=FSupplyStock::Limit; ++Filled; }
-    Hands.Hint=Filled?TEXT("Delivery received. Click a carton or Fill bag."):TEXT("All three cartons still have stock.");
-    DisplayStock();
-}
-
 void AMotelSite::StockGrip(bool Pressed)
 {
     auto& H=Hands;
@@ -117,7 +107,7 @@ void AMotelSite::StockGrip(bool Pressed)
             FSupplyStock::Transfer(Store.Cases[I],Packed,Bag.Capacity,Bag.Capacity);
         }
         StockGuide();
-        if(!Bag.Full()) H.Hint=TEXT("Out of stock. Press R for delivery, then click Fill bag.");
+        if(!Bag.Full()) H.Hint=TEXT("Some stock ran out. Order more cases on the desk computer.");
         DisplayStock();
         return;
     }
@@ -135,7 +125,7 @@ void AMotelSite::StockGrip(bool Pressed)
             }
             else if(Near(FSupplyStock::CasePoint(I),77,94))
             {
-                if(Store.Cases[I]==0) H.Hint=TEXT("Press R to order replacement cartons.");
+                if(Store.Cases[I]==0) H.Hint=TEXT("Empty carton. Order a case on the desk computer.");
                 else if(Store.Rack[I]==FSupplyStock::Limit) H.Hint=TEXT("This shelf is full.");
                 else { H.Grab=3+I; H.Hint=TEXT("Release on the matching shelf to unpack as much as fits."); }
             }

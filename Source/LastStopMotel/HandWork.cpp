@@ -53,7 +53,7 @@ void AMotelSite::PutAway()
 {
     if(!Working()) return;
     const int32 I=Hands.Room;
-    const bool AtDesk=Hands.Task==Chore::Reception;
+    const bool AtDesk=Hands.Task==Chore::Reception || Hands.Task==Chore::Computer;
     const bool Stockroom=Hands.Task==Chore::Stockroom;
     Hands=FHandWork{};
     if(AtDesk) return;
@@ -143,7 +143,7 @@ void AMotelSite::CancelGrip()
     if(!Working()) return;
     Hands.Grab=INDEX_NONE;
     Hands.Holding=false;
-    if(Hands.Task==Chore::Reception) return;
+    if(Hands.Task==Chore::Reception || Hands.Task==Chore::Computer) return;
     if(Hands.Task==Chore::Stockroom) DisplayStock();
     else UpdateTools(Hands.Room);
 }
@@ -181,6 +181,17 @@ FString AMotelSite::Grip(bool Pressed)
         const int32 Button=FReception::Button(H.Cursor);
         if(Pressed) H.Grab=Button;
         else if(H.Grab!=INDEX_NONE && Button==H.Grab) return DeskClick(Button);
+        return {};
+    }
+    if(H.Task==Chore::Computer)
+    {
+        const int32 Button=FSupplier::Button(H.Cursor);
+        if(Pressed) H.Grab=Button;
+        else if(H.Grab!=INDEX_NONE && Button==H.Grab)
+        {
+            H.Grab=INDEX_NONE;
+            return ShopClick(Button);
+        }
         return {};
     }
     if(H.Task==Chore::Stockroom) { StockGrip(Pressed); return {}; }
@@ -230,7 +241,7 @@ FString AMotelSite::MoveTool(FVector2D Delta)
     H.Cursor.Y=FMath::Clamp(H.Cursor.Y+Delta.Y,-337.,337.);
     if((Previous-H.Cursor).IsNearlyZero()) return {};
     if(H.Holding && (H.Down-H.Cursor).Size()>12.) H.Dragged=true;
-    if(H.Task==Chore::Reception) return {};
+    if(H.Task==Chore::Reception || H.Task==Chore::Computer) return {};
     if(H.Task==Chore::Stockroom)
     {
         if(H.Grab!=INDEX_NONE) DisplayStock();

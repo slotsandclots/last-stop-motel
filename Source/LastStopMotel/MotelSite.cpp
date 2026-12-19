@@ -103,6 +103,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     Part(Fog,{0,0,0});
     Grounds();
     Office();
+    BuildParcels();
     BuildGuests();
     for(int32 i=0;i<4;++i) Room(i);
 }
@@ -250,8 +251,25 @@ void AMotelSite::Office()
     Box({240,-217+D,103},{93,332,9},"472F28","Desk");
     Box({194,-217+D,63},{5,148,45},"165959","Desk");
     Label("FRONT DESK",{190,-217+D,63},19,"FFEAC3");
-    Box({231,-137+D,139},{10,77,49},"233739","Desk");
-    Box({235,-137+D,115},{17,18,16},"233739","Desk");
+    // Front desk computer. The lit screen faces the staff side; the keyboard and mouse sit in front of it.
+    const double PcY=-137+D;
+    Box({231,PcY,139},{10,77,49},"233739","Computer");
+    Box({235,PcY,112},{17,18,10},"233739","Computer");
+    Box({237,PcY,104},{26,30,3},"233739","Computer");
+    Box({236.6,PcY,140},{1.2,70,42},"E9F3F1","Computer");
+    Box({236.9,PcY,156},{1,70,9},"1F6E73","Computer");
+    Label("ROADSIDE SUPPLY",{237.6,PcY,156},4.2f,"FFFFFF",0);
+    for(int j=0;j<3;j++)
+    {
+        Box({236.9,PcY-24,145.-j*9},{1,12,6},j==0?"C26C3B":j==1?"278C9A":"52826C","Computer");
+        Box({236.9,PcY+2,145.-j*9},{1,34,2},"9AA7A6","Computer");
+    }
+    Box({236.9,PcY+26,128},{1,16,6},"F7B451","Computer");
+    Glow({252,PcY,140},90,90,FColor(190,235,245));
+    Box({263,PcY,108.5},{17,46,2},"2A2D31","Computer");
+    for(int j=0;j<4;j++) Box({257.+j*4,PcY,109.7},{2.4,42,.5},"5B6168","Computer");
+    Box({264,PcY+36,109},{10,6,3.5},"2A2D31","Computer",nullptr,Ball);
+    Box({264,PcY+36,108},{18,22,.6},"1F6E73","Computer");
     Box({216,-230+D,109},{32,56,3},"FCEBC9","Desk");
     for(int j=0;j<5;j++)
         Box({206.+j*4.,-230+D,110.6},{.6,42,.15},"B7B2A4","Desk");

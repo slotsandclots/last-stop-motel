@@ -89,6 +89,13 @@ void ACaretaker::RunCheck()
         const FVector2D At(FReception::PanelX,Id==4?FReception::AcceptY:Id==5?FReception::MorningY:FReception::RowTop+Id*FReception::RowStep);
         Transfer(At,At);
     };
+    auto ClickShop=[&](int32 Id)
+    {
+        const double Row=FSupplier::RowTop+(Id%3)*FSupplier::RowStep;
+        const FVector2D At=Id==6?FVector2D(FSupplier::OrderX,FSupplier::OrderY):
+            FVector2D(Id<3?FSupplier::MinusX:FSupplier::PlusX,Row);
+        Transfer(At,At);
+    };
     auto Pack=[&]()
     {
         for(int I=0;I<3;++I)
@@ -136,7 +143,7 @@ void ACaretaker::RunCheck()
             TEXT("No vacancy at capacity and no bills before morning"));
         ++Book.Day;
         for(int32 I=0;I<4;++I) Book.Collect(I,TestRooms[I]);
-        Expect(Book.Staying()==0 && Book.Customer()>=0 && Book.Revenue==290 &&
+        Expect(Book.Staying()==0 && Book.Customer()>=0 && Book.Revenue()==290 &&
             Book.Receipts.Num()==4 && !Book.Collect(0,TestRooms[0]),TEXT("Full house checks out exactly once"));
         Expect(Book.Receipts.Num()==4 && Book.Receipts[0].Stars==4 && Book.Receipts[1].Stars==5 &&
             Book.Receipts[3].Stars==4,TEXT("Guest reviews reflect quiet and budget preferences"));
@@ -152,6 +159,14 @@ void ACaretaker::RunCheck()
         Expect(Clear({100,-560,94},{360,-560,94}) && Clear({360,-560,94},{360,-420,94}),
             TEXT("Walkway behind the counter from the lobby"));
         Expect(!Clear({100,-300,94},{360,-300,94}),TEXT("Counter itself is solid"));
+        Expect(Book.Books.Cash==FLedger::StartingCash+290 && Book.Books.Entries.Num()==4,
+            TEXT("Every room payment is one ledger entry"));
+        FLedger Till;
+        Expect(!Till.Spend(1,ELedger::Supplies,Till.Cash+1) && Till.Entries.IsEmpty() &&
+            Till.Spend(1,ELedger::Supplies,40) && Till.Cash==FLedger::StartingCash-40 && Till.Entries.Num()==1,
+            TEXT("Purchases need enough cash and are recorded once"));
+        // Keep the unattended check short; players wait about a minute.
+        Site->DeliverySeconds=2.f;
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -174,7 +189,7 @@ void ACaretaker::RunCheck()
         Photo("CheckIn"); break;
     case 6:
         ClickDesk(4);
-        Expect(D.Stays[2].Visitor==0 && D.Stays[2].Rate==75 && Site->Walking() && !D.Revenue,TEXT("Confirm guest in 103 without taking early payment"));
+        Expect(D.Stays[2].Visitor==0 && D.Stays[2].Rate==75 && Site->Walking() && !D.Revenue(),TEXT("Confirm guest in 103 without taking early payment"));
         Site->Use("Door3",GetActorLocation());
         Expect(!Site->IsOpen(3),TEXT("Occupied room locked"));
         Move(-534,114,{-92,32,123}); break;
@@ -228,8 +243,6 @@ void ACaretaker::RunCheck()
         Transfer(Cleaner,FSupplyStock::BagPoint(1));
         Transfer(Carton,Cleaner);
         Expect(Site->Stock().Cases[1]==0 && Site->Stock().Rack[1]==4,TEXT("Open case used up"));
-        Order(); Order();
-        Expect(Site->Stock().Cases[1]==4 && Site->Stock().Cases[0]==4,TEXT("Order refills empty cases only"));
         Pointer(FSupplyStock::ShelfPoint(0)); Grab(); Pointer({273,17});
         break;
     }
@@ -362,9 +375,9 @@ void ACaretaker::RunCheck()
     case 54: Photo("CheckOut");break;
     case 55:
         ClickDesk(4);
-        Expect(D.Revenue==75 && D.Receipts.Num()==1 && Site->Status(2).Needs(Chore::Trash),TEXT("First bill collected and full cleaning required"));
+        Expect(D.Revenue()==75 && D.Receipts.Num()==1 && Site->Status(2).Needs(Chore::Trash),TEXT("First bill collected and full cleaning required"));
         Site->Use("Desk",GetActorLocation());
-        Expect(!Site->Working() && D.Revenue==75,TEXT("Cannot charge a departing guest twice"));
+        Expect(!Site->Working() && D.Revenue()==75,TEXT("Cannot charge a departing guest twice"));
         break;
     case 56:
         if(Site->Walking() && ++WaitChecks<20) { --CheckStep; break; }
@@ -374,7 +387,7 @@ void ACaretaker::RunCheck()
         break;
     case 57:
         ClickDesk(4);
-        Expect(D.Revenue==155 && D.Receipts.Num()==2 && D.Due()==INDEX_NONE &&
+        Expect(D.Revenue()==155 && D.Receipts.Num()==2 && D.Due()==INDEX_NONE &&
             Site->Status(3).Needs(Chore::Bed) && !Site->Status(3).Needs(Chore::Trash),TEXT("Second checkout paid once and assigned light turnover"));
         Site->Use("Shelf",FVector(112,-269,94));
         Expect(Bag.Cleaner==0 && Site->Stock().Rack[1]==3,TEXT("Stock persists across shifts"));
@@ -391,7 +404,7 @@ void ACaretaker::RunCheck()
     case 59: Photo("Rebook");break;
     case 60:
         ClickDesk(4);
-        Expect(D.Stays[2].Visitor==1 && D.Revenue==155 && D.Staying()==1,TEXT("Second guest checks into the serviced room"));
+        Expect(D.Stays[2].Visitor==1 && D.Revenue()==155 && D.Staying()==1,TEXT("Second guest checks into the serviced room"));
         Move(-1100,-200,{0,-200,163});
         break;
     case 61:
@@ -442,6 +455,77 @@ void ACaretaker::RunCheck()
     case 67: Photo("Lobby"); break;
     case 68: Move(470,-60,{120,-560,120}); break;
     case 69: Photo("StaffSide"); break;
+    // Order supplies online, wait for the delivery and restock from the boxes.
+    case 70: Move(380,-237,{236,-237,140}); break;
+    case 71:
+        Try("Computer");
+        Expect(Site->Work().Task==Chore::Computer,TEXT("Computer opens from behind the desk"));
+        ClickShop(4); ClickShop(4); ClickShop(5); ClickShop(3); ClickShop(0);
+        Expect(Site->Shop().Total()==40 && Site->Shop().Boxes()==3 && D.Books.Cash==FLedger::StartingCash+D.Revenue(),
+            TEXT("Cart shows the total before paying"));
+        break;
+    case 72: Photo("Computer"); break;
+    case 73:
+        ClickShop(6);
+        Expect(D.Books.Cash==FLedger::StartingCash+155-40 && D.Books.Entries.Num()==3 &&
+            D.Books.Total(ELedger::Supplies)==-40 && Site->PendingBoxes()==3 && !Site->Shop().Boxes(),
+            TEXT("Order is paid once and shipped"));
+        ClickShop(3); ClickShop(4); ClickShop(4); ClickShop(4);
+        Expect(Site->Shop().Cart[1]==2 && Site->Shop().Cart[0]==1 && Site->Shop().Note.Contains(TEXT("already waiting")),
+            TEXT("Each product has its own box limit"));
+        ClickShop(1); ClickShop(1); ClickShop(0);
+        ClickShop(6);
+        Expect(D.Books.Entries.Num()==3,TEXT("An empty cart cannot be charged"));
+        Photo("Ordered"); break;
+    case 74:
+        LeaveWork();
+        Expect(!Site->Working(),TEXT("Right mouse leaves the computer"));
+        Move(-230,-610,{-70,-575,20});
+        WaitChecks=0; break;
+    case 75:
+        if(Site->PendingBoxes() && ++WaitChecks<20) { --CheckStep; break; }
+        Expect(Site->WaitingBoxes()==3 && Site->Parcel(0).Item==1 && Site->Parcel(1).Item==1 && Site->Parcel(2).Item==2,
+            TEXT("Three boxes arrive at the lobby entrance"));
+        break;
+    case 76:
+        Photo("Delivery");
+        Expect(SeenDeliveries==Site->Deliveries() && Notice.Contains(TEXT("Delivery arrived")),TEXT("Delivery is announced"));
+        break;
+    case 77:
+        Try("Parcel0");
+        Expect(Site->Carrying()==1 && Site->WaitingBoxes()==2 && CarryRig->IsVisible(),TEXT("Pick up a delivery box"));
+        Feedback(Site->Use("Desk",FVector(64,-233,94)));
+        Expect(!Site->Working() && Notice.Contains(TEXT("Hands full")),TEXT("Hands are full while carrying"));
+        Move(112,-269+FSupplyStock::ShelfShift,{120,-462+FSupplyStock::ShelfShift,130});
+        break;
+    case 78: Photo("Carrying"); break;
+    case 79:
+        Try("Shelf");
+        Expect(Site->Carrying()==INDEX_NONE && Site->Stock().Cases[1]==FSupplyStock::Limit && !CarryRig->IsVisible(),
+            TEXT("Delivered box restocks its carton"));
+        Move(-230,-640,{-135,-575,20});
+        break;
+    case 80:
+        Try("Parcel1");
+        Feedback(Site->Use("Shelf",GetActorLocation()));
+        Expect(Site->Carrying()==1 && Notice.Contains(TEXT("still has")),TEXT("A full carton refuses a second box"));
+        LeaveWork();
+        Expect(Site->Carrying()==INDEX_NONE && Site->WaitingBoxes()==2 && Site->Parcel(1).Spot.X<-150,
+            TEXT("A box can be put down anywhere"));
+        break;
+    case 81: Photo("Dropped"); break;
+    case 82: Move(-230,-640,Site->Parcel(1).Spot+FVector(0,0,20)); break;
+    case 83:
+        Try("Parcel1");
+        Expect(Site->Carrying()==1,TEXT("Pick the dropped box up again"));
+        // Facing the towels box from the side, close enough that the two would overlap.
+        Move(-70,-751,{-70,-560,40});
+        LeaveWork();
+        Expect(Site->Carrying()==1 && Notice.Contains(TEXT("No room")),TEXT("Boxes cannot be dropped into each other"));
+        Move(-70,-751,{-300,-751,40});
+        LeaveWork();
+        Expect(Site->Carrying()==INDEX_NONE && Site->WaitingBoxes()==2,TEXT("Box put down in a clear spot"));
+        break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

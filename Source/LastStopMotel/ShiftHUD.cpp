@@ -33,6 +33,13 @@ void AShiftHUD::DrawHUD()
         return;
     }
     const auto& Site=*P->Site;
+    // Announce deliveries even during a close-up, so the notice is waiting when the player looks up.
+    if(Site.Deliveries()!=P->SeenDeliveries)
+    {
+        P->SeenDeliveries=Site.Deliveries();
+        const int32 N=Site.WaitingBoxes();
+        P->Announce(FString::Printf(TEXT("Delivery arrived  /  %d %s at the lobby entrance"),N,N==1?TEXT("box"):TEXT("boxes")),4.f);
+    }
     const FLinearColor Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
     if(Site.Working())
     {
@@ -61,7 +68,7 @@ void AShiftHUD::DrawHUD()
             Panel(L-21,CY-309,558,614,FLinearColor(.008f,.027f,.035f,.975f));
             Panel(L-21,CY-309,558,5,Gold);
             Line(FString::Printf(TEXT("LAST STOP    /    DAY %02d"),D.Day),L,CY-287,19,Gold);
-            Line(FString::Printf(TEXT("$%d collected"),D.Revenue),L+430,CY-287,19,Mint,true);
+            Line(FString::Printf(TEXT("Cash  $%d"),D.Books.Cash),L+430,CY-287,19,Mint,true);
             Line(Morning?TEXT("Finish the night?"):Due>=0?TEXT("Guest checkout"):Guest<0?TEXT("No vacancy"):TEXT("Assign a room"),
                 L,CY-253,34,White);
             const FString Intro=Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
@@ -119,6 +126,79 @@ void AShiftHUD::DrawHUD()
             Panel(Point.X-2,Point.Y-2,4,4,Navy);
             return;
         }
+        if(Job.Task==Chore::Computer)
+        {
+            // Supplier website, drawn over the monitor the camera is looking at.
+            const FSupplier& Shop=Site.Shop();
+            const FSupplyStock& Stock=Site.Stock();
+            const int32 Hot=FSupplier::Button(Job.Cursor);
+            const float CX=Centre.X, CY=Centre.Y;
+            const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
+            const FLinearColor Brand(.06f,.33f,.35f), RowTint(.87f,.91f,.9f), Key(.78f,.84f,.83f), Warn(.78f,.29f,.12f);
+            Panel(CX-540,CY-290,1080,580,Page);
+            Panel(CX-540,CY-290,1080,58,Brand);
+            Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
+            Line(FString::Printf(TEXT("Your cash   $%d"),Site.Desk().Books.Cash),CX+420,CY-273,22,Gold,true);
+            Line("Wholesale housekeeping supplies   /   Free delivery to your lobby door in about a minute",CX-515,CY-218,18,Soft);
+            Line("PRODUCT",CX-495,CY-178,15,Soft);
+            Line("YOUR STOCK",CX-310,CY-178,15,Soft);
+            Line("PRICE",CX-88,CY-178,15,Soft,true);
+            Line("QTY",CX+40,CY-178,15,Soft,true);
+            for(int32 I=0;I<FSupplier::Products;++I)
+            {
+                const float Y=CY+FSupplier::RowTop+I*FSupplier::RowStep;
+                Panel(CX-520,Y-38,650,76,RowTint);
+                Panel(CX-520,Y-38,8,76,FLinearColor::FromSRGBColor(FColor::FromHex(FSupplier::Accent(I))));
+                Line(FSupplier::Title(I),CX-495,Y-27,22,Ink);
+                Line("Case of 4",CX-495,Y+5,17,Soft);
+                Line(FString::Printf(TEXT("Shelf %d  /  Carton %d"),Stock.Rack[I],Stock.Cases[I]),CX-310,Y-11,18,
+                    Stock.Rack[I]+Stock.Cases[I]==0?Warn:Ink);
+                Line(FString::Printf(TEXT("$%d"),FSupplier::Price(I)),CX-88,Y-13,23,Ink,true);
+                for(int32 Side=0;Side<2;++Side)
+                {
+                    const float BX=CX+(Side?FSupplier::PlusX:FSupplier::MinusX);
+                    Panel(BX-22,Y-22,44,44,Hot==I+3*Side?Brand:Key);
+                    Line(Side?TEXT("+"):TEXT("-"),BX,Y-17,26,Hot==I+3*Side?White:Ink,true);
+                }
+                Line(FString::FromInt(Shop.Cart[I]),CX+40,Y-14,24,Ink,true);
+            }
+            const float X0=CX+160;
+            Panel(X0,CY-196,360,402,RowTint);
+            Line("YOUR ORDER",X0+18,CY-182,17,Brand);
+            const float Wait=Site.NextDelivery();
+            if(Wait>=0)
+            {
+                const int32 Seconds=FMath::CeilToInt(Wait);
+                Line(FString::Printf(TEXT("On the way: %d %s   /   %d:%02d"),Site.PendingBoxes(),
+                    Site.PendingBoxes()==1?TEXT("box"):TEXT("boxes"),Seconds/60,Seconds%60),X0+18,CY-152,17,Brand);
+            }
+            int32 Lines=0;
+            for(int32 I=0;I<FSupplier::Products;++I)
+            {
+                if(!Shop.Cart[I]) continue;
+                const float Y=CY-112+Lines++*32;
+                Line(FString::Printf(TEXT("%d  x  %s"),Shop.Cart[I],FSupplier::Title(I)),X0+18,Y,19,Ink);
+                Line(FString::Printf(TEXT("$%d"),Shop.Cart[I]*FSupplier::Price(I)),X0+320,Y,19,Ink,true);
+            }
+            if(!Lines) Line("Your cart is empty.",X0+18,CY-112,19,Soft);
+            Panel(X0+18,CY+78,324,1,Soft);
+            Line("Total",X0+18,CY+88,23,Ink);
+            Line(FString::Printf(TEXT("$%d"),Shop.Total()),X0+320,CY+88,23,Ink,true);
+            Line("Delivery   Free, about 1 minute",X0+18,CY+120,16,Soft);
+            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Site.Desk().Books.Cash;
+            Panel(CX+FSupplier::OrderX-170,CY+FSupplier::OrderY-30,340,60,CanBuy?(Hot==6?Gold:Brand):Key);
+            Line(Shop.Boxes()?FString::Printf(TEXT("Place order   /   $%d"),Shop.Total()):FString(TEXT("Place order")),
+                CX+FSupplier::OrderX,CY+FSupplier::OrderY-14,23,CanBuy?White:Soft,true);
+            if(!Shop.Note.IsEmpty())
+                Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+            Line("Boxes arrive outside the lobby. Carry each one to the supply shelf.",CX-515,CY+190,17,Soft);
+            Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+            const FVector2D Point=Centre+Job.Cursor;
+            Ring(Job.Cursor,8,Ink);
+            Ring(Job.Cursor,6,White);
+            Panel(Point.X-2,Point.Y-2,4,4,Ink);
+            return;
+        }
         Panel(26,23,279,79,Navy);
         Panel(26,23,4,79,Gold);
         const bool Supplies=Job.Task==Chore::Stockroom;
@@ -148,8 +228,8 @@ void AShiftHUD::DrawHUD()
             Line("You can also drag items",CX-561,CY-21,18,Muted);
             Line("between shelf and bag.",CX-561,CY+4,18,Muted);
             Panel(CX-560,CY+49,218,1,Muted);
-            Line("R   Order empty cartons",CX-561,CY+70,18,Cream);
-            Line("Free demo delivery",CX-561,CY+99,17,Muted);
+            Line("Order more cases on the",CX-561,CY+70,18,Cream);
+            Line("front desk computer.",CX-561,CY+99,18,Cream);
             for(int I=0;I<3;++I)
             {
                 const float X=CX+FSupplyStock::ShelfPoint(I).X;
@@ -214,7 +294,7 @@ void AShiftHUD::DrawHUD()
     const float Height=Working?235.f:139.f;
     Panel(Left,27,408,Height,Navy);
     Panel(Left,27,5,Height,Site.Done()?Mint:Gold);
-    FString Title=FString::Printf(TEXT("MOTEL    /    DAY %02d    /    $%d COLLECTED"),Site.Desk().Day,Site.Desk().Revenue);
+    FString Title=FString::Printf(TEXT("MOTEL    /    DAY %02d    /    CASH $%d"),Site.Desk().Day,Site.Desk().Books.Cash);
     if(Working) Title=FString::Printf(TEXT("ROOM %d    /    HOUSEKEEPING"),101+Inside);
     Line(Title,Left+21,39,18,Site.Done()?Mint:Gold);
     Line(Site.Objective(Inside),Left+21,64,22,White);
@@ -284,6 +364,31 @@ void AShiftHUD::DrawHUD()
     Panel(28,H-109,390,39,Navy);
     Line("DESK",42,H-99,17,Gold);
     Line(Site.DeskStatus(),112,H-101,20,Cream);
+    const float Wait=Site.NextDelivery();
+    const int32 Waiting=Site.WaitingBoxes();
+    if(Wait>=0 || Waiting)
+    {
+        FString State;
+        if(Wait>=0)
+        {
+            const int32 Seconds=FMath::CeilToInt(Wait);
+            State=FString::Printf(TEXT("%d on the way  /  %d:%02d"),Site.PendingBoxes(),Seconds/60,Seconds%60);
+        }
+        if(Waiting) State+=FString::Printf(TEXT("%s%d to unpack"),State.IsEmpty()?TEXT(""):TEXT("   /   "),Waiting);
+        Panel(28,H-158,390,39,Navy);
+        Line("SUPPLY",42,H-148,17,Gold);
+        Line(State,112,H-150,20,Cream);
+    }
+    // Sits in the left stack so the carried box in the lower centre stays visible.
+    const int32 Carried=Site.Carrying();
+    if(Carried!=INDEX_NONE)
+    {
+        const float Top=(Wait>=0 || Waiting)?H-207:H-158;
+        Panel(28,Top,390,39,Navy);
+        Panel(28,Top,5,39,FLinearColor::FromSRGBColor(FColor::FromHex(FSupplier::Accent(Carried))));
+        Line("CARRY",42,Top+10,17,Gold);
+        Line(FString::Printf(TEXT("%s  /  Right mouse puts it down"),FSupplyStock::Name(Carried)),112,Top+8,20,Cream);
+    }
     Panel(28,H-58,574,35,Navy);
     Line(FString::Printf(TEXT("WASD  Walk     Mouse  Look     %s  Use     Tab  Rooms + stock     Esc  Pause"),*P->UseKey.GetDisplayName().ToString()),42,H-51,18,White);
     if(P->InventoryOpen)
@@ -302,7 +407,7 @@ void AShiftHUD::DrawHUD()
             Line(FString::FromInt(Site.Stock().Rack[I]),280,Top,20,White,true);
             Line(FString::FromInt(Site.Stock().Cases[I]),368,Top,20,White,true);
         }
-        Line("Pack and reorder at the reception shelf.",49,216,18,Muted);
+        Line("Order more cases on the desk computer.",49,216,18,Muted);
         const auto& D=Site.Desk();
         Panel(28,266,410,304,Navy);
         Panel(28,266,5,304,Mint);

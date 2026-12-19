@@ -82,12 +82,31 @@ int32 AMotelSite::InsideRoom(FVector Visitor) const
 FString AMotelSite::Objective(int32 Inside) const
 {
     if(!HasKey) return TEXT("Meet your first guest at reception");
+    if(HeldParcel!=INDEX_NONE) return TEXT("Carry the box to the supply shelf");
+    // When a needed product is gone from the bag, shelf and carton, point at the next restock step.
+    auto Restock=[&](const FRoomTurnover& R)->FString
+    {
+        for(int32 I=0;I<3;++I)
+        {
+            const uint8 Need=I==0?Chore::Bed:I==1?Chore::Sink:Chore::Towels;
+            if(!R.Needs(Need) || Bag.Item(I) || Store.Rack[I] || Store.Cases[I]) continue;
+            const FString What=FString(FSupplyStock::Name(I)).ToLower();
+            if(BoxesOf(I,false)) return FString::Printf(TEXT("Stock the %s box from the entrance"),*What);
+            if(BoxesOf(I)) return FString::Printf(TEXT("More %s is on the way"),*What);
+            return FString::Printf(TEXT("Out of %s  /  Order on the desk computer"),*What);
+        }
+        return {};
+    };
 
     if(Inside!=INDEX_NONE && Rooms[Inside].State()==ERoomState::Dirty)
     {
         const auto& R=Rooms[Inside];
         if(R.CanInspect()) return TEXT("Inspect at the clipboard by the door");
-        if(Bag.ShortFor(R)) return TEXT("Refill at reception, left of the desk");
+        if(Bag.ShortFor(R))
+        {
+            const FString Step=Restock(R);
+            return Step.IsEmpty()?TEXT("Refill at the supply shelf in the lobby"):Step;
+        }
         return TEXT("Clean in any order");
     }
     if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
@@ -96,7 +115,11 @@ FString AMotelSite::Objective(int32 Inside) const
     {
         const auto& R=Rooms[i];
         if(R.State()!=ERoomState::Dirty) continue;
-        if(Bag.ShortFor(R)) return TEXT("Take supplies left of the front desk");
+        if(Bag.ShortFor(R))
+        {
+            const FString Step=Restock(R);
+            return Step.IsEmpty()?TEXT("Take supplies from the lobby shelf"):Step;
+        }
         return FString::Printf(TEXT("%s Room %d"),R.CanInspect()?TEXT("Inspect"):TEXT("Clean"),101+i);
     }
     return {};
@@ -104,6 +127,19 @@ FString AMotelSite::Objective(int32 Inside) const
 
 FString AMotelSite::Prompt(FName T) const
 {
+    const FString Tag=T.ToString();
+    if(Tag.StartsWith(TEXT("Parcel")))
+    {
+        const int32 I=FCString::Atoi(*Tag.RightChop(6));
+        if(HeldParcel!=INDEX_NONE || I<0 || I>=MaxParcels || Parcels[I].Item==INDEX_NONE) return {};
+        return FString::Printf(TEXT("Pick up %s"),FSupplier::Title(Parcels[I].Item));
+    }
+    if(HeldParcel!=INDEX_NONE)
+    {
+        if(T=="Shelf") return FString::Printf(TEXT("Stock %s carton"),FSupplyStock::Name(Carrying()));
+        if(!(FStation(T).Action=="Door")) return {};
+    }
+    if(T=="Computer") return TEXT("Order supplies online");
     if(T=="Desk") return Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
     if(T=="Shelf") return TEXT("Manage supplies");
     FStation S(T);
@@ -128,6 +164,21 @@ FString AMotelSite::Prompt(FName T) const
 FString AMotelSite::Use(FName T,FVector Visitor)
 {
     if(Working()) return {};
+    const FString Tag=T.ToString();
+    if(Tag.StartsWith(TEXT("Parcel"))) return PickUp(FCString::Atoi(*Tag.RightChop(6)));
+    if(HeldParcel!=INDEX_NONE)
+    {
+        if(T=="Shelf") return ShelveParcel();
+        if(!(FStation(T).Action=="Door")) return TEXT("Hands full  /  Right mouse puts the box down");
+    }
+    if(T=="Computer")
+    {
+        // From the guest side the monitor is just part of the front desk.
+        if(GetActorTransform().InverseTransformPosition(Visitor).X<240)
+            return Use("Desk",Visitor);
+        OpenComputer();
+        return {};
+    }
     if(T=="Desk")
     {
         if(Walking()) return DeskStatus();

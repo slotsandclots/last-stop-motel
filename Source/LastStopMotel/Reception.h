@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Housekeeping.h"
+#include "Ledger.h"
 
 struct FTraveler
 {
@@ -41,7 +42,8 @@ struct FReception
     FStay Stays[4];
     TArray<FReceipt> Receipts;
     int32 Day=1;
-    int32 Revenue=0;
+    FLedger Books;
+    int32 Revenue() const { return Books.Total(ELedger::RoomPayment); }
     int32 Next=0;
     int32 Selected=INDEX_NONE;
     bool ConfirmMorning=false;
@@ -86,7 +88,7 @@ struct FReception
         if(!Room.Checkout(Guest.Turnover)) return false;
         const int32 Stars=5-int32(Guest.Quiet && I<2)-int32(Bill.Rate>Guest.Budget);
         Receipts.Add({Bill.Visitor,I,Bill.Rate,Bill.Night,Stars});
-        Revenue+=Bill.Rate;
+        Books.Record(Day,ELedger::RoomPayment,Bill.Rate);
         Stays[I]=FStay{};
         return true;
     }

@@ -14,6 +14,11 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UObject/ConstructorHelpers.h"
 
 AMotelMode::AMotelMode()
 {
@@ -37,6 +42,38 @@ ACaretaker::ACaretaker()
     View->SetRelativeLocation({0,0,71});
     View->bUsePawnControlRotation=true;
     View->FieldOfView=90;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Paint(TEXT("/Engine/BasicShapes/BasicShapeMaterial"));
+    CarryPaint=Paint.Object;
+    CarryRig=CreateDefaultSubobject<USceneComponent>(TEXT("CarryRig"));
+    CarryRig->SetupAttachment(View);
+    // Held low in front of the player, tilted so the labelled top faces the camera.
+    CarryRig->SetRelativeLocationAndRotation({70,0,-34},FRotator(20,0,0));
+    CarryRig->SetRelativeScale3D(FVector(.85));
+    auto Piece=[&](const TCHAR* Name,FVector Pos,FVector Size)
+    {
+        auto* Shape=CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Shape->SetupAttachment(CarryRig);
+        Shape->SetStaticMesh(Cube.Object);
+        Shape->SetRelativeLocation(Pos);
+        Shape->SetRelativeScale3D(Size/100.);
+        Shape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Shape->SetCastShadow(false);
+        return Shape;
+    };
+    Piece(TEXT("CarryBox"),{0,0,0},{42,52,34});
+    Piece(TEXT("CarryTape"),{-12,0,17.3},{6,52,.8});
+    CarryStripe=Piece(TEXT("CarryStripe"),{13,0,17.4},{9,52,.8});
+    CarryLabel=CreateDefaultSubobject<UTextRenderComponent>(TEXT("CarryLabel"));
+    CarryLabel->SetupAttachment(CarryRig);
+    // Lies flat on the lid and reads left to right for the player.
+    CarryLabel->SetRelativeLocationAndRotation({0,0,17.9},FRotator(90,180,0));
+    CarryLabel->SetHorizontalAlignment(EHTA_Center);
+    CarryLabel->SetVerticalAlignment(EVRTA_TextCenter);
+    CarryLabel->SetWorldSize(8);
+    CarryLabel->SetTextRenderColor(FColor(58,42,30));
+    CarryLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CarryRig->SetVisibility(false,true);
     bUseControllerRotationYaw=true;
     GetCharacterMovement()->MaxWalkSpeed=320;
     GetCharacterMovement()->MaxAcceleration=2200;
@@ -88,7 +125,6 @@ void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
     Button(UseKey,&ACaretaker::Use,false);
     Button(EKeys::RightMouseButton,&ACaretaker::LeaveWork,false);
     Button(EKeys::Tab,&ACaretaker::ToggleInventory,false);
-    Button(EKeys::R,&ACaretaker::Order,false);
     auto* Primary=Action(EInputActionValueType::Boolean);
     Mapping->MapKey(Primary,EKeys::LeftMouseButton);
     Controls->BindAction(Primary,ETriggerEvent::Started,this,&ACaretaker::Grab);
@@ -117,9 +153,14 @@ void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
 
 void ACaretaker::Grab() { if(Site && !Paused) Feedback(Site->Grip(true)); }
 void ACaretaker::ToggleInventory() { if(Site && !Site->Working() && !Paused) InventoryOpen=!InventoryOpen; }
-void ACaretaker::Order() { if(Site && !Paused) Site->OrderEmptyCases(); }
 void ACaretaker::ReleaseTool() { if(Site && !Paused) Feedback(Site->Grip(false)); }
-void ACaretaker::LeaveWork() { if(Site && !Paused) Site->PutAway(); }
+void ACaretaker::LeaveWork()
+{
+    if(!Site || Paused) return;
+    if(Site->Working()) Site->PutAway();
+    else if(Site->Carrying()!=INDEX_NONE) Feedback(Site->DropParcel(this,GetControlRotation()));
+    RefreshCarry();
+}
 void ACaretaker::Forward(const FInputActionValue& V)
 {
     if(Site && !Site->Working()) AddMovementInput(GetActorForwardVector(),V.Get<float>());
@@ -169,6 +210,7 @@ void ACaretaker::Use()
     FName Id=Focus();
     if(Id.IsNone()) return;
     Feedback(Site->Use(Id,GetActorLocation()));
+    RefreshCarry();
     if(Site->Working())
     {
         InventoryOpen=false;
@@ -179,8 +221,39 @@ void ACaretaker::Use()
 
 void ACaretaker::Feedback(FString Result)
 {
-    if(Result.IsEmpty()) return;
-    Notice=MoveTemp(Result);
-    NoticeEnd=GetWorld()->GetTimeSeconds()+1.95f;
+    if(!Result.IsEmpty()) Announce(MoveTemp(Result));
+}
+
+void ACaretaker::Announce(FString Text,float Seconds)
+{
+    Notice=MoveTemp(Text);
+    NoticeEnd=GetWorld()->GetTimeSeconds()+Seconds;
+}
+
+UMaterialInstanceDynamic* ACaretaker::Tint(FColor Color)
+{
+    auto* MID=UMaterialInstanceDynamic::Create(CarryPaint,this);
+    MID->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(Color));
+    return MID;
+}
+
+// Show the carried box with its product colour and name, or hide it when the hands are empty.
+void ACaretaker::RefreshCarry()
+{
+    const int32 Item=Site?Site->Carrying():INDEX_NONE;
+    CarryRig->SetVisibility(Item!=INDEX_NONE,true);
+    if(Item==INDEX_NONE) return;
+    if(!CarryStripe->GetMaterial(0) || !CarryStripe->GetMaterial(0)->IsA<UMaterialInstanceDynamic>())
+    {
+        TArray<USceneComponent*> Parts;
+        CarryRig->GetChildrenComponents(false,Parts);
+        for(USceneComponent* Part:Parts)
+            if(auto* Shape=Cast<UStaticMeshComponent>(Part))
+                Shape->SetMaterial(0,Tint(Shape==CarryStripe?FColor::White:
+                    Shape->GetFName()==TEXT("CarryTape")?FColor(231,198,144):FColor(201,154,98)));
+    }
+    Cast<UMaterialInstanceDynamic>(CarryStripe->GetMaterial(0))->SetVectorParameterValue(TEXT("Color"),
+        FLinearColor::FromSRGBColor(FColor::FromHex(FSupplier::Accent(Item))));
+    CarryLabel->SetText(FText::FromString(FString(FSupplyStock::Name(Item)).ToUpper()));
 }
 

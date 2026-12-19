@@ -39,6 +39,10 @@ public:
     float NoticeEnd = 0;
     bool Paused = false;
     bool InventoryOpen = false;
+    // Deliveries already announced to the player.
+    int32 SeenDeliveries = 0;
+    void Announce(FString Text, float Seconds = 1.95f);
+    void RefreshCarry();
 private:
     void Forward(const FInputActionValue& Value);
     void Strafe(const FInputActionValue& Value);
@@ -47,8 +51,13 @@ private:
     void ReleaseTool();
     void LeaveWork();
     void ToggleInventory();
-    void Order();
     void Feedback(FString Result);
+    // A delivery box held in front of the camera while carrying.
+    UPROPERTY() TObjectPtr<USceneComponent> CarryRig;
+    UPROPERTY() TObjectPtr<class UStaticMeshComponent> CarryStripe;
+    UPROPERTY() TObjectPtr<class UTextRenderComponent> CarryLabel;
+    UPROPERTY() TObjectPtr<class UMaterialInterface> CarryPaint;
+    class UMaterialInstanceDynamic* Tint(FColor Color);
     void PauseDemo();
     void QuitDemo();
     void RunCheck();

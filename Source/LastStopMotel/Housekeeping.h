@@ -10,6 +10,7 @@ namespace Chore
     constexpr uint8 Light = Bed | Sink | Towels;
     constexpr uint8 Stockroom = 16;
     constexpr uint8 Reception = 32;
+    constexpr uint8 Computer = 64;
 }
 
 struct FRoomTurnover
