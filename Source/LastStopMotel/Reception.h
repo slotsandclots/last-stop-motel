@@ -1,0 +1,106 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Housekeeping.h"
+
+struct FTraveler
+{
+    const TCHAR* Name;
+    const TCHAR* Kind;
+    const TCHAR* Request;
+    const TCHAR* Coat;
+    const TCHAR* Hair;
+    const TCHAR* Skin;
+    int32 Budget;
+    uint8 Turnover;
+    bool Quiet;
+};
+
+struct FStay
+{
+    int32 Visitor=INDEX_NONE;
+    int32 Rate=0;
+    int32 Night=0;
+};
+
+struct FReceipt
+{
+    int32 Visitor;
+    int32 Room;
+    int32 Amount;
+    int32 Night;
+    int32 Stars;
+};
+
+struct FReception
+{
+    static constexpr int32 Count=6;
+    static const FTraveler& Profile(int32 Index);
+    static int32 Rate(int32 Room) { return 65+Room*5; }
+    FStay Stays[4];
+    TArray<FReceipt> Receipts;
+    int32 Day=1;
+    int32 Revenue=0;
+    int32 Next=0;
+    int32 Selected=INDEX_NONE;
+    bool ConfirmMorning=false;
+    FString Note;
+    // One guest at the counter at a time. The room state controls availability.
+    int32 Due() const
+    {
+        for(int32 I=0;I<4;++I)
+            if(Stays[I].Visitor!=INDEX_NONE && Stays[I].Night<Day) return I;
+        return INDEX_NONE;
+    }
+    int32 Staying() const
+    {
+        int32 N=0;
+        for(const auto& S:Stays) N+=S.Visitor!=INDEX_NONE;
+        return N;
+    }
+    int32 Customer() const
+    {
+        const int32 I=Due();
+        if(I!=INDEX_NONE) return Stays[I].Visitor;
+        return Staying()==4?INDEX_NONE:Next;
+    }
+    bool CheckIn(int32 I,FRoomTurnover& Room)
+    {
+        if(I<0 || I>=4 || Due()!=INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || !Room.Occupy()) return false;
+        Stays[I]={Next,Rate(I),Day};
+        for(int32 J=0;J<Count;++J)
+        {
+            Next=(Next+1)%Count;
+            bool InHouse=false;
+            for(const auto& S:Stays) InHouse|=S.Visitor==Next;
+            if(!InHouse) break;
+        }
+        return true;
+    }
+    bool Collect(int32 I,FRoomTurnover& Room)
+    {
+        if(I<0 || I>=4 || Due()!=I) return false;
+        const FStay Bill=Stays[I];
+        const auto& Guest=Profile(Bill.Visitor);
+        if(!Room.Checkout(Guest.Turnover)) return false;
+        const int32 Stars=5-int32(Guest.Quiet && I<2)-int32(Bill.Rate>Guest.Budget);
+        Receipts.Add({Bill.Visitor,I,Bill.Rate,Bill.Night,Stars});
+        Revenue+=Bill.Rate;
+        Stays[I]=FStay{};
+        return true;
+    }
+    static constexpr double PanelX=300;
+    static constexpr double RowTop=-99;
+    static constexpr double RowStep=57;
+    static constexpr double AcceptY=161;
+    static constexpr double MorningY=229;
+    static int32 Button(FVector2D Cursor)
+    {
+        if(FMath::Abs(Cursor.X-PanelX)>258) return INDEX_NONE;
+        if(FMath::Abs(Cursor.Y-AcceptY)<27) return 4;
+        if(FMath::Abs(Cursor.Y-MorningY)<23) return 5;
+        for(int32 I=0;I<4;++I)
+            if(FMath::Abs(Cursor.Y-(RowTop+I*RowStep))<25) return I;
+        return INDEX_NONE;
+    }
+};
+

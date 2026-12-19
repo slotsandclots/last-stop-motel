@@ -1,0 +1,319 @@
+# Last Stop Motel — Game Blueprint
+
+**Document status:** Initial project blueprint  
+**Working title:** Last Stop Motel  
+**Engine:** Unreal Engine (exact installed version to be recorded during the initial project audit)
+**Implementation approach:** Blueprint-first for the prototype; use the project’s existing C++ conventions if it is already a C++ project  
+**Perspective:** First-person, single-player  
+**Genre:** Business, management, and economic simulation
+
+---
+
+## 1. High concept
+
+Last Stop Motel is a first-person motel management simulator set in a modern-day fictional American highway town. The player takes over a small, struggling roadside motel and builds it into a successful hospitality business.
+
+The player begins as an **owner-operator**. There is little money and no meaningful staff, so the player personally handles reception, room preparation, cleaning, restocking, basic maintenance, guest service, and business decisions. As the motel earns money, the player reinvests in better rooms, more capacity, new amenities, equipment, and employees. Staff gradually take over routine work, allowing the player to supervise a larger operation and pursue further growth.
+
+The central progression fantasy is simple and visible:
+
+> **Work → Earn money → Improve the motel → Hire staff → Expand the business → Repeat.**
+
+The game should be approachable and immediately understandable, while offering enough interconnected systems to make business decisions matter.
+
+## 2. Player fantasy
+
+The player is not a distant hotel tycoon managing spreadsheets. They own a physical place and initially keep it running with their own hands.
+
+The player should feel the difference between:
+
+- a tired owner cleaning the last room before a guest arrives;
+- an owner who can finally afford a housekeeper;
+- a growing operator juggling more rooms, bookings, maintenance, and employees; and
+- an established motel manager who has built a reliable business and can focus on expansion and improvements.
+
+The motel should feel like a place the player knows, owns, improves, and takes pride in.
+
+## 3. Design pillars
+
+### Pillar A — Hands-on first-person work
+
+The player physically moves through the property and performs understandable tasks: checking guests in, preparing rooms, collecting rubbish, changing linens, restocking supplies, inspecting damage, using equipment, and making improvements.
+
+Interactions should be tactile, readable, and satisfying. Routine work must be concise. The game should not confuse realism with making every chore slow or repetitive.
+
+### Pillar B — Clear, rewarding business progression
+
+Money has an understandable purpose. Revenue enables purchases; purchases improve the property or operations; upgrades create new opportunities and/or costs; staff reduce routine workload while adding wages and management decisions.
+
+The player should regularly understand what they are working toward and why an investment matters.
+
+### Pillar C — A motel that responds to its operation
+
+Guests react to price, cleanliness, room condition, available amenities, and service. Rooms move through clear operational states. Supplies are consumed. Equipment can need maintenance. Poor operations can reduce reviews and future demand; good operations can improve reputation and bookings.
+
+These systems should be interconnected but initially simple. The game does not need a fully simulated economy to make consequences visible.
+
+### Pillar D — Growth through delegation, not player removal
+
+Hiring employees is a milestone. Staff should take over repeatable jobs, freeing the player to focus on guests, improvements, purchasing, and expansion.
+
+Automation should reduce busywork, not remove the player's ability to interact with the motel. The player may still perform any job personally.
+
+### Pillar E — A property worth caring about
+
+Renovations should be visible in the world. Better furniture, lighting, fixtures, landscaping, signage, and facilities should make the motel look and feel more successful. Customization should have both aesthetic and practical value where appropriate.
+
+## 4. Target experience
+
+- **Camera:** First-person.
+- **Mode:** Single-player, offline-first.
+- **Session structure:** Open-ended business days with a clear daily summary and the ability to advance to the next day.
+- **Setting:** Modern-day, fictional American highway town. The initial playable area is the motel property, with a small amount of nearby context visible beyond it.
+- **Tone:** Grounded and accessible, with occasional light humor from guest situations and everyday motel operations. Avoid turning the game into a parody or a horror game by default.
+- **Art direction:** Readable, appealing, moderately stylized realism is acceptable. Prioritize a coherent, achievable visual style over expensive photorealism.
+- **Primary audience promise:** Enjoyable first-person business operation with satisfying upgrades and a clear path from small owner-operated business to staffed enterprise.
+
+## 5. Core progression loop
+
+### Moment-to-moment loop
+
+1. Notice a task or guest need.
+2. Move to the relevant location or object.
+3. Perform a short physical interaction.
+4. Receive immediate feedback: task completion, room status, guest reaction, inventory change, or payment.
+5. Choose the next useful task.
+
+### Daily business loop
+
+1. Review bookings, room statuses, supplies, and the current cash position.
+2. Prepare rooms and facilities for arrivals.
+3. Welcome guests, assign rooms, and provide service.
+4. Handle check-outs, room turnover, complaints, and maintenance.
+5. Purchase supplies or make an investment when affordable.
+6. Close the day and review revenue, costs, reputation, and upcoming bookings.
+
+### Long-term progression loop
+
+1. Improve the motel's condition and service quality.
+2. Increase guest satisfaction and/or available capacity.
+3. Earn more reliable revenue.
+4. Hire staff to cover repeatable operational work.
+5. Add rooms, amenities, and more complex services.
+6. Manage a larger operation and choose the next investment.
+
+The loop should be understandable without a lengthy tutorial. The first few tasks should teach it naturally.
+
+## 6. Progression structure
+
+These are broad experience stages, not a mandatory linear campaign. Exact room counts, prices, costs, unlock requirements, and pacing must be tuned through playtesting.
+
+### Stage 1 — The struggling owner
+
+- Small, run-down roadside motel.
+- A limited number of guest rooms.
+- Minimal starting cash and basic supplies.
+- No regular employees.
+- Player performs reception, cleaning, restocking, simple maintenance, and management.
+- Primary goals: keep rooms available, satisfy guests, avoid running out of essentials, and reach a positive cash flow.
+
+### Stage 2 — Establishing the business
+
+- Renovate rooms and replace poor-quality equipment.
+- Improve cleanliness, comfort, and appearance.
+- Build a better reputation and attract more bookings.
+- Hire the first employee, likely a housekeeper.
+- Begin delegating routine room turnover while retaining the option to help.
+
+### Stage 3 — Growing the property
+
+- Add room capacity or improve existing rooms.
+- Introduce selected amenities such as vending, ice, laundry, coffee, or breakfast service.
+- Hire additional staff as the workload justifies them.
+- Balance greater revenue potential against utilities, supplies, repairs, and wages.
+
+### Stage 4 — Established motel business
+
+- Manage a larger property and more guest activity.
+- Handle more varied bookings and operational demands.
+- Maintain standards across multiple rooms and service areas.
+- Make meaningful choices about premium rooms, amenities, staffing, and property improvements.
+
+### Stage 5 — Hospitality entrepreneur
+
+- The original motel has become a successful destination or regional business.
+- The player can continue improving the property and optimizing the operation.
+- Further expansion, including other properties, is a possible late-game direction, not a requirement for the initial release plan.
+
+## 7. The motel and surrounding world
+
+### Initial property
+
+The first playable property should be compact and legible:
+
+- Reception / front office.
+- Four guest rooms.
+- Supply / utility room.
+- Parking and guest arrival area.
+- Basic outdoor circulation.
+
+A small exterior area is useful for atmosphere and guest arrivals, but the prototype should not require a fully explorable town.
+
+### Future property additions
+
+Potential expansions include additional room wings, a laundry room, vending area, ice machine, breakfast area, swimming pool, landscaped courtyard, improved parking, and upgraded signage.
+
+Each new facility should create a clear player-facing benefit and a corresponding operational responsibility. Do not add amenities merely as decorative checkboxes.
+
+### Surrounding town
+
+The motel exists in a larger fictional highway town. Nearby businesses, attractions, construction projects, seasonal events, road conditions, and local demand can later influence guest volume and guest types.
+
+For the first playable version, the town may be represented by contextual scenery, simple event modifiers, or abstract demand sources. A drivable, fully simulated town is explicitly out of scope for the first prototype.
+
+## 8. Guests
+
+Guests are customers first, but should be presented as people rather than anonymous counters.
+
+### Initial guest model
+
+Start with a small set of guest archetypes, such as:
+
+- **Road tripper:** short stay; values convenience and a fair price.
+- **Business traveler:** values a clean, quiet, reliable room.
+- **Budget traveler:** particularly price-sensitive; accepts basic facilities if the price is right.
+
+These are gameplay profiles, not rigid stereotypes. They should be data-driven so additional types can be added without rewriting the guest system.
+
+### Guest expectations
+
+For the initial game, guest satisfaction can be based on a few legible factors:
+
+- Is the assigned room clean and ready?
+- Is the room in working order?
+- Is the price reasonable for the room quality?
+- Are advertised essentials available?
+- Was the check-in / service interaction completed properly?
+
+More advanced guest personalities, personal stories, schedules, relationships, and persistent named regulars are later possibilities. They must not delay the core business loop.
+
+## 9. Employees and delegation
+
+Employees are a major progression reward and an economic commitment.
+
+Potential roles:
+
+- **Housekeeper:** performs room cleaning and restocking tasks.
+- **Receptionist:** handles routine check-ins and check-outs.
+- **Maintenance worker:** handles basic repairs and inspections.
+- **Manager:** oversees schedules or routine operational priorities in later progression.
+
+Employee systems should begin simply. A worker has a role, wage, shift or availability, and a set of tasks they can perform. The player assigns or enables duties; the game chooses eligible tasks from a small, understandable queue.
+
+Employees should not be a requirement for the prototype's first complete loop. The first employee should be introduced only after the manual loop is enjoyable.
+
+## 10. Economic model
+
+The economy should be simple enough to understand and deep enough to create decisions.
+
+### Core revenue
+
+- Room-night payments.
+- Later: optional amenities and additional services.
+
+### Core costs
+
+- Supplies and consumables.
+- Repairs and replacement equipment.
+- Utilities / property operating costs.
+- Employee wages, once staff exist.
+- Future: loans, taxes, insurance, and other detailed costs if they create meaningful choices.
+
+### Core feedback
+
+At a minimum, the player needs to understand:
+
+- Current cash.
+- Income earned.
+- Expenses paid.
+- Net result for the day.
+- Upcoming bookings and near-term obligations.
+
+Do not build a complex accounting simulator. Every cost and revenue source shown to the player should have a clear gameplay purpose.
+
+## 11. Customization and upgrades
+
+The motel should be physically customizable over time. Prioritize upgrades that visibly change the property and/or affect guest experience.
+
+Examples:
+
+- Beds, mattresses, linens, and pillows.
+- Televisions and appliances.
+- Bathroom fixtures and room supplies.
+- Paint, flooring, lighting, curtains, and decor.
+- Exterior paint, signs, landscaping, and parking.
+- Shared amenities and new room capacity.
+
+Upgrades can influence comfort, perceived quality, maintenance reliability, or operating cost. Avoid creating dozens of hidden stats before the player has a reason to care about them.
+
+## 12. Scope boundaries
+
+### Must prove early
+
+- First-person movement and interaction feel good.
+- Room preparation and turnover are satisfying rather than tedious.
+- Guest arrival, assignment, stay, and checkout are understandable.
+- Money is earned and spent in a legible way.
+- A visible upgrade creates a sense of progress.
+- The player has meaningful work to do without unnecessary friction.
+
+### Later, after the core loop works
+
+- Employee AI and task assignment.
+- More room types and larger properties.
+- More guest archetypes and returning regulars.
+- Additional amenities and services.
+- Nearby businesses and local events affecting demand.
+- More nuanced pricing, reputation, and market conditions.
+- Property expansion and multiple properties.
+
+### Explicit non-goals for the first playable version
+
+- A fully explorable open-world town.
+- Driving simulation or a vehicle ownership system.
+- Multiple motel properties.
+- Deep life simulation for every guest.
+- Complex social relationships or narrative campaigns.
+- Realistic hotel-industry accounting.
+- Multiplayer or online services.
+- Procedural generation of the motel or town.
+- Advanced construction tools or unlimited freeform building.
+- Large-scale staff simulation or dozens of job roles.
+
+## 13. Success criteria
+
+The concept is succeeding when:
+
+1. The player understands the immediate task and why it matters.
+2. Physical tasks are enjoyable enough to repeat, with useful variation and feedback.
+3. A clean, ready room has clear value because it can be sold to a guest.
+4. Guests create operational demand rather than behaving like passive timers.
+5. Earnings lead to decisions the player cares about.
+6. The first upgrade is visible and satisfying.
+7. Hiring staff feels like meaningful progress rather than a menu unlock.
+8. The player still has interesting choices after routine work is delegated.
+
+## 14. Design risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Cleaning becomes repetitive busywork | Keep room turnover compact; use a few satisfying interactions; vary room conditions and supply needs. |
+| Management becomes spreadsheet-heavy | Present only actionable information; keep key numbers visible and explain changes. |
+| Automation removes the fun | Preserve hands-on options and introduce higher-level responsibilities as routine work is delegated. |
+| Simulation scope expands too early | Use the milestone plan; defer town simulation, complex guests, and extra properties. |
+| Economy becomes arbitrary | Tie each income or expense to a visible action, service, or operating responsibility. |
+| First-person interaction feels clumsy | Prototype movement, targeting, prompts, and interaction feedback before building large content sets. |
+
+## 15. Guiding rule
+
+**Build the smallest version that feels like owning and operating a motel. Then expand the simulation around the parts that are already fun.**

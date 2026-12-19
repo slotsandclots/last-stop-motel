@@ -1,0 +1,165 @@
+#include "MotelSite.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+
+void AMotelSite::BuildShelves()
+{
+    Box({119,-484,101},{184,6,199},"674332","Shelf");
+    for(double X : {29.,89.,149.,209.})
+        Box({X,-463,98},{5,53,196},"744630","Shelf");
+    for(double Z : {19.,93.,164.,198.})
+        Box({119,-463,Z},{188,54,5},"BA7846","Shelf");
+    Box({119,-437,181},{184,6,29},"18515B","Shelf");
+    Label("H O U S E K E E P I N G",{119,-433,181},13,"FFF1CA",90);
+    for(int32 I=0;I<3;++I)
+    {
+        const double X=59.+I*60;
+        auto& D=Bins[I];
+        FString Accent=I==0?"C26C3B":I==1?"278C9A":"52826C";
+        Box({X,-435,93},{57,5,14},Accent,"Shelf");
+        D.Label=Label(FString(FSupplyStock::Name(I)).ToUpper(),{X,-432,93},8,"FFF7E5",90);
+        D.Box=Part(NewObject<USceneComponent>(this),{X,-460,22});
+        Box({0,0,20},{49,41,40},"CC8B4E","Shelf",D.Box);
+        Box({0,0,40},{50,42,3},"E9AE70","Shelf",D.Box);
+        Box({0,0,42},{8,42,1},"F7D897","Shelf",D.Box);
+        Box({0,21,22},{38,2,20},"FFE3B8","Shelf",D.Box);
+        Box({0,22.5,22},{29,1,9},Accent,"Shelf",D.Box);
+        for(int32 J=0;J<=4;++J)
+        {
+            const bool Held=J==4;
+            const double U=I==1?X+((J%2)*23-11.5):X;
+            const double Z=I==1?110.+(J/2)*31:103.+J*15;
+            auto* Unit=Part(NewObject<USceneComponent>(this),{U,-460,Z});
+            if(Held) D.InHand=Unit; else D.Units[J]=Unit;
+            if(I==1)
+            {
+                Box({0,0,-2},{18,18,23},Accent,"Shelf",Unit,Tube,!Held);
+                Box({0,0,12},{9,9,6},"F5CC6A","Shelf",Unit,Tube,!Held);
+                Box({0,9,-2},{12,1,9},"FFF2DA","Shelf",Unit,nullptr,!Held);
+            }
+            else
+            {
+                Box({0,0,0},{48,38,13},I==0?"FFF0D3":"98CBB6","Shelf",Unit,nullptr,!Held);
+                Box({-14,0,0},{6,39,13.4},Accent,"Shelf",Unit,nullptr,!Held);
+                Box({2,19,0},{39,1,1.5},I==0?"D6B584":"58968C","Shelf",Unit,nullptr,!Held);
+            }
+        }
+    }
+    DisplayStock();
+}
+
+void AMotelSite::DisplayStock()
+{
+    for(int32 I=0;I<3;++I)
+    {
+        auto& D=Bins[I];
+        for(int32 J=0;J<4;++J) ShowGroup(D.Units[J],J<Store.Rack[I]);
+        ShowGroup(D.Box,Store.Cases[I]>0);
+        D.Label->SetText(FText::FromString(FString::Printf(TEXT("%s  %d"),*FString(FSupplyStock::Name(I)).ToUpper(),Store.Rack[I])));
+        const bool Held=Hands.Task==Chore::Stockroom && Hands.Dragged && Hands.Grab>=0 && Hands.Grab<9 && Hands.Grab%3==I;
+        D.InHand->SetVisibility(Held,true);
+        if(Held)
+            D.InHand->SetRelativeLocation(Hands.AtDepth(Hands.Cursor,{119,-379,106}));
+    }
+}
+
+void AMotelSite::OpenStock()
+{
+    Hands=FHandWork{};
+    Hands.Task=Chore::Stockroom;
+    Hands.Room=0;
+    Hands.Frame({119,-227,103},{119,-460,103},610);
+    Hands.Title=TEXT("SUPPLY ROOM");
+    StockGuide();
+}
+
+void AMotelSite::StockGuide()
+{
+    Hands.Meter=FString::Printf(TEXT("%d / 6   Packed"),Bag.Sheets+Bag.Cleaner+Bag.Towels);
+    Hands.Fraction=(Bag.Sheets+Bag.Cleaner+Bag.Towels)/6.f;
+    Hands.Hint=Bag.Full()?TEXT("Bag full. Right-click to return to the motel."):
+        TEXT("Click Fill bag for all supplies, or click individual items.");
+}
+
+void AMotelSite::OrderEmptyCases()
+{
+    if(Hands.Task!=Chore::Stockroom || Hands.Grab!=INDEX_NONE) return;
+    int32 Filled=0;
+    for(int32& N:Store.Cases)
+        if(N==0) { N=FSupplyStock::Limit; ++Filled; }
+    Hands.Hint=Filled?TEXT("Delivery received. Click a carton or Fill bag."):TEXT("All three cartons still have stock.");
+    DisplayStock();
+}
+
+void AMotelSite::StockGrip(bool Pressed)
+{
+    auto& H=Hands;
+    auto Near=[&](FVector2D Point,double Width,double Height)
+    {
+        auto Offset=H.Cursor-Point;
+        return FMath::Abs(Offset.X)<=Width && FMath::Abs(Offset.Y)<=Height;
+    };
+    if(Pressed && H.OverFill())
+    {
+        H.Grab=9;
+        return;
+    }
+    if(!Pressed && H.Grab==9)
+    {
+        H.Grab=INDEX_NONE;
+        if(!H.OverFill()) return;
+        for(int32 I=0;I<3;++I)
+        {
+            int32& Packed=Bag.Item(I);
+            FSupplyStock::Transfer(Store.Rack[I],Packed,Bag.Capacity,Bag.Capacity);
+            FSupplyStock::Transfer(Store.Cases[I],Packed,Bag.Capacity,Bag.Capacity);
+        }
+        StockGuide();
+        if(!Bag.Full()) H.Hint=TEXT("Out of stock. Press R for delivery, then click Fill bag.");
+        DisplayStock();
+        return;
+    }
+    if(Pressed)
+    {
+        H.Grab=INDEX_NONE;
+        StockGuide();
+        for(int32 I=0;I<3;++I)
+        {
+            if(Near(FSupplyStock::ShelfPoint(I),77,112))
+            {
+                if(Store.Rack[I]==0) H.Hint=TEXT("Empty shelf. Click its carton below.");
+                else if(Bag.Item(I)==FSupplyBag::Capacity) H.Hint=TEXT("You already have two of these.");
+                else { H.Grab=I; H.Hint=TEXT("Release over your bag to pack one unit."); }
+            }
+            else if(Near(FSupplyStock::CasePoint(I),77,94))
+            {
+                if(Store.Cases[I]==0) H.Hint=TEXT("Press R to order replacement cartons.");
+                else if(Store.Rack[I]==FSupplyStock::Limit) H.Hint=TEXT("This shelf is full.");
+                else { H.Grab=3+I; H.Hint=TEXT("Release on the matching shelf to unpack as much as fits."); }
+            }
+            else if(Near(FSupplyStock::BagPoint(I),122,37) && Bag.Item(I)>0)
+            {
+                H.Grab=6+I;
+                H.Hint=TEXT("Return this item to its shelf.");
+            }
+        }
+    }
+    else if(H.Grab>=0)
+    {
+        const int32 I=H.Grab%3;
+        const bool Pack=H.Grab<3;
+        const bool Unpack=H.Grab>=3 && H.Grab<6;
+        int32 Moved=0;
+        if(Pack && (!H.Dragged || Near({448.,0.},128,150)))
+            Moved=FSupplyStock::Transfer(Store.Rack[I],Bag.Item(I),FSupplyBag::Capacity,1);
+        if(!Pack && (!H.Dragged || Near(FSupplyStock::ShelfPoint(I),78,112)))
+            Moved=FSupplyStock::Transfer(Unpack?Store.Cases[I]:Bag.Item(I),Store.Rack[I],FSupplyStock::Limit,Unpack?4:1);
+        H.Grab=INDEX_NONE;
+        StockGuide();
+        if(!Moved) H.Hint=TEXT("No transfer. Try the highlighted destination with space.");
+        else if(Unpack) H.Hint=FString::Printf(TEXT("%s  +%d on shelf.  Click to pack."),FSupplyStock::Name(I),Moved);
+        else if(!Pack) H.Hint=TEXT("One unit returned to stock.");
+    }
+    DisplayStock();
+}
+

@@ -1,0 +1,152 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Housekeeping.h"
+#include "HandWork.h"
+#include "Reception.h"
+#include "MotelSite.generated.h"
+
+class UPointLightComponent;
+class UStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UTextRenderComponent;
+
+USTRUCT()
+struct FTravelerRig
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Body;
+    UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Hit;
+};
+
+USTRUCT()
+struct FSupplyDisplay
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Units[4];
+    UPROPERTY() TObjectPtr<USceneComponent> Box;
+    UPROPERTY() TObjectPtr<USceneComponent> InHand;
+    UPROPERTY() TObjectPtr<UTextRenderComponent> Label;
+};
+
+USTRUCT()
+struct FRoomFixtures
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> CleanBed;
+    UPROPERTY() TObjectPtr<USceneComponent> Laundry;
+    UPROPERTY() TObjectPtr<USceneComponent> Trash;
+    UPROPERTY() TObjectPtr<USceneComponent> Grime;
+    UPROPERTY() TObjectPtr<USceneComponent> Can;
+    UPROPERTY() TObjectPtr<USceneComponent> Carton;
+    UPROPERTY() TObjectPtr<USceneComponent> Stack;
+    UPROPERTY() TObjectPtr<USceneComponent> Soap;
+    UPROPERTY() TObjectPtr<USceneComponent> Tray;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Lamp;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Shade;
+    UPROPERTY() TObjectPtr<UTextRenderComponent> Sign;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Board;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
+};
+
+UCLASS()
+class AMotelSite : public AActor
+{
+    GENERATED_BODY()
+public:
+    AMotelSite();
+    virtual void OnConstruction(const FTransform& Transform) override;
+    virtual void Tick(float DeltaSeconds) override;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel")
+    FLinearColor DoorPaint = FLinearColor::FromSRGBColor(FColor(29,130,131));
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
+    float DoorSeconds = 0.46f;
+    FString Objective(int32 Inside) const;
+    FString Prompt(FName Target) const;
+    FString Use(FName Target, FVector Visitor);
+    const FHandWork& Work() const { return Hands; }
+    bool Working() const { return Hands.Task!=0; }
+    void PutAway();
+    FString Grip(bool Pressed);
+    void CancelGrip();
+    FString MoveTool(FVector2D Delta);
+    int32 InsideRoom(FVector Visitor) const;
+    const FRoomTurnover& Status(int32 Index) const { return Rooms[Index]; }
+    const FSupplyBag& Supplies() const { return Bag; }
+    const FSupplyStock& Stock() const { return Store; }
+    void OrderEmptyCases();
+    bool Started() const { return HasKey; }
+    bool Done() const;
+    const FReception& Desk() const { return Register; }
+    bool Walking() const { return Route.Num()>0; }
+    FString DeskStatus() const;
+    FString StatusText(int32 Index) const;
+    virtual void BeginPlay() override;
+    bool IsOpen(int32 Room) const { return Doors[Room].Open; }
+
+private:
+    struct FDoor
+    {
+
+        float Time = 0;
+        bool Open = false;
+    };
+    FDoor Doors[4];
+    UPROPERTY() TObjectPtr<USceneComponent> Pivots[4];
+    bool HasKey = false;
+    FReception Register;
+    UPROPERTY() FTravelerRig Figures[6];
+    int32 VisibleGuest=INDEX_NONE;
+    int32 Destination=INDEX_NONE;
+    TArray<FVector> Route;
+    float Pace=0;
+    void BuildGuests();
+    void ShowCustomer();
+    void SendGuest(int32 Room);
+    bool WalkGuest(float Dt);
+    void OpenReception();
+    FString DeskClick(int32 Button);
+    FRoomTurnover Rooms[4];
+    FSupplyBag Bag;
+    FHandWork Hands;
+    FWorkProgress Partial[4];
+    UPROPERTY() TObjectPtr<USceneComponent> Cloth;
+    void BeginWork(int32 Index, uint8 Task);
+    void UpdateTools(int32 Index);
+    void UpdateGuide();
+    void Toss(int32 Item);
+    bool TickTrash(float DeltaSeconds);
+    void Wipe(FVector2D From,FVector2D To);
+    FString FinishWork();
+    UPROPERTY() FRoomFixtures Fixtures[4];
+    void Refresh(int32 Index);
+    void CleaningStations(int32 Index);
+    static void ShowGroup(USceneComponent* Group, bool Visible);
+    UPROPERTY() TObjectPtr<UStaticMesh> Cube;
+    UPROPERTY() TObjectPtr<UStaticMesh> Tube;
+    UPROPERTY() TObjectPtr<UStaticMesh> Ball;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Paint;
+    UPROPERTY() TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> Swatches;
+    FSupplyStock Store;
+    UPROPERTY() FSupplyDisplay Bins[3];
+    void BuildShelves();
+    void DisplayStock();
+    void OpenStock();
+    void StockGrip(bool Pressed);
+    void StockGuide();
+    UPROPERTY() TObjectPtr<USceneComponent> Key;
+    UMaterialInstanceDynamic* Color(const FString& Hex);
+    USceneComponent* Part(USceneComponent* Component, FVector Pos, USceneComponent* Parent = nullptr);
+    UStaticMeshComponent* Box(FVector Pos, FVector Dimensions, FString Hex, FName Tag=NAME_None,
+        USceneComponent* Parent=nullptr, UStaticMesh* Shape=nullptr, bool Solid=true);
+    UTextRenderComponent* Label(FString Text, FVector Pos, float Height, FString Hex, float Yaw=180, USceneComponent* Parent=nullptr);
+    UPointLightComponent* Glow(FVector Pos, float Strength, float Radius, FColor Tint);
+    void Office();
+    void Room(int32 Index);
+    void Grounds();
+};
+
+
+

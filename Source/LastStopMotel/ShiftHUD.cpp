@@ -1,0 +1,353 @@
+#include "MotelPlayer.h"
+#include "MotelSite.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+
+void AShiftHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    auto* P=Cast<ACaretaker>(GetOwningPawn());
+    if(!P || !P->Site || !Canvas) return;
+    float S=FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
+    float W=Canvas->SizeX/S, H=Canvas->SizeY/S;
+    FLinearColor Navy(.008f,.027f,.035f,.91f), Cream(1,.92f,.72f), Gold(1,.52f,.105f), White(1,1,.94f);
+    UFont* Font=GEngine->GetLargeFont();
+    auto Panel=[&](float X,float Y,float Width,float Height,FLinearColor Tint)
+    {
+        DrawRect(Tint,X*S,Y*S,Width*S,Height*S);
+    };
+    auto Line=[&](FString Text,float X,float Y,float Height,FLinearColor Tint,bool Center=false)
+    {
+        float TW,TH;
+        GetTextSize(Text,TW,TH,Font,1);
+        float Scale=Height/FMath::Max(TH,1.f);
+        DrawText(Text,Tint,(X-(Center?TW*Scale/2:0))*S,Y*S,Font,Scale*S);
+    };
+    if(P->Paused)
+    {
+        Panel(0,0,W,H,FLinearColor(0.01f,.018f,.025f,.76f));
+        Line("LAST STOP MOTEL",W/2,H/2-67,25,Gold,true);
+        Line("Shift paused",W/2,H/2-31,41,Cream,true);
+        Line("Esc   Resume       /       Q   Quit",W/2,H/2+43,22,White,true);
+        return;
+    }
+    const auto& Site=*P->Site;
+    const FLinearColor Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
+    if(Site.Working())
+    {
+        const auto& Job=Site.Work();
+        const FVector2D Centre(W*.5f,H*.5f);
+        auto Segment=[&](FVector2D A,FVector2D B,FLinearColor Color,float Weight=2.f)
+        {
+            A=(A+Centre)*S; B=(B+Centre)*S;
+            DrawLine(A.X,A.Y,B.X,B.Y,Color,Weight*S);
+        };
+        auto Ring=[&](FVector2D Pos,float Radius,FLinearColor Color,int Step=1)
+        {
+            for(int k=0;k<40;k+=Step)
+            {
+                FVector2D V(Radius,0);
+                Segment(Pos+V.GetRotated(9*k),Pos+V.GetRotated(9*(k+1)),Color,2.2f);
+            }
+        };
+        if(Job.Task==Chore::Reception)
+        {
+            const FReception& D=Site.Desk();
+            const int32 Due=D.Due(), Guest=D.Customer(), Hot=FReception::Button(Job.Cursor);
+            const float CX=Centre.X+D.PanelX, CY=Centre.Y, L=CX-258;
+            const auto Tile=FLinearColor(.024f,.069f,.074f,.98f);
+            const bool Morning=D.ConfirmMorning;
+            Panel(L-21,CY-309,558,614,FLinearColor(.008f,.027f,.035f,.975f));
+            Panel(L-21,CY-309,558,5,Gold);
+            Line(FString::Printf(TEXT("LAST STOP    /    DAY %02d"),D.Day),L,CY-287,19,Gold);
+            Line(FString::Printf(TEXT("$%d collected"),D.Revenue),L+430,CY-287,19,Mint,true);
+            Line(Morning?TEXT("Finish the night?"):Due>=0?TEXT("Guest checkout"):Guest<0?TEXT("No vacancy"):TEXT("Assign a room"),
+                L,CY-253,34,White);
+            const FString Intro=Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
+                Due>=0?FString::Printf(TEXT("Room %d   /   One night   /   Payment due"),Due+101):
+                Guest<0?TEXT("All four rooms are occupied."):TEXT("One night   /   Click a ready room to confirm the rate.");
+            Line(Intro,L,CY-206,20,Cream);
+            Line("ROOM",L+15,CY-160,16,Muted);
+            Line("STATUS",L+118,CY-160,16,Muted);
+            Line("NIGHTLY",L+424,CY-160,16,Muted);
+            for(int I=0;I<4;++I)
+            {
+                const auto& R=Site.Status(I);
+                const int V=D.Stays[I].Visitor;
+                const float Y=CY+D.RowTop+I*D.RowStep;
+                const bool Active=I==Due || I==D.Selected;
+                const bool Hover=Hot==I && !Morning && Due<0 && R.Available();
+                Panel(L,Y-25,516,50,Active?FLinearColor(.055f,.22f,.17f):Hover?FLinearColor(.04f,.135f,.15f):Tile);
+                if(Active || Hover) Panel(L,Y-25,5,50,Active?Mint:Gold);
+                Line(FString::FromInt(101+I),L+15,Y-13,23,White);
+                FString Info=Site.StatusText(I);
+                if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):TEXT("In house"));
+                else if(R.Available()) Info+=I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
+                Line(Info,L+118,Y-11,20,Active||R.Available()?Mint:Muted);
+                Line(FString::Printf(TEXT("$%d"),FReception::Rate(I)),L+452,Y-12,22,White,true);
+            }
+            Line(D.Note.IsEmpty()?(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Only inspected rooms can be sold.")):D.Note,L,CY+101,18,Gold);
+            const bool Enabled=Morning || Due>=0 || D.Selected>=0;
+            FString Primary=TEXT("Select a ready room");
+            if(Morning) Primary=TEXT("Confirm next morning");
+            else if(Due>=0) Primary=FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
+            else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,FReception::Rate(D.Selected));
+            else if(Guest<0) Primary=TEXT("No rooms available");
+            Panel(L,CY+D.AcceptY-27,516,54,Enabled?(Hot==4?Cream:Gold):Tile);
+            Line(Primary,CX,CY+D.AcceptY-13,23,Enabled?Navy:Muted,true);
+            if(Due<0 && D.Staying())
+            {
+                Panel(L,CY+D.MorningY-23,516,46,Hot==5?FLinearColor(.05f,.2f,.21f):Tile);
+                Line(Morning?TEXT("Cancel"):TEXT("Next morning"),CX,CY+D.MorningY-11,20,Cream,true);
+            }
+            Line("Right mouse   /   Leave desk",CX,CY+269,17,Muted,true);
+            if(Guest>=0)
+            {
+                const auto& V=FReception::Profile(Guest);
+                const float BX=Centre.X-576,BY=CY+123;
+                Panel(BX,BY,539,132,Navy);
+                Panel(BX,BY,5,132,Gold);
+                Line(V.Name,BX+23,BY+15,28,White);
+                Line(V.Kind,BX+397,BY+22,18,Gold,true);
+                Line(Due>=0?TEXT("I'm ready to check out. Could I get my bill?"):V.Request,BX+23,BY+58,21,Cream);
+                Line(Due>=0?TEXT("DEPARTURE"):TEXT("WALK-IN    /    ONE NIGHT"),BX+23,BY+99,16,Mint);
+            }
+            const FVector2D Point=Centre+Job.Cursor;
+            Ring(Job.Cursor,8,Navy);
+            Ring(Job.Cursor,6,White);
+            Panel(Point.X-2,Point.Y-2,4,4,Navy);
+            return;
+        }
+        Panel(26,23,279,79,Navy);
+        Panel(26,23,4,79,Gold);
+        const bool Supplies=Job.Task==Chore::Stockroom;
+        Line(Supplies?Job.Title:FString::Printf(TEXT("%d   /   %s"),Job.Room+101,*Job.Title),45,32,20,Cream);
+        Line(Job.Meter,45,58,18,Mint);
+        Panel(45,84,241,5,FLinearColor(.12f,.23f,.23f,1.f));
+        Panel(45,84,241*Job.Fraction,5,Mint);
+        Panel(W-221,23,195,42,Navy);
+        Line("Right mouse   Back",W-123,33,19,White,true);
+        Panel(W*.5f-387,H-71,774,48,Navy);
+        Line(Job.Hint,W*.5f,H-59,22,White,true);
+        if(Supplies)
+        {
+            const float CX=W*.5f,CY=H*.5f;
+            const auto& Stock=Site.Stock();
+            const auto& Bag=Site.Supplies();
+            Panel(CX+314,CY-162,268,324,Navy);
+            Panel(CX+314,CY-162,268,4,Job.Grab>=0&&Job.Grab<3?Mint:Gold);
+            Line("CLEANING BAG",CX+448,CY-144,20,Gold,true);
+            Line("Click a row to return one",CX+448,CY+123,17,Muted,true);
+            Panel(CX+314,CY+173,268,54,Bag.Full()?Mint:Job.OverFill()?Cream:Gold);
+            Line(Bag.Full()?"Bag full":"Fill bag",CX+448,CY+186,24,Navy,true);
+            Panel(CX-583,CY-164,263,328,Navy);
+            Line("RESTOCK",CX-561,CY-140,20,Gold);
+            Line("Click a carton to unpack.",CX-561,CY-98,19,White);
+            Line("Click stock to pack one.",CX-561,CY-64,19,White);
+            Line("You can also drag items",CX-561,CY-21,18,Muted);
+            Line("between shelf and bag.",CX-561,CY+4,18,Muted);
+            Panel(CX-560,CY+49,218,1,Muted);
+            Line("R   Order empty cartons",CX-561,CY+70,18,Cream);
+            Line("Free demo delivery",CX-561,CY+99,17,Muted);
+            for(int I=0;I<3;++I)
+            {
+                const float X=CX+FSupplyStock::ShelfPoint(I).X;
+                const float Y=CY+FSupplyStock::BagPoint(I).Y;
+                const bool Match=Job.Grab>=3 && Job.Grab%3==I;
+                const bool Picking=Job.Grab==I;
+                const bool Hover=FMath::Abs(Job.Cursor.X-(X-CX))<76;
+                const auto Tint=Match?Mint:Hover?Gold:Cream;
+                Panel(X-74,CY-214,148,36,Navy);
+                Line(FString::Printf(TEXT("%s   %d/4"),FSupplyStock::Name(I),Stock.Rack[I]),X,CY-207,19,Tint,true);
+                if(Match || (Hover && Job.Cursor.Y<8 && Job.Cursor.Y>-193))
+                {
+                    Panel(X-72,CY-176,144,172,FLinearColor(.2f,.85f,.62f,.10f));
+                    Panel(X-72,CY-5,144,3,Tint);
+                }
+                Panel(X-71,CY+196,142,35,Navy);
+                Line(FString::Printf(TEXT("Case   %d/4"),Stock.Cases[I]),X,CY+204,18,Stock.Cases[I]?Cream:Gold,true);
+                Panel(CX+330,Y-32,236,64,Picking?FLinearColor(.065f,.24f,.20f):FLinearColor(.025f,.065f,.077f));
+                Line(FSupplyStock::Name(I),CX+346,Y-16,20,White);
+                Line(FString::Printf(TEXT("%d / 2"),Bag.Item(I)),CX+500,Y-16,20,Bag.Item(I)==2?Mint:Gold);
+                for(int N=0;N<2;++N) Panel(CX+346+102*N,Y+14,96,4,Bag.Item(I)>N?Mint:Muted);
+            }
+        }
+        for(const auto& G:Job.Guides)
+        {
+            if(Job.Grab!=INDEX_NONE && Job.Grab!=G.Item) continue;
+            const bool Near=(Job.Cursor-G.From).Size()<G.Radius;
+            const bool Held=Job.Grab==G.Item;
+            const FVector2D Dir=(G.To-G.From).GetSafeNormal();
+            const float Distance=(G.To-G.From).Size();
+            if(Distance>80)
+            {
+                for(float Along=28;Along<Distance-27;Along+=14)
+                    Segment(G.From+Dir*Along,G.From+Dir*(Along+6),Cream);
+                Segment(G.To,G.To-Dir.GetRotated(35)*15,Mint,3);
+                Segment(G.To,G.To-Dir.GetRotated(-35)*15,Mint,3);
+            }
+            Ring(G.To,Held?40:24,Mint,2);
+            if(!Held)
+            {
+                Ring(G.From,Near?24:20,Near?White:Gold);
+                const auto At=Centre+G.From;
+                const float Top=G.From.Y>196?At.Y-67:At.Y+30;
+                Panel(At.X-59,Top,118,30,Navy);
+                Line(G.Label,At.X,Top+5,18,Near?White:Gold,true);
+            }
+        }
+        const auto Pt=Centre+Job.Cursor;
+        if(Job.Task==Chore::Sink)
+        {
+            Ring(Job.Cursor,43,Job.Holding?Mint:Cream,2);
+            for(const auto& Spot:Job.LastMarks) Ring(Spot,10,Gold,4);
+        }
+        Ring(Job.Cursor,8,Navy);
+        Ring(Job.Cursor,6,Job.Holding?Gold:White);
+        Panel(Pt.X-2,Pt.Y-2,4,4,White);
+        return;
+    }
+    const int32 Inside=Site.InsideRoom(P->GetActorLocation());
+    const bool Working=Inside!=INDEX_NONE && Site.Status(Inside).State()==ERoomState::Dirty;
+    const float Left=W-436;
+    const float Height=Working?235.f:139.f;
+    Panel(Left,27,408,Height,Navy);
+    Panel(Left,27,5,Height,Site.Done()?Mint:Gold);
+    FString Title=FString::Printf(TEXT("MOTEL    /    DAY %02d    /    $%d COLLECTED"),Site.Desk().Day,Site.Desk().Revenue);
+    if(Working) Title=FString::Printf(TEXT("ROOM %d    /    HOUSEKEEPING"),101+Inside);
+    Line(Title,Left+21,39,18,Site.Done()?Mint:Gold);
+    Line(Site.Objective(Inside),Left+21,64,22,White);
+    if(Working)
+    {
+        const auto& R=Site.Status(Inside);
+        auto Row=[&](float Top, uint8 Task, const TCHAR* Job, const TCHAR* Where)
+        {
+            const bool Pending=R.Needs(Task);
+            Panel(Left+23,Top+6,10,10,Pending?Gold:Mint);
+            if(Pending) Panel(Left+25,Top+8,6,6,Navy);
+            Line(Job,Left+43,Top,19,Pending?White:Mint);
+            Line(Pending?Where:TEXT("Done"),Left+241,Top,18,Pending?Muted:Mint);
+        };
+        Row(99,Chore::Trash,TEXT("Clear trash"),TEXT("Bin by TV"));
+        Row(126,Chore::Bed,TEXT("Change linens"),TEXT("Bed"));
+        Row(153,Chore::Sink,TEXT("Scrub vanity"),TEXT("Sink + mirror"));
+        Row(180,Chore::Towels,TEXT("Towels + soap"),TEXT("Wall shelf"));
+    }
+    else
+    {
+        for(int i=0;i<4;++i)
+        {
+            const auto& R=Site.Status(i);
+            const float X0=Left+62+i*94;
+            Line(FString::FromInt(101+i),X0,96,19,Cream,true);
+            Line(Site.StatusText(i),X0,120,18,R.Available()?Mint:R.State()==ERoomState::Occupied?Muted:Gold,true);
+        }
+    }
+    if(Working)
+    {
+        Panel(Left+22,211,365,1,Muted);
+        Line(Site.Status(Inside).CanInspect()?"Final inspection due":"Inspection pending",Left+22,222,19,Gold);
+        Line("By the exit",Left+241,222,18,Muted);
+    }
+    if(Site.Started() || Site.Supplies().Full())
+    {
+        const auto& Bag=Site.Supplies();
+        const float Top=H-68;
+        Panel(Left,Top,408,45,Navy);
+        Line("BAG",Left+18,Top+12,18,Gold);
+        auto Count=[&](float Offset,const TCHAR* Label,int32 N)
+        {
+            Line(FString::Printf(TEXT("%s  %d"),Label,N),Left+Offset,Top+11,19,N?White:Muted);
+        };
+        Count(76,TEXT("Sheets"),Bag.Sheets);
+        Count(178,TEXT("Cleaner"),Bag.Cleaner);
+        Count(288,TEXT("Towels"),Bag.Towels);
+    }
+    FString Prompt=Site.Prompt(P->Focus());
+    float X=W/2,Y=H/2;
+    float R=Prompt.IsEmpty()?2:4;
+    Panel(X-R-1,Y-R-1,2*R+2,2*R+2,Navy);
+    Panel(X-R,Y-R,2*R,2*R,Prompt.IsEmpty()?White:Gold);
+    if(!Prompt.IsEmpty())
+    {
+        Panel(X-170,Y+40,340,48,Navy);
+        Panel(X-162,Y+48,34,32,Gold);
+        Line(P->UseKey.GetDisplayName().ToString(),X-145,Y+51,23,Navy,true);
+        Line(Prompt,X+20,Y+51,22,Cream,true);
+    }
+    if(P->NoticeEnd>GetWorld()->GetTimeSeconds())
+    {
+        Panel(X-222,H-131,444,45,Navy);
+        Line(P->Notice,X,H-120,22,Cream,true);
+    }
+    Panel(28,H-109,390,39,Navy);
+    Line("DESK",42,H-99,17,Gold);
+    Line(Site.DeskStatus(),112,H-101,20,Cream);
+    Panel(28,H-58,574,35,Navy);
+    Line(FString::Printf(TEXT("WASD  Walk     Mouse  Look     %s  Use     Tab  Rooms + stock     Esc  Pause"),*P->UseKey.GetDisplayName().ToString()),42,H-51,18,White);
+    if(P->InventoryOpen)
+    {
+        Panel(28,27,410,228,Navy);
+        Panel(28,27,5,228,Gold);
+        Line("SUPPLY COUNT",49,41,20,Gold);
+        Line("Bag",191,77,18,Muted,true);
+        Line("Shelf",280,77,18,Muted,true);
+        Line("Carton",368,77,18,Muted,true);
+        for(int I=0;I<3;++I)
+        {
+            float Top=104+I*33;
+            Line(FSupplyStock::Name(I),49,Top,20,Cream);
+            Line(FString::FromInt(Site.Supplies().Item(I)),191,Top,20,Mint,true);
+            Line(FString::FromInt(Site.Stock().Rack[I]),280,Top,20,White,true);
+            Line(FString::FromInt(Site.Stock().Cases[I]),368,Top,20,White,true);
+        }
+        Line("Pack and reorder at the reception shelf.",49,216,18,Muted);
+        const auto& D=Site.Desk();
+        Panel(28,266,410,304,Navy);
+        Panel(28,266,5,304,Mint);
+        Line("ROOM LIST",49,281,20,Mint);
+        Line(FString::Printf(TEXT("%d of 4 occupied"),D.Staying()),331,282,18,Muted,true);
+        for(int I=0;I<4;++I)
+        {
+            const auto& Room=Site.Status(I);
+            const auto& Stay=D.Stays[I];
+            const float Y=320+I*47;
+            Panel(49,Y-6,365,1,FLinearColor(.075f,.13f,.14f));
+            Line(FString::FromInt(101+I),49,Y+3,21,Cream);
+            FString Info;
+            FLinearColor Tint=Mint;
+            if(Stay.Visitor>=0)
+            {
+                const bool Due=Stay.Night<D.Day;
+                Info=FString::Printf(TEXT("%s   /   $%d %s"),FReception::Profile(Stay.Visitor).Name,
+                    Stay.Rate,Due?TEXT("due"):TEXT("tonight"));
+                Tint=Due?Gold:White;
+            }
+            else if(Room.Available()) Info=TEXT("Ready for check-in");
+            else if(Room.CanInspect()) Info=TEXT("Final inspection");
+            else
+            {
+                TArray<FString> Tasks;
+                if(Room.Needs(Chore::Trash)) Tasks.Add(TEXT("Trash"));
+                if(Room.Needs(Chore::Bed)) Tasks.Add(TEXT("Bed"));
+                if(Room.Needs(Chore::Sink)) Tasks.Add(TEXT("Vanity"));
+                if(Room.Needs(Chore::Towels)) Tasks.Add(TEXT("Towels"));
+                Info=FString::Join(Tasks,TEXT("  /  "));
+                Tint=Gold;
+            }
+            Line(Info,109,Y+4,19,Tint);
+        }
+        Panel(49,504,365,1,Muted);
+        if(D.Receipts.IsEmpty()) Line("No payments collected yet.",49,523,18,Muted);
+        else
+        {
+            const auto& Last=D.Receipts.Last();
+            Line(FString::Printf(TEXT("Last checkout    /    %d    /    $%d    /    %d of 5 stars"),
+                101+Last.Room,Last.Amount,Last.Stars),49,523,18,Cream);
+        }
+    }
+}
+
+
+

@@ -1,0 +1,38 @@
+# Last Stop Motel | Reception and housekeeping
+
+Double-click **Play Demo.cmd** in this folder. The game opens in a window using Unreal Engine 5.9.0 installed on this PC. Give it a moment to start.
+
+Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and press **E** to work up close. Hold the **left mouse button** and drag to do the work. **Right-click** or press **E** to step back. **Esc** pauses or resumes. To quit the game, press **Esc** and then **Q**.
+
+## Your first shift
+
+1. Go to reception and press **E** on the guest or the counter. You'll get the master key. Click Room 103, the first ready room, and confirm the $75 rate. The guest walks to the room. Room 104 already has a guest.
+2. At the supply shelf to the left of the desk, click **Fill bag**, then right-click to step back. Open Room 101 or 102. The yellow switches beside the doors work from both sides.
+3. Work in any order. Skip anything already marked done. An orange ring marks where to start a drag and a green ring shows the destination.
+   - **Bed** — pull the used covers down. Release, then pull the fresh sheet up.
+   - **Bin by the TV** — click each item to toss it or drag it onto the bin. Click the bin or pull up to lift out the liner.
+   - **Vanity** — hold the left button and move the cloth across each dirty spot on the mirror and counter. A stationary cloth has no effect.
+   - **Towels and soap** — move each item from the tray to the corresponding spot on the wall shelf.
+4. Face the exit from inside the room and use the clipboard next to the door. The room becomes ready only after it passes inspection.
+5. Return to the desk to sell ready rooms. Guests have price and quiet-room preferences. Rooms 103 and 104 are farther from the office.
+6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Collect each bill at reception. After a guest walks away, press **E** again for the next guest. The amount collected is room revenue. Supplies are free for now.
+7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days during this play session.
+
+## Inventory
+
+Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
+
+**Fill bag** takes only what you need from shelves, then cartons. Click a product to pack one unit or click a bag row to put one back. Click a carton to unpack as much as fits. You can also drag between cartons, shelves and your bag. Each shelf holds four units. Press **R** here to replace empty cartons. Deliveries are instant and free in this demo.
+
+The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms or saving between play sessions.
+
+## Project notes
+
+The starting folder was empty. The supplied ZIP contained five planning documents. This project uses the installed Unreal Engine 5.9.0 build 61469031. No third-party assets are required.
+
+- Open LastStopMotel.uproject to edit the OpeningShift level. BP_RoadsideMotel holds the building settings. BP_Caretaker exposes reach, mouse sensitivity and the use key. BP_OpeningShift selects the player class.
+- C++ builds the placeholder scenery and handles movement, interaction, prompts and the shift. The scene uses Unreal shapes and materials. Enhanced Input handles the controls.
+- Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
+- Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
+- Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
+
