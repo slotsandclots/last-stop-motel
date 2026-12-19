@@ -140,6 +140,18 @@ void ACaretaker::RunCheck()
             Book.Receipts.Num()==4 && !Book.Collect(0,TestRooms[0]),TEXT("Full house checks out exactly once"));
         Expect(Book.Receipts.Num()==4 && Book.Receipts[0].Stars==4 && Book.Receipts[1].Stars==5 &&
             Book.Receipts[3].Stars==4,TEXT("Guest reviews reflect quiet and budget preferences"));
+        auto Clear=[&](FVector From,FVector To)
+        {
+            FHitResult Hit;
+            return !GetWorld()->SweepSingleByChannel(Hit,From,To,FQuat::Identity,ECC_Pawn,
+                FCollisionShape::MakeCapsule(30,90),FCollisionQueryParams(SCENE_QUERY_STAT(MotelWalk),false,this));
+        };
+        Expect(Clear({-150,-380,94},{100,-380,94}),TEXT("Lobby entrance is open"));
+        Expect(Clear({100,-80,94},{360,-80,94}) && Clear({360,-80,94},{360,-420,94}),
+            TEXT("Walkway behind the counter by Room 101"));
+        Expect(Clear({100,-560,94},{360,-560,94}) && Clear({360,-560,94},{360,-420,94}),
+            TEXT("Walkway behind the counter from the lobby"));
+        Expect(!Clear({100,-300,94},{360,-300,94}),TEXT("Counter itself is solid"));
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -166,7 +178,17 @@ void ACaretaker::RunCheck()
         Site->Use("Door3",GetActorLocation());
         Expect(!Site->IsOpen(3),TEXT("Occupied room locked"));
         Move(-534,114,{-92,32,123}); break;
-    case 7: break;
+    case 7:
+    {
+        // Wait for the guest to open their door, then make sure the owner cannot follow them in.
+        if(!Site->IsOpen(2) && Site->Walking() && ++WaitChecks<20) { --CheckStep; break; }
+        WaitChecks=0;
+        FHitResult Hit;
+        GetWorld()->SweepSingleByChannel(Hit,FVector(-124,1020,94),FVector(150,1020,94),FQuat::Identity,ECC_Pawn,
+            FCollisionShape::MakeCapsule(30,90),FCollisionQueryParams(SCENE_QUERY_STAT(MotelFollow),false,this));
+        Expect(Site->IsOpen(2) && Hit.bBlockingHit,TEXT("Cannot follow a guest into their room"));
+        break;
+    }
     case 8: Photo("WalkToRoom");break;
     case 9: ToggleInventory(); Photo("RoomList"); Move(-152,100,{0,100,146});break;
     case 10:
@@ -184,7 +206,7 @@ void ACaretaker::RunCheck()
         Site->Use("Sink0",GetActorLocation());
         Site->Use("Towels0",GetActorLocation());
         Expect(R.Needs(Chore::Sink)&&R.Needs(Chore::Towels),TEXT("Missing supplies block sink and shelf"));
-        Move(112,-269,{120,-462,130});break;
+        Move(112,-269+FSupplyStock::ShelfShift,{120,-462+FSupplyStock::ShelfShift,130});break;
     case 14: Try("Shelf"); break;
     case 15:
     {
@@ -326,7 +348,8 @@ void ACaretaker::RunCheck()
         Expect(!Site->IsOpen(0),TEXT("Door closes when clear"));
         FinishRoom(1);
         Expect(Site->Done() && Bag.Sheets==0 && Bag.Cleaner==0 && Bag.Towels==0,TEXT("Two rooms use one bag"));
-        Move(64,-233,{220,-230,100});
+        // Serve the next guests from the staff side of the counter.
+        Move(380,-320,{220,-320,100});
         break;
     }
     case 53:
@@ -414,7 +437,11 @@ void ACaretaker::RunCheck()
         }),.25f);
         break;
     case 66:
-        Expect(!Paused,TEXT("Resume after Escape")); break;
+        Expect(!Paused,TEXT("Resume after Escape"));
+        Move(-60,-380,{420,-470,110}); break;
+    case 67: Photo("Lobby"); break;
+    case 68: Move(470,-60,{120,-560,120}); break;
+    case 69: Photo("StaffSide"); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

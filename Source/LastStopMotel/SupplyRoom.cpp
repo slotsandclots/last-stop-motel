@@ -2,23 +2,25 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 
+namespace { constexpr double S=FSupplyStock::ShelfShift; }
+
 void AMotelSite::BuildShelves()
 {
-    Box({119,-484,101},{184,6,199},"674332","Shelf");
+    Box({119,-484+S,101},{184,6,199},"674332","Shelf");
     for(double X : {29.,89.,149.,209.})
-        Box({X,-463,98},{5,53,196},"744630","Shelf");
+        Box({X,-463+S,98},{5,53,196},"744630","Shelf");
     for(double Z : {19.,93.,164.,198.})
-        Box({119,-463,Z},{188,54,5},"BA7846","Shelf");
-    Box({119,-437,181},{184,6,29},"18515B","Shelf");
-    Label("H O U S E K E E P I N G",{119,-433,181},13,"FFF1CA",90);
+        Box({119,-463+S,Z},{188,54,5},"BA7846","Shelf");
+    Box({119,-437+S,181},{184,6,29},"18515B","Shelf");
+    Label("H O U S E K E E P I N G",{119,-433+S,181},13,"FFF1CA",90);
     for(int32 I=0;I<3;++I)
     {
         const double X=59.+I*60;
         auto& D=Bins[I];
         FString Accent=I==0?"C26C3B":I==1?"278C9A":"52826C";
-        Box({X,-435,93},{57,5,14},Accent,"Shelf");
-        D.Label=Label(FString(FSupplyStock::Name(I)).ToUpper(),{X,-432,93},8,"FFF7E5",90);
-        D.Box=Part(NewObject<USceneComponent>(this),{X,-460,22});
+        Box({X,-435+S,93},{57,5,14},Accent,"Shelf");
+        D.Label=Label(FString(FSupplyStock::Name(I)).ToUpper(),{X,-432+S,93},8,"FFF7E5",90);
+        D.Box=Part(NewObject<USceneComponent>(this),{X,-460+S,22});
         Box({0,0,20},{49,41,40},"CC8B4E","Shelf",D.Box);
         Box({0,0,40},{50,42,3},"E9AE70","Shelf",D.Box);
         Box({0,0,42},{8,42,1},"F7D897","Shelf",D.Box);
@@ -29,7 +31,7 @@ void AMotelSite::BuildShelves()
             const bool Held=J==4;
             const double U=I==1?X+((J%2)*23-11.5):X;
             const double Z=I==1?110.+(J/2)*31:103.+J*15;
-            auto* Unit=Part(NewObject<USceneComponent>(this),{U,-460,Z});
+            auto* Unit=Part(NewObject<USceneComponent>(this),{U,-460+S,Z});
             if(Held) D.InHand=Unit; else D.Units[J]=Unit;
             if(I==1)
             {
@@ -59,7 +61,7 @@ void AMotelSite::DisplayStock()
         const bool Held=Hands.Task==Chore::Stockroom && Hands.Dragged && Hands.Grab>=0 && Hands.Grab<9 && Hands.Grab%3==I;
         D.InHand->SetVisibility(Held,true);
         if(Held)
-            D.InHand->SetRelativeLocation(Hands.AtDepth(Hands.Cursor,{119,-379,106}));
+            D.InHand->SetRelativeLocation(Hands.AtDepth(Hands.Cursor,{119,-379+S,106}));
     }
 }
 
@@ -68,7 +70,7 @@ void AMotelSite::OpenStock()
     Hands=FHandWork{};
     Hands.Task=Chore::Stockroom;
     Hands.Room=0;
-    Hands.Frame({119,-227,103},{119,-460,103},610);
+    Hands.Frame({119,-227+S,103},{119,-460+S,103},610);
     Hands.Title=TEXT("SUPPLY ROOM");
     StockGuide();
 }

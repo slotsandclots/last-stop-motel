@@ -65,6 +65,8 @@ struct FSupplyBag
 struct FSupplyStock
 {
     static constexpr int32 Limit=4;
+    // The supply shelf stands against the lobby's end wall.
+    static constexpr double ShelfShift=-330;
     int32 Rack[3]={3,1,2};
     int32 Cases[3]={4,4,4};
     static const TCHAR* Name(int32 Index)

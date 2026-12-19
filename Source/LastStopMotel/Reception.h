@@ -34,6 +34,8 @@ struct FReceipt
 struct FReception
 {
     static constexpr int32 Count=6;
+    // The counter sits 1 m from Room 101's wall, leaving walkways at both ends.
+    static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
     static int32 Rate(int32 Room) { return 65+Room*5; }
     FStay Stays[4];

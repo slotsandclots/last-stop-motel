@@ -35,7 +35,7 @@ void AMotelSite::OpenReception()
     Hands=FHandWork{};
     Hands.Room=0;
     Hands.Task=Chore::Reception;
-    Hands.Frame({292,-282,151},{140,-343,137},755);
+    Hands.Frame({292,-282+FReception::DeskShift,151},{140,-343+FReception::DeskShift,137},755);
 }
 
 FString AMotelSite::DeskClick(int32 Button)

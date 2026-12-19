@@ -111,7 +111,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
 void AMotelSite::Grounds()
 {
     Box({0,0,-54},{90000,90000,80},"C39869");
-    Box({-880,620,-14},{2000,3050,24},"525660");
+    Box({-880,472.5,-14},{2000,3345,24},"525660");
     Box({-2200,0,-12},{630,50000,12},"474852");
     for (int i=-20;i<=20;++i)
         Box({-2200,i*480.,-5},{9,225,1},"F7C064",NAME_None,nullptr,nullptr,false);
@@ -122,15 +122,16 @@ void AMotelSite::Grounds()
         Box({-550,Y,-1},{512,8,1},"ECE3CA",NAME_None,nullptr,nullptr,false);
         if(i<7) Box({-331,Y+141,6},{23,166,16},"ECA143");
     }
-    for (double Y : {-832.,2090.})
+    // The south fence sits beyond the widened office.
+    for (double Y : {-1130.,2090.})
     {
         Box({-583,Y,47},{2370,18,100},"91543F");
         Box({-583,Y,104},{2370,24,14},"F1C989");
         for(int i=0;i<=10;i++) Box({-1755+i*235.,Y,55},{27,27,120},"704335");
     }
-    Box({-1755,620,40},{18,2920,88},"925941");
-    Box({-1755,620,88},{25,2920,10},"E1B67E");
-    Box({590,620,49},{20,2970,110},"925941");
+    Box({-1755,471,40},{18,3218,88},"925941");
+    Box({-1755,471,88},{25,3218,10},"E1B67E");
+    Box({590,472.5,49},{20,3265,110},"925941");
     // Layered desert ridgelines.
     FRandomStream R(1728);
     for(int i=0;i<72;++i)
@@ -164,7 +165,7 @@ void AMotelSite::Grounds()
     }
     for(int i=0;i<26;i++)
     {
-        double X=R.FRandRange(-1660,500), Y=i%2?-773.:2028.;
+        double X=R.FRandRange(-1660,500), Y=i%2?-1071.:2028.;
         double H=R.FRandRange(54,220);
         if(i%3==0)
         {
@@ -189,52 +190,99 @@ void AMotelSite::Grounds()
         for(int i=0;i<7;i++)
             Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball);
     Label("VACANCY",{-282,-493,227},33,"FFDF84");
-    Box({160,665,-8},{774,2370,16},"CAB9A5");
-    Box({522,665,146},{18,2360,292},"F0CF9C");
-    Box({248,665,294},{572,2400,24},"E8C28F");
-    Box({-124,665,269},{208,2400,14},"FFF0D0");
-    Box({-222,665,280},{20,2400,45},"1D5557");
-    Box({-234,665,268},{6,2400,8},"F7B451");
-    for(double Y : {-497.,0.,460.,920.,1380.,1840.})
+    // Building slab, back wall, roof and canopy run from the office end wall to Room 104.
+    Box({160,500,-8},{774,2700,16},"CAB9A5");
+    Box({522,500,146},{18,2690,292},"F0CF9C");
+    Box({248,500,294},{572,2730,24},"E8C28F");
+    Box({-124,500,269},{208,2730,14},"FFF0D0");
+    Box({-222,500,280},{20,2730,45},"1D5557");
+    Box({-234,500,268},{6,2730,8},"F7B451");
+    for(double Y : {-827.,0.,460.,920.,1380.,1840.})
     {
         Box({-190,Y,130},{14,14,265},"20565C");
         Box({-190,Y,26},{31,31,52},"DD9B63");
         Box({257,Y,145},{531,14,290},"F6DBB3");
     }
-    for(int i=0;i<10;i++)
+    for(int i=-1;i<10;i++)
         Box({-114,-440+i*238.,0.3},{220,1.4,0.5},"847D76",NAME_None,nullptr,nullptr,false);
 }
 
 void AMotelSite::Office()
 {
-    // Open-front office and linen nook.
-    Box({0,-429,128},{16,127,256},"CD7342");
-    Box({0,-60,128},{16,107,256},"CD7342");
-    Box({-26,-252,237},{20,346,52},"A83829");
-    Label("RECEPTION",{-37,-252,236},36,"FFF0C5");
-    for(double Z:{212.,262.}) Box({-38,-252,Z},{4,346,4},"FFD598");
-    Box({-45,-245,1},{89,181,2},"266369");
-    Box({240,-217,50},{77,316,100},"955436","Desk");
-    for(int i=0;i<19;++i) Box({199,-366+i*16.5,51},{5,8,94},"D0854A","Desk");
-    Box({240,-217,103},{93,332,9},"472F28","Desk");
-    Box({194,-217,63},{5,148,45},"165959","Desk");
-    Label("FRONT DESK",{190,-217,63},19,"FFEAC3");
-    Box({231,-137,139},{10,77,49},"233739","Desk");
-    Box({235,-137,115},{17,18,16},"233739","Desk");
-    Box({216,-230,109},{32,56,3},"FCEBC9","Desk");
+    // Lobby: 8 m wide, from the end wall (Y -820) to Room 101 (Y 0). The entrance faces the
+    // counter, which leaves a walkway at each end so the owner can step behind it.
+    const double D=FReception::DeskShift;
+    const FString Plaster=TEXT("CD7342");
+    auto Wall=[&](double From,double To,double Bottom=0,double Top=286)
+    {
+        Box({0,(From+To)/2,(Bottom+Top)/2},{16,To-From,Top-Bottom},Plaster);
+    };
+    auto Window=[&](double From,double To)
+    {
+        const double Mid=(From+To)/2, Width=To-From;
+        Wall(From,To,0,92);
+        Wall(From,To,218,286);
+        Box({0,Mid,155},{6,Width,126},"254859");
+        for(double Side:{-10.,10.})
+        {
+            Box({Side,Mid,92},{4,Width,6},"FFEECE");
+            Box({Side,Mid,218},{4,Width,6},"FFEECE");
+            for(double Edge:{From+3,Mid,To-3}) Box({Side,Edge,155},{4,6,126},"FFEECE");
+        }
+        for(int j=0;j<8;j++)
+            Box({12,Mid,112.+j*13.},{2,Width-12,4},"79A3A8",NAME_None,nullptr,nullptr,false);
+    };
+    Wall(-820,-760);
+    Window(-760,-540);
+    Wall(-540,-490);
+    Wall(-490,-270,230,286);
+    Wall(-270,-230);
+    Window(-230,-50);
+    Wall(-50,-6);
+    Box({-26,-380,237},{20,346,52},"A83829");
+    Label("RECEPTION",{-37,-380,236},36,"FFF0C5");
+    for(double Z:{212.,262.}) Box({-38,-380,Z},{4,346,4},"FFD598");
+    Box({-45,-380,1},{89,181,2},"266369");
+    Box({250,-470,1},{480,560,1},"7A4A3A",NAME_None,nullptr,nullptr,false);
+    // Front desk: the guest stands on the -X side and the owner works from the +X side.
+    Box({240,-217+D,50},{77,316,100},"955436","Desk");
+    for(int i=0;i<19;++i) Box({199,-366+i*16.5+D,51},{5,8,94},"D0854A","Desk");
+    Box({240,-217+D,103},{93,332,9},"472F28","Desk");
+    Box({194,-217+D,63},{5,148,45},"165959","Desk");
+    Label("FRONT DESK",{190,-217+D,63},19,"FFEAC3");
+    Box({231,-137+D,139},{10,77,49},"233739","Desk");
+    Box({235,-137+D,115},{17,18,16},"233739","Desk");
+    Box({216,-230+D,109},{32,56,3},"FCEBC9","Desk");
     for(int j=0;j<5;j++)
-        Box({206.+j*4.,-230,110.6},{.6,42,.15},"B7B2A4","Desk");
-    Key = Part(NewObject<USceneComponent>(this),{215,-224,112});
+        Box({206.+j*4.,-230+D,110.6},{.6,42,.15},"B7B2A4","Desk");
+    Key = Part(NewObject<USceneComponent>(this),{215,-224+D,112});
     Box({0,0,0},{15,8,3},"EF643B","Desk",Key,Ball);
     Box({0,-8,0},{3,13,2},"F3AD3A","Desk",Key);
-    Box({212,-310,110},{19,19,4},"273F40","Desk",nullptr,Tube);
-    Box({212,-310,113},{16,16,12},"FAB64F","Desk",nullptr,Ball);
-    Box({504,-232,153},{14,227,121},"245D5F");
-    Label("LAST STOP",{495,-232,175},33,"FFF2CB");
-    Label("M O T E L",{495,-232,132},26,"F7AA5B");
+    Box({212,-310+D,110},{19,19,4},"273F40","Desk",nullptr,Tube);
+    Box({212,-310+D,113},{16,16,12},"FAB64F","Desk",nullptr,Ball);
+    // Staff side: a stool and a key board on the back wall.
+    Box({450,-110+D,32},{36,36,64},"3B3A3D",NAME_None,nullptr,Tube);
+    Box({450,-110+D,66},{44,44,7},"B93F29",NAME_None,nullptr,Tube);
+    Box({507,-160+D,160},{8,90,70},"6B4130");
+    for(int j=0;j<4;j++) Box({502,-190.+j*20+D,165},{3,5,14},"F3AD3A");
+    Box({504,-232+D,153},{14,227,121},"245D5F");
+    Label("LAST STOP",{495,-232+D,175},33,"FFF2CB");
+    Label("M O T E L",{495,-232+D,132},26,"F7AA5B");
+    // Waiting corner in the back of the lobby.
+    Box({470,-660,22},{70,200,44},"2F6E73");
+    Box({497,-660,62},{18,200,50},"2F6E73");
+    for(double Y:{-710.,-610.}) Box({460,Y,48},{56,92,10},"3F8A8F");
+    for(double Y:{-770.,-550.}) Box({470,Y,40},{70,18,52},"245457");
+    Box({370,-660,38},{56,90,4},"8A5634");
+    for(double X:{350.,390.}) for(double Y:{-695.,-625.})
+        Box({X,Y,18},{4,4,36},"5E3828");
+    Box({400,-790,24},{36,36,48},"B5603C",NAME_None,nullptr,Tube);
+    Box({400,-790,82},{58,58,70},"4F7A4C",NAME_None,nullptr,Ball);
+    Box({400,-790,122},{40,40,44},"658455",NAME_None,nullptr,Ball);
     BuildShelves();
-    Glow({119,-347,171},360,228,FColor(255,239,214));
-    Glow({159,-240,214},2200,500,FColor(255,228,183));
+    Glow({119,-347+FSupplyStock::ShelfShift,171},360,228,FColor(255,239,214));
+    Glow({159,-240+D,214},2200,500,FColor(255,228,183));
+    Glow({330,-640,240},1500,480,FColor(255,228,190));
 }
 
 

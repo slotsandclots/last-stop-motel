@@ -3,7 +3,8 @@
 
 namespace
 {
-    const FVector Counter(144,-281,0);
+    // Guests wait in front of the counter, in line with the lobby entrance.
+    const FVector Counter(144,-281+FReception::DeskShift,0);
 }
 
 void AMotelSite::BuildGuests()

@@ -6,8 +6,8 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Your first shift
 
-1. Go to reception and press **E** on the guest or the counter. You'll get the master key. Click Room 103, the first ready room, and confirm the $75 rate. The guest walks to the room. Room 104 already has a guest.
-2. At the supply shelf to the left of the desk, click **Fill bag**, then right-click to step back. Open Room 101 or 102. The yellow switches beside the doors work from both sides.
+1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm the $75 rate. The guest walks to the room. Room 104 already has a guest.
+2. At the supply shelf on the lobby's left wall, click **Fill bag**, then right-click to step back. Open Room 101 or 102. The yellow switches beside the doors work from both sides.
 3. Work in any order. Skip anything already marked done. An orange ring marks where to start a drag and a green ring shows the destination.
    - **Bed** — pull the used covers down. Release, then pull the fresh sheet up.
    - **Bin by the TV** — click each item to toss it or drag it onto the bin. Click the bin or pull up to lift out the liner.
