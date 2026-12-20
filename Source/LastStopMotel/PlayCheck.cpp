@@ -129,6 +129,8 @@ void ACaretaker::RunCheck()
     {
     case 0:
     {
+        // Start the check's own save slot empty, so the save steps can't pass on an old run.
+        Site->DeleteSave();
         Expect(Focus().IsNone() && GetActorLocation().Z>80,TEXT("Start on pavement, beyond reach"));
         Expect(R.Needs(Chore::Trash)&&!Site->Status(1).Needs(Chore::Trash)&&Site->Status(2).Available()
             &&Site->Status(3).State()==ERoomState::Occupied,TEXT("Different starting conditions"));
@@ -779,14 +781,14 @@ void ACaretaker::RunCheck()
         const bool Hired=Site->Keeper().Hired();
         ERoomState States[4];
         for(int32 I=0;I<4;++I) States[I]=Site->Status(I).State();
-        int32 Stock[3];
-        for(int32 I=0;I<3;++I) Stock[I]=Site->Stock().Rack[I]+Site->Stock().Cases[I];
+        int32 Shelf[3], Carton[3];
+        for(int32 I=0;I<3;++I) { Shelf[I]=Site->Stock().Rack[I]; Carton[I]=Site->Stock().Cases[I]; }
         Expect(Site->SaveMotel().StartsWith(TEXT("Saved")) && Site->SaveDay()==Day,TEXT("Saving now writes today"));
         Expect(Site->LoadMotel().StartsWith(TEXT("Loaded")),TEXT("The save loads"));
         bool Same=D.Books.Cash==Cash && D.Day==Day && D.Books.Entries.Num()==Entries && Site->Toolkit().Owned==Owned &&
             Site->Keeper().Hired()==Hired && !Site->Working();
         for(int32 I=0;I<4;++I) Same&=Site->Status(I).State()==States[I];
-        for(int32 I=0;I<3;++I) Same&=Site->Stock().Rack[I]+Site->Stock().Cases[I]==Stock[I];
+        for(int32 I=0;I<3;++I) Same&=Site->Stock().Rack[I]==Shelf[I] && Site->Stock().Cases[I]==Carton[I];
         Expect(Same,TEXT("Loading brings back the same motel"));
         Expect(D.Books.Closing(D.Day)==D.Books.Cash,TEXT("Loaded books still reconcile"));
         // Change the motel, then load: the change is undone.

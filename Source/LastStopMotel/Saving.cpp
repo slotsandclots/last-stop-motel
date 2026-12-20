@@ -27,7 +27,8 @@ FMotelSnapshot AMotelSite::Capture() const
     // A box in the owner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
-            S.Boxes.Add({Parcels[I].Item,int32(FMath::RoundToInt(Parcels[I].Spot.X)),int32(FMath::RoundToInt(Parcels[I].Spot.Y)),int32(FMath::RoundToInt(Parcels[I].Yaw))});
+            S.Boxes.Add({Parcels[I].Item,int32(FMath::RoundToInt(Parcels[I].Spot.X)),int32(FMath::RoundToInt(Parcels[I].Spot.Y)),
+                int32(FMath::RoundToInt(Parcels[I].Yaw)),int32(FMath::RoundToInt(Parcels[I].Spot.Z))});
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     for(const FShipment& Order:Shipments)
         for(int32 Item:Order.Items)
@@ -52,6 +53,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Rooms[I]=S.Rooms[I];
         Partial[I]=FWorkProgress{};
         Doors[I].Open=false;
+        Fixtures[I].Lamp->SetVisibility(false);
+        Fixtures[I].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
     }
     Store=S.Stock;
     Tools=S.Tools;
@@ -72,7 +75,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<S.Boxes.Num() && I<MaxParcels;++I)
     {
         Parcels[I].Item=S.Boxes[I].Item;
-        Parcels[I].Spot=FVector(S.Boxes[I].X,S.Boxes[I].Y,0);
+        Parcels[I].Spot=FVector(S.Boxes[I].X,S.Boxes[I].Y,S.Boxes[I].Z);
         Parcels[I].Yaw=S.Boxes[I].Yaw;
     }
     Shipments.Reset();
@@ -101,6 +104,27 @@ void AMotelSite::ReadSlot()
     SavedDay=0;
     if(!UGameplayStatics::DoesSaveGameExist(Slot(),0)) return;
     if(const auto* Saved=Cast<UMotelSave>(UGameplayStatics::LoadGameFromSlot(Slot(),0))) SavedDay=Saved->Day;
+}
+
+void AMotelSite::ContinueSaved()
+{
+    // The scripted playtest always starts from the opening shift.
+    if(FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")) || !SavedDay) return;
+    const FString Result=LoadMotel();
+    Welcome=Result.StartsWith(TEXT("Loaded"))?FString::Printf(TEXT("Welcome back  /  Day %02d  /  Esc, then N starts over"),Register.Day):Result;
+}
+
+FString AMotelSite::TakeWelcome()
+{
+    FString Note=Welcome;
+    Welcome.Empty();
+    return Note;
+}
+
+void AMotelSite::DeleteSave()
+{
+    UGameplayStatics::DeleteGameInSlot(Slot(),0);
+    SavedDay=0;
 }
 
 FString AMotelSite::SaveMotel()

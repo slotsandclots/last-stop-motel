@@ -85,7 +85,7 @@ struct FMotelSnapshot
     struct FBoxSpot
     {
         int32 Item = INDEX_NONE;
-        int32 X = 0, Y = 0, Yaw = 0;
+        int32 X = 0, Y = 0, Yaw = 0, Z = 0;
     };
     FReception Desk;
     FRoomTurnover Rooms[4];
@@ -113,6 +113,9 @@ struct FMotelSnapshot
         S.Set(TEXT("owedpower"), Desk.OwedPower);
         S.Set(TEXT("owedwages"), Desk.OwedWages);
         S.Set(TEXT("staffrooms"), Desk.StaffRooms);
+        S.Set(TEXT("staffroomsclosed"), Desk.StaffRoomsClosed);
+        S.Set(TEXT("carriedday"), Desk.CarriedDay);
+        S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("ledger"), Desk.Books.Entries.Num());
         for (int32 I = 0; I < Desk.Books.Entries.Num(); ++I)
         {
@@ -157,6 +160,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("box"), I, TEXT("x")), Boxes[I].X);
             S.Set(Key(TEXT("box"), I, TEXT("y")), Boxes[I].Y);
             S.Set(Key(TEXT("box"), I, TEXT("yaw")), Boxes[I].Yaw);
+            S.Set(Key(TEXT("box"), I, TEXT("z")), Boxes[I].Z);
         }
         S.Set(TEXT("shipping"), ShipItems.Num());
         for (int32 I = 0; I < ShipItems.Num(); ++I)
@@ -186,6 +190,9 @@ struct FMotelSnapshot
         D.OwedPower = S.Get(TEXT("owedpower"), 0, 0, FReception::NightlyCost);
         D.OwedWages = S.Get(TEXT("owedwages"), 0, 0, FHousekeeper::Wage);
         D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
+        D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
+        D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
+        D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
         // Cash is never stored: it is the starting cash plus every ledger entry, so the books always reconcile.
         const int32 Entries = S.Get(TEXT("ledger"), 0, 0, Big);
         for (int32 I = 0; I < Entries; ++I)
@@ -254,6 +261,7 @@ struct FMotelSnapshot
             B.X = S.Get(Key(TEXT("box"), I, TEXT("x")), -70, -5000, 5000);
             B.Y = S.Get(Key(TEXT("box"), I, TEXT("y")), -575, -5000, 5000);
             B.Yaw = S.Get(Key(TEXT("box"), I, TEXT("yaw")), 0, -360, 360);
+            B.Z = S.Get(Key(TEXT("box"), I, TEXT("z")), 0, -100, 100);
             Out.Boxes.Add(B);
         }
         const int32 Shipping = S.Get(TEXT("shipping"), 0, 0, 12);

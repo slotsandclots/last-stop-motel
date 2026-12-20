@@ -16,7 +16,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 4. Face the exit from inside the room and use the clipboard next to the door. The room becomes ready only after it passes inspection.
 5. Return to the desk to sell ready rooms. Guests have price and quiet-room preferences. Rooms 103 and 104 are farther from the office.
 6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Ending the night costs $20 for power and water. The desk then shows the day's summary: opening cash, room payments, supplies ordered, running costs, the day's profit or loss, closing cash and the bills you are about to collect. Guests pay at checkout, so a night's rooms show up in the next day's summary. Click **Start day** and collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
-7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days during this play session.
+7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days, and the game saves every night (see Saving).
 
 ## Inventory
 
@@ -30,7 +30,7 @@ Supplies cost money. Walk behind the front desk and press **E** on the computer 
 
 ## Upgrades
 
-The computer's website has a second tab, **Tools + upgrades**. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and lasts for the rest of the play session.
+The computer's website has a second tab, **Tools + upgrades**. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
 
 - **Microfiber cloth ($40)** wipes a wider path, so a vanity is clean in about half the strokes. In the close-up you'll see a larger blue cloth and a wider ring around the pointer.
 - **Cleaning cart ($120)** parks beside the supply shelf. Your bag then holds four of each product instead of two, enough for four rooms. **Fill bag** packs up to four.
@@ -40,9 +40,14 @@ Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the t
 
 ## Saving
 
-The motel saves itself every time you close a night at the desk. You can also press **Esc** and then **S** to save at any moment. Next time you start the game, a notice says which day is saved: press **Esc** and then **L** to carry on from there.
+The motel saves itself every time you close a night at the desk. When you start the game again it carries on from that save, and a notice says which day it is.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades and the housekeeper. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up.
+On the pause screen (**Esc**):
+- **S** saves right now.
+- **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
+- **N**, pressed twice, deletes the save and starts a new motel from day 01.
+
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades and the housekeeper. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 

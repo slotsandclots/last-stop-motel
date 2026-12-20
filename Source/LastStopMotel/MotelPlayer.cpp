@@ -87,8 +87,7 @@ void ACaretaker::BeginPlay()
     Site=Cast<AMotelSite>(UGameplayStatics::GetActorOfClass(this,AMotelSite::StaticClass()));
     if (FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")))
         GetWorldTimerManager().SetTimer(CheckTimer,this,&ACaretaker::RunCheck,0.85f,true,3.f);
-    else if(Site && Site->SaveDay())
-        Announce(FString::Printf(TEXT("Saved game on day %02d  /  Esc, then L to carry on"),Site->SaveDay()),8.f);
+
 }
 
 void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
@@ -137,6 +136,7 @@ void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
     // S also walks backwards, but these two only act on the pause screen.
     Button(EKeys::S,&ACaretaker::SaveDemo,true);
     Button(EKeys::L,&ACaretaker::LoadDemo,true);
+    Button(EKeys::N,&ACaretaker::StartOverDemo,true);
     Subsystem->AddMappingContext(Mapping,0);
 }
 
@@ -191,17 +191,49 @@ void ACaretaker::PauseDemo()
     UGameplayStatics::SetGamePaused(this,!Paused);
     Paused=UGameplayStatics::IsGamePaused(this);
     PauseNote.Empty();
+    ConfirmLoad=ConfirmStartOver=false;
 }
 void ACaretaker::SaveDemo()
 {
-    if(Paused && Site) PauseNote=Site->SaveMotel();
+    if(!Paused || !Site) return;
+    ConfirmLoad=ConfirmStartOver=false;
+    PauseNote=Site->SaveMotel();
 }
 void ACaretaker::LoadDemo()
 {
     if(!Paused || !Site) return;
+    ConfirmStartOver=false;
+    if(!Site->SaveDay()) { PauseNote=TEXT("No saved game yet"); return; }
+    if(!ConfirmLoad)
+    {
+        ConfirmLoad=true;
+        PauseNote=FString::Printf(TEXT("Press L again to go back to the day %02d save. Play since then is lost."),Site->SaveDay());
+        return;
+    }
+    ConfirmLoad=false;
     PauseNote=Site->LoadMotel();
+    if(!PauseNote.StartsWith(TEXT("Loaded"))) return;
     InventoryOpen=false;
     RefreshCarry();
+    // Back to the lobby door, so a closed or occupied room never shuts the owner in.
+    if(const AActor* Start=UGameplayStatics::GetActorOfClass(this,APlayerStart::StaticClass()))
+    {
+        SetActorLocation(Start->GetActorLocation(),false,nullptr,ETeleportType::TeleportPhysics);
+        if(Controller) Controller->SetControlRotation(Start->GetActorRotation());
+    }
+}
+void ACaretaker::StartOverDemo()
+{
+    if(!Paused || !Site) return;
+    ConfirmLoad=false;
+    if(!ConfirmStartOver)
+    {
+        ConfirmStartOver=true;
+        PauseNote=TEXT("Press N again to delete the save and start a new motel from day 01.");
+        return;
+    }
+    Site->DeleteSave();
+    UGameplayStatics::OpenLevel(this,FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }
 void ACaretaker::QuitDemo()
 {

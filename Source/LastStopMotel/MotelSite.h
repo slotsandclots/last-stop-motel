@@ -123,6 +123,9 @@ public:
     FString LoadMotel();
     // The day stored in the save slot, or 0 when there is no save.
     int32 SaveDay() const { return SavedDay; }
+    void DeleteSave();
+    // A line to show the player once after the game carried on from a save, then empty.
+    FString TakeWelcome();
     // One line on what the housekeeper is doing, for the HUD and the Staff page.
     FString StaffStatus() const;
     // Where the housekeeper figure stands now, in the site's own space.
@@ -211,6 +214,8 @@ private:
     FMotelSnapshot Capture() const;
     void Apply(const FMotelSnapshot& Snapshot);
     void ReadSlot();
+    void ContinueSaved();
+    FString Welcome;
     float KeeperPace=0;
     void BuildKeeper();
     void ShowKeeper(bool Visible);

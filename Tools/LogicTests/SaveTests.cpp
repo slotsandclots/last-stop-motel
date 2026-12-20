@@ -11,7 +11,7 @@ int main(){
   CHECK(A.Tools.Buy(Upgrade::Cart,D)); A.Bag.Capacity=A.Tools.BagCapacity();
   CHECK(D.Hire(FHousekeeper::Wage)); A.Hired=true; A.Turned=3; A.OwnerInspections=2; A.HasKey=true;
   A.Rooms[2].Complete(Chore::Bed); A.Bag.Sheets=4; A.Bag.Cleaner=1; A.Stock.Rack[1]=0; A.Stock.Cases[2]=0;
-  A.Boxes.Add({1,-70,-575,7}); A.ShipItems.Add(0); A.ShipSeconds.Add(42);
+  A.Boxes.Add({1,-70,-575,7,-2}); D.CarriedDay=2; D.Carried=3; D.StaffRoomsClosed=2; A.ShipItems.Add(0); A.ShipSeconds.Add(42);
   const FString Text=A.Write();
   FMotelSnapshot B; CHECK(B.Read(Text));
   CHECK(B.Desk.Day==2 && B.Desk.Books.Cash==D.Books.Cash && B.Desk.Books.Entries.Num()==D.Books.Entries.Num());
@@ -22,6 +22,7 @@ int main(){
   CHECK(B.Tools.Has(Upgrade::Cart) && B.Bag.Capacity==4 && B.Bag.Sheets==4 && B.Bag.Cleaner==1 && B.Stock.Rack[1]==0 && B.Stock.Cases[2]==0);
   CHECK(B.Hired && B.Desk.Payroll==35 && B.Desk.WagesDue==35 && B.Turned==3 && B.OwnerInspections==2 && B.HasKey);
   CHECK(B.Boxes.Num()==1 && B.Boxes[0].Item==1 && B.Boxes[0].Yaw==7 && B.ShipItems.Num()==1 && B.ShipSeconds[0]==42);
+  CHECK(B.Boxes[0].Z==-2 && B.Desk.CarriedDay==2 && B.Desk.Carried==3 && B.Desk.StaffRoomsClosed==2);
   CHECK(B.Desk.Next==D.Next && B.Write()==Text);
   // Not a save at all
   FMotelSnapshot C; C.Desk.Day=9; CHECK(!C.Read(TEXT("hello world")) && C.Desk.Day==9);

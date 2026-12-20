@@ -64,6 +64,10 @@ private:
     void QuitDemo();
     void SaveDemo();
     void LoadDemo();
+    void StartOverDemo();
+    // Load and start over each need a second press, so one stray key never throws away play.
+    bool ConfirmLoad = false;
+    bool ConfirmStartOver = false;
     void RunCheck();
     int32 CheckStep = 0;
     int32 WaitChecks = 0;

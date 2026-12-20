@@ -31,11 +31,15 @@ void AShiftHUD::DrawHUD()
         Line("Shift paused",W/2,H/2-31,41,Cream,true);
         Line("Esc   Resume       /       Q   Quit",W/2,H/2+43,22,White,true);
         const int32 Saved=P->Site->SaveDay();
-        Line(Saved?FString::Printf(TEXT("S   Save now       /       L   Load day %02d"),Saved):FString(TEXT("S   Save now")),W/2,H/2+81,20,Cream,true);
+        Line(Saved?FString::Printf(TEXT("S   Save now       /       L   Load day %02d       /       N   Start over"),Saved):
+            FString(TEXT("S   Save now       /       N   Start over")),W/2,H/2+81,20,Cream,true);
         Line("The motel also saves itself each time you close a night.",W/2,H/2+113,17,FLinearColor(.64f,.72f,.72f),true);
         if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+151,22,FLinearColor(.32f,.93f,.68f),true);
         return;
     }
+    // Said once, after the game carried on from a save.
+    const FString Welcome=P->Site->TakeWelcome();
+    if(!Welcome.IsEmpty()) P->Announce(Welcome,6.f);
     const auto& Site=*P->Site;
     // Announce deliveries even during a close-up, so the notice is waiting when the player looks up.
     if(Site.Deliveries()!=P->SeenDeliveries)
@@ -264,7 +268,7 @@ void AShiftHUD::DrawHUD()
                 }
                 if(!Shop.Note.IsEmpty())
                     Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
-                Line("Your tools stay with the motel for the rest of this play session.",CX-515,CY+190,17,Soft);
+                Line("Your tools stay with the motel and are kept in your save.",CX-515,CY+190,17,Soft);
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
                 Ring(Job.Cursor,8,Ink);
