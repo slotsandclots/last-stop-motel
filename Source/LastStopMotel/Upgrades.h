@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Housekeeping.h"
-#include "Ledger.h"
+#include "Reception.h"
 
 // Tools and services sold on the Upgrades page of the front desk computer. Each one is bought once,
 // works as soon as it is paid for and lasts for the rest of the play session.
@@ -49,11 +49,12 @@ struct FToolkit
 
     uint8 Owned = 0;
     bool Has(int32 I) const { return I >= 0 && I < Count && (Owned & (1 << I)) != 0; }
-    // Pays for an upgrade once. Owned, unknown or unaffordable upgrades charge nothing and return false.
-    bool Buy(int32 I, FLedger& Books, int32 Day)
+    // Pays for an upgrade once through the desk, which keeps tonight's power and water money back.
+    // Owned, unknown or unaffordable upgrades charge nothing and return false.
+    bool Buy(int32 I, FReception& Desk)
     {
         if (I < 0 || I >= Count || Has(I)) return false;
-        if (!Books.Spend(Day, ELedger::Upgrades, Price(I))) return false;
+        if (!Desk.Buy(ELedger::Upgrades, Price(I))) return false;
         Owned |= 1 << I;
         return true;
     }

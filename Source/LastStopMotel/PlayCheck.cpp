@@ -171,6 +171,20 @@ void ACaretaker::RunCheck()
         Expect(!Till.Spend(1,ELedger::Supplies,Till.Cash+1) && Till.Entries.IsEmpty() &&
             Till.Spend(1,ELedger::Supplies,40) && Till.Cash==FLedger::StartingCash-40 && Till.Entries.Num()==1,
             TEXT("Purchases need enough cash and are recorded once"));
+        {
+            // Spend down as far as the store allows, then end a night with one guest.
+            FReception Low;
+            FRoomTurnover LowRooms[4];
+            Low.CheckIn(0,LowRooms[0]);
+            const int32 Most=Low.Books.Cash-FReception::NightlyCost;
+            Expect(Low.Spendable()==Most && !Low.Buy(ELedger::Supplies,Most+1) && Low.Books.Entries.IsEmpty() &&
+                Low.Buy(ELedger::Supplies,Most) && Low.Spendable()==0 && !Low.Buy(ELedger::Supplies,1),
+                TEXT("Purchases leave tonight's power and water in the till"));
+            Expect(Low.EndDay() && Low.Books.Cash==0 && Low.Books.Closing(1)==0,
+                TEXT("Ending a night never takes cash below zero"));
+            Expect(Low.Collect(0,LowRooms[0]) && Low.Books.Cash==FReception::Rate(0) && Low.Spendable()>0,
+                TEXT("The morning bill brings back money to spend"));
+        }
         // Keep the unattended check short; players wait about a minute.
         Site->DeliverySeconds=2.f;
         Photo("Arrival"); break;
@@ -385,13 +399,16 @@ void ACaretaker::RunCheck()
         break;
     case 54:
         // Photograph the summary, dismiss it on the next pass, then photograph the checkout page.
-        if(D.Report)
+        // Each pass runs once, so a summary that will not close fails the check instead of looping.
+        if(WaitChecks==0) { Photo("DaySummary"); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==1)
         {
-            if(WaitChecks++) { ClickDesk(4); Expect(!D.Report && !D.Revenue(),TEXT("Starting the day does not collect a bill")); }
-            else Photo("DaySummary");
-            --CheckStep;
-            break;
+            ClickDesk(4);
+            Expect(!D.Report && !D.Revenue(),TEXT("Starting the day does not collect a bill"));
+            ++WaitChecks; --CheckStep; break;
         }
+        // Later waits count from zero again.
+        WaitChecks=0;
         Photo("CheckOut");break;
     case 55:
         ClickDesk(4);
@@ -550,12 +567,19 @@ void ACaretaker::RunCheck()
     case 84:
     {
         FToolkit Kit;
-        FLedger Till;
-        Expect(Kit.Buy(Upgrade::Cart,Till,1) && Till.Cash==FLedger::StartingCash-FToolkit::Price(Upgrade::Cart) &&
-            !Kit.Buy(Upgrade::Cart,Till,1) && !Kit.Buy(Upgrade::Express,Till,1) && !Kit.Buy(FToolkit::Count,Till,1) &&
-            Till.Entries.Num()==1 && Till.Total(ELedger::Upgrades)==-FToolkit::Price(Upgrade::Cart) &&
+        FReception Desk;
+        Expect(Kit.Buy(Upgrade::Cart,Desk) && Desk.Books.Cash==FLedger::StartingCash-FToolkit::Price(Upgrade::Cart) &&
+            !Kit.Buy(Upgrade::Cart,Desk) && !Kit.Buy(Upgrade::Express,Desk) && !Kit.Buy(FToolkit::Count,Desk) &&
+            Desk.Books.Entries.Num()==1 && Desk.Books.Total(ELedger::Upgrades)==-FToolkit::Price(Upgrade::Cart) &&
             Kit.Has(Upgrade::Cart) && !Kit.Has(Upgrade::Express),
             TEXT("Upgrades are paid once and need enough cash"));
+        FToolkit Spare;
+        FReception Tight;
+        Tight.Books.Cash=FToolkit::Price(Upgrade::Cloth)+FReception::NightlyCost-1;
+        const bool Refused=!Spare.Buy(Upgrade::Cloth,Tight) && Tight.Books.Entries.IsEmpty();
+        ++Tight.Books.Cash;
+        Expect(Refused && Spare.Buy(Upgrade::Cloth,Tight) && Tight.Books.Cash==FReception::NightlyCost,
+            TEXT("Upgrades leave tonight's power and water in the till"));
         Expect(Kit.BagCapacity()==FToolkit::CartCapacity && FToolkit().BagCapacity()==FSupplyBag::BaseCapacity &&
             Kit.WipeRadius(50.)==50. && FMath::IsNearlyEqual(Kit.DeliveryWait(60.f),60.f),
             TEXT("Only owned upgrades change the work"));
@@ -573,7 +597,7 @@ void ACaretaker::RunCheck()
         Expect(!Site->Shop().Boxes(),TEXT("Supply buttons are inactive on the upgrades page"));
         const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num();
         const int32 All=FToolkit::Price(Upgrade::Cloth)+FToolkit::Price(Upgrade::Cart)+FToolkit::Price(Upgrade::Express);
-        Expect(Cash>=All,TEXT("The shift earns enough to buy every upgrade"));
+        Expect(D.Spendable()>=All,TEXT("The shift earns enough to buy every upgrade"));
         Buy(Upgrade::Cloth);
         Expect(Site->Toolkit().Has(Upgrade::Cloth) && D.Books.Cash==Cash-FToolkit::Price(Upgrade::Cloth) &&
             D.Books.Entries.Num()==Entries+1 && Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("Microfiber cloth is paid for"));

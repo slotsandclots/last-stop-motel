@@ -61,9 +61,9 @@ void AMotelSite::BuyUpgrade(int32 I)
         S.Note=FString::Printf(TEXT("You already own the %s."),*FString(FToolkit::Title(I)).ToLower());
         return;
     }
-    if(!Tools.Buy(I,Register.Books,Register.Day))
+    if(!Tools.Buy(I,Register))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you have $%d."),FToolkit::Price(I),Register.Books.Cash);
+        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d."),FToolkit::Price(I),Register.Spendable());
         return;
     }
     ApplyTools();

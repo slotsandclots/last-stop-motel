@@ -168,14 +168,15 @@ void AShiftHUD::DrawHUD()
             const FSupplyStock& Stock=Site.Stock();
             const int32 Hot=Shop.Button(Job.Cursor);
             const FToolkit& Tools=Site.Toolkit();
-            const int32 Cash=Site.Desk().Books.Cash;
+            // Purchases keep tonight's power and water money in the till.
+            const int32 Cash=Site.Desk().Spendable();
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
             const FLinearColor Brand(.06f,.33f,.35f), RowTint(.87f,.91f,.9f), Key(.78f,.84f,.83f), Warn(.78f,.29f,.12f);
             Panel(CX-540,CY-290,1080,580,Page);
             Panel(CX-540,CY-290,1080,58,Brand);
             Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
-            Line(FString::Printf(TEXT("Your cash   $%d"),Cash),CX+420,CY-273,22,Gold,true);
+            Line(FString::Printf(TEXT("You can spend   $%d"),Cash),CX+420,CY-273,22,Gold,true);
             // Page tabs. The open page's tab joins the page below it.
             for(int32 Tab=0;Tab<2;++Tab)
             {
