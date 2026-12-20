@@ -638,8 +638,11 @@ void ACaretaker::RunCheck()
         Transfer(FVector2D(FSupplier::SuppliesTabX,FSupplier::TabY),FVector2D(FSupplier::SuppliesTabX,FSupplier::TabY));
         Expect(!Site->Shop().UpgradesPage,TEXT("Supplies tab returns to the order page"));
         LeaveWork();
-        // End the day so the summary shows the purchases.
+        // Book the wake-up call Ben asked for, then end the day so the summary shows the purchases.
         Site->Use("Desk",GetActorLocation());
+        Expect(D.Asking(2,GuestAsk::WakeUp),TEXT("The guest in 103 calls for a wake-up call"));
+        ClickDesk(2);
+        Expect(D.Stays[2].AskState==EAskState::Answered && D.Selected==INDEX_NONE,TEXT("Clicking the room's row books its wake-up call"));
         ClickDesk(5);ClickDesk(4);
         const int32 Day=D.Report;
         const FLedger& B=D.Books;
@@ -655,6 +658,7 @@ void ACaretaker::RunCheck()
         Expect(!D.Report && D.Due()==2,TEXT("Next day starts with the guest in 103 due"));
         ClickDesk(4);
         Expect(Site->Status(2).Needs(Chore::Sink),TEXT("Checkout leaves a vanity to clean"));
+        Expect(D.Receipts.Last().Tip==FReception::ThankYouTip,TEXT("The booked wake-up call earns a tip"));
         WaitChecks=0;
         break;
     case 90:

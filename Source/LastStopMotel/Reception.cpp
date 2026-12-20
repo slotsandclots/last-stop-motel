@@ -66,7 +66,6 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(Button!=4 && !D.ConfirmMorning && D.Answer(Button,GuestAsk::WakeUp))
     {
-        D.Selected=INDEX_NONE;
         D.Note=FString::Printf(TEXT("Wake-up call booked for Room %d."),101+Button);
         return FString::Printf(TEXT("Wake-up call booked  /  %d"),101+Button);
     }

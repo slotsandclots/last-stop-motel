@@ -119,8 +119,9 @@ FString AMotelSite::Objective(int32 Inside) const
     {
         if(Register.Stays[Call].Ask==GuestAsk::WakeUp)
             return FString::Printf(TEXT("Book Room %d's wake-up call at the desk"),101+Call);
-        return Bag.Towels?FString::Printf(TEXT("Take towels to Room %d's door"),101+Call):
-            FString::Printf(TEXT("Pack towels at the shelf for Room %d"),101+Call);
+        if(Bag.Towels) return FString::Printf(TEXT("Take towels to Room %d's door"),101+Call);
+        if(Store.Rack[2] || Store.Cases[2]) return FString::Printf(TEXT("Pack towels at the shelf for Room %d"),101+Call);
+        // No towels anywhere: the restock steps below say what to do.
     }
     if(Done()) return Register.Staying()==4?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.

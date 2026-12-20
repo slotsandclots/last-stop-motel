@@ -138,7 +138,7 @@ void AShiftHUD::DrawHUD()
                     const int V=D.Stays[I].Visitor;
                     const float Y=CY+D.RowTop+I*D.RowStep;
                     const bool Active=I==Due || I==D.Selected;
-                    const bool Hover=Hot==I && !Morning && Due<0 && R.Available();
+                    const bool Hover=Hot==I && !Morning && ((Due<0 && R.Available()) || D.Asking(I,GuestAsk::WakeUp));
                     Panel(L,Y-25,516,50,Active?FLinearColor(.055f,.22f,.17f):Hover?FLinearColor(.04f,.135f,.15f):Tile);
                     if(Active || Hover) Panel(L,Y-25,5,50,Active?Mint:Gold);
                     Line(FString::FromInt(101+I),L+15,Y-13,23,White);
@@ -150,13 +150,19 @@ void AShiftHUD::DrawHUD()
                     Line(Info,L+118,Y-11,20,Calling?Gold:Active||R.Available()?Mint:Muted);
                     Line(FString::Printf(TEXT("$%d"),FReception::Rate(I)),L+452,Y-12,22,White,true);
                 }
-                Line(D.Note.IsEmpty()?(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Only inspected rooms can be sold.")):D.Note,L,CY+101,18,Gold);
+                int32 WakeUp=INDEX_NONE;
+                for(int32 I=0;I<4;++I) if(D.Asking(I,GuestAsk::WakeUp)) WakeUp=I;
+                const FString Hint=WakeUp>=0?FString::Printf(TEXT("Click Room %d to book its wake-up call."),101+WakeUp):
+                    FString(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Only inspected rooms can be sold."));
+                Line(D.Note.IsEmpty()?Hint:D.Note,L,CY+101,18,Gold);
             }
             const bool Enabled=Closed || Morning || Due>=0 || D.Selected>=0;
             FString Primary=TEXT("Select a ready room");
             if(Closed) Primary=FString::Printf(TEXT("Start day %02d"),D.Day);
             else if(Morning) Primary=TEXT("Confirm next morning");
-            else if(Due>=0) Primary=FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
+            else if(Due>=0) Primary=D.Stays[Due].AskState==EAskState::Answered?
+                FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+FReception::ThankYouTip):
+                FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
             else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,FReception::Rate(D.Selected));
             else if(Guest<0) Primary=TEXT("No rooms available");
             Panel(L,CY+D.AcceptY-27,516,54,Enabled?(Hot==4?Cream:Gold):Tile);

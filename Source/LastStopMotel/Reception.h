@@ -170,7 +170,8 @@ struct FReception
     }
     bool Asking(int32 I,uint8 Kind) const
     {
-        return I>=0 && I<4 && Stays[I].Visitor!=INDEX_NONE && Stays[I].Ask==Kind && Stays[I].AskState==EAskState::Waiting;
+        return I>=0 && I<4 && Stays[I].Visitor!=INDEX_NONE && Stays[I].Ask==Kind && Stays[I].AskState==EAskState::Waiting &&
+            Stays[I].Night==Day;
     }
     // Answers count only on the night of the stay; by morning the guest has given up.
     bool Answer(int32 I,uint8 Kind)
@@ -216,7 +217,7 @@ struct FReception
     {
         int32 Sum=0;
         for(const auto& S:Stays)
-            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate;
+            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate+(S.AskState==EAskState::Answered?ThankYouTip:0);
         return Sum;
     }
     static constexpr double PanelX=300;
