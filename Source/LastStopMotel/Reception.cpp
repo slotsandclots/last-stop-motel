@@ -108,7 +108,7 @@ FString AMotelSite::DeskClick(int32 Button)
         }
         if(D.Customer()==INDEX_NONE)
         {
-            D.Note=TEXT("No more guests today. Better reviews bring more.");
+            D.Note=FString::Printf(TEXT("No more guests today. %s"),D.NoMoreWhy());
             return {};
         }
         // The desk's advice, with a word about the room's theme when this guest loves it.
