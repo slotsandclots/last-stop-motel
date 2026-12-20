@@ -1,6 +1,7 @@
 """Imports the production art from ArtSource/Phase0 into /Game/Art/Phase0. Safe to run again: existing
 assets are replaced. Run in the editor (Tools > Execute Python Script) or headless:
-    UnrealEditor-Cmd.exe LastStopMotel.uproject -run=pythonscript -script="<full path>/Tools/ImportArt.py"
+    UnrealEditor-Cmd.exe LastStopMotel.uproject -run=pythonscript -script="<full path>/Tools/ImportArt.py" -AllowCommandletRendering
+(-AllowCommandletRendering is needed headless: without a renderer the master material cannot compile.)
 Then open the OpeningShift map once and save it, so BP_RoadsideMotel rebuilds with the art.
 """
 import json, os
@@ -183,10 +184,11 @@ for slot, s in sorted(spec.items()):
     report.append(line)
 
 log = os.path.join(project, "Saved", "ArtImport.log")
+verdict = "ART IMPORT " + ("OK" if not problems else f"FINISHED WITH {len(problems)} PROBLEMS, see {log}")
 with open(log, "w") as f:
-    f.write("\n".join(report + ["", "PROBLEMS:"] + problems + [""]))
+    f.write("\n".join(report + ["", "PROBLEMS:"] + problems + ["", verdict, ""]))
 for line in report:
     ue.log(line)
 for p in problems:
     ue.log_warning(p)
-ue.log("ART IMPORT " + ("OK" if not problems else f"FINISHED WITH {len(problems)} PROBLEMS, see {log}"))
+ue.log(verdict)
