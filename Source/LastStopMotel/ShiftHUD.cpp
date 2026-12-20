@@ -104,6 +104,7 @@ void AShiftHUD::DrawHUD()
                 const int32 Rooms=B.DayTotal(Closed,ELedger::RoomPayment), Stock=B.DayTotal(Closed,ELedger::Supplies);
                 const int32 Bought=B.DayTotal(Closed,ELedger::Upgrades);
                 const int32 Running=B.DayTotal(Closed,ELedger::Operating), Paid=B.DayTotal(Closed,ELedger::Wages);
+                const int32 Vended=B.DayTotal(Closed,ELedger::Machines);
                 // Taken from the balances, so every kind of entry counts even if a row is missing.
                 const int32 Net=B.Closing(Closed)-B.Opening(Closed);
                 auto Money=[](int32 Amount,bool Signed=true)
@@ -117,22 +118,27 @@ void AShiftHUD::DrawHUD()
                 };
                 Panel(L,CY-177,516,300,Tile);
                 Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),-169,Muted,19);
-                Row(TEXT("Room payments"),Money(Rooms),-145,Rooms?Mint:Muted,19);
-                Row(TEXT("Supplies ordered"),Money(Stock),-121,Stock?Cream:Muted,19);
-                Row(TEXT("Upgrades and rooms"),Money(Bought),-97,Bought?Cream:Muted,19);
+                Row(TEXT("Room payments"),Money(Rooms),-147,Rooms?Mint:Muted,19);
+                // Ice and vending takings, with how many items and bags of ice the guests bought.
+                const FNightSales& Vend=Site.Machines().Last;
+                const FString VendLabel=Vended&&Vend.Night==Closed?FString::Printf(TEXT("Ice and vending  /  %d sold, %d ice"),
+                    Vend.Items,Vend.IceBags):FString(TEXT("Ice and vending"));
+                Row(*VendLabel,Money(Vended),-125,Vended?Mint:Muted,19);
+                Row(TEXT("Supplies ordered"),Money(Stock),-103,Stock?Cream:Muted,19);
+                Row(TEXT("Upgrades and rooms"),Money(Bought),-81,Bought?Cream:Muted,19);
                 const FString WageLabel=D.StaffRoomsClosed?FString::Printf(TEXT("Housekeeper wages  /  %d %s ready"),
                     D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms")):FString(TEXT("Housekeeper wages"));
-                Row(*WageLabel,Money(Paid),-73,Paid?Cream:Muted,19);
-                Row(TEXT("Power and water"),Money(Running),-49,Cream,19);
-                Panel(L+15,CY-23,486,1,Muted);
-                Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-16,Net<0?Gold:Mint,23);
-                Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),16,White);
-                Panel(L+15,CY+46,486,1,Muted);
-                Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),52,Cream,17);
-                Row(TEXT("Bills to collect this morning"),Money(D.Owed()),74,Mint,17);
+                Row(*WageLabel,Money(Paid),-59,Paid?Cream:Muted,19);
+                Row(TEXT("Power and water"),Money(Running),-37,Cream,19);
+                Panel(L+15,CY-15,486,1,Muted);
+                Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-8,Net<0?Gold:Mint,23);
+                Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),20,White);
+                Panel(L+15,CY+44,486,1,Muted);
+                Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),50,Cream,17);
+                Row(TEXT("Bills to collect this morning"),Money(D.Owed()),72,Mint,17);
                 // The rating moves with this morning's reviews; it sets how many walk in and what they'll pay.
                 const FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
-                Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),96,Rated>=38?Mint:Gold,17);
+                Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),94,Rated>=38?Mint:Gold,17);
             }
             else
             {
@@ -219,7 +225,7 @@ void AShiftHUD::DrawHUD()
             const FToolkit& Tools=Site.Toolkit();
             // Purchases keep tonight's power and water money in the till.
             // Supply orders may use the power and water money while no guest is staying.
-            const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage;
+            const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage && !Shop.MachinesPage;
             const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Site.Desk().Spendable();
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
@@ -229,14 +235,14 @@ void AShiftHUD::DrawHUD()
             Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
             // With no guest staying, supplies may use the power and water money, so say what the figure is for.
             const bool Reserve=SuppliesPage && Cash>Site.Desk().Spendable();
-            // Under the header bar, at the right, clear of the four page tabs.
+            // Under the header bar, at the right, clear of the page tabs.
             Line(FString::Printf(Reserve?TEXT("Supplies budget $%d"):TEXT("You can spend $%d"),Cash),CX+430,CY-220,21,Brand,true);
             // Page tabs. The open page's tab joins the page below it.
-            const int32 OpenTab=Shop.RoomsPage?3:Shop.StaffPage?2:Shop.UpgradesPage?1:0;
-            static const TCHAR* TabNames[4]={TEXT("Supplies"),TEXT("Tools"),TEXT("Staff"),TEXT("Rooms")};
-            const int32 TabIds[4]={FSupplier::SuppliesTab,FSupplier::UpgradesTab,FSupplier::StaffTab,FSupplier::RoomsTab};
-            const double TabXs[4]={FSupplier::SuppliesTabX,FSupplier::UpgradesTabX,FSupplier::StaffTabX,FSupplier::RoomsTabX};
-            for(int32 Tab=0;Tab<4;++Tab)
+            const int32 OpenTab=Shop.MachinesPage?4:Shop.RoomsPage?3:Shop.StaffPage?2:Shop.UpgradesPage?1:0;
+            static const TCHAR* TabNames[5]={TEXT("Supplies"),TEXT("Tools"),TEXT("Staff"),TEXT("Rooms"),TEXT("Machines")};
+            const int32 TabIds[5]={FSupplier::SuppliesTab,FSupplier::UpgradesTab,FSupplier::StaffTab,FSupplier::RoomsTab,FSupplier::MachinesTab};
+            const double TabXs[5]={FSupplier::SuppliesTabX,FSupplier::UpgradesTabX,FSupplier::StaffTabX,FSupplier::RoomsTabX,FSupplier::MachinesTabX};
+            for(int32 Tab=0;Tab<5;++Tab)
             {
                 const bool Open=Tab==OpenTab;
                 const bool Over=Hot==TabIds[Tab];
@@ -267,6 +273,77 @@ void AShiftHUD::DrawHUD()
                 if(!Shop.Note.IsEmpty())
                     Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
                 Line("Guests already staying keep the rate they checked in at.",CX-515,CY+190,17,Soft);
+                Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+                const FVector2D Point=Centre+Job.Cursor;
+                Ring(Job.Cursor,8,Ink);
+                Ring(Job.Cursor,6,White);
+                Panel(Point.X-2,Point.Y-2,4,4,Ink);
+                return;
+            }
+            if(Shop.MachinesPage)
+            {
+                const FVending& V=Site.Machines();
+                Line("Machines in the drinks corner past Room 104   /   Guests use them overnight",CX-515,CY-218,18,Soft);
+                for(int32 I=0;I<FVending::Count;++I)
+                {
+                    const float Y=CY+FSupplier::UpgradeTop+I*FSupplier::UpgradeStep;
+                    const bool Owned=V.Has(I);
+                    // Once owned, the drinks machine's button orders a case of cans and snacks for it.
+                    const bool Order=Owned && I==Machine::Vending;
+                    const bool Afford=(Order?FVending::CasePrice:FVending::Price(I))<=Cash;
+                    const bool Over=Hot==FSupplier::FirstMachine+I;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,FLinearColor::FromSRGBColor(FColor::FromHex(FVending::Accent(I))));
+                    Line(FVending::Title(I),CX-495,Y-37,22,Ink);
+                    Line(FVending::Pitch(I),CX-495,Y-7,17,Soft);
+                    Line(FVending::Effect(I),CX-495,Y+16,17,Brand);
+                    if(Order)
+                    {
+                        Line(FString::Printf(TEXT("%d of %d inside"),V.Stock,FVending::Capacity),CX+250,Y-21,20,V.Stock?Ink:Warn,true);
+                        const int32 Coming=Site.BoxesOf(FVending::BoxItem);
+                        Line(Coming?FString::Printf(TEXT("%d %s waiting or on the way"),Coming,Coming==1?TEXT("case"):TEXT("cases")):
+                            FString::Printf(TEXT("Case of %d for $%d"),FVending::CaseUnits,FVending::CasePrice),CX+250,Y+8,14,Soft,true);
+                    }
+                    else Line(FString::Printf(TEXT("$%d"),FVending::Price(I)),CX+250,Y-13,23,Owned?Soft:Ink,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Owned&&!Order?FLinearColor(.75f,.92f,.84f):Afford?(Over?Gold:Brand):Key);
+                    Line(Order?TEXT("Order a case"):Owned?TEXT("Owned"):TEXT("Buy"),CX+FSupplier::BuyX,Y-13,Order?20:23,
+                        Owned&&!Order?Brand:Afford?White:Soft,true);
+                }
+                // The price row: what each item costs guests, and what that price would sell tonight.
+                const float Y=CY+FSupplier::UpgradeTop+2*FSupplier::UpgradeStep;
+                const bool On=V.Has(Machine::Vending);
+                Panel(CX-520,Y-44,1040,88,RowTint);
+                Panel(CX-520,Y-44,8,88,Gold);
+                Line("Vending price",CX-495,Y-37,22,Ink);
+                Line("Each guest has a most they will pay. Above it they buy nothing.",CX-495,Y-7,17,Soft);
+                const int32 Want=FVending::Demand(Site.Desk(),V.ItemPrice);
+                Line(Site.Desk().Staying()?FString::Printf(TEXT("At $%d the guests in now would buy %d %s. Each costs you $1."),
+                        V.ItemPrice,Want,Want==1?TEXT("item"):TEXT("items")):
+                    FString::Printf(TEXT("Guests buy at $%d an item. Each costs you $1."),V.ItemPrice),CX-495,Y+16,17,Brand);
+                for(int32 Side=0;Side<2;++Side)
+                {
+                    const float BX=CX+FSupplier::BuyX+(Side?1:-1)*FSupplier::PriceStep;
+                    const bool Over=Hot==(Side?FSupplier::PriceUp:FSupplier::PriceDown);
+                    Panel(BX-22,Y-22,44,44,On&&Over?Brand:Key);
+                    Line(Side?TEXT("+"):TEXT("-"),BX,Y-17,26,On&&Over?White:On?Ink:Soft,true);
+                }
+                Line(FString::Printf(TEXT("$%d"),V.ItemPrice),CX+FSupplier::BuyX,Y-16,26,On?Ink:Soft,true);
+                if(!Shop.Note.IsEmpty())
+                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))||Shop.Note.StartsWith(TEXT("Price set"))?Brand:Warn);
+                // What happened at the machines last night, with the reason behind any lost sale.
+                const FNightSales& L=V.Last;
+                FString Night=TEXT("Takings go in the till overnight and show on the day summary.");
+                if(L.Night)
+                {
+                    Night=FString::Printf(TEXT("Night %d: %d sold and %d %s of ice, $%d in all."),L.Night,L.Items,L.IceBags,
+                        L.IceBags==1?TEXT("bag"):TEXT("bags"),L.Takings);
+                    if(L.Passed && L.PassedGuest>=0)
+                        Night+=FString::Printf(TEXT(" %s%s found the price too high."),FReception::Profile(L.PassedGuest).Name,
+                            L.Passed>1?*FString::Printf(TEXT(" and %d more"),L.Passed-1):TEXT(""));
+                    else if(L.Missed)
+                        Night+=FString::Printf(TEXT(" %d more wanted after it ran out."),L.Missed);
+                }
+                Line(Night,CX-515,CY+190,17,Soft);
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
                 Ring(Job.Cursor,8,Ink);

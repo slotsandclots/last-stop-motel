@@ -4,6 +4,7 @@
 #include "Reception.h"
 #include "Upgrades.h"
 #include "Staff.h"
+#include "Machines.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -92,6 +93,7 @@ struct FMotelSnapshot
     FSupplyBag Bag;
     FSupplyStock Stock;
     FToolkit Tools;
+    FVending Vending;
     bool HasKey = false;
     bool Hired = false;
     int32 Turned = 0;
@@ -159,6 +161,16 @@ struct FMotelSnapshot
         }
         S.Set(TEXT("upgrades"), Tools.Owned);
         S.Set(TEXT("refurbished"), Desk.Refurbished);
+        S.Set(TEXT("machines"), Vending.Owned);
+        S.Set(TEXT("vending.stock"), Vending.Stock);
+        S.Set(TEXT("vending.price"), Vending.ItemPrice);
+        S.Set(TEXT("vending.night"), Vending.Last.Night);
+        S.Set(TEXT("vending.items"), Vending.Last.Items);
+        S.Set(TEXT("vending.ice"), Vending.Last.IceBags);
+        S.Set(TEXT("vending.takings"), Vending.Last.Takings);
+        S.Set(TEXT("vending.passed"), Vending.Last.Passed);
+        S.Set(TEXT("vending.passedguest"), Vending.Last.PassedGuest);
+        S.Set(TEXT("vending.missed"), Vending.Last.Missed);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -215,7 +227,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::Wages)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::Machines)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -267,6 +279,17 @@ struct FMotelSnapshot
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, 15));
         Out.Bag.Capacity = Out.Tools.BagCapacity();
+        FVending& V = Out.Vending;
+        V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));
+        V.Stock = V.Has(Machine::Vending) ? S.Get(TEXT("vending.stock"), 0, 0, FVending::Capacity) : 0;
+        V.ItemPrice = S.Get(TEXT("vending.price"), FVending::StartPrice, FVending::LowestPrice, FVending::HighestPrice);
+        V.Last.Night = S.Get(TEXT("vending.night"), 0, 0, D.Day);
+        V.Last.Items = S.Get(TEXT("vending.items"), 0, 0, FVending::Capacity);
+        V.Last.IceBags = S.Get(TEXT("vending.ice"), 0, 0, 4);
+        V.Last.Takings = S.Get(TEXT("vending.takings"), 0, 0, FVending::Capacity * FVending::HighestPrice + 4 * FVending::IcePrice);
+        V.Last.Passed = S.Get(TEXT("vending.passed"), 0, 0, 4);
+        V.Last.PassedGuest = V.Last.Passed ? S.Get(TEXT("vending.passedguest"), 0, 0, FReception::Count - 1) : INDEX_NONE;
+        V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::Capacity);
         for (int32 I = 0; I < 3; ++I)
         {
             Out.Bag.Item(I) = S.Get(Key(TEXT("bag"), I, TEXT("units")), 0, 0, Out.Bag.Capacity);
@@ -278,10 +301,11 @@ struct FMotelSnapshot
         if (!Out.Hired) D.Payroll = 0;
         Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);
         Out.OwnerInspections = S.Get(TEXT("inspections"), 0, 0, Big);
-        // Boxes: at most four of each product waiting or on the way, as the store allows.
-        int32 PerItem[3] = {0, 0, 0};
-        auto Fits = [&](int32 Item) { return Item >= 0 && Item < 3 && PerItem[Item] < 4; };
-        const int32 Waiting = S.Get(TEXT("boxes"), 0, 0, 12);
+        // Boxes: at most four of each product and two vending cases waiting or on the way, as the store allows.
+        constexpr int32 MostBoxes = 12 + FVending::MaxBoxes;
+        int32 PerItem[4] = {0, 0, 0, 0};
+        auto Fits = [&](int32 Item) { return Item >= 0 && Item <= FVending::BoxItem && PerItem[Item] < (Item == FVending::BoxItem ? FVending::MaxBoxes : 4); };
+        const int32 Waiting = S.Get(TEXT("boxes"), 0, 0, MostBoxes);
         for (int32 I = 0; I < Waiting; ++I)
         {
             FBoxSpot B;
@@ -294,7 +318,7 @@ struct FMotelSnapshot
             B.Z = S.Get(Key(TEXT("box"), I, TEXT("z")), 0, -100, 100);
             Out.Boxes.Add(B);
         }
-        const int32 Shipping = S.Get(TEXT("shipping"), 0, 0, 12);
+        const int32 Shipping = S.Get(TEXT("shipping"), 0, 0, MostBoxes);
         for (int32 I = 0; I < Shipping; ++I)
         {
             const int32 Item = S.Get(Key(TEXT("ship"), I, TEXT("item")), INDEX_NONE);

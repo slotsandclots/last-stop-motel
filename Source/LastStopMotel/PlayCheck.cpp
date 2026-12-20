@@ -940,6 +940,108 @@ void ACaretaker::RunCheck()
     }
     case 106: Photo("RoomRates"); break;
     case 107: LeaveWork(); break;
+    // Buy the drinks machine on the Machines page, order a case, carry it past Room 104 and load it.
+    case 108: Move(380,-237,{236,-237,140}); break;
+    case 109:
+    {
+        auto Press=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        auto MachineButton=[&](int32 I) { Press(FSupplier::BuyX,FSupplier::UpgradeTop+I*FSupplier::UpgradeStep); };
+        const FVending& V=Site->Machines();
+        Try("Computer");
+        Press(FSupplier::MachinesTabX,FSupplier::TabY);
+        Expect(Site->Shop().MachinesPage && !Site->Shop().UpgradesPage && !Site->Shop().StaffPage,TEXT("Machines tab opens its page"));
+        Press(FSupplier::BuyX+FSupplier::PriceStep,FSupplier::UpgradeTop+2*FSupplier::UpgradeStep);
+        Expect(V.ItemPrice==FVending::StartPrice && Site->Shop().Note.StartsWith(TEXT("Buy")),TEXT("The price waits until the drinks machine is bought"));
+        const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num(), Boxes=Site->PendingBoxes();
+        Expect(D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice,TEXT("The motel can afford the drinks machine and a case"));
+        MachineButton(Machine::Vending);
+        Expect(V.Has(Machine::Vending) && D.Books.Cash==Cash-FVending::Price(Machine::Vending) && D.Books.Entries.Num()==Entries+1 &&
+            Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("The drinks machine is paid for once"));
+        MachineButton(Machine::Vending);
+        Expect(Site->PendingBoxes()==Boxes+1 && D.Books.Cash==Cash-FVending::Price(Machine::Vending)-FVending::CasePrice &&
+            D.Books.DayTotal(D.Day,ELedger::Supplies)<=-FVending::CasePrice,TEXT("Its button then orders a case of cans and snacks"));
+        Press(FSupplier::BuyX+FSupplier::PriceStep,FSupplier::UpgradeTop+2*FSupplier::UpgradeStep);
+        Expect(V.ItemPrice==FVending::StartPrice+1,TEXT("The + button raises the price"));
+        // The ice machine is bought when the till allows; otherwise the page says why.
+        const int32 Spare=D.Spendable();
+        MachineButton(Machine::Ice);
+        Expect(V.Has(Machine::Ice)==(Spare>=FVending::Price(Machine::Ice)) &&
+            (V.Has(Machine::Ice) || Site->Shop().Note.StartsWith(TEXT("Not enough"))),TEXT("The ice machine is bought only with enough cash"));
+        break;
+    }
+    case 110: Photo("MachinesPage"); break;
+    case 111:
+        LeaveWork();
+        Move(-230,-610,{-70,-575,20});
+        WaitChecks=0;
+        break;
+    case 112:
+    {
+        if(Site->PendingBoxes() && ++WaitChecks<40) { --CheckStep; break; }
+        int32 Found=INDEX_NONE;
+        for(int32 I=0;I<FSupplier::MaxBoxes+FVending::MaxBoxes && Found==INDEX_NONE;++I)
+            if(Site->Parcel(I).Item==FVending::BoxItem) Found=I;
+        Expect(Found!=INDEX_NONE,TEXT("The case of cans and snacks arrives at the lobby door"));
+        if(Found==INDEX_NONE) break;
+        const FVector Spot=Site->Parcel(Found).Spot;
+        Move(Spot.X-120,Spot.Y,Spot+FVector(0,0,20));
+        Try(FName(*FString::Printf(TEXT("Parcel%d"),Found)));
+        Expect(Site->Carrying()==FVending::BoxItem && CarryRig->IsVisible(),TEXT("Pick up the case of cans and snacks"));
+        Feedback(Site->Use("Shelf",GetActorLocation()));
+        Expect(Site->Carrying()==FVending::BoxItem && Notice.Contains(TEXT("drinks machine")),TEXT("The supply shelf sends the case on to the machine"));
+        Move(95,2015,{95,1925,105});
+        break;
+    }
+    case 113:
+    {
+        const int32 Before=Site->Machines().Stock;
+        Try("Machine1");
+        Expect(Site->Carrying()==INDEX_NONE && Site->Machines().Stock==Before+FVending::CaseUnits && !CarryRig->IsVisible(),
+            TEXT("The case loads into the drinks machine"));
+        break;
+    }
+    case 114: Photo("DrinksCorner"); break;
+    case 115:
+    {
+        // End a night with a guest in: the machines sell, and the day summary still adds up.
+        const FVending& V=Site->Machines();
+        if(D.Due()==INDEX_NONE && D.Staying())
+        {
+            const int32 Stock=V.Stock;
+            Site->Use("Desk",FVector(64,-233,94));
+            ClickDesk(5);ClickDesk(4);
+            const int32 Day=D.Report;
+            const FLedger& B=D.Books;
+            Expect(Day>0 && V.Last.Night==Day && B.DayTotal(Day,ELedger::Machines)==V.Last.Takings &&
+                V.Stock==Stock-V.Last.Items,TEXT("Guests buy from the machines overnight"));
+            Expect(B.Closing(Day)-B.Opening(Day)==B.DayTotal(Day,ELedger::RoomPayment)+B.DayTotal(Day,ELedger::Supplies)+
+                B.DayTotal(Day,ELedger::Upgrades)+B.DayTotal(Day,ELedger::Operating)+B.DayTotal(Day,ELedger::Wages)+
+                B.DayTotal(Day,ELedger::Machines),TEXT("Day summary counts machine takings and still adds up"));
+        }
+        else
+        {
+            UE_LOG(LogTemp,Display,TEXT("MOTEL nobody is staying, so the overnight sale is checked on a test desk"));
+            FReception Book;
+            FRoomTurnover Test[4];
+            FVending Corner=V;
+            Corner.Stock=FVending::Capacity;
+            Book.CheckIn(0,Test[0]);
+            Expect(Corner.CloseNight(Book) && Book.Books.DayTotal(1,ELedger::Machines)==Corner.Last.Takings && Corner.Last.Night==1,
+                TEXT("Guests buy from the machines overnight"));
+        }
+        break;
+    }
+    case 116: Photo("MachineSummary"); break;
+    case 117:
+    {
+        LeaveWork();
+        const int32 Stock=Site->Machines().Stock, Price=Site->Machines().ItemPrice;
+        const uint8 Owned=Site->Machines().Owned;
+        Expect(Site->SaveMotel().StartsWith(TEXT("Saved")) && Site->LoadMotel().StartsWith(TEXT("Loaded")) &&
+            Site->Machines().Stock==Stock && Site->Machines().ItemPrice==Price && Site->Machines().Owned==Owned &&
+            D.Books.Closing(D.Day)==D.Books.Cash,TEXT("The machines, their stock and price come back from the save"));
+        break;
+    }
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

@@ -86,7 +86,8 @@ int32 AMotelSite::InsideRoom(FVector Visitor) const
 FString AMotelSite::Objective(int32 Inside) const
 {
     if(!HasKey) return TEXT("Meet your first guest at reception");
-    if(HeldParcel!=INDEX_NONE) return TEXT("Carry the box to the supply shelf");
+    if(HeldParcel!=INDEX_NONE)
+        return Carrying()==FVending::BoxItem?TEXT("Carry the box to the drinks machine past Room 104"):TEXT("Carry the box to the supply shelf");
     // When a needed product is gone from the bag, shelf and carton, point at the next restock step.
     auto Restock=[&](const FRoomTurnover& R)->FString
     {
@@ -148,6 +149,12 @@ FString AMotelSite::Objective(int32 Inside) const
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
     }
     if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
+    if(Vending.Has(Machine::Vending) && !Vending.Stock)
+    {
+        if(BoxesOf(FVending::BoxItem,false)) return TEXT("Take the cans and snacks box to the drinks machine");
+        if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
+        return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
+    }
     return {};
 }
 
@@ -160,9 +167,11 @@ FString AMotelSite::Prompt(FName T) const
         if(HeldParcel!=INDEX_NONE || I<0 || I>=MaxParcels || Parcels[I].Item==INDEX_NONE) return {};
         return FString::Printf(TEXT("Pick up %s"),FSupplier::Title(Parcels[I].Item));
     }
+    if(Tag.StartsWith(TEXT("Machine"))) return MachinePrompt(FCString::Atoi(*Tag.RightChop(7)));
     if(HeldParcel!=INDEX_NONE)
     {
-        if(T=="Shelf") return FString::Printf(TEXT("Stock %s carton"),FSupplyStock::Name(Carrying()));
+        if(T=="Shelf") return Carrying()==FVending::BoxItem?FString(TEXT("Cans + snacks go in the drinks machine")):
+            FString::Printf(TEXT("Stock %s carton"),FSupplyStock::Name(Carrying()));
         if(!(FStation(T).Action=="Door")) return {};
     }
     if(T=="Computer") return TEXT("Order supplies online");
@@ -194,6 +203,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(Working()) return {};
     const FString Tag=T.ToString();
     if(Tag.StartsWith(TEXT("Parcel"))) return PickUp(FCString::Atoi(*Tag.RightChop(6)));
+    if(Tag.StartsWith(TEXT("Machine"))) return UseMachine(FCString::Atoi(*Tag.RightChop(7)));
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return ShelveParcel();

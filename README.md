@@ -68,7 +68,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades and the housekeeper. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the housekeeper, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -98,6 +98,16 @@ After you've turned over at least one room yourself, open the desk computer and 
 The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
 
 **Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
+
+## Ice and drinks machines
+
+The drinks corner past Room 104 has an ice machine and a red drinks machine, both marked **OUT OF ORDER** until you buy them. Open the desk computer and click the **Machines** tab.
+
+- **Ice machine ($40)** makes its own ice, so there is nothing to restock. Road trippers with coolers each buy a $2 bag overnight.
+- **Drinks + snacks machine ($100)** holds 24 cans and snacks. Once you own it, its button becomes **Order a case**: 12 items for $12, so each one costs you $1. The case arrives at the lobby door like a supply box. Carry it past Room 104 and press **E** on the drinks machine to load it. A full case goes in only when all 12 fit. You can have two cases waiting or on the way.
+- **Vending price** sets what guests pay for each item, from $1 to $5 (it starts at $2). Each guest has a most they will pay and buys nothing above it. The page says how many items the guests in now would buy at the price you set.
+
+Guests use the machines while you sleep, room by room, when you confirm the next morning. The takings go into the till before the night's power and water are paid, and the day summary shows them as **Ice and vending**, with how many items and bags of ice were sold. The Machines page also says which guest found the price too high, or how many sales were lost because the machine ran out. Press **E** on a machine to see its stock and last night's sales.
 
 ## Project notes
 
