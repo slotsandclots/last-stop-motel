@@ -33,7 +33,7 @@ void AMotelSite::BeginPlay()
     Rooms[1].Occupy();
     Rooms[1].Checkout(Chore::Light);
     Rooms[3].Occupy();
-    Register.Stays[3]={5,FReception::Rate(3),1};
+    Register.Stays[3]={5,FReception::Rate(3),1,FReception::Profile(5).Budget};
     ShowCustomer();
     for(int32 i=0;i<4;++i) Refresh(i);
     // Carry on from the last save, so a new session never starts over by accident.
@@ -123,7 +123,8 @@ FString AMotelSite::Objective(int32 Inside) const
         if(Store.Rack[2] || Store.Cases[2]) return FString::Printf(TEXT("Pack towels at the shelf for Room %d"),101+Call);
         // No towels anywhere: the restock steps below say what to do.
     }
-    if(Done()) return Register.Staying()==4?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    // Once today's walk-ins are all in, the only thing left at the desk is the night.
+    if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
     for(int32 i=0;i<4;++i)

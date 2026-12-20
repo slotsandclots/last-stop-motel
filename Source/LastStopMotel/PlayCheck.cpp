@@ -89,6 +89,12 @@ void ACaretaker::RunCheck()
         const FVector2D At(FReception::PanelX,Id==4?FReception::AcceptY:Id==5?FReception::MorningY:FReception::RowTop+Id*FReception::RowStep);
         Transfer(At,At);
     };
+    // The - or + beside a room's nightly rate at the desk.
+    auto ClickRate=[&](int32 Room,bool Up)
+    {
+        const FVector2D At(Up?FReception::PlusX:FReception::MinusX,FReception::RowTop+Room*FReception::RowStep);
+        Transfer(At,At);
+    };
     auto ClickShop=[&](int32 Id)
     {
         const double Row=FSupplier::RowTop+(Id%3)*FSupplier::RowStep;
@@ -898,6 +904,42 @@ void ACaretaker::RunCheck()
         break;
     }
     case 103: Photo("Refurbished"); break;
+    // Room rates and the motel rating: change a rate with - and + at the desk, then check the rules with real guests.
+    case 104: Move(380,-237,{236,-237,140}); break;
+    case 105:
+    {
+        if(Site->Working()) LeaveWork();
+        Site->Use("Desk",GetActorLocation());
+        Expect(Site->Work().Task==Chore::Reception && !D.Report && !D.ConfirmMorning,TEXT("Desk opens for setting rates"));
+        // Rates below today's lowest (higher while the housekeeper is on the books) count as the lowest.
+        const int32 Was=FMath::Max(D.Prices[2],D.Floor()), StayRate=D.Stays[2].Rate;
+        ClickRate(2,true);
+        Expect(D.Price(2)-(D.IsRefurbished(2)?FReception::RefurbBonus:0)==FMath::Min(Was+FReception::RateStep,FReception::MaxRate),TEXT("+ raises Room 103's rate by $5"));
+        ClickRate(2,false);
+        ClickRate(2,false);
+        Expect(D.Price(2)-(D.IsRefurbished(2)?FReception::RefurbBonus:0)==FMath::Max(Was-FReception::RateStep,D.Floor()),TEXT("- lowers Room 103's rate by $5"));
+        ClickRate(2,true);
+        Expect(FMath::Max(D.Prices[2],D.Floor())==Was && D.Stays[2].Rate==StayRate,TEXT("Rate buttons leave a staying guest's rate alone"));
+        for(int32 J=0;J<20;++J) ClickRate(1,false);
+        const int32 Floor=D.Prices[1];
+        for(int32 J=0;J<20;++J) ClickRate(1,true);
+        Expect(Floor==D.Floor() && D.Prices[1]==FReception::MaxRate,TEXT("Rates stop at the lowest rate and $120"));
+        for(int32 J=0;J<20 && D.Prices[1]>FMath::Max(FReception::Rate(1),D.Floor());++J) ClickRate(1,false);
+        Expect(D.Prices[1]==FMath::Max(FReception::Rate(1),D.Floor()),TEXT("Room 102 back at its usual rate"));
+        // The same rules with the real guests: June hopes to pay $79.
+        FReception Book;
+        FRoomTurnover Test[4];
+        Book.Prices[0]=FReception::MaxRate;
+        Expect(Book.TooDear(0) && !Book.CheckIn(0,Test[0]) && Test[0].Available(),TEXT("A walk-in refuses a room far over budget"));
+        Book.Prices[0]=95;
+        Expect(Book.CheckIn(0,Test[0]) && Book.EndDay() && Book.Collect(0,Test[0]) && Book.Receipts[0].Stars==3 &&
+            FReception::Reasons(Book.Receipts[0]).Contains(TEXT("$16 over budget")),TEXT("Overcharging costs stars and the review says why"));
+        for(int32 J=0;J<FReception::ReviewWindow;++J) Book.Receipts.Add({0,0,65,1,2});
+        Expect(Book.Rating()==20 && Book.Arrivals()==1,TEXT("A poor rating brings fewer guests"));
+        break;
+    }
+    case 106: Photo("RoomRates"); break;
+    case 107: LeaveWork(); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

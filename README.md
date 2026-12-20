@@ -6,7 +6,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Your first shift
 
-1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm the $75 rate. The guest walks to the room. Room 104 already has a guest.
+1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm its $75 rate. The guest walks to the room. Room 104 already has a guest.
 2. At the supply shelf on the lobby's left wall, click **Fill bag**, then right-click to step back. Open Room 101 or 102. The yellow switches beside the doors work from both sides.
 3. Work in any order. Skip anything already marked done. An orange ring marks where to start a drag and a green ring shows the destination.
    - **Bed** — pull the used covers down. Release, then pull the fresh sheet up.
@@ -14,9 +14,30 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
    - **Vanity** — hold the left button and move the cloth across each dirty spot on the mirror and counter. A stationary cloth has no effect.
    - **Towels and soap** — move each item from the tray to the corresponding spot on the wall shelf.
 4. Face the exit from inside the room and use the clipboard next to the door. The room becomes ready only after it passes inspection.
-5. Return to the desk to sell ready rooms. Guests have price and quiet-room preferences. Rooms 103 and 104 are farther from the office.
+5. Return to the desk to sell ready rooms. Each guest says what they hope to pay and some want quiet. Rooms 103 and 104 are farther from the office. You set each room's rate (see Room rates and reviews).
 6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Ending the night costs $20 for power and water. The desk then shows the day's summary: opening cash, room payments, supplies ordered, running costs, the day's profit or loss, closing cash and the bills you are about to collect. Guests pay at checkout, so a night's rooms show up in the next day's summary. Click **Start day** and collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
 7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days, and the game saves every night (see Saving).
+
+## Room rates and reviews
+
+Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, up to $120 a night ($10 more for a refurbished room). The lowest rate is $55, or $70 while a housekeeper is on the books: enough for one room to pay a night's power, the wages and its own supplies, so a motel selling one cheap room a night never runs out of money to restock. Every guest will take a room at its lowest rate. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
+
+The guest at the counter shows what they hope to pay. When you click a room, the line under the room list tells you how it will go:
+
+- **At or under their budget:** a happy guest.
+- **Over their budget:** they take the room but lose a star for every $10 (or part of it) over, and the desk says how many.
+- **More than $20 over:** they won't take it. Lower the rate or pick another room.
+- **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
+- **A guest call nobody answered:** one star off (see Guest calls).
+
+Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
+
+The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
+
+- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1. Once today's guests are in, the desk says *No more guests today* and you can close the night.
+- **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
+
+So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
 
 ## Inventory
 
@@ -68,7 +89,7 @@ While no guest is staying, supply orders may use all your cash, including the mo
 
 ## Refurbishing rooms
 
-The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 
