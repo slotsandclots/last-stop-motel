@@ -29,7 +29,8 @@ struct FRepairs
     static constexpr int32 SureNights = 5;
     // A dripping tap adds this much to the night's water bill.
     static constexpr int32 DripCost = 5;
-    // A sign nobody can read from the road brings one walk-in fewer (FReception::Arrivals).
+    // A sign nobody can read from the road brings one walk-in fewer, though never fewer than two
+    // (FReception::Arrivals).
 
     static bool IsTap(int32 Thing) { return Thing >= Fault::Tap && Thing < Fault::Tap + 4; }
     static bool Known(int32 Thing) { return Thing >= 0 && Thing < Fault::Count; }
@@ -37,43 +38,42 @@ struct FRepairs
     static int32 Parts(int32 Thing) { return IsTap(Thing) ? 10 : Thing == Fault::Sign ? 15 : 20; }
     static FString Name(int32 Thing)
     {
-        if (IsTap(Thing)) return FString::Printf(TEXT("the tap in Room %d"), 101 + Thing);
-        return Thing == Fault::IceMachine ? TEXT("the ice machine") : Thing == Fault::DrinksMachine ? TEXT("the drinks machine") : TEXT("the roadside sign");
+        if (IsTap(Thing)) return FString::Printf(TEXT("Room %d's tap"), 101 + Thing);
+        return Thing == Fault::IceMachine ? TEXT("the ice machine") : Thing == Fault::DrinksMachine ? TEXT("the drinks machine") : TEXT("the sign");
     }
-    // What went wrong, for the morning's notice.
+    // What went wrong, for the morning's notice. Short enough for the notice panel with its cost.
     static FString Broke(int32 Thing)
     {
-        if (IsTap(Thing)) return FString::Printf(TEXT("The tap in Room %d has started to drip"), 101 + Thing);
-        return Thing == Fault::IceMachine ? TEXT("The ice machine has frozen solid") :
-            Thing == Fault::DrinksMachine ? TEXT("The drinks machine has swallowed a coin and jammed") : TEXT("The sign's letters are flickering");
+        if (IsTap(Thing)) return FString::Printf(TEXT("Room %d's tap is dripping"), 101 + Thing);
+        return Thing == Fault::IceMachine ? TEXT("The ice machine froze up") :
+            Thing == Fault::DrinksMachine ? TEXT("The drinks machine ate a coin") : TEXT("The sign is flickering");
     }
     // What leaving it costs, in a few words.
     static FString Cost(int32 Thing)
     {
-        if (IsTap(Thing)) return FString::Printf(TEXT("$%d of water a night"), DripCost);
-        return Thing == Fault::IceMachine ? TEXT("No ice sold") : Thing == Fault::DrinksMachine ? TEXT("No drinks or snacks sold") : TEXT("One guest fewer a day");
+        if (IsTap(Thing)) return FString::Printf(TEXT("$%d a night"), DripCost);
+        return Thing == Fault::IceMachine ? TEXT("No ice sales") : Thing == Fault::DrinksMachine ? TEXT("No sales") : TEXT("Fewer walk-ins");
     }
     // The line for each go with the toolbox. The last one mends it.
     static const TCHAR* StepLine(int32 Thing, int32 Step)
     {
-        static const TCHAR* Tap[Steps] = {TEXT("You shut off the water under the sink"), TEXT("You swap the worn washer for a new one"), TEXT("Not a drip  /  Tap mended")};
-        static const TCHAR* Ice[Steps] = {TEXT("You chip the ice off the coils"), TEXT("You fit a new thermostat"), TEXT("It hums back to life  /  Ice machine mended")};
-        static const TCHAR* Drinks[Steps] = {TEXT("You open the coin box. So many buttons"), TEXT("You free the jammed coin and fit a new chute"), TEXT("A can drops with a clunk  /  Drinks machine mended")};
-        static const TCHAR* Letters[Steps] = {TEXT("You open the panel at the foot of the sign"), TEXT("You swap the tired starter"), TEXT("Every letter glows  /  Sign mended")};
+        static const TCHAR* Tap[Steps] = {TEXT("You shut the water off"), TEXT("You swap the worn washer"), TEXT("Not a drip  /  Tap mended")};
+        static const TCHAR* Ice[Steps] = {TEXT("You chip ice off the coils"), TEXT("You fit a new thermostat"), TEXT("It hums again  /  Ice machine mended")};
+        static const TCHAR* Drinks[Steps] = {TEXT("You open the coin box"), TEXT("So many buttons. You free the coin"), TEXT("A can drops  /  Drinks machine mended")};
+        static const TCHAR* Letters[Steps] = {TEXT("You open the sign's panel"), TEXT("You swap the tired starter"), TEXT("Every letter glows  /  Sign mended")};
         Step = FMath::Clamp(Step, 0, Steps - 1);
         return IsTap(Thing) ? Tap[Step] : Thing == Fault::IceMachine ? Ice[Step] : Thing == Fault::DrinksMachine ? Drinks[Step] : Letters[Step];
     }
 
     // One bit for each broken thing.
     uint8 Broken = 0;
-    // Goes with the toolbox so far on each broken thing. Not kept in a save: a half-done repair starts again.
+    // Goes with the toolbox so far on each broken thing. Kept in a save, so parts are never paid for twice.
     uint8 Progress[Fault::Count] = {0, 0, 0, 0, 0, 0, 0};
-    // Nights closed since something last broke.
+    // Nights closed since something last broke, not counting nights when nothing more could.
     int32 Calm = 0;
-    // Things mended so far, and things that have broken, so the HUD can announce each breakdown once.
+    // Things mended so far, and things that have broken.
     int32 Mended = 0;
     int32 Breakdowns = 0;
-    int32 Newest = INDEX_NONE;
     uint32 Seed = 0x7A9C31u;
 
     bool IsBroken(int32 Thing) const { return Known(Thing) && (Broken >> Thing) & 1; }
@@ -125,16 +125,17 @@ struct FRepairs
         Progress[Thing] = 0;
         Calm = 0;
         ++Breakdowns;
-        Newest = Thing;
         Tell(Desk, Machines);
         return true;
     }
 
-    // The water a dripping tap wastes through the night, paid before the night's own bills from what
-    // the till holds. Call it before the desk ends the day. Returns what was paid.
+    // The water a dripping tap wastes through the night, paid before the night's own bills. It only
+    // ever comes out of spendable cash, never out of the money kept back for tonight's power, water and
+    // wages, so a drip can't leave the till short for them or for the morning's supplies. A till with
+    // nothing to spare is let off. Call it before the desk ends the day. Returns what was paid.
     int32 PayDrips(FReception& Desk) const
     {
-        const int32 Bill = FMath::Min(Drips() * DripCost, Desk.Books.Cash);
+        const int32 Bill = FMath::Min(Drips() * DripCost, Desk.Spendable());
         if (Bill > 0) Desk.Books.Record(Desk.Day, ELedger::Operating, -Bill);
         return Bill;
     }
@@ -142,8 +143,11 @@ struct FRepairs
     // Returns the thing that broke, or INDEX_NONE.
     int32 Night(FReception& Desk, FVending& Machines)
     {
+        // While as much is broken as can be, the nights don't count, so mending everything after a long
+        // spell of neglect isn't answered with a breakdown the very next night.
+        if (Count() >= MostBroken) return INDEX_NONE;
         ++Calm;
-        if (Desk.Day < FirstDay || Count() >= MostBroken || Calm <= QuietNights) return INDEX_NONE;
+        if (Desk.Day < FirstDay || Calm <= QuietNights) return INDEX_NONE;
         if (Calm < SureNights && Roll(Odds) != 0) return INDEX_NONE;
         int32 Working[Fault::Count], N = 0;
         for (int32 I = 0; I < Fault::Count; ++I)
@@ -173,7 +177,7 @@ struct FRepairs
     FString Prompt(int32 Thing) const
     {
         if (!IsBroken(Thing)) return {};
-        if (Progress[Thing] == 0) return FString::Printf(TEXT("Mend %s  /  $%d in parts"), *Name(Thing), Parts(Thing));
+        if (Progress[Thing] == 0) return FString::Printf(TEXT("Mend %s  /  $%d parts"), *Name(Thing), Parts(Thing));
         return FString::Printf(TEXT("Keep mending %s  /  %d of %d"), *Name(Thing), Progress[Thing] + 1, Steps);
     }
 };

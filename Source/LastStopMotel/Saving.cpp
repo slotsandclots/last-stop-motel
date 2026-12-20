@@ -105,7 +105,10 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ClerkNaps=Clerk.Naps;
     DeskNews.Empty();
     Repairs=S.Repairs;
+    // Say what is still broken, since the notice from the night it broke is gone.
     RepairNews.Empty();
+    if(const int32 Thing=Repairs.First(); Thing!=INDEX_NONE)
+        RepairNews=FString::Printf(TEXT("Still broken: %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
     SignClock=0;
     ShowRepairs();
     ShowClerk(Clerk.Hired());

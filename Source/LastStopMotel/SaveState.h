@@ -201,6 +201,7 @@ struct FMotelSnapshot
         S.Set(TEXT("vending.passedguest"), Vending.Last.PassedGuest);
         S.Set(TEXT("vending.missed"), Vending.Last.Missed);
         S.Set(TEXT("repairs.broken"), Repairs.Broken);
+        for (int32 I = 0; I < Fault::Count; ++I) S.Set(Key(TEXT("repair"), I, TEXT("progress")), Repairs.Progress[I]);
         S.Set(TEXT("repairs.calm"), Repairs.Calm);
         S.Set(TEXT("repairs.mended"), Repairs.Mended);
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
@@ -369,6 +370,9 @@ struct FMotelSnapshot
         const int32 SavedBroken = S.Get(TEXT("repairs.broken"), 0, 0, (1 << Fault::Count) - 1);
         for (int32 I = 0; I < Fault::Count; ++I)
             if (((SavedBroken >> I) & 1) && FRepairs::Exists(I, V) && Fix.Count() < FRepairs::MostBroken) Fix.Broken |= uint8(1 << I);
+        // Parts already bought for a half-done repair stay bought.
+        for (int32 I = 0; I < Fault::Count; ++I)
+            Fix.Progress[I] = Fix.IsBroken(I) ? uint8(S.Get(Key(TEXT("repair"), I, TEXT("progress")), 0, 0, FRepairs::Steps - 1)) : 0;
         Fix.Calm = S.Get(TEXT("repairs.calm"), 0, 0, Big);
         Fix.Mended = S.Get(TEXT("repairs.mended"), 0, 0, Big);
         const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));

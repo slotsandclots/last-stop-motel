@@ -154,6 +154,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
 {
     auto& D=Register;
     if(Due<0 || Due>=4 || Walking()) return {};
+    // The figure at the counter is the guest being dealt with, even if today's walk-ins just changed.
+    if(VisibleGuest!=D.Customer()) ShowCustomer();
     // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
     FThemeThanks Thanks;
     if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
@@ -187,6 +189,7 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
 {
     auto& D=Register;
     if(I<0 || I>=4 || Walking()) return {};
+    if(VisibleGuest!=D.Customer()) ShowCustomer();
     if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms):D.CheckIn(I,Rooms[I]))) return {};
     D.Selected=INDEX_NONE;
     Doors[I].Open=false;

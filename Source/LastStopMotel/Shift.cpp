@@ -147,6 +147,11 @@ FString AMotelSite::Objective(int32 Inside) const
         if(Store.Rack[2] || Store.Cases[2]) return FString::Printf(TEXT("Pack towels at the shelf for Room %d"),101+Call);
         // No towels anywhere: the restock steps below say what to do.
     }
+    // A dead sign or machine costs sales today, so it comes before the cleaning. A dripping tap waits
+    // until the rooms are done, but comes before ending the night.
+    if(const FString Urgent=MendLine(true); !Urgent.IsEmpty()) return Urgent;
+    if(Done())
+        if(const FString Drip=MendLine(false); !Drip.IsEmpty()) return Drip;
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
         return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
@@ -172,16 +177,26 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(M)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
     }
-    // Something broken that can be reached now. A tap in a guest's room waits until they check out.
-    for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3})
-        if(Repairs.IsBroken(Thing) && !(FRepairs::IsTap(Thing) && Rooms[Thing].State()==ERoomState::Occupied))
-            return FString::Printf(TEXT("Mend %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
     if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     if(Vending.Has(Machine::Vending) && !Vending.Stock)
     {
         if(BoxesOf(FVending::BoxItem,false)) return TEXT("Take the cans and snacks box to the drinks machine");
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
+    }
+    return {};
+}
+
+FString AMotelSite::MendLine(bool Urgent) const
+{
+    for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3})
+    {
+        if(!Repairs.IsBroken(Thing) || FRepairs::IsTap(Thing)==Urgent) continue;
+        // A tap in a guest's room waits until they check out, and one over a dirty vanity until it is scrubbed.
+        if(FRepairs::IsTap(Thing) && (Rooms[Thing].State()==ERoomState::Occupied || Rooms[Thing].Needs(Chore::Sink))) continue;
+        // Parts the till can't spare yet are no use pointing at.
+        if(!Repairs.NextStep(Thing) && Register.Spendable()<FRepairs::Parts(Thing)) continue;
+        return FString::Printf(TEXT("Mend %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
     }
     return {};
 }
@@ -227,9 +242,9 @@ FString AMotelSite::Prompt(FName T) const
     if(S.Action=="Lamp") return Fixtures[S.Index].Lamp->IsVisible()?TEXT("Turn off lamp"):TEXT("Turn on lamp");
     if(S.Action=="Inspect") return R.CanInspect()?TEXT("Mark room ready"):TEXT("Inspect room");
     if(S.Action=="Bed" && R.Needs(Chore::Bed)) return TEXT("Change linens");
-    // A dripping tap is mended before the vanity is scrubbed.
-    if(S.Action=="Sink" && Repairs.IsBroken(Fault::Tap+S.Index)) return Repairs.Prompt(Fault::Tap+S.Index);
     if(S.Action=="Sink" && R.Needs(Chore::Sink)) return TEXT("Scrub sink and mirror");
+    // Once the vanity is clean, a dripping tap can be mended. Cleaning never waits on a repair.
+    if(S.Action=="Sink" && Repairs.IsBroken(Fault::Tap+S.Index)) return Repairs.Prompt(Fault::Tap+S.Index);
     if(S.Action=="Trash" && R.Needs(Chore::Trash)) return TEXT("Pick up litter");
     if(S.Action=="Towels" && R.Needs(Chore::Towels)) return TEXT("Restock towels and soap");
     return {};
@@ -334,7 +349,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return FString::Printf(TEXT("Room %d is ready for a guest"),101+I);
     }
 
-    if(S.Action=="Sink" && Repairs.IsBroken(Fault::Tap+I)) return Mend(Fault::Tap+I);
+    if(S.Action=="Sink" && !R.Needs(Chore::Sink) && Repairs.IsBroken(Fault::Tap+I)) return Mend(Fault::Tap+I);
     uint8 Task=0;
     if(S.Action=="Bed") Task=Chore::Bed;
     if(S.Action=="Sink") Task=Chore::Sink;

@@ -19,13 +19,17 @@ void AMotelSite::BuildRepairs()
         Group->SetVisibility(false,true);
         DripRigs[I]=Group;
     }
-    // The panel at the foot of the roadside sign, between its posts, takes the aim for mending it.
-    // It only answers the aim dot, so the owner can still walk under the sign.
-    UStaticMeshComponent* Panel=Box({-290,-493,120},{12,150,200},"164850","Sign");
-    Panel->SetVisibility(false);
-    Panel->SetCastShadow(false);
-    Panel->SetCollisionResponseToAllChannels(ECR_Ignore);
-    Panel->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+    // A grey service box on the sign's near post, with a yellow warning plate, is where the sign is
+    // mended. It faces the parking lot and has no collision of its own.
+    Box({-278,-414,112},{10,26,60},"8A9498",NAME_None,nullptr,nullptr,false);
+    Box({-283.6,-414,124},{1,16,12},"F3C23A",NAME_None,nullptr,nullptr,false)->SetCastShadow(false);
+    // A hidden panel in front of it takes the aim. It only answers the aim dot, and only while the sign
+    // is broken, so the owner can walk under the sign and put boxes down there as before.
+    SignPanel=Box({-286,-414,112},{8,60,90},"164850","Sign");
+    SignPanel->SetVisibility(false);
+    SignPanel->SetCastShadow(false);
+    SignPanel->SetCollisionResponseToAllChannels(ECR_Ignore);
+    SignPanel->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
     ShowRepairs();
 }
 
@@ -34,6 +38,7 @@ void AMotelSite::ShowRepairs()
     for(int32 I=0;I<4;++I)
         if(DripRigs[I]) DripRigs[I]->SetVisibility(Repairs.IsBroken(Fault::Tap+I),true);
     if(SignLetters && !Repairs.IsBroken(Fault::Sign)) SignLetters->SetVisibility(true);
+    if(SignPanel) SignPanel->SetCollisionEnabled(Repairs.IsBroken(Fault::Sign)?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
     // The machines' OUT OF ORDER cards go back up while they are broken.
     ShowMachines();
 }
@@ -57,9 +62,11 @@ FString AMotelSite::Mend(int32 Thing)
         return FString::Printf(TEXT("Parts cost $%d  /  You can spend $%d"),FRepairs::Parts(Thing),Register.Spendable());
     case FRepairs::EFix::Working:
         return Step?FString(FRepairs::StepLine(Thing,Step)):
-            FString::Printf(TEXT("%s  /  $%d in parts"),FRepairs::StepLine(Thing,0),FRepairs::Parts(Thing));
+            FString::Printf(TEXT("%s  /  $%d parts"),FRepairs::StepLine(Thing,0),FRepairs::Parts(Thing));
     case FRepairs::EFix::Mended:
         ShowRepairs();
+        // A mended sign can bring one more walk-in today: show them at the counter.
+        if(Thing==Fault::Sign && !Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
         return FRepairs::StepLine(Thing,FRepairs::Steps-1);
     default: break;
     }
@@ -72,7 +79,7 @@ void AMotelSite::RepairsNight()
     if(FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) return;
     const int32 Thing=Repairs.Night(Register,Vending);
     if(Thing==INDEX_NONE) return;
-    RepairNews=FString::Printf(TEXT("%s  /  %s until it's mended"),*FRepairs::Broke(Thing),*FRepairs::Cost(Thing));
+    RepairNews=FString::Printf(TEXT("%s  /  %s"),*FRepairs::Broke(Thing),*FRepairs::Cost(Thing));
     ShowRepairs();
     SetActorTickEnabled(true);
 }

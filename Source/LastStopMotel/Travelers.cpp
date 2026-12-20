@@ -142,6 +142,9 @@ void AMotelSite::ShowCustomer()
 
 void AMotelSite::SendGuest(int32 Room)
 {
+    // The figure at the counter is always the guest the desk is dealing with.
+    if(VisibleGuest==INDEX_NONE) ShowCustomer();
+    if(VisibleGuest==INDEX_NONE) return;
     Destination=Room;
     Pace=0;
     Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);

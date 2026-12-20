@@ -310,6 +310,11 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> DripRigs[4];
     // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.
     UPROPERTY() TObjectPtr<UTextRenderComponent> SignLetters;
+    // The hidden panel at the sign's service box that takes the aim while the sign is broken.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SignPanel;
+    // The line pointing at something broken that the owner can reach and afford now. Urgent means the
+    // sign and the machines, which cost sales today; taps can wait until the rooms are done.
+    FString MendLine(bool Urgent) const;
     float SignClock=0;
     FString RepairNews;
     void BuildRepairs();

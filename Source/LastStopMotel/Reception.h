@@ -164,8 +164,13 @@ struct FReception
     // someone to sell a room to.
     static constexpr int32 ArrivalsAt(int32 Tenths) { return Tenths>=38?4:Tenths>=30?3:Tenths>=22?2:1; }
     // The roadside sign is out (Repairs.h): drivers can't read it, so one walk-in fewer finds the motel.
+    // A motel already down to two walk-ins or fewer loses none, so a dead sign never halves a slow day.
     bool SignOut=false;
-    int32 Arrivals() const { return FMath::Max(1,ArrivalsAt(Rating())-int32(SignOut)); }
+    int32 Arrivals() const
+    {
+        const int32 Usual=ArrivalsAt(Rating());
+        return SignOut && Usual>2?Usual-1:Usual;
+    }
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
