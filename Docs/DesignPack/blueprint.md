@@ -157,7 +157,7 @@ The player's long-term goal is to make this one motel famous.
 
 **The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment. The full climb from a new game to 5 stars should take about 20 hours of play, in line with TCG Card Shop Simulator and waterpark management sims.
 
-Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total) can be bought within the first few days. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
+Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total, plus $140 for the two machines) can be bought within the first few days, and the $600 wing is affordable well before level 3 allows it. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
 
 Open questions, not yet decided:
 

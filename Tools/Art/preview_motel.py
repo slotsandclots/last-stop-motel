@@ -271,11 +271,11 @@ def office(sc):
 def boards(sc, i):
     """The planks and card on a closed wing room, as BuildBoards in Wing.cpp."""
     Y = room_y(i)
-    for pos, size, tilt in (((-21, 100, 158), (4, 148, 17), 7), ((-21, 100, 74), (4, 148, 17), -6),
-                            ((-31, 310, 186), (4, 226, 17), -4), ((-31, 310, 122), (4, 226, 17), 5)):
+    for pos, size, tilt in (((-21, 100, 184), (4, 148, 17), 5), ((-21, 100, 74), (4, 148, 17), -6),
+                            ((-30, 310, 186), (4, 226, 17), -4), ((-30, 310, 122), (4, 226, 17), 5)):
         sc.add((pos[0], Y + pos[1], pos[2]), size, "8A5634", CUBE, (0, 0, tilt))
     sc.add((-10, Y + 100, 116), (1, 64, 42), "F2EBD8")
-    sc.sign("CLOSED WING", (-11, Y + 100, 127), 7.5, "B23A26", 180)
+    sc.sign("CLOSED WING", (-11, Y + 100, 124), 7, "B23A26", 180)
     sc.sign("$600 TO OPEN", (-11, Y + 100, 114), 5.5, "2A1E12", 180)
 
 

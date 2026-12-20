@@ -171,9 +171,12 @@ struct FReception
     // Pays to open Rooms 105 and 106, once, keeping tonight's power, water and wages in the till.
     // AllRooms is the motel's MaxRooms rooms. The wing has stood empty for years, so its rooms come dirty:
     // each needs a full turnover and an inspection before its first guest.
+    // What the till can put toward the wing. With nobody staying there is no bill coming in the morning,
+    // so a case of each product stays in the till too: the owner can always clean a room and sell it.
+    int32 WingBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
     bool OpenWing(FRoomTurnover* AllRooms)
     {
-        if(Wing || !AllRooms || !WingEarned() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
+        if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>WingBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
         Wing=true;
         for(int32 I=FirstRooms;I<MaxRooms;++I) AllRooms[I].Restore(int32(ERoomState::Dirty),Chore::Full);
         return true;

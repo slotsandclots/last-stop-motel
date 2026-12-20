@@ -385,7 +385,7 @@ void AShiftHUD::DrawHUD()
             {
                 const FReception& Desk=Site.Desk();
                 Line("Refurbish a room once   /   Higher rate, and quiet guests sleep well",CX-515,CY-218,18,Soft);
-                for(int32 I=0;I<4;++I)
+                for(int32 I=0;I<FReception::FirstRooms;++I)
                 {
                     const float Y=CY+FSupplier::RoomTop+I*FSupplier::RoomStep;
                     const bool Done=Desk.IsRefurbished(I);

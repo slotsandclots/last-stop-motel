@@ -112,7 +112,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowCustomer();
     ShowParcels();
     DisplayStock();
-    WingConfirmUntil=0;
+    WingConfirmUntil=WingConfirmFrom=0;
     ShowWing();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();

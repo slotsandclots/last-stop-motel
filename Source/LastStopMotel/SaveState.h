@@ -237,9 +237,6 @@ struct FMotelSnapshot
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
-        // Older saves have no wing: it stays closed.
-        D.Wing = S.Get(TEXT("wing"), 0) != 0;
-        D.Walkins = S.Get(TEXT("walkins"), 0, 0, D.Rooms());
         // Rates stay on the desk's $5 steps between the lowest and highest rate.
         for (int32 I = 0; I < FReception::MaxRooms; ++I)
         {
@@ -270,6 +267,9 @@ struct FMotelSnapshot
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
             D.Receipts.Add(Bill);
         }
+        // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
+        D.Wing = S.Get(TEXT("wing"), 0) != 0 && D.Level() >= MotelPlan::WingLevel;
+        D.Walkins = S.Get(TEXT("walkins"), 0, 0, D.Rooms());
         // Only open rooms are read: while the wing is closed its rooms stay as new and nobody stays in them.
         for (int32 I = 0; I < D.Rooms(); ++I)
         {

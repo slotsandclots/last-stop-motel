@@ -293,6 +293,8 @@ private:
     FString WingClick();
     // World time until which a second press at a boarded door pays for the wing.
     double WingConfirmUntil=0;
+    // World time before which a second press is too soon to count.
+    double WingConfirmFrom=0;
     void ShowRefurbs();
     void RefurbishClick(int32 Room);
     void ScheduleDelivery();

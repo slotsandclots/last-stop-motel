@@ -11,6 +11,8 @@ namespace
 {
     // Seconds the owner has to press again and pay after the first press named the price.
     constexpr double ConfirmSeconds=8;
+    // The second press must come at least this long after the first.
+    constexpr double ConfirmPause=.75;
 }
 
 // Planks across a wing room's door and window and a hand-lettered card, all on the walkway side.
@@ -21,19 +23,18 @@ void AMotelSite::BuildBoards(int32 I)
     const FName DoorId(*FString::Printf(TEXT("Door%d"),I));
     auto Plank=[&](FVector P,FVector D,float Tilt)
     {
-        UStaticMeshComponent* Wood=Box(P,D,TEXT("8A5634"),DoorId,G);
-        Wood->SetRelativeRotation(FRotator(0,0,Tilt));
-        // A nail head at each end.
-        for(double Side:{-1.,1.}) Box(P+FVector(-2.4,Side*(D.Y/2-9),0),{1,4,4},TEXT("3B3A3D"),NAME_None,G,Ball,false);
+        Box(P,D,TEXT("8A5634"),DoorId,G)->SetRelativeRotation(FRotator(0,0,Tilt));
     };
     // Door planks stop short of the porch lamp; window planks sit just proud of the blinds.
-    Plank({-21,100,158},{4,148,17},7);
+    // The upper door plank sits above the room number on the door.
+    Plank({-21,100,184},{4,148,17},5);
     Plank({-21,100,74},{4,148,17},-6);
-    Plank({-31,310,186},{4,226,17},-4);
-    Plank({-31,310,122},{4,226,17},5);
+    Plank({-30,310,186},{4,226,17},-4);
+    Plank({-30,310,122},{4,226,17},5);
     // The card is taped to the door itself and reads between the two planks.
     Box({-10,100,116},{1,64,42},TEXT("F2EBD8"),DoorId,G);
-    Label(TEXT("CLOSED WING"),{-11,100,127},7.5f,TEXT("B23A26"),180,G);
+    Label(TEXT("CLOSED SINCE THE RACCOONS"),{-11,100,131},3.6f,TEXT("B23A26"),180,G);
+    Label(TEXT("CLOSED WING"),{-11,100,124},7.f,TEXT("B23A26"),180,G);
     Label(FString::Printf(TEXT("$%d TO OPEN"),MotelPlan::WingPrice),{-11,100,114},5.5f,TEXT("2A1E12"),180,G);
     Label(FString::Printf(TEXT("LEVEL %d + %d.%d STARS"),MotelPlan::WingLevel,MotelPlan::WingRating/10,MotelPlan::WingRating%10),
         {-11,100,103},3.6f,TEXT("2A1E12"),180,G);
@@ -57,8 +58,14 @@ void AMotelSite::ShowWing()
 FString AMotelSite::WingPrompt() const
 {
     if(Register.Wing) return {};
-    if(!Register.WingEarned())
-        return FString::Printf(TEXT("Closed  /  Level %d and %d.%d stars"),MotelPlan::WingLevel,MotelPlan::WingRating/10,MotelPlan::WingRating%10);
+    // Say the one thing still missing: the level first, then the rating, then the cash.
+    if(Register.Level()<MotelPlan::WingLevel)
+        return FString::Printf(TEXT("Closed  /  Needs level %d (now %d)"),MotelPlan::WingLevel,Register.Level());
+    const int32 Rated=Register.Rating();
+    if(Rated<MotelPlan::WingRating)
+        return FString::Printf(TEXT("Closed  /  Needs %d.%d stars (now %d.%d)"),MotelPlan::WingRating/10,MotelPlan::WingRating%10,Rated/10,Rated%10);
+    if(Register.WingBudget()<MotelPlan::WingPrice)
+        return FString::Printf(TEXT("Wing $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.WingBudget());
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     if(Now<WingConfirmUntil) return FString::Printf(TEXT("Pay $%d  /  Press again"),MotelPlan::WingPrice);
     return FString::Printf(TEXT("Open the wing  /  $%d"),MotelPlan::WingPrice);
@@ -70,20 +77,22 @@ FString AMotelSite::WingClick()
     if(!Register.WingEarned())
     {
         const int32 Rated=Register.Rating();
-        return FString::Printf(TEXT("The wing opens at motel level %d with %d.%d stars  /  Now level %d with %d.%d"),MotelPlan::WingLevel,
+        return FString::Printf(TEXT("Wing needs level %d and %d.%d stars  /  Now level %d, %d.%d"),MotelPlan::WingLevel,
             MotelPlan::WingRating/10,MotelPlan::WingRating%10,Register.Level(),Rated/10,Rated%10);
     }
-    if(Register.Spendable()<MotelPlan::WingPrice)
-        return FString::Printf(TEXT("The wing costs $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.Spendable());
+    const FString Short=FString::Printf(TEXT("The wing costs $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.WingBudget());
+    if(Register.WingBudget()<MotelPlan::WingPrice) return Short;
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
-    if(Now>=WingConfirmUntil)
+    // A big purchase is never one stray press or a quick double tap: the first press names the price,
+    // and a second one, at least a moment later and within a few seconds, pays.
+    if(Now>=WingConfirmUntil || Now<WingConfirmFrom)
     {
-        // A big purchase is never one stray press: the first names the price, the second pays.
+        if(Now>=WingConfirmUntil) WingConfirmFrom=Now+ConfirmPause;
         WingConfirmUntil=Now+ConfirmSeconds;
-        return FString::Printf(TEXT("Rooms 105 and 106  /  $%d to open  /  Press again to pay"),MotelPlan::WingPrice);
+        return FString::Printf(TEXT("Rooms 105 and 106  /  $%d  /  Press again to pay"),MotelPlan::WingPrice);
     }
     WingConfirmUntil=0;
-    if(!Register.OpenWing(Rooms)) return {};
+    if(!Register.OpenWing(Rooms)) return Short;
     ShowWing();
     for(int32 I=MotelPlan::FirstRooms;I<MotelPlan::MaxRooms;++I)
     {
@@ -91,8 +100,9 @@ FString AMotelSite::WingClick()
         Doors[I].Open=false;
         Refresh(I);
     }
-    ShowCustomer();
+    // A guest on the path keeps their figure; the walk shows the next customer when it ends.
+    if(!Walking()) ShowCustomer();
     // The housekeeper, if hired, heads for the new rooms.
     SetActorTickEnabled(true);
-    return FString::Printf(TEXT("Wing open  /  Rooms 105 and 106 need a first clean  /  Paid $%d"),MotelPlan::WingPrice);
+    return FString::Printf(TEXT("Wing open  /  Paid $%d  /  105 and 106 need a first clean"),MotelPlan::WingPrice);
 }

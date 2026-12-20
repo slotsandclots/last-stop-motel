@@ -270,7 +270,9 @@ void ACaretaker::Use()
 
 void ACaretaker::Feedback(FString Result)
 {
-    if(!Result.IsEmpty()) Announce(MoveTemp(Result));
+    // A long line gets longer on screen, so it can be read.
+    const float Seconds=Result.Len()>44?4.5f:1.95f;
+    if(!Result.IsEmpty()) Announce(MoveTemp(Result),Seconds);
 }
 
 void ACaretaker::Announce(FString Text,float Seconds)

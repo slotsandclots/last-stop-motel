@@ -47,7 +47,7 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
 | 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call |
-| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) |
 | 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
@@ -56,9 +56,9 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 
 Past the drinks corner, at the far end of the building, stand Rooms **105** and **106** with boards across their doors and windows. They are the motel's first big purchase.
 
-- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door shows what is still missing.
-- **What it costs:** $600, once. Like other purchases it leaves tonight's power, water and wages in the till.
-- **How to buy it:** press **E** on either boarded door. The first press names the price; press **E** again within a few seconds to pay. When you have earned the wing and can afford it, the objective line points you there.
+- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for level 3 also tells you the wing can open.
+- **What it costs:** $600, once. Like other purchases it leaves tonight's power, water and wages in the till. If no guest is staying it also leaves $48, a case of each product, so you can always clean a room and sell it.
+- **How to buy it:** press **E** on either boarded door. The first press names the price; press **E** again within 8 seconds to pay. A quick double tap doesn't pay. Once you have earned the wing and can afford it, the objective line mentions it whenever the day's work is done.
 - **What you get:** the boards come down and both rooms join the desk, the room list and the housekeeper's rounds. They have stood empty for years, so each needs a full clean and an inspection before its first guest. They are at the quiet end, and their usual rates are $85 and $90.
 - **More guests:** with the wing open, a motel rated 3.8 or better gets one more walk-in a day, and 4.4 or better gets two more, so a well-run motel can fill all six rooms.
 
@@ -128,7 +128,7 @@ While no guest is staying, supply orders may use all your cash, including the mo
 
 ## Refurbishing rooms
 
-The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+The computer's **Rooms** tab refurbishes one of Rooms 101 to 104 for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 

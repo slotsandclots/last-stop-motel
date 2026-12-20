@@ -306,7 +306,8 @@ def site():
     s.box((140, -846, 117), (32, 22, 3), "9AA7A6")
 
     # Ice and cold drinks at the far end, past Room 104.
-    s.box((165, 1911, -7), (330, 128, 14), "BDB09D", solid=True)
+    # The pad stands a little proud of the building slab, which now runs under the drinks corner to the wing.
+    s.box((165, 1911, -6.6), (330, 128, 14), "BDB09D", solid=True)
     s.box((95, 1885, 90), (86, 74, 180), "B93F29", solid=True)
     s.box((80, 1922.6, 105), (52, 1, 110), "FFE3B8")
     for r in range(4):
@@ -324,8 +325,7 @@ def site():
     s.sign("ICE", (205, 1919.6, 128), 22, "E9F3F1", 90)
     s.box((290, 1880, 33), (40, 40, 66), "4F7A4C", solid=True)
     s.box((290, 1880, 67), (44, 44, 4), "3B5F3A")
-    s.box((165, 1900, 248), (330, 106, 8), "1D5557")
-    s.box((165, 1953.5, 248), (330, 2, 10), "F7B451")
+    # No awning of its own any more: the building's roof covers the corner on its way to the wing.
     s.light((150, 1930, 225), 320, 300, (230, 240, 255))
 
     # Plastic chairs and a standing ashtray along the walkway.

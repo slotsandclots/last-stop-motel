@@ -138,7 +138,14 @@ FString AMotelSite::Objective(int32 Inside) const
         // No towels anywhere: the restock steps below say what to do.
     }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
-    if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    if(Done())
+    {
+        if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
+        // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
+        if(!Register.Wing && Register.WingEarned() && Register.WingBudget()>=MotelPlan::WingPrice)
+            return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
+        return TEXT("Advance to morning at the desk");
+    }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
     for(int32 i=0;i<Register.Rooms();++i)
@@ -168,9 +175,6 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
     }
-    // Nothing else to do: say so once the motel has earned the wing and the till can pay for it.
-    if(!Register.Wing && Register.WingEarned() && Register.Spendable()>=MotelPlan::WingPrice)
-        return TEXT("You can open the closed wing  /  See its doors past the drinks corner");
     return {};
 }
 
