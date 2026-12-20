@@ -189,7 +189,7 @@ static void WingChecks()
     // With a guest staying the morning's bill is coming, so only power and wages are kept back.
     FReception Busy = EarnedWing(P::WingPrice + R::NightlyCost + FHousekeeper::Wage - 1);
     FRoomTurnover BusyRooms[R::MaxRooms];
-    const bool Sold = Busy.CheckIn(0, BusyRooms[0]) && Busy.Hire(FHousekeeper::Wage);
+    const bool Sold = Busy.CheckIn(0, BusyRooms[0]) && Busy.Employ(Crew::Housekeeper);
     const bool Refused = !Busy.OpenWing(BusyRooms);
     Busy.Books.Record(Busy.Day, ELedger::RoomPayment, 1);
     CHECK(Sold && Refused && Kit == 48 && Busy.WingBudget() == P::WingPrice && Busy.OpenWing(BusyRooms) && Busy.Books.Cash == R::NightlyCost + FHousekeeper::Wage &&
@@ -419,6 +419,26 @@ static void WingChecks()
         FMotelSnapshot Done4;
         CHECK(Read6 && Open6.Desk.Wing && Open6.Regulars.Memory[G::Vern].Rooms == 31 && Read4 && !Shut.Desk.Wing && Shut.Regulars.Memory[G::Vern].Rooms == 5 &&
             Done4.Read(Keep.Write()) && Done4.Regulars.Memory[G::Vern].Rooms == 0, "A save keeps Vern's notes on the wing's rooms only while the wing is open, and never notes with every room done");
+    }
+
+    // The front desk clerk, with six rooms.
+    {
+        using R = FReception;
+        FReception Shut = EarnedWing(5000), Wide = EarnedWing(5000);
+        FRoomTurnover Four[R::MaxRooms], Six[R::MaxRooms];
+        Wide.OpenWing(Six);
+        for (int32 I = 0; I < R::FirstRooms; ++I) { Six[I].Occupy(); Four[I].Occupy(); }
+        CleanAndInspect(Six[4]);
+        Wide.Prices[4] = Wide.Lowest(4);
+        const bool Offers = !FDeskClerk::Suits(Shut, Four, 4) && FDeskClerk::Suits(Wide, Six, 4) && !FDeskClerk::Suits(Wide, Six, 5) &&
+            FDeskClerk::BestRoom(Wide, Six, INDEX_NONE) == 4 && FDeskClerk::BestRoom(Wide, Six, 4) == INDEX_NONE && FDeskClerk::Next(Wide, Six, INDEX_NONE).Room == 4;
+        const int32 Guest = Wide.Customer();
+        const bool In = FDeskClerk::CheckIn(Wide, 4, Six) && Wide.Stays[4].Visitor == Guest && !FDeskClerk::CheckIn(Shut, 4, Four);
+        Wide.EndDay();
+        // The owner has read the day summary, so the desk is the clerk's again.
+        Wide.Report = 0;
+        const bool Billed = Wide.Due() == 4 && FDeskClerk::Next(Wide, Six, INDEX_NONE).Job == EClerkJob::Bill && FDeskClerk::Collect(Wide, 4, Six) && Wide.Stays[4].Visitor == INDEX_NONE;
+        CHECK(Offers && In && Billed, "The clerk gives a ready wing room to a guest and collects its bill once the wing is open, and never while it is closed");
     }
 
 }

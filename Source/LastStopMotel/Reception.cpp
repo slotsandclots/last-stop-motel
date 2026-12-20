@@ -136,8 +136,14 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(D.ConfirmMorning)
     {
+        if(D.Due()!=INDEX_NONE || !D.Staying()) return {};
+        // Closing time: a clerk on staff books any wake-up call still waiting before the lights go out.
+        const int32 Booked=Clerk.CloseUp(D);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
         if(!Vending.CloseNight(D)) return {};
+        // Anyone the till couldn't pay tonight has gone home.
+        SendHome(D.WalkedOut);
+        Clerk.NewDay();
         ShowMachines();
         ClearAsks();
         // Overnight, guests may call about things they left behind.
@@ -151,44 +157,59 @@ FString AMotelSite::DeskClick(int32 Button)
         Hands.Cursor={0,0};
         // Every closed night is saved, so the next session can carry on from this morning.
         const FString Saved=SaveMotel();
-        return Saved.StartsWith(TEXT("Saved"))?FString(TEXT("Night closed  /  Game saved")):Saved;
+        if(!Saved.StartsWith(TEXT("Saved"))) return Saved;
+        return Booked?FString::Printf(TEXT("Night closed  /  Clerk booked %d wake-up %s  /  Game saved"),Booked,Booked==1?TEXT("call"):TEXT("calls")):
+            FString(TEXT("Night closed  /  Game saved"));
     }
-    if(Due!=INDEX_NONE)
+    if(Due!=INDEX_NONE) return CollectBill(Due,false);
+    return CheckInGuest(D.Selected,false);
+}
+
+FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
+{
+    auto& D=Register;
+    if(!Register.IsOpen(Due) || Walking()) return {};
+    // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
+    FThemeThanks Thanks;
+    if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
+    // A regular remembers the stay and has something to say on the way out, whoever took the bill.
+    Regulars.Remember(D);
+    if(ByClerk) ++D.DeskServed;
+    // Some guests leave something behind for whoever turns the room over.
+    Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
+    // Every review's stars count toward the motel's level.
+    NoteLevel();
+    Partial[Due]=FWorkProgress{};
+    Fixtures[Due].Lamp->SetVisibility(false);
+    Fixtures[Due].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
+    Doors[Due].Open=false;
+    Refresh(Due);
+    // The owner steps back from the desk; when the clerk did it, the owner is busy somewhere else.
+    if(!ByClerk) PutAway();
+    SendGuest(INDEX_NONE);
+    const auto& Bill=D.Receipts.Last();
+    const FString Why=FReception::Reasons(Bill);
+    const FString Paid=Bill.Tip?FString::Printf(TEXT("%d paid $%d with a $%d tip   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Tip,Bill.Stars):
+        FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Stars);
+    FString Notice=Why.IsEmpty()?Paid:Paid+TEXT("   /   ")+Why;
+    if(Thanks.Theme!=RoomTheme::None)
     {
-        // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
-        FThemeThanks Thanks;
-        if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
-        // A regular remembers the stay and has something to say on the way out.
-        Regulars.Remember(D);
-        // Some guests leave something behind for whoever turns the room over.
-        Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
-        // Every review's stars count toward the motel's level.
-        NoteLevel();
-        Partial[Due]=FWorkProgress{};
-        Fixtures[Due].Lamp->SetVisibility(false);
-        Fixtures[Due].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
-        Doors[Due].Open=false;
-        Refresh(Due);
-        PutAway();
-        SendGuest(INDEX_NONE);
-        const auto& Bill=D.Receipts.Last();
-        const FString Why=FReception::Reasons(Bill);
-        const FString Paid=Bill.Tip?FString::Printf(TEXT("%d paid $%d with a $%d tip   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Tip,Bill.Stars):
-            FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Stars);
-        FString Notice=Why.IsEmpty()?Paid:Paid+TEXT("   /   ")+Why;
-        if(Thanks.Theme!=RoomTheme::None)
-        {
-            Notice+=TEXT("   /   ");
-            Notice+=FRoomThemes::ThanksText(Thanks);
-        }
-        return Notice;
+        Notice+=TEXT("   /   ");
+        Notice+=FRoomThemes::ThanksText(Thanks);
     }
-    const int32 I=D.Selected;
-    if(I==INDEX_NONE || !Regulars.CheckIn(D,I,Rooms[I])) return {};
+    return Notice;
+}
+
+FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
+{
+    auto& D=Register;
+    if(!Register.IsOpen(I) || Walking()) return {};
+    // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
+    if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I]))) return {};
     D.Selected=INDEX_NONE;
     Doors[I].Open=false;
     Refresh(I);
-    PutAway();
+    if(!ByClerk) PutAway();
     SendGuest(I);
     return FString::Printf(TEXT("%s  /  Room %d"),FReception::Profile(D.Stays[I].Visitor).Name,101+I);
 }

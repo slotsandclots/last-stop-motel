@@ -17,6 +17,7 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "SaveState.h"
+#include "Clerk.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
 #include "GuestProfiles.inl"
@@ -595,7 +596,7 @@ static void RatingChecks()
         // cheapest room sold. The morning's first bill still covers last night's power and wages.
         FReception Desk;
         FRoomTurnover Rooms[4];
-        CHECK(Desk.Hire(FHousekeeper::Wage) && Desk.Buy(ELedger::Supplies, Desk.Books.Cash) && Desk.Books.Cash == 0,
+        CHECK(Desk.Employ(Crew::Housekeeper) && Desk.Buy(ELedger::Supplies, Desk.Books.Cash) && Desk.Books.Cash == 0,
             "With nobody staying, supplies may use every dollar");
         while (Desk.SetRate(0, -1)) {}
         CHECK(Desk.Floor() == 70 && Desk.Price(0) == 70 && Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() &&
@@ -607,7 +608,7 @@ static void RatingChecks()
         while (NoStaff.SetRate(0, -1)) {}
         CHECK(NoStaff.Floor() == R::MinRate && NoStaff.Price(0) == R::MinRate && NoStaff.Prices[0] == R::MinRate,
             "With no staff the lowest rate is $55");
-        CHECK(NoStaff.Hire(FHousekeeper::Wage) && NoStaff.Price(0) == 70 && NoStaff.SetRate(0, 1) && NoStaff.Price(0) == 75,
+        CHECK(NoStaff.Employ(Crew::Housekeeper) && NoStaff.Price(0) == 70 && NoStaff.SetRate(0, 1) && NoStaff.Price(0) == 75,
             "Hiring lifts any cheaper room to $70, and + goes on from there");
         bool Supplies = R::RoomSupplies * 4 == FSupplier::Price(0) + FSupplier::Price(1) + FSupplier::Price(2);
         CHECK(Supplies, "A room's supplies are a quarter of one case of each product");
@@ -616,7 +617,7 @@ static void RatingChecks()
         {
             FReception T;
             FRoomTurnover TR[4];
-            T.Hire(FHousekeeper::Wage);
+            T.Employ(Crew::Housekeeper);
             T.Buy(ELedger::Supplies, FMath::Max(1, T.Books.Cash - Cut));
             for (int32 I = 0; I < 4; ++I) while (T.SetRate(I, -1)) {}
             T.CheckIn(3, TR[3]);
@@ -664,14 +665,14 @@ static void RatingChecks()
             FRoomTurnover Rooms[4];
             int32 Units[3] = {Roll(5), Roll(5), Roll(5)};
             const int32 Style = Run % 8;
-            if (Style >= 4) Desk.Hire(FHousekeeper::Wage);
+            if (Style >= 4) Desk.Employ(Crew::Housekeeper);
             // Some runs start from a terrible reputation, as after a run of bad reviews.
             if (Style % 2) for (int32 I = 0; I < R::ReviewWindow; ++I) Desk.Receipts.Add({0, 0, 65, 1, 1});
             for (int32 Night = 0; Night < 200; ++Night)
             {
                 while (Desk.Due() != INDEX_NONE) { const int32 I = Desk.Due(); Desk.Collect(I, Rooms[I]); }
                 Negative += Desk.Books.Cash < 0;
-                if (Style == 6 && Roll(10) == 0) { if (Desk.Payroll) Desk.LetGo(); else Desk.Hire(FHousekeeper::Wage); }
+                if (Style == 6 && Roll(10) == 0) { if (Desk.Payroll) Desk.Dismiss(Crew::Housekeeper); else Desk.Employ(Crew::Housekeeper); }
                 if (Style == 7 && Roll(15) == 0) Desk.Refurbish(Roll(4));
                 // Half the styles keep every room at the lowest rate, as QA's stuck owner did; the rest wander.
                 for (int32 I = 0; I < 4; ++I)
@@ -1011,6 +1012,495 @@ static void FindsChecks()
 // Room themes have their own file, so their checks stay together.
 #include "ThemeChecks.h"
 
+// Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
+static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true, FRegulars* Book = nullptr)
+{
+    int32 Done = 0;
+    for (float T = 0; T < Seconds; T += 1.f)
+    {
+        const FClerkTask Task = Clerk.Work(1.f, Desk, Rooms, Avoid, Free, Book);
+        if (Task.Job != EClerkJob::None) Done += FDeskClerk::Do(Task, Desk, Rooms, Book);
+    }
+    return Done;
+}
+
+// The clerk and the regulars: the clerk gives a regular their wish or leaves them for the owner.
+static void ClerkRegularChecks()
+{
+    using RegularSim::FMotel;
+    using G = FRegulars;
+    Section("The clerk and the regulars");
+    {
+        FMotel M;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        const bool Came = M.Until(G::Dale);
+        M.Desk.Report = 0;
+        // Room 104 still needs cleaning; the other three are ready.
+        M.Rooms[3] = FRoomTurnover{};
+        M.Rooms[3].Occupy();
+        M.Rooms[3].Checkout(Chore::Bed);
+        const bool Dirty = M.Rooms[3].State() == ERoomState::Dirty && M.Rooms[0].Available();
+        CHECK(Came && Dirty && FDeskClerk::BestRoom(M.Desk, M.Rooms, INDEX_NONE) != INDEX_NONE &&
+            FDeskClerk::BestRoom(M.Desk, M.Rooms, INDEX_NONE, &M.Book) == INDEX_NONE,
+            "With Room 104 not ready the clerk has other rooms, but none for Dale");
+        CHECK(RunClerk(Clerk, M.Desk, M.Rooms, 60, INDEX_NONE, true, &M.Book) == 0 && M.Desk.Staying() == 0 && Clerk.State == EClerkState::Stuck &&
+            Clerk.Hold == EClerkHold::Wish && !Clerk.NeedsDecision() && Clerk.Status(M.Desk, M.Rooms, INDEX_NONE, &M.Book) == FString("Dale is waiting for Room 104"),
+            "The clerk keeps Dale waiting for Room 104 and never seats him in a room that costs a star");
+        CHECK(M.Book.RoomToReady(M.Desk, M.Rooms) == 3, "The housekeeper is still sent to Room 104 first while the clerk holds Dale");
+        CHECK(!FDeskClerk::CheckIn(M.Desk, 0, M.Rooms, &M.Book) && M.Desk.Staying() == 0, "The clerk's check-in refuses a room that misses the wish");
+        CleanAndInspect(M.Rooms[3]);
+        const int32 Served = M.Desk.DeskServed;
+        CHECK(RunClerk(Clerk, M.Desk, M.Rooms, 6, INDEX_NONE, true, &M.Book) == 1 && M.Desk.Stays[3].Visitor == G::Visitor(G::Dale) &&
+            M.Book.Memory[G::Dale].Seated == 1 && M.Desk.DeskServed == Served + 1,
+            "Once Room 104 is ready the clerk seats Dale in his favorite room and the stay is noted");
+        const bool Closed = M.Night();
+        M.Desk.Report = 0;
+        Clerk.NewDay();
+        Clerk.Sleepy = false;
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 30, INDEX_NONE, true, &M.Book);
+        const FRegularMemory& Mem = M.Book.Memory[G::Dale];
+        CHECK(Closed && Jobs >= 1 && Mem.Visits == 1 && Mem.Kept == 1 && !Mem.Seated && !Mem.Snubbed && Mem.Due > M.Desk.Day &&
+            !M.Desk.Receipts.Last().Snubbed, "The clerk takes Dale's bill and he remembers a stay with his wish granted");
+    }
+    {
+        // Dot's wish is about the price, so the clerk asks the owner to lower a rate instead.
+        FMotel M;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        const bool Came = M.Until(G::Dot);
+        M.Desk.Report = 0;
+        M.Book.Memory[G::Dot].LastRate = M.Desk.Lowest(0);
+        bool Over = true;
+        for (int32 I = 0; I < 4; ++I) Over &= M.Rooms[I].Available() && M.Desk.Price(I) > FMath::Max(M.Desk.Lowest(0), M.Desk.Lowest(I));
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 30, INDEX_NONE, true, &M.Book);
+        if (Over)
+            CHECK(Came && Jobs == 0 && M.Desk.Staying() == 0 && Clerk.Hold == EClerkHold::Price && Clerk.NeedsDecision() && FDeskClerk::CanLower(M.Desk, M.Rooms),
+                "With every rate over Dot's book the clerk asks the owner to lower one");
+        else
+            CHECK(Came && Jobs >= 1 && M.Book.Memory[G::Dot].Seated == 1, "The clerk seats Dot at a rate no higher than her book");
+    }
+    {
+        // Vern only gets a room he hasn't investigated.
+        FMotel M;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        const bool Came = M.Until(G::Vern);
+        M.Desk.Report = 0;
+        M.Book.Memory[G::Vern].Rooms = 0b1011;
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 6, INDEX_NONE, true, &M.Book);
+        CHECK(Came && Jobs == 1 && M.Desk.Stays[2].Visitor == G::Visitor(G::Vern) && M.Book.Memory[G::Vern].Seated == 1,
+            "The clerk gives Vern the one room he hasn't investigated");
+    }
+    {
+        // An ordinary walk-in is treated just as before, with or without the regulars' book.
+        FMotel A, B;
+        FDeskClerk CA, CB;
+        CA.Hire();
+        CB.Hire();
+        A.Checkouts();
+        B.Checkouts();
+        A.Desk.Report = B.Desk.Report = 0;
+        const int32 JA = RunClerk(CA, A.Desk, A.Rooms, 60), JB = RunClerk(CB, B.Desk, B.Rooms, 60, INDEX_NONE, true, &B.Book);
+        bool Same = JA == JB && JA > 0;
+        for (int32 I = 0; I < 4; ++I) Same &= A.Desk.Stays[I].Visitor == B.Desk.Stays[I].Visitor;
+        CHECK(Same, "The regulars' book changes nothing about how the clerk seats ordinary walk-ins");
+    }
+}
+
+static void CrewChecks()
+{
+    using R = FReception;
+    Section("A crew on the payroll");
+    {
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        CHECK(R::WageOf(Crew::Housekeeper) == 35 && R::WageOf(Crew::Clerk) == 45 && FHousekeeper::Wage == 35 && FDeskClerk::Wage == 45,
+            "The housekeeper is paid $35 a night and the clerk $45");
+        CHECK(Desk.Employ(Crew::Housekeeper) && Desk.Employ(Crew::Clerk) && Desk.Payroll == 80 && Desk.WagesDue == 80 &&
+            Desk.Spendable() == 150 - R::NightlyCost - 80, "Each hire's wage for today is held back from spending");
+        CHECK(!Desk.Employ(Crew::Clerk) && !Desk.Employ(7) && !Desk.Employ(-1) && Desk.Payroll == 80, "Nobody can be hired twice, and unknown jobs are refused");
+        CHECK(Desk.Floor() == 70, "The lowest room rate counts the housekeeper's wage only, however big the crew");
+        Desk.Dismiss(Crew::Clerk);
+        CHECK(Desk.Payroll == 35 && Desk.WagesDue == 80 && Desk.Employs(Crew::Housekeeper) && !Desk.Employs(Crew::Clerk),
+            "Letting the clerk go stops tomorrow's wage; today's is still owed");
+        Desk.Books.Cash = R::NightlyCost + 80;
+        CHECK(Desk.Spendable() == 0 && Desk.Employ(Crew::Clerk) && Desk.WagesDue == 80, "Hiring them back the same day costs nothing more");
+        Desk.Dismiss(Crew::Clerk);
+        Desk.Books.Cash = 150;
+        CHECK(Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() && Desk.Books.DayTotal(1, ELedger::Wages) == -80 && Desk.WagesDue == 35 &&
+            Desk.Books.Cash == 150 - R::NightlyCost - 80, "The night pays everyone who worked that day, once");
+        Desk.Collect(0, Rooms[0]);
+        CleanAndInspect(Rooms[0]);
+        CHECK(Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() && Desk.Books.DayTotal(2, ELedger::Wages) == -35 && Desk.Worked == 1 << Crew::Housekeeper,
+            "The night after, the clerk who was let go is paid nothing more");
+        FReception Poor;
+        Poor.Books.Cash = R::NightlyCost + 35 + 44;
+        CHECK(Poor.Employ(Crew::Housekeeper) && !Poor.Employ(Crew::Clerk) && Poor.Payroll == 35, "A second hire needs their own wage in spendable cash");
+    }
+    {
+        // A crew the motel can't afford: one cheap room a night with both on the books.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        Desk.Books.Cash = R::NightlyCost + 80;
+        Desk.Employ(Crew::Housekeeper);
+        Desk.Employ(Crew::Clerk);
+        Desk.Buy(ELedger::Supplies, 70);
+        while (Desk.SetRate(0, -1)) {}
+        Desk.Next = 2;
+        CHECK(Desk.Books.Cash == 30 && Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() && Desk.Books.Cash == 0 && Desk.OwedPower == 0 &&
+            Desk.OwedWages == 25 && Desk.Books.DayTotal(1, ELedger::Wages) == -10,
+            "A short till pays the power first, then the housekeeper, whose unpaid wage waits for the morning");
+        CHECK(Desk.WalkedOut == 1 << Crew::Clerk && !Desk.Employs(Crew::Clerk) && Desk.Employs(Crew::Housekeeper) && Desk.Payroll == 35 && Desk.WagesDue == 35 &&
+            Desk.BackPay == 45, "The clerk, whom the till couldn't pay at all, goes home and is owed the day as back pay");
+        CHECK(Desk.Collect(0, Rooms[0]) && Desk.Books.Cash == 70 - 25 && !Desk.OwedWages && Desk.Books.Cash >= R::RoomSupplies,
+            "The morning's first bill covers the housekeeper's wage and leaves a room's supplies, as before");
+        CleanAndInspect(Rooms[0]);
+        CHECK(Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() && !Desk.WalkedOut && Desk.Employs(Crew::Housekeeper) && Desk.BackPay == 45 &&
+            Desk.Books.DayTotal(2, ELedger::Wages) == -25 - (Desk.OwedWages ? 35 - Desk.OwedWages : 35),
+            "The housekeeper is never sent home by a short till, and back pay never comes out of the till by itself");
+        // Reviewer's dodge: free work by letting the till run dry and hiring again each morning. Back pay closes it.
+        Desk.Collect(0, Rooms[0]);
+        const int32 Spare = Desk.Spendable();
+        CHECK(Spare < 45 + 45 && !Desk.Employ(Crew::Clerk) && Desk.BackPay == 45, "The clerk won't come back until the back pay and today's wage are both in the till");
+        Desk.Books.Record(Desk.Day, ELedger::RoomPayment, 200);
+        const int32 Cash = Desk.Books.Cash, PaidSoFar = Desk.Books.Total(ELedger::Wages);
+        CHECK(Desk.Employ(Crew::Clerk) && Desk.BackPay == 0 && Desk.Books.Cash == Cash - 45 && Desk.Books.Total(ELedger::Wages) == PaidSoFar - 45 &&
+            Desk.WagesDue == 80, "Hiring them back settles the back pay on the spot and holds today's wage as usual");
+        // Paid in part: the clerk takes what there is and still leaves.
+        FReception Part;
+        FRoomTurnover PR[4];
+        Part.Employ(Crew::Clerk);
+        Part.Buy(ELedger::Supplies, 100);
+        CHECK(Part.Floor() == R::MinRate && Part.Books.Cash == 50 && Part.CheckIn(0, PR[0]) && Part.EndDay() && Part.Books.Cash == 0 &&
+            Part.Books.DayTotal(1, ELedger::Wages) == -30 && Part.WalkedOut == 1 << Crew::Clerk && !Part.OwedWages && !Part.Payroll && Part.BackPay == 15,
+            "A clerk paid $30 of $45 takes it, goes home and is owed the other $15; a clerk alone doesn't raise the lowest rate");
+        // Let go by the owner earlier that day: still paid what the till has, and nobody walks out.
+        FReception Gone;
+        FRoomTurnover GR[4];
+        Gone.Employ(Crew::Clerk);
+        Gone.Dismiss(Crew::Clerk);
+        CHECK(Gone.CheckIn(0, GR[0]) && Gone.EndDay() && !Gone.WalkedOut && Gone.Books.DayTotal(1, ELedger::Wages) == -45 && Gone.WagesDue == 0 && !Gone.BackPay,
+            "A clerk let go during the day is paid for it that night");
+        FReception Dodge;
+        FRoomTurnover DR[4];
+        Dodge.Books.Cash = R::NightlyCost + 45;
+        Dodge.Employ(Crew::Clerk);
+        Dodge.Buy(ELedger::Supplies, 65);
+        Dodge.Dismiss(Crew::Clerk);
+        CHECK(Dodge.CheckIn(0, DR[0]) && Dodge.EndDay() && !Dodge.WalkedOut && Dodge.BackPay == 45,
+            "Letting the clerk go before an empty till closes the night still leaves their day owed");
+        bool Adds = true;
+        for (int32 D = 1; D < Desk.Day; ++D)
+            Adds &= Desk.Books.Closing(D) - Desk.Books.Opening(D) == Desk.Books.DayTotal(D, ELedger::RoomPayment) +
+                Desk.Books.DayTotal(D, ELedger::Operating) + Desk.Books.DayTotal(D, ELedger::Wages) + Desk.Books.DayTotal(D, ELedger::Supplies);
+        CHECK(Adds && Desk.Books.Closing(Desk.Day) == Desk.Books.Cash, "Through all of it every day's rows add up to the change in cash");
+    }
+    {
+        // A crew the motel can afford is never sent home: four rooms a night at the usual rates.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        FDeskClerk Clerk;
+        Desk.Employ(Crew::Housekeeper);
+        Desk.Employ(Crew::Clerk);
+        Clerk.Hire();
+        bool Kept = true;
+        for (int32 Night = 0; Night < 40; ++Night)
+        {
+            for (FRoomTurnover& Room : Rooms) if (Room.State() == ERoomState::Dirty) CleanAndInspect(Room);
+            RunClerk(Clerk, Desk, Rooms, 120);
+            Kept &= Desk.Staying() > 0 && Desk.EndDay() && !Desk.WalkedOut && !Desk.OwedWages;
+            Clerk.NewDay();
+            // The owner reads the summary and starts the day; the clerk then collects the bills.
+            Desk.Report = 0;
+            RunClerk(Clerk, Desk, Rooms, 60);
+        }
+        CHECK(Kept && Desk.Payroll == 80 && Desk.Books.Cash > 1000, "A full motel pays both wages every night and still gets richer");
+        std::printf("        (40 nights with housekeeper and clerk: $%d in the till, rated %d.%d)\n", Desk.Books.Cash, Desk.Rating() / 10, Desk.Rating() % 10);
+    }
+}
+
+static void ClerkChecks()
+{
+    using R = FReception;
+    Section("Front desk clerk");
+    {
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        FDeskClerk Clerk;
+        CHECK(!Clerk.Hired() && Clerk.Work(60, Desk, Rooms, INDEX_NONE, true).Job == EClerkJob::None && Desk.Staying() == 0,
+            "Nobody works the desk until a clerk is hired");
+        Clerk.Hire();
+        // June, a road tripper who doesn't mind the office, hopes to pay $79.
+        CHECK(FDeskClerk::BestRoom(Desk, Rooms, INDEX_NONE) == 1, "A guest who doesn't mind the office gets the dearest room beside it, keeping the quiet end free");
+        CHECK(Clerk.Work(5, Desk, Rooms, INDEX_NONE, true).Job == EClerkJob::None && Clerk.State == EClerkState::Serving,
+            "A check-in takes the clerk a few seconds");
+        const FClerkTask First = Clerk.Work(1, Desk, Rooms, INDEX_NONE, true);
+        CHECK(First.Job == EClerkJob::CheckIn && First.Room == 1 && FDeskClerk::Do(First, Desk, Rooms) && Desk.Stays[1].Visitor == 0 &&
+            Desk.Stays[1].Rate == 70 && Rooms[1].State() == ERoomState::Occupied && Desk.DeskServed == 1,
+            "The clerk checks June into Room 102 at the owner's rate");
+        CHECK(Desk.Stays[1].Budget == Desk.WillPay(0) + FDeskClerk::Charm, "Great with guests: June now hopes to pay $5 more than she walked in with");
+        // Ben wants quiet: only 103 and 104 will do.
+        CHECK(FDeskClerk::BestRoom(Desk, Rooms, INDEX_NONE) == 3 && FDeskClerk::BestRoom(Desk, Rooms, 3) == 2,
+            "A quiet guest gets the dearest quiet room, but never the room the owner is standing in");
+        CHECK(RunClerk(Clerk, Desk, Rooms, 6, INDEX_NONE, false) == 0 && Desk.Staying() == 1, "The clerk stands by while the owner is using the desk");
+        CHECK(RunClerk(Clerk, Desk, Rooms, 30) == 3 && Desk.Staying() == 4 && Desk.Customer() == INDEX_NONE && Clerk.State == EClerkState::Idle,
+            "Left alone, the clerk fills the motel");
+        bool NoStarsLost = true;
+        for (int32 I = 0; I < 4; ++I)
+        {
+            const FStay& S = Desk.Stays[I];
+            NoStarsLost &= S.Rate <= S.Budget && !(R::Profile(S.Visitor).Quiet && Desk.Noisy(I));
+        }
+        CHECK(NoStarsLost, "Nobody the clerk checked in will take a star off for price or noise");
+        // Wake-up calls are booked; towel runs are left for the owner.
+        Desk.Raise(3);
+        Desk.Raise(1);
+        CHECK(Desk.Stays[3].Ask == GuestAsk::WakeUp && Desk.Stays[1].Ask == GuestAsk::Towels && RunClerk(Clerk, Desk, Rooms, 20) == 1 &&
+            Desk.Stays[3].AskState == EAskState::Answered && Desk.Stays[1].AskState == EAskState::Waiting,
+            "The clerk books a wake-up call and leaves the towel run to the owner");
+        CHECK(Desk.EndDay() && Desk.DeskServedClosed == 4 && Desk.DeskServed == 0, "The day's summary knows how many guests the clerk saw to");
+        Clerk.NewDay();
+        CHECK(RunClerk(Clerk, Desk, Rooms, 20) == 0 && Desk.Due() != INDEX_NONE, "The clerk waits while the day's summary is on the desk screen");
+        Desk.Report = 0;
+        CHECK(RunClerk(Clerk, Desk, Rooms, 30) == 4 && Desk.Due() == INDEX_NONE && Desk.Receipts.Num() == 4 && Desk.DeskServed == 4,
+            "In the morning the clerk collects every bill");
+        bool FiveStars = true;
+        for (const FReceipt& Bill : Desk.Receipts) FiveStars &= Bill.Stars == (Bill.Missed ? 4 : 5);
+        CHECK(FiveStars && Desk.Receipts[1].Missed == GuestAsk::Towels, "Only the towels nobody took cost a star");
+    }
+    {
+        // Rooms the clerk won't sell: priced past what the guest hopes for, or beside the office for a quiet guest.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        for (int32 I = 0; I < 4; ++I) Desk.SetRate(I, 6);
+        CHECK(Desk.Price(0) == 95 && !Desk.TooDear(0) && FDeskClerk::BestRoom(Desk, Rooms, INDEX_NONE) == INDEX_NONE && FDeskClerk::NeedsOwner(Desk, Rooms, INDEX_NONE),
+            "The owner could sell June a $95 room for a lost star or two; the clerk won't");
+        CHECK(RunClerk(Clerk, Desk, Rooms, 60) == 0 && Clerk.State == EClerkState::Stuck && Clerk.Hold == EClerkHold::Price && Clerk.NeedsDecision() &&
+            FDeskClerk::CanLower(Desk, Rooms) && Desk.Staying() == 0,
+            "The clerk waits for the owner instead, and says it is the price");
+        while (Desk.Price(0) > 84) Desk.SetRate(0, -1);
+        CHECK(Desk.Price(0) == 80 + 0 && RunClerk(Clerk, Desk, Rooms, 10) == 1 && Desk.Stays[0].Rate == 80,
+            "Once a rate drops within $5 of what she hoped, the clerk sells the room");
+        for (int32 I = 1; I < 4; ++I) { Rooms[I].Occupy(); Rooms[I].Checkout(Chore::Full); }
+        CHECK(RunClerk(Clerk, Desk, Rooms, 20) == 0 && Clerk.State == EClerkState::Stuck && Clerk.Hold == EClerkHold::NoRoom && !Clerk.NeedsDecision(),
+            "With no room ready the clerk says so, and that needs cleaning, not a decision");
+        // Ben wants quiet and only the rooms beside the office are ready; then the owner is standing in the one that would do.
+        FReception Noise;
+        FRoomTurnover NR[4];
+        FDeskClerk Second;
+        Second.Hire();
+        Noise.Next = 1;
+        NR[2].Occupy();
+        NR[2].Checkout(Chore::Full);
+        CHECK(RunClerk(Second, Noise, NR, 10, 3) == 0 && Second.Hold == EClerkHold::OwnerInRoom && !Second.NeedsDecision() &&
+            Second.Status(Noise, NR, 3) == FString(TEXT("Waiting for you to leave Room 104")),
+            "When the only room that suits is the one the owner is standing in, the clerk waits for them to leave it");
+        NR[3].Occupy();
+        NR[3].Checkout(Chore::Full);
+        CHECK(RunClerk(Second, Noise, NR, 10) == 0 && Second.Hold == EClerkHold::Noise && Second.NeedsDecision() &&
+            Second.Status(Noise, NR, INDEX_NONE) == FString(TEXT("Ben Ortiz needs a quiet room")),
+            "When only rooms beside the office are ready for a quiet guest, the clerk says it is the noise");
+        // A poor rating at the lowest rates: nothing left to lower, so the owner has to check the guest in.
+        FReception Low;
+        FRoomTurnover LowRooms[4];
+        Low.Employ(Crew::Housekeeper);
+        for (int32 I = 0; I < R::ReviewWindow; ++I) Low.Receipts.Add({0, 0, 65, 1, 2});
+        for (int32 I = 0; I < 4; ++I) while (Low.SetRate(I, -1)) {}
+        Low.Next = 2;
+        CHECK(Low.WillPay(2) == 50 && FDeskClerk::Holding(Low, LowRooms, INDEX_NONE) == EClerkHold::Price && !FDeskClerk::CanLower(Low, LowRooms) && !Low.TooDear(0),
+            "At a two-star rating with rates on the floor, Maya is the owner's to check in: the clerk won't cost a star");
+        FReception Quiet;
+        FRoomTurnover QR[4];
+        Quiet.Next = 1;
+        QR[2].Occupy();
+        QR[3].Occupy();
+        CHECK(FDeskClerk::BestRoom(Quiet, QR, INDEX_NONE) == INDEX_NONE, "Ben is never put beside the office");
+        Quiet.Books.Cash = 300;
+        Quiet.Refurbish(0);
+        CHECK(FDeskClerk::BestRoom(Quiet, QR, INDEX_NONE) == 0 && Quiet.Price(0) == 75, "A refurbished Room 101 is quiet enough for him");
+    }
+    {
+        // The quirk's downside: a nap on a slow day. Rare, short and never costly.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        RunClerk(Clerk, Desk, Rooms, 40);
+        CHECK(!Clerk.Sleepy && RunClerk(Clerk, Desk, Rooms, 600) == 0 && Clerk.State == EClerkState::Idle && Clerk.Naps == 0,
+            "The clerk never naps on the day they are hired");
+        int32 SleepyDays = 0, Longest = 0, Gap = 0;
+        bool EarlyNap = false;
+        for (int32 Day = 0; Day < 600; ++Day)
+        {
+            Clerk.NewDay();
+            SleepyDays += Clerk.Sleepy;
+            EarlyNap |= Clerk.Sleepy && Day < 2;
+            Gap = Clerk.Sleepy ? 0 : Gap + 1;
+            Longest = FMath::Max(Longest, Gap);
+        }
+        CHECK(SleepyDays >= 99 && SleepyDays <= 100 && Longest <= 11 && !EarlyNap,
+            "One day in every six is a sleepy one, never the first two, and never more than eleven days apart");
+        std::printf("        (%d sleepy days in 600, longest gap %d)\n", SleepyDays, Longest);
+        while (!Clerk.Sleepy) Clerk.NewDay();
+        // Letting go and hiring back the same day doesn't cancel a sleepy day, and the boss at the desk keeps them awake.
+        Clerk.LetGo();
+        Clerk.Hire();
+        CHECK(Clerk.Sleepy && !Clerk.Napped && RunClerk(Clerk, Desk, Rooms, 60, INDEX_NONE, false) == 0 && Clerk.State == EClerkState::Idle && Clerk.Naps == 0,
+            "A rehire doesn't cancel a sleepy day, and nobody dozes off beside the boss");
+        Desk.Report = 1;
+        CHECK(RunClerk(Clerk, Desk, Rooms, 60) == 0 && Clerk.State == EClerkState::Idle && Clerk.Naps == 0, "Nor while waiting for the owner to start the day");
+        Desk.Report = 0;
+        CHECK(RunClerk(Clerk, Desk, Rooms, 19) == 0 && Clerk.State == EClerkState::Idle && Clerk.Work(1, Desk, Rooms, INDEX_NONE, true).Job == EClerkJob::None &&
+            Clerk.State == EClerkState::Napping && Clerk.Naps == 1, "On a sleepy day, twenty quiet seconds and the clerk nods off");
+        CHECK(Clerk.Wake() && Clerk.State == EClerkState::Idle && !Clerk.Wake(), "The owner coming to the desk wakes them at once");
+        CHECK(RunClerk(Clerk, Desk, Rooms, 600) == 0 && Clerk.State == EClerkState::Idle && Clerk.Naps == 1, "One nap a day at most");
+        // A phone ringing wakes them before long.
+        Desk.Raise(0);
+        Desk.Raise(1);
+        Desk.Raise(2);
+        Desk.Raise(3);
+        while (!Clerk.Sleepy) Clerk.NewDay();
+        Clerk.NewDay();
+        while (!Clerk.Sleepy) Clerk.NewDay();
+        for (int32 I = 0; I < 4; ++I) Desk.Stays[I].AskState = EAskState::Quiet;
+        RunClerk(Clerk, Desk, Rooms, 20);
+        CHECK(Clerk.State == EClerkState::Napping, "Asleep again on another sleepy day");
+        CHECK(Clerk.Naps == 2 && Desk.Raise(3) && RunClerk(Clerk, Desk, Rooms, 11) == 0 && Clerk.State == EClerkState::Napping &&
+            RunClerk(Clerk, Desk, Rooms, 1 + 6) == 1 && Desk.Stays[3].AskState == EAskState::Answered,
+            "A ringing phone wakes the clerk within twelve seconds, and the call is booked");
+        // Even a call that comes in at the last second is booked at closing time.
+        FReception Late;
+        FRoomTurnover LR[4];
+        FDeskClerk Sleeper;
+        Sleeper.Hire();
+        Late.Next = 1;
+        Late.CheckIn(3, LR[3]);
+        Late.Raise(3);
+        Sleeper.State = EClerkState::Napping;
+        CHECK(Sleeper.CloseUp(Late) == 1 && Late.EndDay() && Late.Collect(3, LR[3]) && Late.Receipts.Last().Stars == 5 && Late.Receipts.Last().Tip == R::ThankYouTip,
+            "A wake-up call still waiting at closing time is booked, nap or no nap, so it never costs a star");
+        FDeskClerk Nobody;
+        FReception Unstaffed;
+        FRoomTurnover UR[4];
+        Unstaffed.Next = 1;
+        Unstaffed.CheckIn(3, UR[3]);
+        Unstaffed.Raise(3);
+        CHECK(Nobody.CloseUp(Unstaffed) == 0 && Unstaffed.Stays[3].AskState == EAskState::Waiting, "Without a clerk, nobody books it for the owner");
+    }
+    {
+        // Saving: who is on the books, what the clerk did today and the rest of their day.
+        FMotelSnapshot Before;
+        Before.Desk.Employ(Crew::Housekeeper);
+        Before.Desk.Employ(Crew::Clerk);
+        Before.Desk.Dismiss(Crew::Housekeeper);
+        Before.Desk.BackPay = 15;
+        Before.ClerkDays = 9;
+        Before.ClerkSlot = 4;
+        Before.Desk.DeskServed = 3;
+        Before.Desk.DeskServedClosed = 5;
+        Before.Desk.OwedWages = 20;
+        Before.ClerkSleepy = true;
+        Before.ClerkNapped = true;
+        Before.ClerkSeed = 0xABCD1234u;
+        Before.Hired = false;
+        FMotelSnapshot After;
+        CHECK(After.Read(Before.Write()) && After.Desk.Employs(Crew::Clerk) && !After.Desk.Employs(Crew::Housekeeper) && !After.Hired &&
+            After.Desk.Payroll == 45 && After.Desk.WagesDue == 80 && After.Desk.OwedWages == 20 && After.Desk.DeskServed == 3 &&
+            After.Desk.DeskServedClosed == 5 && After.ClerkSleepy && After.ClerkNapped && After.ClerkSeed == 0xABCD1234u &&
+            After.Desk.BackPay == 15 && After.ClerkDays == 9 && After.ClerkSlot == 4,
+            "A save keeps the crew, wages owed and the clerk's day");
+        FMotelSnapshot LetGoToday;
+        LetGoToday.Desk.Employ(Crew::Clerk);
+        LetGoToday.Desk.Dismiss(Crew::Clerk);
+        CHECK(After.Read(LetGoToday.Write()) && !After.Desk.Employs(Crew::Clerk) && After.Desk.Worked == 1 << Crew::Clerk && After.Desk.WagesDue == 45 && !After.Desk.Payroll,
+            "A clerk let go today is still owed today's wage after a save and load");
+        const FString Cheap = TEXT("version=1\nday=4\nowedpower=20\nowedwages=35\nhired=1\npayroll=35\nstay.0.visitor=1\nstay.0.rate=0\nstay.0.night=3\n");
+        FMotelSnapshot Edited;
+        CHECK(Edited.Read(Cheap) && Edited.Desk.Stays[0].Rate >= R::MinRate && Edited.Desk.Collect(0, Edited.Rooms[0]) && Edited.Desk.Books.Cash >= 0,
+            "An edited save can't hold a bill too small to cover what the till was short");
+        // A save from before the clerk existed: housekeeper hired, wage due, no crew lists.
+        const FString Old = TEXT("version=1\nday=4\npayroll=35\nwagesdue=35\nhired=1\n");
+        FMotelSnapshot Loaded;
+        CHECK(Loaded.Read(Old) && Loaded.Hired && Loaded.Desk.Employs(Crew::Housekeeper) && !Loaded.Desk.Employs(Crew::Clerk) &&
+            Loaded.Desk.Payroll == 35 && Loaded.Desk.WagesDue == 35, "An older save still has its housekeeper and no clerk");
+        const FString LetGo = TEXT("version=1\nday=4\npayroll=0\nwagesdue=35\nhired=0\n");
+        CHECK(Loaded.Read(LetGo) && !Loaded.Hired && Loaded.Desk.Payroll == 0 && Loaded.Desk.WagesDue == 35,
+            "An older save where the housekeeper was let go today still owes that day's wage");
+        const FString Damaged = TEXT("version=1\nday=4\ncrew=99\nworked=0\nhired=1\n");
+        CHECK(Loaded.Read(Damaged) && Loaded.Desk.OnBooks <= 3 && (Loaded.Desk.Worked & Loaded.Desk.OnBooks) == Loaded.Desk.OnBooks &&
+            Loaded.Desk.Payroll == R::Wages(Loaded.Desk.OnBooks) && Loaded.Desk.WagesDue == R::Wages(Loaded.Desk.Worked),
+            "A damaged save can't leave wages out of step with who is on the books");
+    }
+    {
+        // The store page's two staff buttons.
+        FSupplier Shop;
+        Shop.StaffPage = true;
+        CHECK(Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop}) == FSupplier::StaffButton &&
+            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep}) == FSupplier::ClerkButton &&
+            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep / 2}) == INDEX_NONE &&
+            Shop.Button({0, FSupplier::UpgradeTop}) == INDEX_NONE, "The Staff page has a button for each hire and nothing between them");
+    }
+    {
+        // QA's soft lock again with a clerk at the desk: an owner who only cleans and orders, 200 nights a run.
+        unsigned Seed = 2468;
+        auto Roll = [&](int32 N) { Seed = Seed * 1103515245u + 12345u; return int32((Seed >> 16) % unsigned(N)); };
+        int32 Stuck = 0, Negative = 0, Nights = 0, Walked = 0;
+        for (int32 Run = 0; Run < 160; ++Run)
+        {
+            FReception Desk;
+            FRoomTurnover Rooms[4];
+            FDeskClerk Clerk;
+            int32 Units[3] = {Roll(5), Roll(5), Roll(5)};
+            Desk.Employ(Crew::Housekeeper);
+            if (Desk.Employ(Crew::Clerk)) Clerk.Hire();
+            if (Run % 2) for (int32 I = 0; I < R::ReviewWindow; ++I) Desk.Receipts.Add({0, 0, 65, 1, 1});
+            for (int32 Night = 0; Night < 200; ++Night)
+            {
+                Desk.Report = 0;
+                // The owner collects by hand if the clerk has gone home.
+                if (Clerk.Hired()) RunClerk(Clerk, Desk, Rooms, 40);
+                while (Desk.Due() != INDEX_NONE) { const int32 I = Desk.Due(); Desk.Collect(I, Rooms[I]); }
+                Negative += Desk.Books.Cash < 0;
+                if (Run % 4 >= 2) for (int32 I = 0; I < 4; ++I) Desk.SetRate(I, Roll(3) - 1);
+                for (FRoomTurnover& Room : Rooms)
+                {
+                    if (Room.State() != ERoomState::Dirty) continue;
+                    for (int32 P = 0; P < 3; ++P)
+                        if (!Units[P] && Desk.Buy(ELedger::Supplies, FSupplier::Price(P))) Units[P] += 4;
+                    if (Units[0] && Units[1] && Units[2])
+                    {
+                        for (int32 P = 0; P < 3; ++P) --Units[P];
+                        CleanAndInspect(Room);
+                    }
+                }
+                if (Clerk.Hired()) RunClerk(Clerk, Desk, Rooms, 40);
+                // Whoever the clerk wouldn't place, the owner places wherever they'll go, dropping rates if need be.
+                for (int32 Tries = 0; Tries < 40 && Desk.Customer() != INDEX_NONE; ++Tries)
+                {
+                    int32 Pick = INDEX_NONE;
+                    for (int32 I = 0; I < 4; ++I)
+                        if (Rooms[I].Available() && !Desk.TooDear(I)) Pick = I;
+                    if (Pick != INDEX_NONE) { Desk.CheckIn(Pick, Rooms[Pick]); continue; }
+                    bool Lowered = false;
+                    for (int32 I = 0; I < 4; ++I) if (Rooms[I].Available()) Lowered |= Desk.SetRate(I, -1);
+                    if (!Lowered) break;
+                }
+                if (!Desk.Staying()) { ++Stuck; break; }
+                Clerk.CloseUp(Desk);
+                Desk.EndDay();
+                if ((Desk.WalkedOut >> Crew::Clerk) & 1) { Clerk.LetGo(); ++Walked; }
+                Clerk.NewDay();
+                ++Nights;
+            }
+        }
+        CHECK(Stuck == 0 && Negative == 0 && Nights == 160 * 200, "With a clerk and a housekeeper on the books, no run gets stuck and cash never drops below zero");
+        std::printf("        (%d nights played, %d stuck, %d below zero, clerk sent home in %d of 160 runs)\n", Nights, Stuck, Negative, Walked);
+    }
+}
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -1031,6 +1521,9 @@ int main()
     RegularChecks();
     ThemeChecks();
     RoadReportChecks();
+    CrewChecks();
+    ClerkChecks();
+    ClerkRegularChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");
