@@ -42,6 +42,8 @@ void AMotelSite::ShowRepairs()
     if(SignPanel) SignPanel->SetCollisionEnabled(Repairs.IsBroken(Fault::Sign)?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
     // The machines' OUT OF ORDER cards go back up while they are broken.
     ShowMachines();
+    // The neon round the sign, once bought, goes dark with it.
+    ShowWorks();
 }
 
 bool AMotelSite::TickSign(float Dt)

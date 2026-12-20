@@ -375,6 +375,16 @@ private:
     double WingConfirmUntil=0;
     // World time before which a second press is too soon to count.
     double WingConfirmFrom=0;
+    // Building works out on the property (Works.cpp): each one's sign board, and what shows once it is built.
+    UPROPERTY() TObjectPtr<USceneComponent> WorkBoards[SiteWork::Count];
+    UPROPERTY() TObjectPtr<USceneComponent> WorkDone[SiteWork::Count];
+    UPROPERTY() TObjectPtr<UPointLightComponent> NeonGlow;
+    void BuildWorks();
+    void ShowWorks();
+    FString WorkPrompt(int32 Work) const;
+    FString WorkClick(int32 Work);
+    double WorkConfirmUntil[SiteWork::Count]={};
+    double WorkConfirmFrom[SiteWork::Count]={};
     void ShowRefurbs();
     void RefurbishClick(int32 Room);
     void ScheduleDelivery();

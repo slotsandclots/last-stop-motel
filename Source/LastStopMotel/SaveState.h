@@ -151,6 +151,7 @@ struct FMotelSnapshot
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
         S.Set(TEXT("wing"), Desk.Wing);
+        S.Set(TEXT("works"), Desk.Works);
         S.Set(TEXT("ledger"), Desk.Books.Entries.Num());
         for (int32 I = 0; I < Desk.Books.Entries.Num(); ++I)
         {
@@ -206,6 +207,9 @@ struct FMotelSnapshot
         S.Set(TEXT("vending.passed"), Vending.Last.Passed);
         S.Set(TEXT("vending.passedguest"), Vending.Last.PassedGuest);
         S.Set(TEXT("vending.missed"), Vending.Last.Missed);
+        S.Set(TEXT("vending.drivers"), Vending.Last.Drivers);
+        S.Set(TEXT("vending.driveritems"), Vending.Last.DriverItems);
+        S.Set(TEXT("vending.droveon"), Vending.Last.DroveOn);
         S.Set(TEXT("repairs.broken"), Repairs.Broken);
         for (int32 I = 0; I < Fault::Count; ++I) S.Set(Key(TEXT("repair"), I, TEXT("progress")), Repairs.Progress[I]);
         S.Set(TEXT("repairs.calm"), Repairs.Calm);
@@ -322,6 +326,12 @@ struct FMotelSnapshot
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
         D.Wing = S.Get(TEXT("wing"), 0) != 0 && D.Level() >= MotelPlan::WingLevel;
+        // A building work, like the wing, needs the level its reviews earned.
+        // A value no save could have written counts as none.
+        int32 Built = S.Get(TEXT("works"), 0);
+        if (Built < 0 || Built >= (1 << SiteWork::Count)) Built = 0;
+        for (int32 I = 0; I < SiteWork::Count; ++I)
+            if (((Built >> I) & 1) && D.Level() >= FSiteWorks::Plan(I).Level) D.Works |= uint8(1 << I);
         D.Walkins = S.Get(TEXT("walkins"), 0, 0, D.Rooms());
         // Only open rooms are read: while the wing is closed its rooms stay as new and nobody stays in them.
         for (int32 I = 0; I < D.Rooms(); ++I)
@@ -366,13 +376,18 @@ struct FMotelSnapshot
         V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));
         V.Stock = V.Has(Machine::Vending) ? S.Get(TEXT("vending.stock"), 0, 0, FVending::Capacity) : 0;
         V.ItemPrice = S.Get(TEXT("vending.price"), FVending::StartPrice, FVending::LowestPrice, FVending::HighestPrice);
+        // The neon sign is only ever bought by a motel with the drinks machine.
+        if (!V.WorkReady(SiteWork::Sign)) D.Works = uint8(D.Works & ~(1 << SiteWork::Sign));
         V.Last.Night = S.Get(TEXT("vending.night"), 0, 0, D.Day);
         V.Last.Items = S.Get(TEXT("vending.items"), 0, 0, FVending::Capacity);
         V.Last.IceBags = S.Get(TEXT("vending.ice"), 0, 0, FReception::MaxRooms);
         V.Last.Takings = S.Get(TEXT("vending.takings"), 0, 0, FVending::Capacity * FVending::HighestPrice + FReception::MaxRooms * FVending::IcePrice);
         V.Last.Passed = S.Get(TEXT("vending.passed"), 0, 0, FReception::MaxRooms);
         V.Last.PassedGuest = V.Last.Passed ? S.Get(TEXT("vending.passedguest"), 0, 0, FReception::Everyone - 1) : INDEX_NONE;
-        V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::Capacity);
+        V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::MostMissed);
+        V.Last.Drivers = S.Get(TEXT("vending.drivers"), 0, 0, FSiteWorks::DriversAt(50));
+        V.Last.DriverItems = S.Get(TEXT("vending.driveritems"), 0, 0, V.Last.Items);
+        V.Last.DroveOn = S.Get(TEXT("vending.droveon"), 0, 0, V.Last.Drivers);
         for (int32 I = 0; I < 3; ++I)
         {
             Out.Bag.Item(I) = S.Get(Key(TEXT("bag"), I, TEXT("units")), 0, 0, Out.Bag.Capacity);

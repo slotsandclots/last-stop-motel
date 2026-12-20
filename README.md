@@ -59,8 +59,8 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | Level | Review stars needed | Who starts stopping by |
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
-| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call |
-| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) and a neon sign can go up (see Fixing up the place) |
 | 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
@@ -69,7 +69,7 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 
 Past the drinks corner, at the far end of the building, stand Rooms **105** and **106** with boards across their doors and windows. They are the motel's first big purchase.
 
-- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for level 3 also tells you the wing can open.
+- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for a new level also tells you what it lets you buy.
 - **What it costs:** $600, once. Like other purchases it leaves tonight's power, water and wages in the till. If no guest is staying it also leaves $48, a case of each product, so you can always clean a room and sell it.
 - **How to buy it:** press **E** on either boarded door. The first press names the price; press **E** again within 8 seconds to pay. A quick double tap doesn't pay. Once you have earned the wing and can afford it, the objective line mentions it whenever the day's work is done.
 - **What you get:** the boards come down and both rooms join the desk, the room list and the housekeeper's rounds. They have stood empty for years, so each needs a full clean and an inspection before its first guest. They are at the quiet end, and their usual rates are $85 and $90.
@@ -78,6 +78,23 @@ Past the drinks corner, at the far end of the building, stand Rooms **105** and 
 The wing's rooms can't be refurbished yet, and the Rooms page says so once the wing is open. They can take a room theme: the Themes page offers all six rooms then. The open wing, its guests and its rates are kept in your save.
 
 Everything else at the motel treats Rooms 105 and 106 like the first four once they are open: the housekeeper cleans them, the clerk sells them and collects their bills, regulars can stay in them (only 104 is Dale's room, and Vern has two more rooms to investigate), the road report counts them as quiet rooms, and their taps can start to drip.
+
+## Fixing up the place
+
+Two sandwich boards stand out on the property, each where a building work will happen. Like the wing, each work needs a motel level and a rating as well as the money, and is bought once.
+
+| Work | Where its board stands | Needs | Price | What it does |
+|---|---|---|---|---|
+| Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 4.0 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more. Raise your room rates at the desk to collect it |
+| Neon sign | Under the LAST STOP MOTEL sign by the drive | Level 3, 4.3 stars and the drinks machine | $350 | Pink neon round the sign, seen from the highway. Each night, drivers pull in for cold cans from the drinks machine and drive on |
+
+Aim at a board to see the one thing still missing (the level, the rating, the drinks machine or the cash), and press **E** to buy: the first press names the price, and a second within 8 seconds pays. A quick double tap doesn't pay. Like the wing, a work leaves tonight's power, water and wages in the till, and $48 more if no guest is staying. Once it is paid for, the board goes and the work shows. The notice for a new level tells you when a work can be bought.
+
+**The lot** changes what guests hope to pay, which the desk shows for the guest at the counter. It earns nothing until you ask for it: a room priced as before sells as before. A guest already checked in keeps the rate they agreed to.
+
+**The neon sign** brings night drivers, not guests: nobody new comes to the desk. How many stop depends on your rating: 2 below 3.8 stars, 3 from 3.8, 4 from 4.4 and 5 from 4.8. Each wants 2 cans and pays up to $3 a can, so above $3 they all drive on. They buy after your guests, from what is left, and what they can't get counts as sales lost to an empty machine. Up to ten more cans a night means the machine needs a case most days. The Machines page counts the drivers in what a price would sell, and says the next morning how many cans they bought. On a night the roadside sign is flickering or the drinks machine is out of order (see the section on things that break), no drivers stop until it is mended.
+
+Both works are kept in your save.
 
 ## Inventory
 
@@ -122,7 +139,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -241,7 +258,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - C++ builds the placeholder scenery and handles movement, interaction, prompts and the shift. The scene uses Unreal shapes and materials. Enhanced Input handles the controls.
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
-- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.

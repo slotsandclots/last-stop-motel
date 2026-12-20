@@ -552,8 +552,11 @@ void AShiftHUD::DrawHUD()
                 Line("Vending price",CX-495,Y-37,22,Ink);
                 Line("Each guest has a most they will pay. Above it they buy nothing.",CX-495,Y-7,17,Soft);
                 const int32 Want=FVending::Demand(Site.Desk(),V.ItemPrice);
-                Line(Site.Desk().Staying()?FString::Printf(TEXT("At $%d the guests in now would buy %d %s. Each costs you $1."),
-                        V.ItemPrice,Want,Want==1?TEXT("item"):TEXT("items")):
+                // With the neon lit, say whether tonight's drivers are in that count or priced out.
+                const bool Passing=FVending::Drivers(Site.Desk())>0, Stopping=Passing && V.ItemPrice<=FSiteWorks::DriverMost;
+                Line(Site.Desk().Staying()?FString::Printf(TEXT("At $%d the guests in now%s would buy %d %s. %s"),
+                        V.ItemPrice,Stopping?TEXT(" and tonight's drivers"):TEXT(""),Want,Want==1?TEXT("item"):TEXT("items"),
+                        Passing && !Stopping?TEXT("Drivers pay up to $3."):TEXT("Each costs you $1.")):
                     FString::Printf(TEXT("Guests buy at $%d an item. Each costs you $1."),V.ItemPrice),CX-495,Y+16,17,Brand);
                 for(int32 Side=0;Side<2;++Side)
                 {
@@ -572,6 +575,9 @@ void AShiftHUD::DrawHUD()
                 {
                     Night=FString::Printf(TEXT("Night %d: %d sold and %d %s of ice, $%d in all."),L.Night,L.Items,L.IceBags,
                         L.IceBags==1?TEXT("bag"):TEXT("bags"),L.Takings);
+                    // The neon sign's night drivers get their own sentence, and it comes first.
+                    if(L.DroveOn) Night+=FString::Printf(TEXT(" Drivers drove on: over $%d."),FSiteWorks::DriverMost);
+                    else if(L.Drivers) Night+=FString::Printf(TEXT(" Drivers bought %d of the cans."),L.DriverItems);
                     if(L.Passed && L.PassedGuest>=0)
                         Night+=FString::Printf(TEXT(" %s%s found the price too high."),FReception::Profile(L.PassedGuest).Name,
                             L.Passed>1?*FString::Printf(TEXT(" and %d more"),L.Passed-1):TEXT(""));

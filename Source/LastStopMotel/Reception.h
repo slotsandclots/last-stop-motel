@@ -194,12 +194,12 @@ struct FReception
     // Pays to open Rooms 105 and 106, once, keeping tonight's power, water and wages in the till.
     // AllRooms is the motel's MaxRooms rooms. The wing has stood empty for years, so its rooms come dirty:
     // each needs a full turnover and an inspection before its first guest.
-    // What the till can put toward the wing. With nobody staying there is no bill coming in the morning,
+    // What the till can put toward the wing or a building work. With nobody staying there is no bill coming in the morning,
     // so a case of each product stays in the till too: the owner can always clean a room and sell it.
-    int32 WingBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
+    int32 ProjectBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
     bool OpenWing(FRoomTurnover* AllRooms)
     {
-        if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>WingBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
+        if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>ProjectBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
         Wing=true;
         for(int32 I=FirstRooms;I<MaxRooms;++I) AllRooms[I].Restore(int32(ERoomState::Dirty),Chore::Full);
         return true;
@@ -277,14 +277,31 @@ struct FReception
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
-    // The road report can add or take a few dollars on top, and so can a regular's memory of earlier stays.
-    // News that tightens budgets never pushes one below the cheapest rate the motel can charge: the owner
-    // can't go lower, so that would be a star lost with nothing to do about it. A budget already under
-    // that rate (a poor rating does that) is left where it was.
+    // The road report can add or take a few dollars on top, and so can a regular's memory of earlier stays
+    // and a repaved lot. News that tightens budgets never pushes one below the cheapest rate the motel can
+    // charge: the owner can't go lower, so that would be a star lost with nothing to do about it. A budget
+    // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0);
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0);
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
+    }
+    // Building works bought out on the property (Growth.h): one bit for each SiteWork.
+    uint8 Works=0;
+    bool HasWork(int32 Work) const { return Work>=0 && Work<SiteWork::Count && (Works>>Work)&1; }
+    // Whether the motel has the level and the rating a work needs, whatever the cash.
+    bool WorkEarned(int32 Work) const
+    {
+        return Work>=0 && Work<SiteWork::Count && Level()>=FSiteWorks::Plan(Work).Level && Rating()>=FSiteWorks::Plan(Work).Rating;
+    }
+    // Pays for a work once, leaving in the till what a big purchase always leaves (ProjectBudget).
+    bool BuyWork(int32 Work)
+    {
+        if(Work<0 || Work>=SiteWork::Count || HasWork(Work) || !WorkEarned(Work)) return false;
+        const int32 Cost=FSiteWorks::Plan(Work).Price;
+        if(Cost>ProjectBudget() || !Buy(ELedger::Upgrades,Cost)) return false;
+        Works|=uint8(1<<Work);
+        return true;
     }
     // The lowest rate of the motel's cheapest room. Refurbished rooms cost more, so this is above Floor()
     // only when every room is refurbished.

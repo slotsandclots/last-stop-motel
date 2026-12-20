@@ -1744,6 +1744,7 @@ int main()
     FindsChecks();
     GrowthChecks();
     WingChecks();
+    WorksChecks();
     RegularChecks();
     ThemeChecks();
     RoadReportChecks();

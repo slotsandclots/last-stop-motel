@@ -71,6 +71,56 @@ namespace MotelPlan
     constexpr int32 WingRating = 40;
 }
 
+// Fixing up the place: one-time building works the owner buys out on the property, each at a sign board
+// standing where the work will happen. Like the wing, each needs a motel level and a rating as well as the
+// money, so cash alone can't rush them. Prices and requirements are placeholder tuning.
+namespace SiteWork
+{
+    constexpr int32 Lot = 0, Sign = 1;
+    constexpr int32 Count = 2;
+}
+
+struct FSiteWorkPlan
+{
+    const TCHAR* Title;
+    // A short name for the narrow aim prompt, and what buying it is called there.
+    const TCHAR* Short;
+    const TCHAR* Verb;
+    // The board's two lines out on the property: what it is, then what it does.
+    const TCHAR* Board;
+    const TCHAR* Effect;
+    // Said once it is paid for.
+    const TCHAR* Done;
+    int32 Price;
+    int32 Level;
+    // In tenths of a star.
+    int32 Rating;
+};
+
+struct FSiteWorks
+{
+    // A repaved lot puts guests in a better mood before they reach the desk: each hopes to pay this much more.
+    // The owner still has to raise the room rates to collect it.
+    static constexpr int32 LotBudget = 5;
+    // The neon sign is seen from the highway at night. Drivers pull in for a cold can from the drinks machine
+    // and drive on: more of them the better the motel's name, so the sign pays best for a motel that keeps
+    // its rating up. Each wants this many items and pays at most this much for one. They buy after the
+    // guests, from what is left, so the machine needs filling more often (Machines.h, FVending::Sell).
+    static constexpr int32 DriverWants = 2;
+    static constexpr int32 DriverMost = 3;
+    static constexpr int32 DriversAt(int32 Tenths) { return Tenths >= 48 ? 5 : Tenths >= 44 ? 4 : Tenths >= 38 ? 3 : 2; }
+    static const FSiteWorkPlan& Plan(int32 Work)
+    {
+        static const FSiteWorkPlan Plans[SiteWork::Count] = {
+            {TEXT("Repaved parking lot"), TEXT("Lot"), TEXT("Repave the lot"), TEXT("REPAVE THE LOT"), TEXT("Guests will pay $5 more"),
+                TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 40},
+            {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
+                TEXT("The neon buzzes on  /  Drivers stop for cans at $3 or less"), 350, 3, 43},
+        };
+        return Plans[Work < 0 ? 0 : Work >= SiteWork::Count ? SiteWork::Count - 1 : Work];
+    }
+};
+
 static_assert(MotelPlan::RoomAtY(0) == 0 && MotelPlan::RoomAtY(MotelPlan::FirstRooms * MotelPlan::RoomPitch) == -1 &&
     MotelPlan::RoomAtY(MotelPlan::RoomY(MotelPlan::FirstRooms)) == MotelPlan::FirstRooms && MotelPlan::RoomAtY(MotelPlan::NorthEnd) == -1 &&
     MotelPlan::WingLevel <= FMotelGrowth::Levels, "The drinks corner lies between Room 104 and the wing, and the wing's level can be reached");
