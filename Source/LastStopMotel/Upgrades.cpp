@@ -40,15 +40,18 @@ void AMotelSite::ApplyTools()
     // Never shrink the bag below what it already holds.
     Bag.Capacity=FMath::Max3(Tools.BagCapacity(),Bag.Sheets,FMath::Max(Bag.Cleaner,Bag.Towels));
     if(CartRig) ShowGroup(CartRig,Tools.Has(Upgrade::Cart));
-    if(Cloth && Tools.Has(Upgrade::Cloth))
+    if(Cloth)
     {
-        // A larger blue microfiber cloth replaces the teal terry rag in the vanity close-up.
-        const double Reach=FToolkit::ClothReach;
+        // A larger blue microfiber cloth replaces the teal terry rag in the vanity close-up; a save from
+        // before the purchase brings the rag back.
+        const bool Micro=Tools.Has(Upgrade::Cloth);
+        const double Reach=Micro?FToolkit::ClothReach:1.;
         Cloth->SetRelativeScale3D(FVector(1.,Reach,Reach));
         const auto& Pieces=Cloth->GetAttachChildren();
         for(int32 J=0;J<Pieces.Num();++J)
             if(auto* Mesh=Cast<UStaticMeshComponent>(Pieces[J]))
-                Mesh->SetMaterial(0,Color(J<3?(J==1?TEXT("3F4FB8"):TEXT("6577E6")):J<6?TEXT("E6EAFF"):TEXT("7C8CF0")));
+                Mesh->SetMaterial(0,Color(Micro?(J<3?(J==1?TEXT("3F4FB8"):TEXT("6577E6")):J<6?TEXT("E6EAFF"):TEXT("7C8CF0")):
+                    (J<3?(J==1?TEXT("19758A"):TEXT("57C5C5")):J<6?TEXT("FCE7AD"):TEXT("45AEAE"))));
     }
 }
 

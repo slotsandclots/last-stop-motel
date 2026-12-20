@@ -7,6 +7,7 @@
 #include "Supplier.h"
 #include "Upgrades.h"
 #include "Staff.h"
+#include "SaveState.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -117,6 +118,14 @@ public:
     float StaffChoreSeconds = 10.f;
     const FHousekeeper& Keeper() const { return Staff; }
     bool CanHire() const { return OwnerInspections>0; }
+    // Saves to the one save slot, or loads it back. Each returns a short line for the player.
+    FString SaveMotel();
+    FString LoadMotel();
+    // The day stored in the save slot, or 0 when there is no save.
+    int32 SaveDay() const { return SavedDay; }
+    void DeleteSave();
+    // A line to show the player once after the game carried on from a save, then empty.
+    FString TakeWelcome();
     // One line on what the housekeeper is doing, for the HUD and the Staff page.
     FString StaffStatus() const;
     // Where the housekeeper figure stands now, in the site's own space.
@@ -201,6 +210,12 @@ private:
     int32 KeeperExit=INDEX_NONE;
     // Rooms the owner has inspected by hand. Hiring opens after the first.
     int32 OwnerInspections=0;
+    int32 SavedDay=0;
+    FMotelSnapshot Capture() const;
+    void Apply(const FMotelSnapshot& Snapshot);
+    void ReadSlot();
+    void ContinueSaved();
+    FString Welcome;
     float KeeperPace=0;
     void BuildKeeper();
     void ShowKeeper(bool Visible);

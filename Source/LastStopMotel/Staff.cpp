@@ -16,7 +16,7 @@ namespace
     FVector WorkSpot(int32 Room) { return {190,460.*Room+170,0}; }
     FRotator WorkFacing(int32 Room) { return (FVector(368,460.*Room+317,0)-WorkSpot(Room)).Rotation(); }
     // Which room a point lies in, or INDEX_NONE for the lobby and the walkway outside.
-    int32 RoomAt(const FVector& P) { return P.X>-40 && P.Y>=0 ? FMath::Clamp(FMath::FloorToInt(P.Y/460.),0,3) : INDEX_NONE; }
+    int32 RoomAt(const FVector& P) { return P.X>-40 && P.Y>=0 ? FMath::Clamp(int32(FMath::FloorToInt(P.Y/460.)),0,3) : INDEX_NONE; }
     const TCHAR* Doing(uint8 Task)
     {
         return Task==Chore::Trash?TEXT("Clearing trash"):Task==Chore::Bed?TEXT("Changing linens"):

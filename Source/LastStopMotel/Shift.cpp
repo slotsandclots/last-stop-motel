@@ -25,6 +25,7 @@ namespace
 void AMotelSite::BeginPlay()
 {
     Super::BeginPlay();
+    ReadSlot();
     ApplyTools();
     DisplayStock();
     Rooms[0].Occupy();
@@ -35,6 +36,8 @@ void AMotelSite::BeginPlay()
     Register.Stays[3]={5,FReception::Rate(3),1};
     ShowCustomer();
     for(int32 i=0;i<4;++i) Refresh(i);
+    // Carry on from the last save, so a new session never starts over by accident.
+    ContinueSaved();
 }
 
 void AMotelSite::ShowGroup(USceneComponent* Group, bool Visible)

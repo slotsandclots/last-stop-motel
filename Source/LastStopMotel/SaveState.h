@@ -1,0 +1,279 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Housekeeping.h"
+#include "Reception.h"
+#include "Upgrades.h"
+#include "Staff.h"
+
+// A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
+// ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
+struct FSaveText
+{
+    TArray<FString> Keys;
+    TArray<int32> Values;
+    void Set(const FString& Key, int32 Value)
+    {
+        Keys.Add(Key);
+        Values.Add(Value);
+    }
+    bool Has(const FString& Key) const
+    {
+        for (const FString& K : Keys)
+            if (K == Key) return true;
+        return false;
+    }
+    int32 Get(const FString& Key, int32 Default) const
+    {
+        for (int32 I = Keys.Num() - 1; I >= 0; --I)
+            if (Keys[I] == Key) return Values[I];
+        return Default;
+    }
+    // Reads a whole number and clamps it into [Low, High].
+    int32 Get(const FString& Key, int32 Default, int32 Low, int32 High) const
+    {
+        return FMath::Clamp(Get(Key, Default), Low, High);
+    }
+    FString ToText() const
+    {
+        FString Text;
+        for (int32 I = 0; I < Keys.Num(); ++I) Text += FString::Printf(TEXT("%s=%d\n"), *Keys[I], Values[I]);
+        return Text;
+    }
+    // Skips any line that isn't a key, an equals sign and a whole number.
+    static FSaveText Parse(const FString& Text)
+    {
+        FSaveText Out;
+        FString Key;
+        int64 Number = 0;
+        int32 Sign = 1, Digits = 0;
+        bool InValue = false, Bad = false;
+        auto Finish = [&]()
+        {
+            if (InValue && !Bad && Digits > 0 && Digits <= 9 && !Key.IsEmpty()) Out.Set(Key, int32(Sign * Number));
+            Key.Empty();
+            Number = 0;
+            Sign = 1;
+            Digits = 0;
+            InValue = Bad = false;
+        };
+        for (int32 I = 0; I < Text.Len(); ++I)
+        {
+            const TCHAR C = Text[I];
+            if (C == TEXT('\n') || C == TEXT('\r')) { Finish(); continue; }
+            if (!InValue)
+            {
+                if (C == TEXT('=')) InValue = true;
+                else if (C > TEXT(' ')) Key.AppendChar(C);
+                continue;
+            }
+            if (C == TEXT('-') && Digits == 0 && Sign == 1) Sign = -1;
+            else if (C >= TEXT('0') && C <= TEXT('9')) { Number = Number * 10 + (C - TEXT('0')); ++Digits; }
+            else if (C != TEXT(' ')) Bad = true;
+        }
+        Finish();
+        return Out;
+    }
+};
+
+// Everything about the motel that lasts between play sessions. Things in motion (a guest on the path,
+// the housekeeper mid-walk, a half-wiped mirror) are not kept: guests stay in their rooms, the housekeeper
+// starts again from the lobby and a chore that was not finished has to be done again.
+struct FMotelSnapshot
+{
+    static constexpr int32 Version = 1;
+    // A box waiting outside the lobby, where the owner left it.
+    struct FBoxSpot
+    {
+        int32 Item = INDEX_NONE;
+        int32 X = 0, Y = 0, Yaw = 0, Z = 0;
+    };
+    FReception Desk;
+    FRoomTurnover Rooms[4];
+    FSupplyBag Bag;
+    FSupplyStock Stock;
+    FToolkit Tools;
+    bool HasKey = false;
+    bool Hired = false;
+    int32 Turned = 0;
+    int32 OwnerInspections = 0;
+    TArray<FBoxSpot> Boxes;
+    // Boxes still on the way, each with whole seconds until it arrives.
+    TArray<int32> ShipItems;
+    TArray<int32> ShipSeconds;
+
+    FString Write() const
+    {
+        FSaveText S;
+        auto Key = [](const TCHAR* Group, int32 I, const TCHAR* Field) { return FString::Printf(TEXT("%s.%d.%s"), Group, I, Field); };
+        S.Set(TEXT("version"), Version);
+        S.Set(TEXT("day"), Desk.Day);
+        S.Set(TEXT("next"), Desk.Next);
+        S.Set(TEXT("payroll"), Desk.Payroll);
+        S.Set(TEXT("wagesdue"), Desk.WagesDue);
+        S.Set(TEXT("owedpower"), Desk.OwedPower);
+        S.Set(TEXT("owedwages"), Desk.OwedWages);
+        S.Set(TEXT("staffrooms"), Desk.StaffRooms);
+        S.Set(TEXT("staffroomsclosed"), Desk.StaffRoomsClosed);
+        S.Set(TEXT("carriedday"), Desk.CarriedDay);
+        S.Set(TEXT("carried"), Desk.Carried);
+        S.Set(TEXT("ledger"), Desk.Books.Entries.Num());
+        for (int32 I = 0; I < Desk.Books.Entries.Num(); ++I)
+        {
+            const FLedgerEntry& E = Desk.Books.Entries[I];
+            S.Set(Key(TEXT("ledger"), I, TEXT("day")), E.Day);
+            S.Set(Key(TEXT("ledger"), I, TEXT("kind")), int32(E.Kind));
+            S.Set(Key(TEXT("ledger"), I, TEXT("amount")), E.Amount);
+        }
+        S.Set(TEXT("receipts"), Desk.Receipts.Num());
+        for (int32 I = 0; I < Desk.Receipts.Num(); ++I)
+        {
+            const FReceipt& R = Desk.Receipts[I];
+            S.Set(Key(TEXT("receipt"), I, TEXT("visitor")), R.Visitor);
+            S.Set(Key(TEXT("receipt"), I, TEXT("room")), R.Room);
+            S.Set(Key(TEXT("receipt"), I, TEXT("amount")), R.Amount);
+            S.Set(Key(TEXT("receipt"), I, TEXT("night")), R.Night);
+            S.Set(Key(TEXT("receipt"), I, TEXT("stars")), R.Stars);
+        }
+        for (int32 I = 0; I < 4; ++I)
+        {
+            S.Set(Key(TEXT("room"), I, TEXT("state")), int32(Rooms[I].State()));
+            S.Set(Key(TEXT("room"), I, TEXT("left")), Rooms[I].Left());
+            S.Set(Key(TEXT("stay"), I, TEXT("visitor")), Desk.Stays[I].Visitor);
+            S.Set(Key(TEXT("stay"), I, TEXT("rate")), Desk.Stays[I].Rate);
+            S.Set(Key(TEXT("stay"), I, TEXT("night")), Desk.Stays[I].Night);
+        }
+        for (int32 I = 0; I < 3; ++I)
+        {
+            S.Set(Key(TEXT("bag"), I, TEXT("units")), Bag.Item(I));
+            S.Set(Key(TEXT("shelf"), I, TEXT("units")), Stock.Rack[I]);
+            S.Set(Key(TEXT("carton"), I, TEXT("units")), Stock.Cases[I]);
+        }
+        S.Set(TEXT("upgrades"), Tools.Owned);
+        S.Set(TEXT("haskey"), HasKey);
+        S.Set(TEXT("hired"), Hired);
+        S.Set(TEXT("turned"), Turned);
+        S.Set(TEXT("inspections"), OwnerInspections);
+        S.Set(TEXT("boxes"), Boxes.Num());
+        for (int32 I = 0; I < Boxes.Num(); ++I)
+        {
+            S.Set(Key(TEXT("box"), I, TEXT("item")), Boxes[I].Item);
+            S.Set(Key(TEXT("box"), I, TEXT("x")), Boxes[I].X);
+            S.Set(Key(TEXT("box"), I, TEXT("y")), Boxes[I].Y);
+            S.Set(Key(TEXT("box"), I, TEXT("yaw")), Boxes[I].Yaw);
+            S.Set(Key(TEXT("box"), I, TEXT("z")), Boxes[I].Z);
+        }
+        S.Set(TEXT("shipping"), ShipItems.Num());
+        for (int32 I = 0; I < ShipItems.Num(); ++I)
+        {
+            S.Set(Key(TEXT("ship"), I, TEXT("item")), ShipItems[I]);
+            S.Set(Key(TEXT("ship"), I, TEXT("seconds")), ShipSeconds[I]);
+        }
+        return S.ToText();
+    }
+
+    // Rebuilds a consistent motel from saved text. Returns false, leaving this snapshot untouched, when
+    // the text is not a Last Stop Motel save. Everything read is checked, so a damaged or edited save
+    // can lose detail but never break the rules: cash always matches the ledger, only rooms with a
+    // guest are occupied and no count goes negative or past its limit.
+    bool Read(const FString& Text)
+    {
+        const FSaveText S = FSaveText::Parse(Text);
+        if (!S.Has(TEXT("version")) || !S.Has(TEXT("day"))) return false;
+        auto Key = [](const TCHAR* Group, int32 I, const TCHAR* Field) { return FString::Printf(TEXT("%s.%d.%s"), Group, I, Field); };
+        constexpr int32 Big = 1000000;
+        FMotelSnapshot Out;
+        FReception& D = Out.Desk;
+        D.Day = S.Get(TEXT("day"), 1, 1, Big);
+        D.Next = S.Get(TEXT("next"), 0, 0, FReception::Count - 1);
+        D.Payroll = S.Get(TEXT("payroll"), 0, 0, FHousekeeper::Wage);
+        D.WagesDue = S.Get(TEXT("wagesdue"), 0, 0, FHousekeeper::Wage);
+        D.OwedPower = S.Get(TEXT("owedpower"), 0, 0, FReception::NightlyCost);
+        D.OwedWages = S.Get(TEXT("owedwages"), 0, 0, FHousekeeper::Wage);
+        D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
+        D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
+        D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
+        D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
+        // Cash is never stored: it is the starting cash plus every ledger entry, so the books always reconcile.
+        const int32 Entries = S.Get(TEXT("ledger"), 0, 0, Big);
+        for (int32 I = 0; I < Entries; ++I)
+        {
+            const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
+            if (Kind < 0 || Kind > int32(ELedger::Wages)) continue;
+            D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
+                S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
+        }
+        if (D.Books.Cash < 0) return false;
+        const int32 Paid = S.Get(TEXT("receipts"), 0, 0, Big);
+        for (int32 I = 0; I < Paid; ++I)
+            D.Receipts.Add({S.Get(Key(TEXT("receipt"), I, TEXT("visitor")), 0, 0, FReception::Count - 1),
+                S.Get(Key(TEXT("receipt"), I, TEXT("room")), 0, 0, 3),
+                S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
+                S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
+                S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5)});
+        for (int32 I = 0; I < 4; ++I)
+        {
+            Out.Rooms[I].Restore(S.Get(Key(TEXT("room"), I, TEXT("state")), int32(ERoomState::Dirty)),
+                S.Get(Key(TEXT("room"), I, TEXT("left")), Chore::Full));
+            const int32 Visitor = S.Get(Key(TEXT("stay"), I, TEXT("visitor")), INDEX_NONE, INDEX_NONE, FReception::Count - 1);
+            bool Twice = false;
+            for (int32 J = 0; J < I; ++J) Twice |= Visitor != INDEX_NONE && D.Stays[J].Visitor == Visitor;
+            if (Visitor != INDEX_NONE && !Twice)
+            {
+                // A guest keeps their room, whatever state the save gave it.
+                D.Stays[I] = {Visitor, FReception::Rate(I), S.Get(Key(TEXT("stay"), I, TEXT("night")), D.Day, 1, D.Day)};
+                D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), 0, Big);
+                Out.Rooms[I].Restore(int32(ERoomState::Occupied), 0);
+            }
+            else if (Out.Rooms[I].State() == ERoomState::Occupied)
+                Out.Rooms[I].Restore(int32(ERoomState::Dirty), Chore::Full);
+        }
+        // The next walk-in is never someone already staying.
+        for (int32 J = 0; J < FReception::Count; ++J)
+        {
+            bool InHouse = false;
+            for (const FStay& Stay : D.Stays) InHouse |= Stay.Visitor == D.Next;
+            if (!InHouse) break;
+            D.Next = (D.Next + 1) % FReception::Count;
+        }
+        Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
+        Out.Bag.Capacity = Out.Tools.BagCapacity();
+        for (int32 I = 0; I < 3; ++I)
+        {
+            Out.Bag.Item(I) = S.Get(Key(TEXT("bag"), I, TEXT("units")), 0, 0, Out.Bag.Capacity);
+            Out.Stock.Rack[I] = S.Get(Key(TEXT("shelf"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
+            Out.Stock.Cases[I] = S.Get(Key(TEXT("carton"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
+        }
+        Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
+        Out.Hired = S.Get(TEXT("hired"), 0) != 0 && D.Payroll > 0;
+        if (!Out.Hired) D.Payroll = 0;
+        Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);
+        Out.OwnerInspections = S.Get(TEXT("inspections"), 0, 0, Big);
+        // Boxes: at most four of each product waiting or on the way, as the store allows.
+        int32 PerItem[3] = {0, 0, 0};
+        auto Fits = [&](int32 Item) { return Item >= 0 && Item < 3 && PerItem[Item] < 4; };
+        const int32 Waiting = S.Get(TEXT("boxes"), 0, 0, 12);
+        for (int32 I = 0; I < Waiting; ++I)
+        {
+            FBoxSpot B;
+            B.Item = S.Get(Key(TEXT("box"), I, TEXT("item")), INDEX_NONE);
+            if (!Fits(B.Item)) continue;
+            ++PerItem[B.Item];
+            B.X = S.Get(Key(TEXT("box"), I, TEXT("x")), -70, -5000, 5000);
+            B.Y = S.Get(Key(TEXT("box"), I, TEXT("y")), -575, -5000, 5000);
+            B.Yaw = S.Get(Key(TEXT("box"), I, TEXT("yaw")), 0, -360, 360);
+            B.Z = S.Get(Key(TEXT("box"), I, TEXT("z")), 0, -100, 100);
+            Out.Boxes.Add(B);
+        }
+        const int32 Shipping = S.Get(TEXT("shipping"), 0, 0, 12);
+        for (int32 I = 0; I < Shipping; ++I)
+        {
+            const int32 Item = S.Get(Key(TEXT("ship"), I, TEXT("item")), INDEX_NONE);
+            if (!Fits(Item)) continue;
+            ++PerItem[Item];
+            Out.ShipItems.Add(Item);
+            Out.ShipSeconds.Add(S.Get(Key(TEXT("ship"), I, TEXT("seconds")), 0, 0, 3600));
+        }
+        *this = Out;
+        return true;
+    }
+};
