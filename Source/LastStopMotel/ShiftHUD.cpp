@@ -352,7 +352,7 @@ void AShiftHUD::DrawHUD()
             const FToolkit& Tools=Site.Toolkit();
             // Purchases keep tonight's power and water money in the till.
             // Supply orders may use the power and water money while no guest is staying.
-            const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage && !Shop.MachinesPage;
+            const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage && !Shop.MachinesPage && !Shop.ThemesPage;
             const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Site.Desk().Spendable();
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
@@ -365,11 +365,11 @@ void AShiftHUD::DrawHUD()
             // Under the header bar, at the right, clear of the page tabs.
             Line(FString::Printf(Reserve?TEXT("Supplies budget $%d"):TEXT("You can spend $%d"),Cash),CX+430,CY-220,21,Brand,true);
             // Page tabs. The open page's tab joins the page below it.
-            const int32 OpenTab=Shop.MachinesPage?4:Shop.RoomsPage?3:Shop.StaffPage?2:Shop.UpgradesPage?1:0;
-            static const TCHAR* TabNames[5]={TEXT("Supplies"),TEXT("Tools"),TEXT("Staff"),TEXT("Rooms"),TEXT("Machines")};
-            const int32 TabIds[5]={FSupplier::SuppliesTab,FSupplier::UpgradesTab,FSupplier::StaffTab,FSupplier::RoomsTab,FSupplier::MachinesTab};
-            const double TabXs[5]={FSupplier::SuppliesTabX,FSupplier::UpgradesTabX,FSupplier::StaffTabX,FSupplier::RoomsTabX,FSupplier::MachinesTabX};
-            for(int32 Tab=0;Tab<5;++Tab)
+            const int32 OpenTab=Shop.ThemesPage?5:Shop.MachinesPage?4:Shop.RoomsPage?3:Shop.StaffPage?2:Shop.UpgradesPage?1:0;
+            static const TCHAR* TabNames[6]={TEXT("Supplies"),TEXT("Tools"),TEXT("Staff"),TEXT("Rooms"),TEXT("Machines"),TEXT("Themes")};
+            const int32 TabIds[6]={FSupplier::SuppliesTab,FSupplier::UpgradesTab,FSupplier::StaffTab,FSupplier::RoomsTab,FSupplier::MachinesTab,FSupplier::ThemesTab};
+            const double TabXs[6]={FSupplier::SuppliesTabX,FSupplier::UpgradesTabX,FSupplier::StaffTabX,FSupplier::RoomsTabX,FSupplier::MachinesTabX,FSupplier::ThemesTabX};
+            for(int32 Tab=0;Tab<6;++Tab)
             {
                 const bool Open=Tab==OpenTab;
                 const bool Over=Hot==TabIds[Tab];
@@ -377,6 +377,52 @@ void AShiftHUD::DrawHUD()
                 const float Half=FSupplier::TabHalfWidth;
                 Panel(TX-Half,CY+FSupplier::TabY-22,2*Half,Open?51.f:44.f,Open?Page:Over?FLinearColor(.12f,.45f,.47f):FLinearColor(.035f,.24f,.26f));
                 Line(TabNames[Tab],TX,CY+FSupplier::TabY-11,18,Open?Brand:White,true);
+            }
+            if(Shop.ThemesPage)
+            {
+                // Pick a room along the top, then a decor kit for it from the rows below.
+                const FReception& Desk=Site.Desk();
+                const FRoomThemes& Decor=Site.RoomThemes();
+                const int32 Room=FMath::Clamp(Shop.ThemeRoom,0,3);
+                Line("Restyle room",CX-515,CY+FSupplier::PickY-10,19,Soft);
+                for(int32 I=0;I<4;++I)
+                {
+                    const float BX=CX+FSupplier::PickLeft+I*FSupplier::PickStep;
+                    const bool Picked=I==Room;
+                    const bool Over=Hot==FSupplier::FirstThemeRoom+I;
+                    const int32 Wears=Decor.In(I);
+                    Panel(BX-FSupplier::PickHalfWidth,CY+FSupplier::PickY-FSupplier::PickHalfHeight,2*FSupplier::PickHalfWidth,2*FSupplier::PickHalfHeight,
+                        Picked?Brand:Over?Gold:Key);
+                    Line(FString::Printf(TEXT("%d  %s"),101+I,Wears==RoomTheme::None?TEXT("Plain"):FRoomThemes::Kit(Wears).Short),
+                        BX,CY+FSupplier::PickY-9,17,Picked?White:Ink,true);
+                }
+                const bool Guest=Desk.Stays[Room].Visitor!=INDEX_NONE;
+                for(int32 I=0;I<FRoomThemes::Count;++I)
+                {
+                    const FThemeKit& Kit=FRoomThemes::Kit(I);
+                    const float Y=CY+FSupplier::ThemeTop+I*FSupplier::ThemeStep;
+                    const bool Up=Decor.In(Room)==I;
+                    const bool Can=!Up && !Guest && Kit.Price<=Cash;
+                    const bool Over=Hot==FSupplier::FirstTheme+I;
+                    Panel(CX-520,Y-32,1040,64,RowTint);
+                    Panel(CX-520,Y-32,8,64,FLinearColor::FromSRGBColor(FColor::FromHex(Kit.Accent)));
+                    Line(FString::Printf(TEXT("%s   /   %s"),Kit.Name,Kit.Fans),CX-495,Y-27,20,Ink);
+                    Line(Kit.Pitch,CX-495,Y+2,17,Brand);
+                    Line(FString::Printf(TEXT("$%d"),Kit.Price),CX+250,Y-13,23,Up?Soft:Ink,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Up?FLinearColor(.75f,.92f,.84f):Can?(Over?Gold:Brand):Key);
+                    Line(Up?FString::Printf(TEXT("In Room %d"),101+Room):FString(TEXT("Decorate")),CX+FSupplier::BuyX,Y-12,22,Up?Brand:Can?White:Soft,true);
+                }
+                if(!Shop.Note.IsEmpty())
+                    Line(Shop.Note,CX-515,CY+158,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                else if(Guest)
+                    Line(FString::Printf(TEXT("Room %d has a guest. Redecorate after they check out."),101+Room),CX-515,CY+158,18,Soft);
+                Line("One theme per room; a new one replaces the old. A guest who loves it tips and forgives one lost star.",CX-515,CY+190,17,Soft);
+                Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+                const FVector2D Point=Centre+Job.Cursor;
+                Ring(Job.Cursor,8,Ink);
+                Ring(Job.Cursor,6,White);
+                Panel(Point.X-2,Point.Y-2,4,4,Ink);
+                return;
             }
             if(Shop.RoomsPage)
             {
