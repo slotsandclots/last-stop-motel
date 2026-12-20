@@ -115,6 +115,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     }
     Dressing();
     BuildMachines();
+    BuildRepairs();
 }
 
 // The front of the motel faces -X. Dimensions are in centimetres.
@@ -194,7 +195,7 @@ void AMotelSite::Grounds()
     Box({-264,-493,374},{38,310,208},"FBE2B1");
     Box({-264,-493,374},{41,298,194},"B93F29");
     Label("LAST STOP",{-286,-493,411},47,"FFF5C8");
-    Label("MOTEL",{-286,-493,337},72,"FFEEB3");
+    SignLetters=Label("MOTEL",{-286,-493,337},72,"FFEEB3");
     Box({-264,-493,227},{33,226,56},"164850");
     for(double Y:{-627.,-359.})
         for(int i=0;i<7;i++)
@@ -415,6 +416,7 @@ void AMotelSite::Tick(float Dt)
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);
     Moving|=TickClerk(Dt);
+    Moving|=TickSign(Dt);
     for(int32 i=0;i<4;i++)
     {
         auto& D=Doors[i];

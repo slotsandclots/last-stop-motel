@@ -135,11 +135,15 @@ FString AMotelSite::DeskClick(int32 Button)
         if(D.Due()!=INDEX_NONE || !D.Staying()) return {};
         // Closing time: a clerk on staff books any wake-up call still waiting before the lights go out.
         const int32 Booked=Clerk.CloseUp(D);
+        // A dripping tap runs up the water bill overnight.
+        Repairs.PayDrips(D);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
         if(!Vending.CloseNight(D)) return {};
         // Anyone the till couldn't pay tonight has gone home.
         SendHome(D.WalkedOut);
         Clerk.NewDay();
+        // Now and then something around the motel gives out overnight.
+        RepairsNight();
         ShowMachines();
         ClearAsks();
         // Overnight, guests may call about things they left behind.
@@ -165,6 +169,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
 {
     auto& D=Register;
     if(Due<0 || Due>=4 || Walking()) return {};
+    // The figure at the counter is the guest being dealt with, even if today's walk-ins just changed.
+    if(VisibleGuest!=D.Customer()) ShowCustomer();
     // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
     FThemeThanks Thanks;
     if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
@@ -200,6 +206,7 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
 {
     auto& D=Register;
     if(I<0 || I>=4 || Walking()) return {};
+    if(VisibleGuest!=D.Customer()) ShowCustomer();
     // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
     if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I]))) return {};
     D.Selected=INDEX_NONE;

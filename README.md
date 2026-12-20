@@ -197,6 +197,18 @@ If the till can't cover the clerk's whole wage when you end the night, they take
 
 **Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. The day summary's *Staff wages* line shows how many rooms the housekeeper made ready and how many guests the clerk checked in or out.
 
+## When things break
+
+From day 3 on, something around the motel gives out every three or four nights. A notice tells you what in the morning, and the objective line points you to it once you can reach it and afford the parts. At most two things are broken at once, and nothing breaks two nights running.
+
+- **A dripping tap** in one of the rooms: a puddle spreads in front of the vanity, and each night it drips adds $5 to the power and water on the day summary. It only ever comes out of spare cash, never out of the money kept back for the night's power, water and wages.
+- **The ice machine** or **the drinks machine** (once you own them): the OUT OF ORDER card goes back up and it sells nothing overnight. The drinks machine keeps its stock.
+- **The roadside sign:** the big MOTEL letters flicker, and one walk-in fewer finds the motel each day. A motel already down to two walk-ins or fewer loses none.
+
+To mend something, walk up to it and press **E** three times: at the room's vanity, at the machine, or at the grey service box on the sign's post. The first press buys the parts ($10 for a tap, $15 for the sign, $20 for a machine), keeping tonight's power, water and wages in the till like any other purchase. The third press mends it. Parts show under **Upgrades and rooms** in the day summary.
+
+A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. What is broken, and how far each repair has got, is kept in your save.
+
 ## Ice and drinks machines
 
 The drinks corner past Room 104 has an ice machine and a red drinks machine, both marked **OUT OF ORDER** until you buy them. Open the desk computer and click the **Machines** tab.

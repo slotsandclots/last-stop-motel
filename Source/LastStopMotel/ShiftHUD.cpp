@@ -71,7 +71,12 @@ void AShiftHUD::DrawHUD()
         if(!News.IsEmpty()) P->Announce(News,6.f);
         // What the clerk just did at the desk while the owner was elsewhere. One notice a frame, so
         // neither replaces the other.
-        else if(const FString DeskNews=P->Site->TakeDeskNews(); !DeskNews.IsEmpty()) P->Announce(DeskNews,5.f);
+        // What broke overnight and the clerk's doings each wait for the notice before them to finish.
+        // The objective line keeps pointing at anything broken after its notice has gone.
+        else if(const FString RepairNews=P->NoticeEnd<=GetWorld()->GetTimeSeconds()?P->Site->TakeRepairNews():FString(); !RepairNews.IsEmpty())
+            P->Announce(RepairNews,7.f);
+        else if(const FString DeskNews=P->NoticeEnd<=GetWorld()->GetTimeSeconds()?P->Site->TakeDeskNews():FString(); !DeskNews.IsEmpty())
+            P->Announce(DeskNews,5.f);
         // A new motel level waits its turn, so it never replaces a notice that is still showing.
         else if(P->NoticeEnd<=GetWorld()->GetTimeSeconds() && P->LevelNotice.IsEmpty())
         {
@@ -183,7 +188,9 @@ void AShiftHUD::DrawHUD()
                 if(D.StaffRoomsClosed) WageLabel+=FString::Printf(TEXT("  /  %d %s ready"),D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms"));
                 if(D.DeskServedClosed) WageLabel+=FString::Printf(TEXT("  /  %d at the desk"),D.DeskServedClosed);
                 Row(*WageLabel,Money(Paid),-59,Paid?Cream:Muted,19);
-                Row(TEXT("Power and water"),Money(Running),-37,Cream,19);
+                // A dripping tap is why the water cost more than usual.
+                const bool Dripped=Site.Faults().DripDay==Closed && Site.Faults().DripBill>0;
+                Row(Dripped?TEXT("Power and water  /  a tap is dripping"):TEXT("Power and water"),Money(Running),-37,Cream,19);
                 Panel(L+15,CY-15,486,1,Muted);
                 Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-8,Net<0?Gold:Mint,23);
                 Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),20,White);

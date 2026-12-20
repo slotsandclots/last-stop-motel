@@ -754,6 +754,17 @@ void ACaretaker::RunCheck()
             }
             Expect(Jobs==4 && Front.Staying()==4 && Front.DeskServed==4,TEXT("A clerk left alone checks in every guest"));
         }
+        {
+            // Breakdowns and repairs, by the rules: a dripping tap costs water until three goes with the toolbox mend it.
+            FReception Till;
+            FVending NoMachines;
+            FRepairs Toolbox;
+            Expect(Toolbox.Break(Fault::Tap+1,Till,NoMachines) && Toolbox.PayDrips(Till)==FRepairs::DripCost,TEXT("A dripping tap wastes water each night"));
+            Expect(Toolbox.Fix(Fault::Tap+1,Till,NoMachines)==FRepairs::EFix::Working && Toolbox.Fix(Fault::Tap+1,Till,NoMachines)==FRepairs::EFix::Working &&
+                Toolbox.Fix(Fault::Tap+1,Till,NoMachines)==FRepairs::EFix::Mended && !Toolbox.Count() &&
+                Till.Books.Cash==FLedger::StartingCash-FRepairs::DripCost-FRepairs::Parts(Fault::Tap+1),TEXT("Three goes with the toolbox mend it for the price of the parts"));
+            Expect(!Site->Faults().Count(),TEXT("Nothing breaks during the scripted playtest"));
+        }
         LeaveWork();
         Move(380,-237,{236,-237,140});
         break;
