@@ -289,12 +289,15 @@ struct FMotelSnapshot
                 Out.Rooms[I].Restore(int32(ERoomState::Dirty), Chore::Full);
         }
         // The next walk-in is never someone already staying.
-        for (int32 J = 0; J < FReception::Count; ++J)
+        // They also come from the travelers the motel's level brings, which the saved reviews decide.
+        const int32 Known = D.Pool();
+        if (D.Next >= Known) D.Next = 0;
+        for (int32 J = 0; J < Known; ++J)
         {
             bool InHouse = false;
             for (const FStay& Stay : D.Stays) InHouse |= Stay.Visitor == D.Next;
             if (!InHouse) break;
-            D.Next = (D.Next + 1) % FReception::Count;
+            D.Next = (D.Next + 1) % Known;
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, 15));

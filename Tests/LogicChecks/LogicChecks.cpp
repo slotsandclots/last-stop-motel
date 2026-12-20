@@ -1002,6 +1002,9 @@ static void FindsChecks()
     CHECK(Honest && AddsUp && Bounded, "With finds, cash never drops below zero and every day's rows still add up");
 }
 
+// Motel levels and the guests each one brings (Growth.h).
+#include "GrowthChecks.h"
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -1017,6 +1020,7 @@ int main()
     VendingChecks();
     CloseUpChecks();
     FindsChecks();
+    GrowthChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

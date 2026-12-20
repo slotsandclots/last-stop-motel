@@ -12,7 +12,13 @@ const FTraveler& FReception::Profile(int32 Index)
         {TEXT("Maya Reed"),TEXT("Weekend traveler"),TEXT("What's your cheapest room tonight?"),TEXT("BE7634"),TEXT("2C2324"),TEXT("89513B"),70,Chore::Full,false,GuestAsk::None},
         {TEXT("Cal Bennett"),TEXT("Photographer"),TEXT("Could I stay away from the office?"),TEXT("445B83"),TEXT("814324"),TEXT("E3AE86"),85,Chore::Light,true,GuestAsk::Towels},
         {TEXT("Ria Shah"),TEXT("Road trip"),TEXT("A clean bed for the night, that's all."),TEXT("84628A"),TEXT("28202A"),TEXT("AD6D48"),75,Chore::Full,false,GuestAsk::None},
-        {TEXT("Sam Brooks"),TEXT("Sales rep"),TEXT("I'd prefer the quiet end of the building."),TEXT("3B6955"),TEXT("56413A"),TEXT("E3AD8B"),85,Chore::Light,true,GuestAsk::WakeUp}
+        {TEXT("Sam Brooks"),TEXT("Sales rep"),TEXT("I'd prefer the quiet end of the building."),TEXT("3B6955"),TEXT("56413A"),TEXT("E3AD8B"),85,Chore::Light,true,GuestAsk::WakeUp},
+        // These three arrive with motel levels 2, 3 and 4 (Growth.h). Each hopes to pay more than the first six.
+        // None of them asks for quiet: the motel has two quiet rooms, and the first six never bring more than
+        // two quiet guests in a day.
+        {TEXT("Opal Finch"),TEXT("Birdwatcher"),TEXT("I'm up at four for the roadrunners."),TEXT("6F7F3F"),TEXT("B9B4A8"),TEXT("D9A27E"),90,Chore::Light,false,GuestAsk::WakeUp},
+        {TEXT("Gus Novak"),TEXT("Touring accordionist"),TEXT("The accordion needs its own pillow."),TEXT("8E2F3C"),TEXT("2B2422"),TEXT("C98F6B"),95,Chore::Full,false,GuestAsk::Towels},
+        {TEXT("Lena Marsh"),TEXT("Antique picker"),TEXT("Is the lobby lamp for sale? A room, then."),TEXT("7A5C8E"),TEXT("6B3F2A"),TEXT("9C6244"),105,Chore::Light,false,GuestAsk::None}
     };
     return Guests[Index];
 }
@@ -118,6 +124,8 @@ FString AMotelSite::DeskClick(int32 Button)
         ClearAsks();
         // Overnight, guests may call about things they left behind.
         FindsNight();
+        // A star for something sent back can be the one that lifts the motel a level.
+        NoteLevel();
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
@@ -130,6 +138,8 @@ FString AMotelSite::DeskClick(int32 Button)
         if(!D.Collect(Due,Rooms[Due])) return {};
         // Some guests leave something behind for whoever turns the room over.
         Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
+        // Every review's stars count toward the motel's level.
+        NoteLevel();
         Partial[Due]=FWorkProgress{};
         Fixtures[Due].Lamp->SetVisibility(false);
         Fixtures[Due].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
