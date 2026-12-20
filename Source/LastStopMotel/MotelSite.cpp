@@ -110,6 +110,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     {
         Room(i);
         BuildRefurb(i);
+        BuildThemes(i);
     }
     Dressing();
     BuildMachines();

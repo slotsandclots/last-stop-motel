@@ -1007,6 +1007,8 @@ static void FindsChecks()
 #include "GrowthChecks.h"
 // Regulars have their own file, so their checks stay out of the way of everyone else's.
 #include "RegularChecks.inl"
+// Room themes have their own file, so their checks stay together.
+#include "ThemeChecks.h"
 
 int main()
 {
@@ -1025,6 +1027,7 @@ int main()
     FindsChecks();
     GrowthChecks();
     RegularChecks();
+    ThemeChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

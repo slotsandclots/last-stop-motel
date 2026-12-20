@@ -29,6 +29,7 @@ The guest at the counter shows what they hope to pay. When you click a room, the
 - **More than $20 over:** they won't take it. Lower the rate or pick another room.
 - **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
 - **A guest call nobody answered:** one star off (see Guest calls).
+- **A room whose theme the guest loves:** a tip, and one star for noise or an unanswered call is forgiven (see Room themes).
 
 Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
 
@@ -95,7 +96,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the housekeeper, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, each room's theme, the housekeeper, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -135,6 +136,19 @@ While no guest is staying, supply orders may use all your cash, including the mo
 
 The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
+## Room themes
+
+The computer's **Themes** tab sells four decor kits. Click a room along the top of the page, then **Decorate** beside a theme. The room gets new art over the bed, decorations on the wall beside it, a rug inside the door, a few props and a small plaque by the door outside.
+
+- **Flamingo Paradise ($90)**: road trippers and birdwatchers love it.
+- **Gone Fishin' ($90)**: field engineers and sales reps love it.
+- **Grandma's Parlor ($70)**: weekend travelers and antique pickers love it.
+- **Atomic Age ($120)**: photographers and touring accordionists love it.
+
+A guest who stays in a room whose theme they love adds a tip to their bill: $5 for Flamingo and Fishin', $6 for the Parlor and $10 for Atomic. They also forgive one star they would have taken off for office noise or, if there was no noise, for a call nobody answered. A star lost to a rate over their budget is never forgiven. A ready room's row at the desk shows its theme and whether it is quiet or hears the office, and when you click a room for a guest who loves it, the line under the room list says so. The Collect button and the morning's bills include the tip, and the checkout notice says when a theme earned one or won a star back, for example *Fishing fan: +$5, star back*.
+
+A room wears one theme at a time. Buying another replaces it at the full price, and you can't redecorate a room while a guest is staying in it. Themes work in refurbished rooms too. Like other upgrades, they keep the night's power, water and wages in the till, show under **Upgrades and rooms** in the day's summary and are kept in your save.
+
 ## Hiring a housekeeper
 
 After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
@@ -164,4 +178,4 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
-
+- Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.

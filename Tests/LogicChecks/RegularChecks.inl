@@ -280,6 +280,23 @@ static void RegularChecks()
         CHECK(Ok, "Raising a rate after a regular checked in doesn't change what they agreed to or how they remember it");
     }
 
+    // The desk collects bills through room themes, then lets the regular remember the stay.
+    {
+        FMotel M;
+        FRoomThemes Themes;
+        bool Ok = M.Until(G::Dale) && M.Book.CheckIn(M.Desk, 0, M.Rooms[0]) && M.Night();
+        const int32 Cash = M.Desk.Books.Cash;
+        Ok &= Themes.Collect(M.Desk, 0, M.Rooms[0]) && !M.Desk.Receipts.Last().Snubbed;
+        M.Book.Remember(M.Desk);
+        Ok &= M.Desk.Receipts.Last().Snubbed && M.Desk.Receipts.Last().Stars == 4 && M.Book.Memory[G::Dale].Visits == 1 &&
+            M.Desk.Books.Cash == Cash + M.Desk.Receipts.Last().Amount;
+        const int32 News = M.Book.News.Num();
+        M.Book.Remember(M.Desk);
+        Ok &= M.Book.Memory[G::Dale].Visits == 1 && M.Desk.Receipts.Last().Stars == 4 && M.Book.News.Num() == News;
+        for (int32 R = 0; R < G::Count; ++R) Ok &= FRoomThemes::Favourite(G::Visitor(R)) == RoomTheme::None;
+        CHECK(Ok, "A bill collected through room themes is remembered once, and regulars have no favourite theme to muddle their wish");
+    }
+
     // One regular a day, never one who is still in a room.
     {
         FMotel M;

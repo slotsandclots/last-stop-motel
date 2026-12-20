@@ -125,9 +125,17 @@ struct FRegulars
     bool Collect(FReception& Desk, int32 Room, FRoomTurnover& Door)
     {
         if (!Desk.Collect(Room, Door)) return false;
+        Remember(Desk);
+        return true;
+    }
+    // The second half of Collect, for a desk that collects the bill another way (room themes do): call it
+    // once, right after the bill is collected. It works on the newest receipt and does nothing for a walk-in.
+    void Remember(FReception& Desk)
+    {
+        if (Desk.Receipts.IsEmpty()) return;
         FReceipt& Bill = Desk.Receipts.Last();
         const int32 R = Of(Bill.Visitor);
-        if (R == INDEX_NONE) return true;
+        if (R == INDEX_NONE || !Memory[R].Seated) return;
         FRegularMemory& M = Memory[R];
         const bool Missed = M.Seated == 2;
         if (Missed)
@@ -159,7 +167,6 @@ struct FRegulars
         }
         News.Add(FString::Printf(TEXT("%s: \"%s\""), FReception::Profile(Bill.Visitor).Name, Parting(R, Missed, M.Visits)));
         if (Payoff) News.Add(PayoffLine(R));
-        return true;
     }
 
     // Called every frame by the HUD. Returns a line to put on screen now, or an empty string. OnScreen is the
