@@ -63,6 +63,8 @@ struct FReception
     // RefurbBonus on top. The lowest rate still covers a night's power and a housekeeper's wage, so the
     // first bill of a morning can always pay what last night's till was short (see Staff.h).
     static constexpr int32 MinRate=55;
+    // One unit each of sheets, cleaner and towels: a quarter of each case at the supply store.
+    static constexpr int32 RoomSupplies=12;
     static constexpr int32 MaxRate=120;
     static constexpr int32 RateStep=5;
     // A guest takes a room up to this much over their budget, losing a star for every $10 or part of it.
@@ -81,7 +83,16 @@ struct FReception
     bool IsRefurbished(int32 Room) const { return Room>=0 && Room<4 && (Refurbished>>Room)&1; }
     // Tonight's rate for a room: the owner's rate plus the refurbished bonus. Guests already staying
     // keep the rate they checked in at.
-    int32 Price(int32 Room) const { return Room<0 || Room>=4?0:Prices[Room]+(IsRefurbished(Room)?RefurbBonus:0); }
+    int32 Price(int32 Room) const { return Room<0 || Room>=4?0:FMath::Max(Prices[Room],Floor())+(IsRefurbished(Room)?RefurbBonus:0); }
+    // The lowest rate the desk allows right now: enough for one room to pay a night's power, the wages on
+    // the books and its own supplies, so a motel selling one cheap room a night never runs down to a till
+    // that can't buy what the next room needs. $55 with no staff, $70 with the housekeeper.
+    int32 Floor() const
+    {
+        const int32 Need=NightlyCost+FMath::Max(Payroll,WagesDue)+RoomSupplies;
+        return FMath::Max(MinRate,(Need+RateStep-1)/RateStep*RateStep);
+    }
+    int32 Lowest(int32 Room) const { return Floor()+(IsRefurbished(Room)?RefurbBonus:0); }
     // Blackout curtains keep the office noise out, so quiet guests don't mind Rooms 101 and 102.
     bool Noisy(int32 Room) const { return Room<2 && !IsRefurbished(Room); }
     // Power and water for the building, charged once when a night ends. Purchases always leave
@@ -141,16 +152,20 @@ struct FReception
     bool TooDear(int32 Room) const
     {
         const int32 Guest=Customer();
-        return Room>=0 && Room<4 && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>WillPay(Guest)+Stretch;
+        // Every guest takes a room at its lowest rate, so a poor rating can never leave the desk unable to sell.
+        return Room>=0 && Room<4 && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>FMath::Max(WillPay(Guest)+Stretch,Lowest(Room));
     }
     // Moves a room's rate by Delta in RateSteps, within MinRate and MaxRate. A guest already staying
     // keeps the rate they agreed to.
     bool SetRate(int32 Room,int32 Delta)
     {
         if(Room<0 || Room>=4) return false;
-        const int32 Was=Prices[Room];
-        Prices[Room]=FMath::Clamp(Was+Delta*RateStep,MinRate,MaxRate);
-        return Prices[Room]!=Was;
+        // A rate below today's lowest counts as the lowest, so the first + is a real $5 step.
+        const int32 Was=FMath::Max(Prices[Room],Floor());
+        const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),MaxRate);
+        if(Now==Was) return false;
+        Prices[Room]=Now;
+        return true;
     }
     // What the desk says about offering this room to the waiting guest.
     FString Advice(int32 Room) const

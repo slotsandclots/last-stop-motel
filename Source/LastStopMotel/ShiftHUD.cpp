@@ -258,7 +258,7 @@ void AShiftHUD::DrawHUD()
                     Panel(CX-520,Y-36,1040,72,RowTint);
                     Panel(CX-520,Y-36,8,72,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("3A2E5C"))));
                     Line(FString::Printf(TEXT("Room %d   /   %s"),101+I,I<2?TEXT("near the office"):TEXT("quiet end")),CX-495,Y-30,21,Ink);
-                    Line(FString::Printf(TEXT("$%d a night  ->  $%d%s"),Desk.Prices[I],Desk.Prices[I]+FReception::RefurbBonus,
+                    Line(FString::Printf(TEXT("$%d a night  ->  $%d%s"),FMath::Max(Desk.Prices[I],Desk.Floor()),FMath::Max(Desk.Prices[I],Desk.Floor())+FReception::RefurbBonus,
                         I<2?TEXT("   /   Blackout curtains keep out the office noise"):TEXT("   /   New headboard, curtains and plaque")),CX-495,Y+2,17,Brand);
                     Line(FString::Printf(TEXT("$%d"),FReception::RefurbPrice),CX+250,Y-13,23,Done?Soft:Ink,true);
                     Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Done?FLinearColor(.75f,.92f,.84f):Afford?(Over?Gold:Brand):Key);

@@ -64,8 +64,9 @@ FString AMotelSite::DeskClick(int32 Button)
         if(!D.SetRate(Room,Up?1:-1))
         {
             // A refurbished room's range includes its bonus, so say the prices the desk actually shows.
-            const int32 Bonus=D.Price(Room)-D.Prices[Room];
-            D.Note=FString::Printf(TEXT("Room %d's rate runs from $%d to $%d a night."),101+Room,FReception::MinRate+Bonus,FReception::MaxRate+Bonus);
+            const int32 Bonus=D.IsRefurbished(Room)?FReception::RefurbBonus:0;
+            D.Note=D.Payroll||D.WagesDue?FString::Printf(TEXT("Room %d runs from $%d to $%d. The lowest covers power, wages and supplies."),101+Room,D.Lowest(Room),FReception::MaxRate+Bonus):
+                FString::Printf(TEXT("Room %d's rate runs from $%d to $%d a night."),101+Room,D.Lowest(Room),FReception::MaxRate+Bonus);
             return {};
         }
         // A guest already in the room keeps the rate they agreed to; the new one is for the next sale.

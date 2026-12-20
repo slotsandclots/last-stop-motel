@@ -428,10 +428,19 @@ static void RatingChecks()
         CHECK(Desk.Hire(FHousekeeper::Wage) && Desk.Buy(ELedger::Supplies, Desk.Books.Cash) && Desk.Books.Cash == 0,
             "With nobody staying, supplies may use every dollar");
         while (Desk.SetRate(0, -1)) {}
-        CHECK(Desk.Price(0) == R::MinRate && Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() && Desk.OwedPower + Desk.OwedWages == R::MinRate,
-            "The lowest rate is exactly a night's power and wages");
-        CHECK(Desk.Collect(0, Rooms[0]) && Desk.Books.Cash >= 0 && !Desk.OwedPower && !Desk.OwedWages,
-            "Even the cheapest bill pays what the till was short, so cash never goes below zero");
+        CHECK(Desk.Floor() == 70 && Desk.Price(0) == 70 && Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() &&
+            Desk.OwedPower + Desk.OwedWages == R::NightlyCost + FHousekeeper::Wage,
+            "With the housekeeper on the books the lowest rate is $70: power, wages and a room's supplies");
+        CHECK(Desk.Collect(0, Rooms[0]) && Desk.Books.Cash == 70 - R::NightlyCost - FHousekeeper::Wage && !Desk.OwedPower && !Desk.OwedWages &&
+            Desk.Books.Cash >= R::RoomSupplies, "Even the cheapest bill pays what the till was short and leaves a room's supplies");
+        FReception NoStaff;
+        while (NoStaff.SetRate(0, -1)) {}
+        CHECK(NoStaff.Floor() == R::MinRate && NoStaff.Price(0) == R::MinRate && NoStaff.Prices[0] == R::MinRate,
+            "With no staff the lowest rate is $55");
+        CHECK(NoStaff.Hire(FHousekeeper::Wage) && NoStaff.Price(0) == 70 && NoStaff.SetRate(0, 1) && NoStaff.Price(0) == 75,
+            "Hiring lifts any cheaper room to $70, and + goes on from there");
+        bool Supplies = R::RoomSupplies * 4 == FSupplier::Price(0) + FSupplier::Price(1) + FSupplier::Price(2);
+        CHECK(Supplies, "A room's supplies are a quarter of one case of each product");
         bool NeverNegative = true;
         for (int32 Cut = 0; Cut <= R::MaxRate; Cut += 5)
         {
@@ -470,6 +479,78 @@ static void RatingChecks()
         Calls.Collect(3, CR[3]);
         CHECK(Calls.Receipts.Last().Stars == 4 && R::Reasons(Calls.Receipts.Last()) == FString(TEXT("Never got a wake-up call")),
             "An unanswered request costs a star and the review says which");
+    }
+    {
+        // QA's soft lock: an owner who keeps the housekeeper, sells one room a night at the lowest rate the
+        // guest will take and only buys a case when a product runs out must never end up with every room
+        // dirty, nobody staying and too little cash for the case they need. 320 runs of 200 nights with
+        // random rates, hiring, refurbishing and bad reviews, as QA ran it.
+        unsigned Seed = 12345;
+        auto Roll = [&](int32 N) { Seed = Seed * 1103515245u + 12345u; return int32((Seed >> 16) % unsigned(N)); };
+        int32 Stuck = 0, Negative = 0, Unsold = 0, Nights = 0;
+        for (int32 Run = 0; Run < 320; ++Run)
+        {
+            FReception Desk;
+            FRoomTurnover Rooms[4];
+            int32 Units[3] = {Roll(5), Roll(5), Roll(5)};
+            const int32 Style = Run % 8;
+            if (Style >= 4) Desk.Hire(FHousekeeper::Wage);
+            // Some runs start from a terrible reputation, as after a run of bad reviews.
+            if (Style % 2) for (int32 I = 0; I < R::ReviewWindow; ++I) Desk.Receipts.Add({0, 0, 65, 1, 1});
+            for (int32 Night = 0; Night < 200; ++Night)
+            {
+                while (Desk.Due() != INDEX_NONE) { const int32 I = Desk.Due(); Desk.Collect(I, Rooms[I]); }
+                Negative += Desk.Books.Cash < 0;
+                if (Style == 6 && Roll(10) == 0) { if (Desk.Payroll) Desk.LetGo(); else Desk.Hire(FHousekeeper::Wage); }
+                if (Style == 7 && Roll(15) == 0) Desk.Refurbish(Roll(4));
+                // Half the styles keep every room at the lowest rate, as QA's stuck owner did; the rest wander.
+                for (int32 I = 0; I < 4; ++I)
+                    if (Style % 2) while (Desk.SetRate(I, -1)) {}
+                    else Desk.SetRate(I, Roll(3) - 1);
+                // Clean what the stock allows, buying a case only for a product that has run out.
+                for (FRoomTurnover& Room : Rooms)
+                {
+                    if (Room.State() != ERoomState::Dirty) continue;
+                    for (int32 P = 0; P < 3; ++P)
+                        if (!Units[P] && Desk.Buy(ELedger::Supplies, FSupplier::Price(P))) Units[P] += 4;
+                    if (Units[0] && Units[1] && Units[2])
+                    {
+                        for (int32 P = 0; P < 3; ++P) --Units[P];
+                        CleanAndInspect(Room);
+                    }
+                }
+                // Sell to whoever walks in, dropping rates until they take a room.
+                for (int32 Tries = 0; Tries < 40 && Desk.Customer() != INDEX_NONE; ++Tries)
+                {
+                    int32 Pick = INDEX_NONE;
+                    for (int32 I = 0; I < 4; ++I)
+                        if (Rooms[I].Available() && !Desk.TooDear(I)) Pick = I;
+                    if (Pick == INDEX_NONE)
+                    {
+                        bool Free = false;
+                        for (int32 I = 0; I < 4; ++I) Free |= Rooms[I].Available();
+                        if (!Free) break;
+                        for (int32 I = 0; I < 4; ++I) Desk.SetRate(I, -1);
+                        continue;
+                    }
+                    Desk.CheckIn(Pick, Rooms[Pick]);
+                    if (Style < 6 || Roll(2)) break; // one room a night, or sometimes more
+                }
+                if (!Desk.Staying())
+                {
+                    // Nobody staying: either no room is ready (stuck if stock and cash can't fix it) or the guest refused.
+                    bool Ready = false;
+                    for (int32 I = 0; I < 4; ++I) Ready |= Rooms[I].Available();
+                    if (Ready) ++Unsold; else ++Stuck;
+                    break;
+                }
+                Desk.EndDay();
+                ++Nights;
+            }
+        }
+        CHECK(!Stuck && !Unsold && !Negative && Nights == 320 * 200,
+            "320 long runs at the lowest rates, with and without the housekeeper, never get stuck or go below zero");
+        std::printf("        (%d nights played, %d stuck, %d unsold, %d below zero)\n", Nights, Stuck, Unsold, Negative);
     }
     {
         // The desk's - and + are hit where the screen draws them, and the row still selects elsewhere.

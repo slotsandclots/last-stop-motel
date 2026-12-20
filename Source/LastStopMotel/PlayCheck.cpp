@@ -911,20 +911,21 @@ void ACaretaker::RunCheck()
         if(Site->Working()) LeaveWork();
         Site->Use("Desk",GetActorLocation());
         Expect(Site->Work().Task==Chore::Reception && !D.Report && !D.ConfirmMorning,TEXT("Desk opens for setting rates"));
-        const int32 Was=D.Prices[2], StayRate=D.Stays[2].Rate;
+        // Rates below today's lowest (higher while the housekeeper is on the books) count as the lowest.
+        const int32 Was=FMath::Max(D.Prices[2],D.Floor()), StayRate=D.Stays[2].Rate;
         ClickRate(2,true);
-        Expect(D.Prices[2]==FMath::Min(Was+FReception::RateStep,FReception::MaxRate),TEXT("+ raises Room 103's rate by $5"));
+        Expect(D.Price(2)-(D.IsRefurbished(2)?FReception::RefurbBonus:0)==FMath::Min(Was+FReception::RateStep,FReception::MaxRate),TEXT("+ raises Room 103's rate by $5"));
         ClickRate(2,false);
         ClickRate(2,false);
-        Expect(D.Prices[2]==FMath::Max(Was-FReception::RateStep,FReception::MinRate),TEXT("- lowers Room 103's rate by $5"));
+        Expect(D.Price(2)-(D.IsRefurbished(2)?FReception::RefurbBonus:0)==FMath::Max(Was-FReception::RateStep,D.Floor()),TEXT("- lowers Room 103's rate by $5"));
         ClickRate(2,true);
-        Expect(D.Prices[2]==Was && D.Stays[2].Rate==StayRate,TEXT("Rate buttons leave a staying guest's rate alone"));
+        Expect(FMath::Max(D.Prices[2],D.Floor())==Was && D.Stays[2].Rate==StayRate,TEXT("Rate buttons leave a staying guest's rate alone"));
         for(int32 J=0;J<20;++J) ClickRate(1,false);
         const int32 Floor=D.Prices[1];
         for(int32 J=0;J<20;++J) ClickRate(1,true);
-        Expect(Floor==FReception::MinRate && D.Prices[1]==FReception::MaxRate,TEXT("Rates stop at $55 and $120"));
-        for(int32 J=0;J<20 && D.Prices[1]>FReception::Rate(1);++J) ClickRate(1,false);
-        Expect(D.Prices[1]==FReception::Rate(1),TEXT("Room 102 back at its usual rate"));
+        Expect(Floor==D.Floor() && D.Prices[1]==FReception::MaxRate,TEXT("Rates stop at the lowest rate and $120"));
+        for(int32 J=0;J<20 && D.Prices[1]>FMath::Max(FReception::Rate(1),D.Floor());++J) ClickRate(1,false);
+        Expect(D.Prices[1]==FMath::Max(FReception::Rate(1),D.Floor()),TEXT("Room 102 back at its usual rate"));
         // The same rules with the real guests: June hopes to pay $79.
         FReception Book;
         FRoomTurnover Test[4];

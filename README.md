@@ -20,7 +20,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Room rates and reviews
 
-Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, anywhere from $55 to $120 a night ($10 more for a refurbished room). $55 is the lowest so that even the cheapest bill can cover a night's power and a housekeeper's wage if the till runs short. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
+Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, up to $120 a night ($10 more for a refurbished room). The lowest rate is $55, or $70 while a housekeeper is on the books: enough for one room to pay a night's power, the wages and its own supplies, so a motel selling one cheap room a night never runs out of money to restock. Every guest will take a room at its lowest rate. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
 
 The guest at the counter shows what they hope to pay. When you click a room, the line under the room list tells you how it will go:
 
