@@ -69,6 +69,9 @@ void AShiftHUD::DrawHUD()
         }
         const FString News=P->Site->TakeFindNews();
         if(!News.IsEmpty()) P->Announce(News,6.f);
+        // What the clerk just did at the desk while the owner was elsewhere. One notice a frame, so
+        // neither replaces the other.
+        else if(const FString DeskNews=P->Site->TakeDeskNews(); !DeskNews.IsEmpty()) P->Announce(DeskNews,5.f);
         // A new motel level waits its turn, so it never replaces a notice that is still showing.
         else if(P->NoticeEnd<=GetWorld()->GetTimeSeconds() && P->LevelNotice.IsEmpty())
         {
@@ -131,7 +134,11 @@ void AShiftHUD::DrawHUD()
                 Due>=0?TEXT("Guest checkout"):Guest<0?(D.Staying()==4?TEXT("No vacancy"):TEXT("No more guests today")):
                 TEXT("Assign a room"),L,CY-253,34,White);
             const int32 Short=D.OwedPower+D.OwedWages;
-            const FString Intro=Closed?(Short?FString::Printf(TEXT("The till was $%d short. It comes out of this morning's first bill."),Short):
+            // A clerk the till couldn't pay in full went home when the night closed.
+            const FString Left=!((D.WalkedOut>>Crew::Clerk)&1)?FString():
+                Short?FString::Printf(TEXT("Till $%d short: the first bill covers it. The clerk went home unpaid."),Short):
+                FString(TEXT("The till couldn't pay the clerk in full, so they went home."));
+            const FString Intro=Closed&&!Left.IsEmpty()?Left:Closed?(Short?FString::Printf(TEXT("The till was $%d short. It comes out of this morning's first bill."),Short):
                 D.CarriedDay==Closed&&D.Carried?FString::Printf(TEXT("Includes $%d of power and wages left over from the night before."),D.Carried):
                 FString(TEXT("Guests pay at checkout. Last night's rooms pay this morning."))):
                 Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
@@ -171,8 +178,10 @@ void AShiftHUD::DrawHUD()
                 Row(*VendLabel,Money(Vended),-125,Vended?Mint:Muted,19);
                 Row(TEXT("Supplies ordered"),Money(Stock),-103,Stock?Cream:Muted,19);
                 Row(TEXT("Upgrades and rooms"),Money(Bought),-81,Bought?Cream:Muted,19);
-                const FString WageLabel=D.StaffRoomsClosed?FString::Printf(TEXT("Housekeeper wages  /  %d %s ready"),
-                    D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms")):FString(TEXT("Housekeeper wages"));
+                // What the staff got done for their pay: rooms the housekeeper made ready, guests the clerk saw to.
+                FString WageLabel=TEXT("Staff wages");
+                if(D.StaffRoomsClosed) WageLabel+=FString::Printf(TEXT("  /  %d %s ready"),D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms"));
+                if(D.DeskServedClosed) WageLabel+=FString::Printf(TEXT("  /  %d at the desk"),D.DeskServedClosed);
                 Row(*WageLabel,Money(Paid),-59,Paid?Cream:Muted,19);
                 Row(TEXT("Power and water"),Money(Running),-37,Cream,19);
                 Panel(L+15,CY-15,486,1,Muted);
@@ -229,7 +238,10 @@ void AShiftHUD::DrawHUD()
                 }
                 int32 WakeUp=INDEX_NONE;
                 for(int32 I=0;I<4;++I) if(D.Asking(I,GuestAsk::WakeUp)) WakeUp=I;
-                const FString Hint=WakeUp>=0?FString::Printf(TEXT("Click Room %d to book its wake-up call."),101+WakeUp):
+                // With a clerk on staff, say that the desk's routine is theirs once the owner steps away.
+                const bool Covered=Site.DeskClerk().Hired() && (Due>=0 || Guest>=0 || WakeUp>=0);
+                const FString Hint=Covered?FString(TEXT("Your clerk takes over when you step away (right mouse).")):
+                    WakeUp>=0?FString::Printf(TEXT("Click Room %d to book its wake-up call."),101+WakeUp):
                     FString(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Use - and + to change a room's nightly rate."));
                 Line(D.Note.IsEmpty()?Hint:D.Note,L,CY+101,18,Gold);
             }
@@ -562,34 +574,60 @@ void AShiftHUD::DrawHUD()
             if(Shop.StaffPage)
             {
                 const FHousekeeper& K=Site.Keeper();
-                const bool Hired=K.Hired();
+                const FDeskClerk& C=Site.DeskClerk();
                 const FReception& Desk=Site.Desk();
-                // Hiring is possible when today's wage fits in what can be spent, or today is already paid for.
-                const bool Afford=Hired || (Site.CanHire() && (Desk.WagesDue>=FHousekeeper::Wage || FHousekeeper::Wage<=Cash));
-                const bool Over=Hot==FSupplier::StaffButton;
-                const float Y=CY+FSupplier::UpgradeTop;
                 Line("Hire help   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
-                Panel(CX-520,Y-44,1040,88,RowTint);
-                Panel(CX-520,Y-44,8,88,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("1F6E73"))));
-                Line("Housekeeper",CX-495,Y-37,22,Ink);
-                Line("Turns over dirty rooms one at a time with stock from the lobby shelf.",CX-495,Y-7,17,Soft);
-                const int32 Seconds=FMath::Max(1,FMath::RoundToInt(Site.StaffChoreSeconds));
-                Line(FString::Printf(TEXT("About %d %s a chore, then inspects and marks the room ready."),
-                    Seconds,Seconds==1?TEXT("second"):TEXT("seconds")),CX-495,Y+16,17,Brand);
-                Line(FString::Printf(TEXT("$%d a night"),FHousekeeper::Wage),CX+250,Y-21,23,Ink,true);
-                Line("Paid for any day you hire, even late",CX+250,Y+10,14,Soft,true);
-                Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Hired?(Over?Gold:FLinearColor(.75f,.92f,.84f)):Afford?(Over?Gold:Brand):Key);
-                Line(Hired?TEXT("Let go"):TEXT("Hire"),CX+FSupplier::BuyX,Y-13,23,Hired?Brand:Afford?White:Soft,true);
-                // What the housekeeper is doing right now.
-                Panel(CX-520,Y+60,1040,120,RowTint);
-                Line("STATUS",CX-495,Y+72,15,Soft);
-                Line(Site.StaffStatus(),CX-495,Y+94,22,K.State==EStaffState::Blocked?Warn:Ink);
-                if(Hired)
-                    Line(FString::Printf(TEXT("Rooms made ready since hiring   %d"),K.Turned),CX-495,Y+132,18,Soft);
-                else if(!Site.CanHire())
-                    Line("Turn over one room yourself first, so you know the job you're handing over.",CX-495,Y+132,18,Soft);
+                // One row per job on the staff ladder, in the order they open up.
+                for(int32 Rung=0;Rung<Crew::Count;++Rung)
+                {
+                    const bool IsClerk=Rung==Crew::Clerk;
+                    const bool Hired=IsClerk?C.Hired():K.Hired();
+                    const bool Open=IsClerk?Site.CanHireClerk():Site.CanHire();
+                    const int32 Wage=FReception::WageOf(Rung);
+                    // Hiring is possible when today's wage fits in what can be spent, or their day is already
+                    // paid for. A clerk who went home short is owed their back pay first.
+                    const int32 Back=IsClerk?Desk.BackPay:0;
+                    const bool Afford=Hired || (Open && Back+(((Desk.Worked>>Rung)&1)?0:Wage)<=Cash);
+                    const bool Over=Hot==(IsClerk?FSupplier::ClerkButton:FSupplier::StaffButton);
+                    const float Y=CY+FSupplier::UpgradeTop+Rung*FSupplier::UpgradeStep;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,FLinearColor::FromSRGBColor(FColor::FromHex(IsClerk?TEXT("8E2F3A"):TEXT("1F6E73"))));
+                    Line(IsClerk?TEXT("Front desk clerk"):TEXT("Housekeeper"),CX-495,Y-37,22,Ink);
+                    if(IsClerk)
+                    {
+                        Line("Collects bills, checks guests in at your rates and books wake-up calls.",CX-495,Y-7,17,Soft);
+                        Line(FString::Printf(TEXT("Never costs you a star. Their guests don't mind paying $%d over."),
+                            FDeskClerk::Charm),CX-495,Y+16,17,Brand);
+                    }
+                    else
+                    {
+                        Line("Turns over dirty rooms one at a time with stock from the lobby shelf.",CX-495,Y-7,17,Soft);
+                        const int32 Seconds=FMath::Max(1,FMath::RoundToInt(Site.StaffChoreSeconds));
+                        Line(FString::Printf(TEXT("About %d %s a chore, then inspects and marks the room ready."),
+                            Seconds,Seconds==1?TEXT("second"):TEXT("seconds")),CX-495,Y+16,17,Brand);
+                    }
+                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+250,Y-21,23,Ink,true);
+                    Line(Back?*FString::Printf(TEXT("Plus $%d back pay to return"),Back):TEXT("Paid for any day you hire, even late"),CX+250,Y+10,14,Back?Warn:Soft,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Hired?(Over?Gold:FLinearColor(.75f,.92f,.84f)):Afford?(Over?Gold:Brand):Key);
+                    Line(Hired?TEXT("Let go"):TEXT("Hire"),CX+FSupplier::BuyX,Y-13,23,Hired?Brand:Afford?White:Soft,true);
+                }
+                // What each of them is doing right now.
+                const float StatusY=CY+FSupplier::UpgradeTop+FSupplier::UpgradeStep+56;
+                Panel(CX-520,StatusY,1040,122,RowTint);
+                Line("HOUSEKEEPER",CX-495,StatusY+10,14,Soft);
+                Line(Site.StaffStatus(),CX-360,StatusY+7,19,K.State==EStaffState::Blocked?Warn:Ink);
                 if(K.State==EStaffState::Blocked)
-                    Line("Order more on the Supplies page, then stock the box on the lobby shelf.",CX-495,Y+152,17,Warn);
+                    Line("Order more on the Supplies page, then stock the box on the lobby shelf.",CX-360,StatusY+31,16,Warn);
+                else if(K.Hired())
+                    Line(FString::Printf(TEXT("Rooms made ready since hiring   %d"),K.Turned),CX-360,StatusY+31,16,Soft);
+                else if(!Site.CanHire())
+                    Line("Turn over one room yourself first, so you know the job you're handing over.",CX-360,StatusY+31,16,Soft);
+                Line("FRONT DESK",CX-495,StatusY+68,14,Soft);
+                Line(Site.ClerkStatus(),CX-360,StatusY+65,19,C.NeedsDecision()?Warn:Ink);
+                if(C.Hired())
+                    Line("Great with guests, naps on the odd slow day. Goes home if the till can't pay them at night.",CX-360,StatusY+89,16,Soft);
+                else if(!Site.CanHireClerk())
+                    Line("Opens once a housekeeper is on staff.",CX-360,StatusY+89,16,Soft);
                 if(!Shop.Note.IsEmpty())
                     Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Not enough"))?Warn:Brand);
                 Line("The housekeeper uses the shelf and its carton. Your own bag is never touched.",CX-515,CY+190,17,Soft);
@@ -899,6 +937,16 @@ void AShiftHUD::DrawHUD()
         if(Stuck) Panel(28,Stack,5,39,Gold);
         Line("STAFF",42,Stack+10,17,Gold);
         Line(Site.StaffStatus(),112,Stack+8,20,Stuck?Gold:Cream);
+        Stack-=49;
+    }
+    if(Site.DeskClerk().Hired())
+    {
+        // Gold when the clerk needs the owner to decide something for a waiting guest.
+        const bool Stuck=Site.DeskClerk().NeedsDecision();
+        Panel(28,Stack,390,39,Navy);
+        if(Stuck) Panel(28,Stack,5,39,Gold);
+        Line("CLERK",42,Stack+10,17,Gold);
+        Line(Site.ClerkStatus(),112,Stack+8,18,Stuck?Gold:Cream);
         Stack-=49;
     }
     // Sits in the left stack so the carried box in the lower centre stays visible.

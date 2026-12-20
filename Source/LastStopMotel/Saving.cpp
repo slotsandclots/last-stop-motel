@@ -26,6 +26,11 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Hired=Staff.Hired();
     S.Turned=Staff.Turned;
     S.OwnerInspections=OwnerInspections;
+    S.ClerkSleepy=Clerk.Sleepy;
+    S.ClerkNapped=Clerk.Napped;
+    S.ClerkSeed=Clerk.Seed;
+    S.ClerkDays=Clerk.Days;
+    S.ClerkSlot=Clerk.Slot;
     S.Finds=Finds;
     S.Regulars=Regulars;
     // A box in the owner's hands is kept where it was picked up from.
@@ -91,6 +96,17 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Staff.Turned=S.Turned;
     }
     ShowKeeper(Staff.Hired());
+    // The clerk is back behind the counter, awake, with the rest of their day as it was saved.
+    Clerk=FDeskClerk{};
+    Clerk.Seed=S.ClerkSeed;
+    Clerk.Days=S.ClerkDays;
+    Clerk.Slot=S.ClerkSlot;
+    Clerk.Sleepy=S.ClerkSleepy;
+    Clerk.Napped=S.ClerkNapped;
+    if(Register.Employs(Crew::Clerk)) Clerk.Hire();
+    ClerkNaps=Clerk.Naps;
+    DeskNews.Empty();
+    ShowClerk(Clerk.Hired());
     HeldParcel=INDEX_NONE;
     for(FParcel& P:Parcels) P=FParcel{};
     for(int32 I=0;I<S.Boxes.Num() && I<MaxParcels;++I)

@@ -68,7 +68,8 @@ struct FSupplier
     static constexpr double PriceStep = 65;
     // Every page: 7 shows supplies, 8 shows upgrades, 12 shows staff, 14 shows rooms, 19 shows machines.
     // Supplies page: 0-2 remove one case, 3-5 add one case, 6 place order.
-    // Upgrades page: 9 + n buys upgrade n. Staff page: 13 hires or lets go of the housekeeper.
+    // Upgrades page: 9 + n buys upgrade n. Staff page: 13 hires or lets go of the housekeeper and
+    // 24 does the same for the front desk clerk on the row below.
     // Rooms page: 15 + n refurbishes room n.
     // Machines page: 20 buys the ice machine, 21 buys the vending machine or, once owned, orders a case
     // for it; 22 and 23 lower and raise the vending price.
@@ -87,6 +88,8 @@ struct FSupplier
     static constexpr int32 ThemesTab = 24;
     static constexpr int32 FirstThemeRoom = 25;
     static constexpr int32 FirstTheme = 29;
+    // The front desk clerk's Hire button on the Staff page, clear of the Themes page's buttons.
+    static constexpr int32 ClerkButton = 40;
     int32 Button(FVector2D Cursor) const
     {
         if (FMath::Abs(Cursor.Y - TabY) <= 22)
@@ -126,7 +129,11 @@ struct FSupplier
             return INDEX_NONE;
         }
         if (StaffPage)
-            return FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - UpgradeTop) <= 28 ? StaffButton : INDEX_NONE;
+        {
+            if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;
+            if (FMath::Abs(Cursor.Y - UpgradeTop) <= 28) return StaffButton;
+            return FMath::Abs(Cursor.Y - (UpgradeTop + UpgradeStep)) <= 28 ? ClerkButton : INDEX_NONE;
+        }
         if (UpgradesPage)
         {
             for (int32 I = 0; I < FToolkit::Count; ++I)

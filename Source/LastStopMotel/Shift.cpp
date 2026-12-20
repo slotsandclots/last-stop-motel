@@ -117,9 +117,33 @@ FString AMotelSite::Objective(int32 Inside) const
         }
         return TEXT("Clean in any order");
     }
-    if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
+    // A clerk on staff looks after bills, check-ins and wake-up calls, so those only come up here
+    // when the clerk has no room to give the waiting guest.
+    const bool DeskCovered=Clerk.Hired();
+    // The clerk won't touch the bills until the owner has read the day's summary and started the day.
+    if(DeskCovered && Register.Report) return TEXT("Start the day at the desk");
+    if(DeskCovered && Clerk.NeedsDecision() && Register.Customer()!=INDEX_NONE)
+    {
+        const TCHAR* Guest=FReception::Profile(Register.Customer()).Name;
+        if(Clerk.Hold==EClerkHold::Noise) return FString::Printf(TEXT("%s wants quiet  /  Ready Room 103 or 104"),Guest);
+        return FDeskClerk::CanLower(Register,Rooms)?FString::Printf(TEXT("%s is waiting  /  Lower a rate at the desk"),Guest):
+            FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),Guest);
+    }
+    // A regular is waiting for the room they wish for and none of those is left to clean: the owner decides.
+    if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
+        Regulars.RoomToReady(Register,Rooms)==INDEX_NONE)
+        return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
+    // When the clerk is only waiting for a room, the cleaning steps below say what to do.
+    if(!DeskCovered && Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
     // A guest's call comes before cleaning: it is quick and earns a tip.
-    if(const int32 Call=Register.FirstAsk(); Call!=INDEX_NONE)
+    // The clerk books wake-up calls, which leaves the owner the towel runs.
+    int32 Call=Register.FirstAsk();
+    if(DeskCovered)
+    {
+        Call=INDEX_NONE;
+        for(int32 I=3;I>=0;--I) if(Register.Asking(I,GuestAsk::Towels)) Call=I;
+    }
+    if(Call!=INDEX_NONE)
     {
         if(Register.Stays[Call].Ask==GuestAsk::WakeUp)
             return FString::Printf(TEXT("Book Room %d's wake-up call at the desk"),101+Call);
@@ -128,7 +152,8 @@ FString AMotelSite::Objective(int32 Inside) const
         // No towels anywhere: the restock steps below say what to do.
     }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
-    if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
+        return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
     for(int32 i=0;i<4;++i)
@@ -178,7 +203,7 @@ FString AMotelSite::Prompt(FName T) const
         if(!(FStation(T).Action=="Door")) return {};
     }
     if(T=="Computer") return TEXT("Order supplies online");
-    if(T=="Desk") return Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
+    if(T=="Desk") return Clerk.State==EClerkState::Napping?TEXT("Wake the clerk"):Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
     if(T=="Shelf") return TEXT("Manage supplies");
     if(T=="Finds")
     {
@@ -192,7 +217,7 @@ FString AMotelSite::Prompt(FName T) const
     {
         if(R.State()==ERoomState::Occupied && Register.Asking(S.Index,GuestAsk::Towels))
             return FString::Printf(TEXT("Hand over towels  /  %d"),101+S.Index);
-        const TCHAR* Verb=R.State()==ERoomState::Occupied?TEXT("Occupied"):
+        const TCHAR* Verb=R.State()==ERoomState::Occupied && !Doors[S.Index].Open?TEXT("Occupied"):
             Doors[S.Index].Open?TEXT("Close"):TEXT("Open");
         return FString::Printf(TEXT("%s  /  %d"),Verb,101+S.Index);
     }
@@ -228,6 +253,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(T=="Desk")
     {
         if(Walking()) return DeskStatus();
+        // Coming to the desk wakes a napping clerk; the next press opens the desk as usual.
+        if(Clerk.Wake()) return TEXT("You tap the bell  /  The clerk jolts awake");
         if(!HasKey)
         {
             HasKey=true;
@@ -257,6 +284,19 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(!Register.Answer(I,GuestAsk::Towels)) return {};
         --Bag.Towels;
         return FString::Printf(TEXT("Towels handed over  /  %d"),101+I);
+    }
+    // With a clerk selling rooms, the owner can be caught inside one as its guest arrives. They can
+    // always let themselves out, and shut a guest's door that was left open.
+    if(R.State()==ERoomState::Occupied && S.Action=="Door" && (Doors[I].Open || InsideRoom(Visitor)==I))
+    {
+        FVector Local=GetActorTransform().InverseTransformPosition(Visitor);
+        if(Doors[I].Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-100.-460*I)<104)
+            return TEXT("Step clear of the doorway");
+        Doors[I].Open=!Doors[I].Open;
+        // The guest's privacy screen in the doorway stands aside while their door is open.
+        Fixtures[I].Privacy->SetCollisionEnabled(Doors[I].Open?ECollisionEnabled::NoCollision:ECollisionEnabled::QueryOnly);
+        SetActorTickEnabled(true);
+        return Doors[I].Open?TEXT("Excuse me  /  Just leaving"):FString::Printf(TEXT("Room %d  /  Occupied"),101+I);
     }
     if(R.State()==ERoomState::Occupied) return TEXT("Occupied  /  Do not disturb");
     if(!HasKey) return TEXT("Get the master key at reception");

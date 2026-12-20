@@ -1,0 +1,300 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Housekeeping.h"
+#include "Reception.h"
+#include "Regulars.h"
+
+// The front desk clerk, the second hire on the staff ladder (Staff page of the desk computer). The clerk
+// stays behind the counter and does the desk's routine: collects the morning's bills, checks guests in at
+// the owner's rates and books wake-up calls, so the owner can leave the lobby. Towel runs, room rates and
+// ending the night stay with the owner, who can still do any of the desk work by hand.
+// This header holds only the rules; MotelSite shows the figure and carries out what Work hands back.
+enum class EClerkState : uint8 { Off, Idle, Serving, Napping, Stuck };
+enum class EClerkJob : uint8 { None, Bill, WakeUp, CheckIn };
+// Why the clerk has no room for the guest at the counter: none is ready, the only one that would do is
+// the room the owner is standing in, the ready ones hear the office and this guest wants quiet, or the
+// ready ones cost more than the guest will pay without minding, or the guest is a regular and no ready
+// room is the one they wish for (Dale's 104, a room Vern hasn't investigated). A regular whose wish is
+// about the price (Dot) is held on Price.
+enum class EClerkHold : uint8 { None, NoRoom, OwnerInRoom, Noise, Price, Wish };
+
+struct FClerkTask
+{
+    EClerkJob Job = EClerkJob::None;
+    int32 Room = INDEX_NONE;
+};
+
+struct FDeskClerk
+{
+    static constexpr int32 Wage = FReception::WageOf(Crew::Clerk);
+    // Seconds the clerk takes over each bill, check-in or call, before MotelSite applies its own pace.
+    static constexpr float ServeSeconds = 6.f;
+    // The clerk's one quirk, with an upside and a downside (blueprint section 9).
+    // Upside: great with guests. Anyone the clerk checks in is happy to pay this much more than they hoped.
+    static constexpr int32 Charm = 5;
+    // Downside: naps on slow days. It is rare and never costs much: one day in every NapOdds is a sleepy
+    // one (never the first two after hiring), the clerk nods off at most once that day and only after
+    // NapAfter seconds with nothing to do, wakes alone once something has waited NapPatience seconds, and
+    // wakes at once when the owner comes to the desk. Wake-up calls are booked at closing time either way
+    // (CloseUp), so a nap never costs a star.
+    static constexpr int32 NapOdds = 6;
+    static constexpr float NapAfter = 20.f;
+    static constexpr float NapPatience = 12.f;
+
+    EClerkState State = EClerkState::Off;
+    // Seconds spent on the job in hand, seconds with nothing to do, and seconds something has waited on a nap.
+    float Clock = 0;
+    float Slack = 0;
+    float Waited = 0;
+    // Today is a sleepy day, and whether today's nap has already happened.
+    bool Sleepy = false;
+    bool Napped = false;
+    // Naps so far, so the HUD can say so once each time.
+    int32 Naps = 0;
+    // While Stuck: why there is no room for the waiting guest.
+    EClerkHold Hold = EClerkHold::None;
+    // Nights closed since hiring, and which day of the current run of NapOdds days is the sleepy one.
+    int32 Days = 0;
+    int32 Slot = 0;
+    uint32 Seed = 0x51ED270Bu;
+
+    bool Hired() const { return State != EClerkState::Off; }
+    // Letting the clerk go and hiring them back the same day changes nothing about their day: a sleepy
+    // day stays sleepy and a nap already taken stays taken.
+    void Hire()
+    {
+        if (Hired()) return;
+        Clock = Slack = Waited = 0;
+        Hold = EClerkHold::None;
+        State = EClerkState::Idle;
+    }
+    void LetGo()
+    {
+        Clock = Slack = Waited = 0;
+        Hold = EClerkHold::None;
+        State = EClerkState::Off;
+    }
+    // A night has closed: decide whether the new day is a sleepy one. Each run of NapOdds days has
+    // exactly one, on a day the dice pick, so naps neither bunch up nor vanish for weeks.
+    void NewDay()
+    {
+        if (!Hired()) return;
+        if (Days % NapOdds == 0)
+        {
+            Seed = Seed * 1664525u + 1013904223u;
+            Slot = int32((Seed >> 16) % uint32(NapOdds));
+        }
+        Sleepy = Days % NapOdds == Slot && Days >= 2;
+        ++Days;
+        Napped = false;
+        Clock = Slack = Waited = 0;
+        State = EClerkState::Idle;
+    }
+    // The owner comes to the desk and the clerk jolts awake. Returns true when there was a nap to end.
+    bool Wake()
+    {
+        if (State != EClerkState::Napping) return false;
+        State = EClerkState::Idle;
+        Slack = Waited = 0;
+        return true;
+    }
+
+    // What the waiting guest will pay the clerk without minding: what they hoped, plus the clerk's charm.
+    static int32 Hopes(const FReception& Desk, int32 Guest) { return Desk.WillPay(Guest) + Charm; }
+    // Whether the clerk would give this room to the waiting guest: it is ready and costs no star, neither
+    // for the price nor for office noise. The clerk never sells a room that would lose the motel a star.
+    // Book is the motel's regulars: the clerk never gives a regular a room or rate that misses their wish,
+    // because that costs a star too. That guest waits for the owner instead.
+    static bool Suits(const FReception& Desk, const FRoomTurnover* Rooms, int32 Room, const FRegulars* Book = nullptr)
+    {
+        const int32 Guest = Desk.Customer();
+        if (Room < 0 || Room >= 4 || Guest == INDEX_NONE || Desk.Due() != INDEX_NONE) return false;
+        if (!Rooms[Room].Available() || Desk.Stays[Room].Visitor != INDEX_NONE || Desk.TooDear(Room)) return false;
+        if (Desk.Price(Room) > Hopes(Desk, Guest)) return false;
+        if (Book && !Book->Grants(Desk, FRegulars::Waiting(Desk), Room, Desk.Price(Room))) return false;
+        return !(FReception::Profile(Guest).Quiet && Desk.Noisy(Room));
+    }
+    // The room the clerk offers the waiting guest, or INDEX_NONE when none suits. Guests who don't mind the
+    // office get a room beside it, which keeps the quiet end free for those who do; after that, the dearest
+    // room that suits. Avoid is the room the owner is standing in, which is never sold from under them.
+    static int32 BestRoom(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr)
+    {
+        int32 Best = INDEX_NONE, BestScore = -1;
+        for (int32 I = 0; I < 4; ++I)
+        {
+            if (I == Avoid || !Suits(Desk, Rooms, I, Book)) continue;
+            const int32 Score = (Desk.Noisy(I) ? 1000 : 0) + Desk.Price(I);
+            if (Score > BestScore) { Best = I; BestScore = Score; }
+        }
+        return Best;
+    }
+    // The next thing at the desk the clerk can do: bills first, then wake-up calls, then the waiting guest.
+    // Nothing while the day's summary is still on the desk screen for the owner to read.
+    static FClerkTask Next(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr)
+    {
+        if (Desk.Report) return {};
+        if (const int32 Due = Desk.Due(); Due != INDEX_NONE) return {EClerkJob::Bill, Due};
+        for (int32 I = 0; I < 4; ++I)
+            if (Desk.Asking(I, GuestAsk::WakeUp)) return {EClerkJob::WakeUp, I};
+        if (Desk.Customer() == INDEX_NONE) return {};
+        const int32 Room = BestRoom(Desk, Rooms, Avoid, Book);
+        return Room == INDEX_NONE ? FClerkTask{} : FClerkTask{EClerkJob::CheckIn, Room};
+    }
+    // A guest is at the counter and the clerk has no room to give them: why, or None when there is a
+    // room, nobody is waiting or the desk is busy with something else.
+    static EClerkHold Holding(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr)
+    {
+        const int32 Guest = Desk.Customer();
+        if (Desk.Report || Desk.Due() != INDEX_NONE || Guest == INDEX_NONE || BestRoom(Desk, Rooms, Avoid, Book) != INDEX_NONE) return EClerkHold::None;
+        if (BestRoom(Desk, Rooms, INDEX_NONE, Book) != INDEX_NONE) return EClerkHold::OwnerInRoom;
+        // A regular only counts the ready rooms that give them their wish. Dot's wish is about the rate, so a
+        // room over her book is a price to lower; Dale and Vern wait for the right room to be made ready.
+        const int32 R = Book ? FRegulars::Waiting(Desk) : INDEX_NONE;
+        bool Ready = false, Affordable = false, Wrong = false;
+        for (int32 I = 0; I < 4; ++I)
+        {
+            if (!Rooms[I].Available() || Desk.Stays[I].Visitor != INDEX_NONE) continue;
+            const bool Granted = R == INDEX_NONE || Book->Grants(Desk, R, I, Desk.Price(I));
+            if (!Granted && FRegulars::Wish(R) != EWish::SamePrice) { Wrong = true; continue; }
+            Ready = true;
+            Affordable |= Granted && Desk.Price(I) <= Hopes(Desk, Guest);
+        }
+        if (!Ready) return Wrong ? EClerkHold::Wish : EClerkHold::NoRoom;
+        return Affordable ? EClerkHold::Noise : EClerkHold::Price;
+    }
+    static bool NeedsOwner(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr)
+    {
+        return Holding(Desk, Rooms, Avoid, Book) != EClerkHold::None;
+    }
+    // While held on Price: whether some ready room's rate could still come down.
+    static bool CanLower(const FReception& Desk, const FRoomTurnover* Rooms)
+    {
+        for (int32 I = 0; I < 4; ++I)
+            if (Rooms[I].Available() && Desk.Stays[I].Visitor == INDEX_NONE && Desk.Price(I) > Desk.Lowest(I)) return true;
+        return false;
+    }
+
+    // Advances the clerk by Dt seconds. Free is false while the desk can't be worked: a guest is still
+    // walking away from the counter, or the owner is using the desk. Returns the job to carry out now,
+    // or a task with Job None. The caller carries it out with Do, or its own version with the world's side.
+    FClerkTask Work(float Dt, const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, bool Free, const FRegulars* Book = nullptr)
+    {
+        if (!Hired()) return {};
+        const FClerkTask Task = Next(Desk, Rooms, Avoid, Book);
+        const EClerkHold Why = Task.Job == EClerkJob::None ? Holding(Desk, Rooms, Avoid, Book) : EClerkHold::None;
+        const bool Held = Why != EClerkHold::None;
+        Hold = Why;
+        if (State == EClerkState::Napping)
+        {
+            // A ringing phone, a bill or a guest clearing their throat wakes the clerk before long.
+            if (Task.Job == EClerkJob::None && !Held) { Waited = 0; return {}; }
+            Waited += Dt;
+            if (Waited < NapPatience) return {};
+            Wake();
+        }
+        if (Task.Job == EClerkJob::None)
+        {
+            Clock = 0;
+            if (Held)
+            {
+                State = EClerkState::Stuck;
+                Slack = 0;
+                return {};
+            }
+            State = EClerkState::Idle;
+            // Time the owner spends at the desk doesn't count: nobody dozes off beside the boss. Nor does
+            // the wait for the owner to start the day.
+            if (!Free || Desk.Report) { Slack = 0; return {}; }
+            Slack += Dt;
+            if (Sleepy && !Napped && Slack >= NapAfter)
+            {
+                State = EClerkState::Napping;
+                Napped = true;
+                Waited = 0;
+                ++Naps;
+            }
+            return {};
+        }
+        State = EClerkState::Serving;
+        Slack = 0;
+        if (!Free) return {};
+        Clock += Dt;
+        if (Clock < ServeSeconds) return {};
+        Clock = 0;
+        return Task;
+    }
+
+    // The rules' side of each job. Guests the clerk checks in were charmed into hoping to pay a little more.
+    // With the regulars' book, a regular is seated through it so they remember the stay.
+    static bool CheckIn(FReception& Desk, int32 Room, FRoomTurnover* Rooms, FRegulars* Book = nullptr)
+    {
+        if (!Suits(Desk, Rooms, Room, Book)) return false;
+        if (!(Book ? Book->CheckIn(Desk, Room, Rooms[Room]) : Desk.CheckIn(Room, Rooms[Room]))) return false;
+        Desk.Stays[Room].Budget += Charm;
+        ++Desk.DeskServed;
+        return true;
+    }
+    static bool Collect(FReception& Desk, int32 Room, FRoomTurnover* Rooms, FRegulars* Book = nullptr)
+    {
+        if (Room < 0 || Room >= 4 || !Desk.Collect(Room, Rooms[Room])) return false;
+        if (Book) Book->Remember(Desk);
+        ++Desk.DeskServed;
+        return true;
+    }
+    static bool Do(const FClerkTask& Task, FReception& Desk, FRoomTurnover* Rooms, FRegulars* Book = nullptr)
+    {
+        switch (Task.Job)
+        {
+        case EClerkJob::Bill: return Collect(Desk, Task.Room, Rooms, Book);
+        case EClerkJob::WakeUp: return Desk.Answer(Task.Room, GuestAsk::WakeUp);
+        case EClerkJob::CheckIn: return CheckIn(Desk, Task.Room, Rooms, Book);
+        default: return false;
+        }
+    }
+    // Closing time: the clerk books every wake-up call still waiting, awake or not, before the owner
+    // ends the night. Returns how many were booked.
+    int32 CloseUp(FReception& Desk) const
+    {
+        int32 Booked = 0;
+        if (!Hired()) return 0;
+        for (int32 I = 0; I < 4; ++I) Booked += Desk.Answer(I, GuestAsk::WakeUp);
+        return Booked;
+    }
+
+    // Whether the stuck clerk needs the owner to decide something at the desk. Waiting for a room to be
+    // cleaned, or for the owner to step out of one, is an ordinary part of the day.
+    bool NeedsDecision() const { return State == EClerkState::Stuck && (Hold == EClerkHold::Noise || Hold == EClerkHold::Price); }
+
+    // One short line on what the clerk is doing, for the HUD and the Staff page.
+    FString Status(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr) const
+    {
+        switch (State)
+        {
+        case EClerkState::Off: return TEXT("Not hired");
+        case EClerkState::Napping: return TEXT("Napping  /  The desk wakes them");
+        case EClerkState::Stuck:
+        {
+            const int32 Guest = Desk.Customer();
+            if (Guest == INDEX_NONE) break;
+            const TCHAR* Name = FReception::Profile(Guest).Name;
+            if (Hold == EClerkHold::OwnerInRoom && Avoid != INDEX_NONE) return FString::Printf(TEXT("Waiting for you to leave Room %d"), 101 + Avoid);
+            if (Hold == EClerkHold::Wish)
+                return FRegulars::Waiting(Desk) == FRegulars::Dale ? FString(TEXT("Dale is waiting for Room 104")) : FString::Printf(TEXT("%s wants a room he hasn't checked"), Name);
+            if (Hold == EClerkHold::Noise) return FString::Printf(TEXT("%s needs a quiet room"), Name);
+            if (Hold == EClerkHold::Price) return FString::Printf(TEXT("%s needs you at the desk"), Name);
+            return FString::Printf(TEXT("%s is waiting for a room"), Name);
+        }
+        case EClerkState::Serving:
+        {
+            const FClerkTask Task = Next(Desk, Rooms, Avoid, Book);
+            if (Task.Job == EClerkJob::Bill) return FString::Printf(TEXT("Checking out Room %d"), 101 + Task.Room);
+            if (Task.Job == EClerkJob::WakeUp) return FString::Printf(TEXT("Booking Room %d's wake-up call"), 101 + Task.Room);
+            if (Task.Job == EClerkJob::CheckIn && Desk.Customer() != INDEX_NONE)
+                return FString::Printf(TEXT("Checking in %s"), FReception::Profile(Desk.Customer()).Name);
+            break;
+        }
+        default: break;
+        }
+        return Desk.Report ? TEXT("Waiting for you to start the day") : TEXT("Minding the front desk");
+    }
+};

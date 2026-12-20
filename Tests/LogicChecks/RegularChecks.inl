@@ -262,7 +262,7 @@ static void RegularChecks()
         // Wages raise the lowest rate the desk allows. Dot doesn't hold that against the owner.
         FMotel Staffed;
         bool Floor = Staffed.Until(G::Dot) && Staffed.Stay(0) && Staffed.Book.Memory[G::Dot].LastRate == 65 && Staffed.Until(G::Dot);
-        Staffed.Desk.Payroll = Staffed.Desk.WagesDue = FHousekeeper::Wage;
+        Floor &= Staffed.Desk.Employ(Crew::Housekeeper);
         Floor &= Staffed.Desk.Lowest(0) > 65 && Staffed.Desk.Price(0) == Staffed.Desk.Lowest(0) &&
             Staffed.Book.Grants(Staffed.Desk, G::Dot, 0, Staffed.Desk.Price(0)) && !Staffed.Book.Grants(Staffed.Desk, G::Dot, 0, Staffed.Desk.Price(0) + 5) &&
             Staffed.Book.Advice(Staffed.Desk, 0) == FString("The lowest this room can go. Dot won't hold it against you.");
@@ -524,8 +524,8 @@ static void RegularChecks()
                 Today += Waiting != INDEX_NONE;
                 // Rates drift up and down, and now and then a room gets refurbished or staff come and go.
                 if (Day % 7 == 0) M.Desk.SetRate(Day % 4, Day % 2 ? 2 : -1);
-                if (Day == 30) M.Desk.Hire(FHousekeeper::Wage);
-                if (Day == 90) M.Desk.LetGo();
+                if (Day == 30) M.Desk.Employ(Crew::Housekeeper);
+                if (Day == 90) M.Desk.Dismiss(Crew::Housekeeper);
                 if (Day == 50 || Day == 120) M.Desk.Refurbish(Day == 50 ? 1 : 3);
                 // Every third day the owner is careless and takes the first free room.
                 int32 Room = M.BestRoom();
