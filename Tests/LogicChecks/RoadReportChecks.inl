@@ -182,13 +182,13 @@ static void RoadReportChecks()
         }
         int32 QuietGuests = 0;
         for (int32 G = 0; G < R::Count; ++G) QuietGuests += R::Profile(G).Quiet;
-        CHECK(QuietGuests >= 2 && R::Count - QuietGuests >= 2, "Both crowds have at least two guests to send");
+        CHECK(QuietGuests >= 2 && FMotelGrowth::FirstGuests - QuietGuests >= 2, "Both crowds have at least two guests to send");
         // Fills an empty motel on a story's day, starting from each guest in turn. Returns whether the
         // favored guests all came before anyone else and nobody came twice.
         auto FrontOfLine = [&](int32 Story, bool WantQuiet)
         {
             bool Ok = true;
-            for (int32 Start = 0; Start < R::Count; ++Start)
+            for (int32 Start = 0; Start < FMotelGrowth::FirstGuests; ++Start)
             {
                 FReception Desk = RoadDesk(RoadDay(Story) - 1, 5);
                 FRoomTurnover Rooms[4];
@@ -200,7 +200,7 @@ static void RoadReportChecks()
                 (void)Stayed;
                 Ok &= Desk.Collect(0, Rooms[0]);
                 CleanAndInspect(Rooms[0]);
-                const int32 Favored = WantQuiet ? QuietGuests : R::Count - QuietGuests;
+                const int32 Favored = WantQuiet ? FMath::Min(QuietGuests, Desk.QuietRooms()) : Desk.Pool() - QuietGuests;
                 int32 Came = 0;
                 bool Others = false;
                 for (int32 I = 0; I < 4 && Desk.Customer() != INDEX_NONE; ++I)
@@ -223,17 +223,35 @@ static void RoadReportChecks()
             EasyDay.RoadEffect().Contains(TEXT("Easygoing guests come first")) && !EasyDay.RoadEffect().Contains(TEXT("Quiet")),
             "The desk names the crowd the news really sends");
         {
-            // Three quiet guests for two quiet rooms: the desk warns, and stops warning once a room has curtains.
-            FReception Warned = RoadDesk(RoadDay(QuietStory), 5), Few = RoadDesk(RoadDay(QuietStory), 2);
-            const bool Says = Warned.QuietRooms() == 2 && Warned.RoadEffect().Contains(TEXT("Only 2 rooms are quiet."));
-            Warned.Books.Cash = 500;
-            const bool Bought = Warned.Refurbish(0);
-            CHECK(Says && Bought && Warned.QuietRooms() == 3 && !Warned.RoadEffect().Contains(TEXT("Only")) &&
-                Few.Arrivals() == 1 && !Few.RoadEffect().Contains(TEXT("Only")) && !EasyDay.RoadEffect().Contains(TEXT("Only")),
-                "On a quiet-guest day the desk warns when there are more quiet guests than quiet rooms, and only then");
-            // The third quiet guest: the desk no longer says to try a quieter room when none is free.
-            FReception Desk = RoadDesk(RoadDay(QuietStory), 5);
+            // The news never sends more quiet guests than there are quiet rooms. Curtains in 101 make room for a third.
+            auto QuietFirst = [&](bool Curtains, int32 Expect)
+            {
+                FReception Desk = RoadDesk(RoadDay(QuietStory), 5);
+                FRoomTurnover Doors[4];
+                Desk.Books.Cash = 500;
+                bool Ok = !Curtains || Desk.Refurbish(0);
+                Ok &= Desk.QuietRooms() == Expect && Desk.Arrivals() == 4;
+                int32 Quiet = 0;
+                for (int32 I = 0; I < 4; ++I)
+                {
+                    const bool Wants = R::Profile(Desk.Customer()).Quiet;
+                    // The quiet guests are the first to arrive, and then no more come.
+                    Ok &= Wants == (I < Expect);
+                    Quiet += Wants;
+                    // Quiet guests get the quiet end first, then the room with curtains; nobody hears the office.
+                    const int32 Room = Wants ? (I < 2 ? 3 - I : 0) : (Curtains ? 1 : 1 - (I - Expect));
+                    Ok &= Desk.CheckIn(Room, Doors[Room]);
+                }
+                Ok &= Desk.EndDay();
+                for (int32 I = 0; I < 4; ++I) Ok &= Desk.Collect(I, Doors[I]) && !Desk.Receipts.Last().Noisy;
+                return Ok && Quiet == Expect;
+            };
+            CHECK(QuietFirst(false, 2), "A quiet-guest day sends two quiet guests for the two quiet rooms, then easygoing ones: no star is lost");
+            CHECK(QuietFirst(true, 3), "With blackout curtains in 101, a third quiet guest comes too");
+            // The desk no longer says to try a quieter room when none is free.
+            FReception Desk;
             FRoomTurnover Doors[4];
+            Desk.Next = 1;
             const bool First = R::Profile(Desk.Customer()).Quiet && Desk.Advice(0).Contains(TEXT("Try a quieter one"));
             const bool Two = Desk.CheckIn(3, Doors[3]) && Desk.CheckIn(2, Doors[2]);
             CHECK(First && Two && R::Profile(Desk.Customer()).Quiet && Desk.Advice(0).Contains(TEXT("No quiet room is free")) &&
@@ -242,18 +260,18 @@ static void RoadReportChecks()
         {
             // Which favored guest comes: the next one in the usual order, and the usual order is left alone.
             bool Order = true;
-            for (int32 Start = 0; Start < R::Count; ++Start)
+            for (int32 Start = 0; Start < FMotelGrowth::FirstGuests; ++Start)
             {
                 FReception Desk = RoadDesk(RoadDay(QuietStory), 5);
                 FRoomTurnover Doors[4];
                 Desk.Next = Start;
                 int32 Expect = Start;
-                while (!R::Profile(Expect).Quiet) Expect = (Expect + 1) % R::Count;
+                while (!R::Profile(Expect).Quiet) Expect = (Expect + 1) % Desk.Pool();
                 const int32 Hopes = Desk.WillPay(Expect);
                 Order &= Desk.Customer() == Expect && Desk.CheckIn(0, Doors[0]) && Desk.Stays[0].Visitor == Expect;
                 // The stay records the budget and the request of the guest who came, not of the one whose turn it was.
                 Order &= Desk.Stays[0].Budget == Hopes && Desk.Stays[0].Ask == R::Profile(Expect).Ask;
-                Order &= Desk.Next == (Expect == Start ? (Start + 1) % R::Count : Start);
+                Order &= Desk.Next == (Expect == Start ? (Start + 1) % Desk.Pool() : Start);
             }
             CHECK(Order, "The favored guest nearest the front comes first, and everyone else keeps their place in line");
         }
@@ -268,11 +286,12 @@ static void RoadReportChecks()
             for (int32 I = 0; I < 4; ++I) Ok &= Desk.CheckIn(3 - I, Doors[3 - I]);
             Ok &= Desk.EndDay();
             for (int32 I = 0; I < 4; ++I) { Ok &= Desk.Collect(I, Doors[I]); CleanAndInspect(Doors[I]); }
-            for (int32 I = 0; I < QuietGuests; ++I)
+            for (int32 I = 0; I < Desk.QuietRooms(); ++I)
             {
                 Ok &= Desk.Customer() != INDEX_NONE && R::Profile(Desk.Customer()).Quiet;
                 Ok &= Desk.CheckIn(3 - I, Doors[3 - I]);
             }
+            Ok &= !R::Profile(Desk.Customer()).Quiet;
             CHECK(Ok, "On a second quiet-guest day in a row, last night's quiet guests are back at the front of the line");
         }
         {
@@ -348,7 +367,9 @@ static void RoadReportChecks()
                 // Quiet guests get the quiet end while it lasts; everyone else the office end.
                 const bool WantsQuiet = R::Profile(Desk.Customer()).Quiet;
                 // On a crowd day the first three walk-ins are all of the favored kind.
-                if (News.Crowd != ERoadCrowd::Anyone && Today < 3) OutOfTurn += !News.Favors(WantsQuiet);
+                if (News.Crowd == ERoadCrowd::Easygoing && Today < 3) OutOfTurn += WantsQuiet;
+                // On a quiet-guest day the first two want quiet and the rest don't, so the quiet end is never short.
+                if (News.Crowd == ERoadCrowd::Quiet) OutOfTurn += WantsQuiet != (Today < 2);
                 int32 Pick = INDEX_NONE;
                 for (int32 I = 0; I < 4; ++I)
                 {
@@ -372,6 +393,7 @@ static void RoadReportChecks()
         CHECK(!EmptyHanded && !TooMany && !Negative && Desk.Day == Days + 1,
             "Every morning for 203 days someone walks in, no more than the report allows, and cash never drops below zero");
         CHECK(!OutOfTurn, "On every crowd day in those 203 days, the favored guests really do come first");
+        CHECK(!Noise, "A careful owner never loses a star to noise because of the news");
         CHECK(Quietest >= 1 && Busiest == 4 && Guests < Days * 4 && Guests >= Days * 3,
             "Slow days thin the crowd a little; most days are still full for a well-run motel");
         std::printf("        (%d days: %d guests, %d to %d a day, %d noise complaints, rating %d.%d, room payments $%d)\n", Days, Guests,

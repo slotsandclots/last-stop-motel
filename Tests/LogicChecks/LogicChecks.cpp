@@ -1003,6 +1003,8 @@ static void FindsChecks()
 }
 
 #include "RoadReportChecks.inl"
+// Motel levels and the guests each one brings (Growth.h).
+#include "GrowthChecks.h"
 
 int main()
 {
@@ -1019,6 +1021,7 @@ int main()
     VendingChecks();
     CloseUpChecks();
     FindsChecks();
+    GrowthChecks();
     RoadReportChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");

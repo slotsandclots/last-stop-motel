@@ -37,6 +37,9 @@ public:
     UPROPERTY() TObjectPtr<AMotelSite> Site;
     FString Notice;
     float NoticeEnd = 0;
+    // A new motel level being announced, and the seconds it still has on screen (see ShiftHUD.cpp).
+    FString LevelNotice;
+    float LevelNoticeLeft = 0;
     bool Paused = false;
     // The result of the last save or load, shown on the pause screen.
     FString PauseNote;

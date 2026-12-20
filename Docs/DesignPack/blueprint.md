@@ -165,6 +165,8 @@ Open questions, not yet decided:
 - Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like.
 - What milestones mark the path from struggling motel to 5 stars, and what each one unlocks.
 
+**Motel levels (built as a first answer, not yet decided):** the game now has motel levels as milestones. Every star in every review counts toward the level and the count never drops. Each level brings a new kind of guest, and later levels are meant to open the bigger purchases (new rooms and facilities). Levels do not replace the star rating: fame and the ending are still the rating. The level thresholds (60, 200 and 450 stars) are placeholder tuning and come far too fast for a 20-hour climb.
+
 ### Content for the climb to 5 stars
 
 The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.

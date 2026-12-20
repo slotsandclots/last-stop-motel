@@ -46,10 +46,23 @@ Every morning the lobby radio has a road report, and from day 4 on it can change
 A report can do up to three things:
 
 - **One guest more or fewer.** A detour or a long weekend brings one more walk-in than your rating would, unless you already get four. Cows on the highway cost you one, though the guests who get past pay $5 more. You never get more guests than you have rooms, and never fewer than one.
-- **Change who comes first.** Some news sends guests who want quiet to the front of the line (the Stapler Expo, a rare bird sighting). Other news sends easygoing guests first (a long weekend, a rubber duck spill). Quiet guests hope to pay more and leave less mess. Easygoing guests pay less, leave a full clean and buy ice if you have the machine. There are three quiet guests and only Rooms 103 and 104 are quiet, so with three or more walk-ins on a quiet-guest day one of them ends up next to the office and takes a star off for noise. The report warns you (*Only 2 rooms are quiet.*). Refurbishing Room 101 or 102 that morning gives them a quiet room and saves the star.
+- **Change who comes first.** Some news sends guests who want quiet to the front of the line (the Stapler Expo, a rare bird sighting). Other news sends easygoing guests first (a long weekend, a rubber duck spill). Quiet guests hope to pay more and leave less mess. Easygoing guests pay less, leave a full clean and buy ice if you have the machine. The news never sends more quiet guests than you have quiet rooms: two for Rooms 103 and 104, and one more for each of Rooms 101 and 102 you refurbish. The rest of that day's guests are easygoing, so a quiet-guest day costs no stars as long as the quiet guests get the quiet rooms.
 - **Move budgets by $5.** Expense accounts at the Stapler Expo add $5 to what every guest hopes to pay. A jump in gas prices takes $5 off. The guest's card always shows the budget for today.
 
 There are ten stories. The first three mornings are always ordinary. From day 4, every ten days each story runs once, in a different order each time, and the same story never runs two mornings in a row. Three of the ten change nothing, and only one costs a guest. The report goes by the day number, so loading a save gives the same news.
+
+## Motel levels
+
+Every star in every review also counts toward the motel's **level**. Unlike the rating, the count never goes down: a bad week slows the climb but can't undo it. Money can't buy a level; only reviews can, and a five-star stay counts five times as much as a one-star stay.
+
+| Level | Review stars needed | Who starts stopping by |
+|---|---|---|
+| 1. Roadside stop | 0 | The first six travelers |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels |
+| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine |
+
+Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
 ## Inventory
 
@@ -143,7 +156,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - C++ builds the placeholder scenery and handles movement, interaction, prompts and the shift. The scene uses Unreal shapes and materials. Enhanced Input handles the controls.
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
-- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 

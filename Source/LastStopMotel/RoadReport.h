@@ -82,11 +82,6 @@ struct FRoadReport
     // How many walk-ins come today, given how many the rating alone would bring and how many the motel
     // can take. Never fewer than one, so there is always someone to sell a room to.
     int32 Walkins(int32 Usual,int32 Most) const { return FMath::Clamp(Usual+Guests,1,FMath::Max(1,Most)); }
-    // Whether today's news sends this guest to the front of the line.
-    bool Favors(bool WantsQuiet) const
-    {
-        return Crowd==ERoadCrowd::Quiet?WantsQuiet:Crowd==ERoadCrowd::Easygoing?!WantsQuiet:false;
-    }
     // What the news means for the desk today, in plain words. Says only what really changes: a busy road
     // can't bring a fifth guest to four rooms, and one guest always gets through.
     FString Effect(int32 Usual,int32 Most) const
