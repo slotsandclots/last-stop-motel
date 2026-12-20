@@ -96,6 +96,10 @@ struct FVending
     }
 
     uint8 Owned = 0;
+    // Machines that are owned but out of order tonight, one bit each (Repairs.h keeps this up to date).
+    // A machine that is down sells nothing until it is mended.
+    uint8 Down = 0;
+    bool Runs(int32 I) const { return Has(I) && !((Down >> I) & 1); }
     int32 Stock = 0;
     int32 ItemPrice = StartPrice;
     FNightSales Last;
@@ -127,8 +131,9 @@ struct FVending
     // would earn nothing. The lot needs nothing but its level, rating and price.
     bool WorkReady(int32 Work) const { return Work != SiteWork::Sign || Has(Machine::Vending); }
     bool BuyWork(int32 Work, FReception& Desk) { return WorkReady(Work) && Desk.BuyWork(Work); }
-    // Night drivers the lit sign brings tonight: more for a better rating.
-    static int32 Drivers(const FReception& Desk) { return Desk.HasWork(SiteWork::Sign) ? FSiteWorks::DriversAt(Desk.Rating()) : 0; }
+    // Night drivers the lit sign brings tonight: more for a better rating. While the roadside sign is out
+    // of order (Repairs.h) its neon is dark too, and nobody pulls in.
+    static int32 Drivers(const FReception& Desk) { return Desk.HasWork(SiteWork::Sign) && !Desk.SignOut ? FSiteWorks::DriversAt(Desk.Rating()) : 0; }
     // What the vending machine would sell tonight at a given price, to the guests staying and to any
     // night drivers. Ignores stock, so the Machines page can show what a price change would do.
     static int32 Demand(const FReception& Desk, int32 Price)
@@ -150,8 +155,8 @@ struct FVending
         {
             if (Stay.Visitor == INDEX_NONE) continue;
             const FSnackHabit& H = Habit(Stay.Visitor);
-            if (H.Ice && Has(Machine::Ice)) ++Night.IceBags;
-            if (!Has(Machine::Vending)) continue;
+            if (H.Ice && Runs(Machine::Ice)) ++Night.IceBags;
+            if (!Runs(Machine::Vending)) continue;
             if (ItemPrice > H.MostPrice)
             {
                 if (!Night.Passed++) Night.PassedGuest = Stay.Visitor;
@@ -162,8 +167,9 @@ struct FVending
             Night.Items += Bought;
             Night.Missed += H.Wants - Bought;
         }
-        // Night drivers come after the guests and take what is left. A sign with no machine brings nobody.
-        if (Has(Machine::Vending))
+        // Night drivers come after the guests and take what is left. A machine that is out of order sells
+        // them nothing, like the guests.
+        if (Runs(Machine::Vending))
         {
             Night.Drivers = Drivers(Desk);
             if (ItemPrice > FSiteWorks::DriverMost) Night.DroveOn = Night.Drivers;

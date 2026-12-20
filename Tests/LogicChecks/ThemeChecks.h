@@ -130,7 +130,7 @@ static void ThemeChecks()
             "Themes leave tonight's power and water money in the till");
         Desk.Books.Record(Desk.Day, ELedger::RoomPayment, 125);
         // With a housekeeper hired, today's $35 wage is kept back too: $145 less $20 and $35 is $90, not $120.
-        CHECK(Desk.Hire(35) && Decor.Buy(3, RoomTheme::Atomic, Desk) == EThemeSale::Short && Desk.Books.Cash == 145 &&
+        CHECK(Desk.Employ(Crew::Housekeeper) && Decor.Buy(3, RoomTheme::Atomic, Desk) == EThemeSale::Short && Desk.Books.Cash == 145 &&
             Decor.Buy(1, RoomTheme::Fishing, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Fishing && Desk.Books.Cash == 55 &&
             Decor.Themed() == 2, "Themes keep the housekeeper's wage back too, and a new theme replaces the old one at full price");
         CHECK(Desk.CheckIn(0, Doors[0]) && Decor.Buy(0, RoomTheme::Flamingo, Desk) == EThemeSale::Occupied &&

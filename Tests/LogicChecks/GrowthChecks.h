@@ -189,7 +189,7 @@ static void WingChecks()
     // With a guest staying the morning's bill is coming, so only power and wages are kept back.
     FReception Busy = EarnedWing(P::WingPrice + R::NightlyCost + FHousekeeper::Wage - 1);
     FRoomTurnover BusyRooms[R::MaxRooms];
-    const bool Sold = Busy.CheckIn(0, BusyRooms[0]) && Busy.Hire(FHousekeeper::Wage);
+    const bool Sold = Busy.CheckIn(0, BusyRooms[0]) && Busy.Employ(Crew::Housekeeper);
     const bool Refused = !Busy.OpenWing(BusyRooms);
     Busy.Books.Record(Busy.Day, ELedger::RoomPayment, 1);
     CHECK(Sold && Refused && Kit == 48 && Busy.ProjectBudget() == P::WingPrice && Busy.OpenWing(BusyRooms) && Busy.Books.Cash == R::NightlyCost + FHousekeeper::Wage &&
@@ -421,6 +421,71 @@ static void WingChecks()
             Done4.Read(Keep.Write()) && Done4.Regulars.Memory[G::Vern].Rooms == 0, "A save keeps Vern's notes on the wing's rooms only while the wing is open, and never notes with every room done");
     }
 
+    // The front desk clerk, with six rooms.
+    {
+        using R = FReception;
+        FReception Shut = EarnedWing(5000), Wide = EarnedWing(5000);
+        FRoomTurnover Four[R::MaxRooms], Six[R::MaxRooms];
+        Wide.OpenWing(Six);
+        for (int32 I = 0; I < R::FirstRooms; ++I) { Six[I].Occupy(); Four[I].Occupy(); }
+        CleanAndInspect(Six[4]);
+        Wide.Prices[4] = Wide.Lowest(4);
+        const bool Offers = !FDeskClerk::Suits(Shut, Four, 4) && FDeskClerk::Suits(Wide, Six, 4) && !FDeskClerk::Suits(Wide, Six, 5) &&
+            FDeskClerk::BestRoom(Wide, Six, INDEX_NONE) == 4 && FDeskClerk::BestRoom(Wide, Six, 4) == INDEX_NONE && FDeskClerk::Next(Wide, Six, INDEX_NONE).Room == 4;
+        const int32 Guest = Wide.Customer();
+        const bool In = FDeskClerk::CheckIn(Wide, 4, Six) && Wide.Stays[4].Visitor == Guest && !FDeskClerk::CheckIn(Shut, 4, Four);
+        Wide.EndDay();
+        // The owner has read the day summary, so the desk is the clerk's again.
+        Wide.Report = 0;
+        const bool Billed = Wide.Due() == 4 && FDeskClerk::Next(Wide, Six, INDEX_NONE).Job == EClerkJob::Bill && FDeskClerk::Collect(Wide, 4, Six) && Wide.Stays[4].Visitor == INDEX_NONE;
+        CHECK(Offers && In && Billed, "The clerk gives a ready wing room to a guest and collects its bill once the wing is open, and never while it is closed");
+    }
+
+    // Breakdowns, with six rooms.
+    {
+        using R = FReception;
+        FReception Shut = EarnedWing(5000), Wide = EarnedWing(5000);
+        FRoomTurnover Six[R::MaxRooms];
+        Wide.OpenWing(Six);
+        FVending Machines;
+        Machines.Owned = 3;
+        bool Taps = FRepairs::TapOf(0) == 0 && FRepairs::TapOf(3) == 3 && FRepairs::TapOf(4) == Fault::WingTap && FRepairs::TapOf(5) == Fault::WingTap + 1 &&
+            Fault::IceMachine == 4 && Fault::DrinksMachine == 5 && Fault::Sign == 6;
+        for (int32 I = 0; I < R::MaxRooms; ++I) Taps &= FRepairs::IsTap(FRepairs::TapOf(I)) && FRepairs::TapRoom(FRepairs::TapOf(I)) == I;
+        Taps &= !FRepairs::IsTap(Fault::IceMachine) && !FRepairs::IsTap(Fault::DrinksMachine) && !FRepairs::IsTap(Fault::Sign) && !FRepairs::IsTap(Fault::Count);
+        CHECK(Taps && FRepairs::Name(Fault::WingTap + 1) == FString("Room 106's tap") && FRepairs::Broke(Fault::WingTap).Contains("Room 105"),
+            "Each of the six rooms has its own tap, and the machines and the sign keep the numbers old saves gave them");
+        FRepairs None, Fix;
+        const bool ClosedTap = !None.Break(Fault::WingTap, Shut, Machines) && !FRepairs::Exists(Fault::WingTap + 1, Shut, Machines) && None.Broken == 0;
+        const bool Broke = Fix.Break(Fault::WingTap + 1, Wide, Machines) && Fix.Break(FRepairs::TapOf(0), Wide, Machines) && Fix.IsBroken(Fault::WingTap + 1) && Fix.Drips() == 2 &&
+            !Wide.SignOut && Machines.Down == 0;
+        const int32 Cash = Wide.Books.Cash;
+        const bool Paid = Fix.PayDrips(Wide) == 2 * FRepairs::DripCost && Wide.Books.Cash == Cash - 2 * FRepairs::DripCost;
+        FMotelSnapshot Keep, Back, Old;
+        Keep.Desk = Wide;
+        Keep.Vending = Machines;
+        Keep.Repairs = Fix;
+        for (int32 I = 0; I < R::MaxRooms; ++I) Keep.Rooms[I] = Six[I];
+        const bool Saved = Back.Read(Keep.Write()) && Back.Repairs.IsBroken(Fault::WingTap + 1) && Back.Repairs.IsBroken(0) && Back.Repairs.Drips() == 2 && Back.Write() == Keep.Write();
+        Keep.Desk = Shut;
+        const bool Dropped = Old.Read(Keep.Write()) && !Old.Desk.Wing && !Old.Repairs.IsBroken(Fault::WingTap + 1) && Old.Repairs.IsBroken(0);
+        int32 Mends = 0;
+        while (Fix.IsBroken(Fault::WingTap + 1) && Mends < 9) { Fix.Fix(Fault::WingTap + 1, Wide, Machines); ++Mends; }
+        CHECK(ClosedTap && Broke && Paid && Saved && Dropped && Mends == FRepairs::Steps && Fix.Drips() == 1,
+            "A wing tap can drip only once the wing is open: it costs like any other, is mended in three goes, survives a save, and is dropped by a save whose wing is closed");
+        int32 Kinds = 0;
+        FRepairs Long;
+        for (int32 Night = 0; Night < 900; ++Night)
+        {
+            ++Wide.Day;
+            const int32 Thing = Long.Night(Wide, Machines);
+            if (Thing != INDEX_NONE) Kinds |= 1 << Thing;
+            for (int32 I = 0; I < Fault::Count; ++I)
+                while (Long.IsBroken(I)) { Wide.Books.Cash = 500; Long.Fix(I, Wide, Machines); }
+        }
+        CHECK(Kinds == (1 << Fault::Count) - 1, "With the wing open, all six taps, both machines and the sign take their turn to break");
+    }
+
 }
 
 // A motel at a given level with five-star reviews and Cash in the till.
@@ -490,8 +555,8 @@ static void WorksChecks()
     // A big purchase with a guest in the house and a housekeeper on the payroll keeps the night's bills back.
     FReception Busy = AtLevel(2, 5000);
     FRoomTurnover BusyRooms[R::MaxRooms];
-    const int32 Wage = 30;
-    const bool Guest = Busy.Hire(Wage) && Busy.CheckIn(0, BusyRooms[0]);
+    const int32 Wage = R::WageOf(Crew::Housekeeper);
+    const bool Guest = Busy.Employ(Crew::Housekeeper) && Busy.CheckIn(0, BusyRooms[0]);
     Busy.Books.Record(1, ELedger::RoomPayment, LotPrice + R::NightlyCost + Wage - 1 - Busy.Books.Cash);
     const bool Refused = !Busy.BuyWork(SiteWork::Lot);
     Busy.Books.Record(1, ELedger::RoomPayment, 1);
@@ -535,6 +600,17 @@ static void WorksChecks()
     Cans.Stock = 24;
     FNightSales Fewer = Cans.Sell(Slipped);
     CHECK(Slipped.Rating() <= 38 && Fewer.Drivers <= 3 && Fewer.Drivers >= 2 && Fewer.DriverItems == Fewer.Drivers * 2, "A slipping rating brings fewer drivers, not more");
+    // Breakdowns: a dead roadside sign or a broken drinks machine sells the drivers nothing.
+    FReception Flicker = Sign;
+    FRepairs Faults;
+    FVending Jam = Cans;
+    Jam.Stock = 24;
+    Jam.ItemPrice = 3;
+    const bool Out = Faults.Break(Fault::Sign, Flicker, Jam) && Flicker.SignOut && FVending::Drivers(Flicker) == 0 && Jam.Sell(Flicker).Drivers == 0 && Jam.Last.Items == 2;
+    while (Faults.IsBroken(Fault::Sign)) Faults.Fix(Fault::Sign, Flicker, Jam);
+    const bool Back5 = FVending::Drivers(Flicker) == 5;
+    const bool Jammed = Faults.Break(Fault::DrinksMachine, Flicker, Jam) && Jam.Sell(Flicker).Items == 0 && Jam.Last.DriverItems == 0 && Jam.Last.Missed == 0;
+    CHECK(Out && Back5 && Jammed, "While the roadside sign is out no drivers stop, they come back once it is mended, and a broken drinks machine sells them nothing");
     FVending Unlit = Machines;
     Unlit.Stock = 24;
     FReception Dark = AtLevel(3, 5000);

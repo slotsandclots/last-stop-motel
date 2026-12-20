@@ -149,6 +149,8 @@ void AMotelSite::ShowCustomer()
 
 void AMotelSite::SendGuest(int32 Room)
 {
+    // Nobody at the counter to send: the callers show the guest before they get here.
+    if(VisibleGuest==INDEX_NONE) return;
     Destination=Room;
     Pace=0;
     Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -190,7 +192,8 @@ bool AMotelSite::WalkGuest(float Dt)
     if(Pos.Equals(Goal,.1)) Route.RemoveAt(0);
     if(!Walking())
     {
-        if(Destination>=0) Doors[Destination].Open=false;
+        // The door shuts behind the guest, unless the owner is in the doorway or the room.
+        if(Destination>=0 && OwnerDoorway()!=Destination) Doors[Destination].Open=false;
         // Settled in: the guest may call the desk later.
         QueueAsk(Destination);
         Destination=INDEX_NONE;

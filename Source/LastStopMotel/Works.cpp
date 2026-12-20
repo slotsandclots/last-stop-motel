@@ -76,9 +76,10 @@ void AMotelSite::ShowWorks()
             for(USceneComponent* C:Board->GetAttachChildren())
                 if(auto* Mesh=Cast<UStaticMeshComponent>(C)) Mesh->SetCollisionEnabled(Built?ECollisionEnabled::NoCollision:ECollisionEnabled::QueryOnly);
         }
-        if(USceneComponent* Shown=WorkDone[I]) Shown->SetVisibility(Built,true);
+        // The neon goes dark with the rest of the roadside sign while it is out of order (Repairs.h).
+        if(USceneComponent* Shown=WorkDone[I]) Shown->SetVisibility(Built && !(I==SiteWork::Sign && Register.SignOut),true);
     }
-    if(NeonGlow) NeonGlow->SetVisibility(Register.HasWork(SiteWork::Sign));
+    if(NeonGlow) NeonGlow->SetVisibility(Register.HasWork(SiteWork::Sign) && !Register.SignOut);
 }
 
 FString AMotelSite::WorkPrompt(int32 I) const

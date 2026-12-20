@@ -7,6 +7,8 @@
 #include "Supplier.h"
 #include "Upgrades.h"
 #include "Staff.h"
+#include "Clerk.h"
+#include "Repairs.h"
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
@@ -148,6 +150,22 @@ public:
     FString StaffStatus() const;
     // Where the housekeeper figure stands now, in the site's own space.
     FVector KeeperSpot() const;
+    // The front desk clerk, the second hire on the Staff page.
+    const FDeskClerk& DeskClerk() const { return Clerk; }
+    // Seconds the clerk takes over each bill, check-in or wake-up call.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
+    float ClerkServeSeconds = 6.f;
+    // The clerk opens once a housekeeper is on staff, the rung below on the staff ladder. A clerk let
+    // go earlier today can always come back, since their day is already being paid for.
+    bool CanHireClerk() const { return Staff.Hired() || Clerk.Hired() || ((Register.Worked>>Crew::Clerk)&1)!=0; }
+    // One line on what the clerk is doing, for the HUD and the Staff page.
+    FString ClerkStatus() const;
+    // What the clerk just did at the desk, given once, then empty.
+    FString TakeDeskNews();
+    // Things around the motel that are broken and waiting to be mended (Repairs.h).
+    const FRepairs& Faults() const { return Repairs; }
+    // What broke overnight, given once, then empty.
+    FString TakeRepairNews();
     // Things guests left behind, the lost and found box and the display case.
     const FLostAndFound& LostFound() const { return Finds; }
     // The last line from the lost and found panel.
@@ -191,6 +209,10 @@ private:
     bool WalkGuest(float Dt);
     void OpenReception();
     FString DeskClick(int32 Button);
+    // Collects the bill due from a room, or checks the waiting guest into one, with everything the world
+    // shows for it. The owner's desk clicks and the clerk both come through here.
+    FString CollectBill(int32 Room, bool ByClerk);
+    FString CheckInGuest(int32 Room, bool ByClerk);
     FRoomTurnover Rooms[MotelPlan::MaxRooms];
     FSupplyBag Bag;
     FHandWork Hands;
@@ -297,6 +319,42 @@ private:
     // Ages the lost and found box by the night that just closed and writes the news.
     void FindsNight();
     void ShowKeeper(bool Visible);
+    FRepairs Repairs;
+    // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
+    UPROPERTY() TObjectPtr<USceneComponent> DripRigs[MotelPlan::MaxRooms];
+    // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.
+    UPROPERTY() TObjectPtr<UTextRenderComponent> SignLetters;
+    // The hidden panel at the sign's service box that takes the aim while the sign is broken.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SignPanel;
+    // The line pointing at something broken that the owner can reach and afford now. Urgent means the
+    // sign and the machines, which cost sales today; taps can wait until the rooms are done.
+    FString MendLine(bool Urgent) const;
+    float SignClock=0;
+    FString RepairNews;
+    void BuildRepairs();
+    // Brings the world in line with what is broken: drips, the machines' cards and the sign.
+    void ShowRepairs();
+    bool TickSign(float DeltaSeconds);
+    // One go with the toolbox at a broken thing. Returns the line to show the owner.
+    FString Mend(int32 Thing);
+    // After a night closes: now and then something new gives out.
+    void RepairsNight();
+    FDeskClerk Clerk;
+    UPROPERTY() FTravelerRig ClerkRig;
+    // The clerk's head nods forward for a nap, under a small "z z z".
+    UPROPERTY() TObjectPtr<USceneComponent> ClerkHead;
+    UPROPERTY() TObjectPtr<UTextRenderComponent> ClerkSnore;
+    float ClerkPace=0;
+    int32 ClerkNaps=0;
+    FString DeskNews;
+    void BuildClerk();
+    void ShowClerk(bool Visible);
+    // The room the owner is standing in or in the doorway of, which the clerk never sells from under them.
+    int32 OwnerDoorway() const;
+    bool TickClerk(float DeltaSeconds);
+    void ClerkClick();
+    // Staff the till couldn't pay when the night closed leave the building.
+    void SendHome(uint8 Jobs);
     void RouteKeeper(int32 Goal);
     bool TickStaff(float DeltaSeconds);
     void StaffClick();

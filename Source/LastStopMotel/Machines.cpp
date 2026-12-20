@@ -56,7 +56,7 @@ void AMotelSite::BuildMachines()
 void AMotelSite::ShowMachines()
 {
     for(int32 I=0;I<FVending::Count;++I)
-        if(MachineCards[I]) MachineCards[I]->SetVisibility(!Vending.Has(I),true);
+        if(MachineCards[I]) MachineCards[I]->SetVisibility(!Vending.Runs(I),true);
     const bool On=Vending.Has(Machine::Vending);
     for(int32 K=0;K<FVending::Capacity;++K)
         if(VendingItems[K]) VendingItems[K]->SetVisibility(On && K<Vending.Stock);
@@ -131,6 +131,8 @@ FString AMotelSite::MachinePrompt(int32 I) const
     if(!Vending.Has(I))
         return FString::Printf(TEXT("%s  /  Out of order  /  Buy it on the desk computer"),
             I==Machine::Ice?TEXT("Ice machine"):TEXT("Drinks machine"));
+    // A broken machine asks to be mended, unless the owner has come to load a case into it.
+    if(HeldParcel==INDEX_NONE && Repairs.IsBroken(Fault::IceMachine+I)) return Repairs.Prompt(Fault::IceMachine+I);
     if(I==Machine::Ice) return FString::Printf(TEXT("Ice machine  /  Guests buy $%d bags overnight"),FVending::IcePrice);
     if(Carrying()==FVending::BoxItem)
         return Vending.CanLoad()?FString::Printf(TEXT("Load cans and snacks  /  +%d"),FVending::CaseUnits):
@@ -147,6 +149,7 @@ FString AMotelSite::UseMachine(int32 I)
     if(!Vending.Has(I))
         return FString::Printf(TEXT("Out of order  /  Buy the %s on the desk computer's Machines page"),
             I==Machine::Ice?TEXT("ice machine"):TEXT("drinks machine"));
+    if(HeldParcel==INDEX_NONE && Repairs.IsBroken(Fault::IceMachine+I)) return Mend(Fault::IceMachine+I);
     if(HeldParcel==INDEX_NONE)
     {
         const FNightSales& L=Vending.Last;

@@ -140,6 +140,11 @@ FString AMotelSite::ShopClick(int32 Button)
         StaffClick();
         return {};
     }
+    if(Button==FSupplier::ClerkButton)
+    {
+        ClerkClick();
+        return {};
+    }
     if(Button>=FSupplier::FirstRoom && Button<FSupplier::FirstRoom+4)
     {
         RefurbishClick(Button-FSupplier::FirstRoom);

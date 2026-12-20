@@ -4,6 +4,8 @@
 #include "Reception.h"
 #include "Upgrades.h"
 #include "Staff.h"
+#include "Clerk.h"
+#include "Repairs.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Regulars.h"
@@ -101,6 +103,15 @@ struct FMotelSnapshot
     bool Hired = false;
     int32 Turned = 0;
     int32 OwnerInspections = 0;
+    // The front desk clerk is on staff when the desk's books say so. These keep their day going: whether
+    // today is a sleepy one, whether the nap has happened, and where their dice left off.
+    bool ClerkSleepy = false;
+    bool ClerkNapped = false;
+    int32 ClerkDays = 0;
+    int32 ClerkSlot = 0;
+    uint32 ClerkSeed = FDeskClerk{}.Seed;
+    // What is broken around the motel, and where the breakdown dice left off.
+    FRepairs Repairs;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -125,6 +136,17 @@ struct FMotelSnapshot
         S.Set(TEXT("owedwages"), Desk.OwedWages);
         S.Set(TEXT("staffrooms"), Desk.StaffRooms);
         S.Set(TEXT("staffroomsclosed"), Desk.StaffRoomsClosed);
+        S.Set(TEXT("crew"), Desk.OnBooks);
+        S.Set(TEXT("worked"), Desk.Worked);
+        S.Set(TEXT("backpay"), Desk.BackPay);
+        S.Set(TEXT("deskserved"), Desk.DeskServed);
+        S.Set(TEXT("deskservedclosed"), Desk.DeskServedClosed);
+        S.Set(TEXT("clerk.sleepy"), ClerkSleepy);
+        S.Set(TEXT("clerk.napped"), ClerkNapped);
+        S.Set(TEXT("clerk.days"), ClerkDays);
+        S.Set(TEXT("clerk.slot"), ClerkSlot);
+        S.Set(TEXT("clerk.seed.hi"), int32(ClerkSeed >> 16));
+        S.Set(TEXT("clerk.seed.lo"), int32(ClerkSeed & 0xFFFF));
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
@@ -188,6 +210,15 @@ struct FMotelSnapshot
         S.Set(TEXT("vending.drivers"), Vending.Last.Drivers);
         S.Set(TEXT("vending.driveritems"), Vending.Last.DriverItems);
         S.Set(TEXT("vending.droveon"), Vending.Last.DroveOn);
+        S.Set(TEXT("repairs.broken"), Repairs.Broken);
+        for (int32 I = 0; I < Fault::Count; ++I) S.Set(Key(TEXT("repair"), I, TEXT("progress")), Repairs.Progress[I]);
+        S.Set(TEXT("repairs.calm"), Repairs.Calm);
+        S.Set(TEXT("repairs.mended"), Repairs.Mended);
+        S.Set(TEXT("repairs.breakdowns"), Repairs.Breakdowns);
+        S.Set(TEXT("repairs.dripday"), Repairs.DripDay);
+        S.Set(TEXT("repairs.dripbill"), Repairs.DripBill);
+        S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
+        S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -242,12 +273,22 @@ struct FMotelSnapshot
         FReception& D = Out.Desk;
         D.Day = S.Get(TEXT("day"), 1, 1, Big);
         D.Next = S.Get(TEXT("next"), 0, 0, FReception::Count - 1);
-        D.Payroll = S.Get(TEXT("payroll"), 0, 0, FHousekeeper::Wage);
-        D.WagesDue = S.Get(TEXT("wagesdue"), 0, 0, FHousekeeper::Wage);
+        // Who is on the books and who is owed for today. Saves from before the clerk only say whether
+        // the housekeeper was hired and what was due. Wages always follow from the two lists.
+        constexpr int32 Everyone = (1 << Crew::Count) - 1;
+        const bool Keeper = S.Get(TEXT("hired"), 0) != 0 && S.Get(TEXT("payroll"), 0) > 0;
+        D.OnBooks = uint8(S.Get(TEXT("crew"), Keeper ? 1 << Crew::Housekeeper : 0, 0, Everyone));
+        if (S.Get(TEXT("hired"), 0) == 0) D.OnBooks &= uint8(~(1 << Crew::Housekeeper));
+        D.Worked = uint8(S.Get(TEXT("worked"), S.Get(TEXT("wagesdue"), 0) > 0 ? 1 << Crew::Housekeeper : 0, 0, Everyone)) | D.OnBooks;
+        D.Payroll = FReception::Wages(D.OnBooks);
+        D.WagesDue = FReception::Wages(D.Worked);
         D.OwedPower = S.Get(TEXT("owedpower"), 0, 0, FReception::NightlyCost);
         D.OwedWages = S.Get(TEXT("owedwages"), 0, 0, FHousekeeper::Wage);
         D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
+        D.BackPay = S.Get(TEXT("backpay"), 0, 0, Big);
+        D.DeskServed = S.Get(TEXT("deskserved"), 0, 0, Big);
+        D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
         // Rates stay on the desk's $5 steps between the lowest and highest rate.
@@ -304,7 +345,8 @@ struct FMotelSnapshot
             {
                 // A guest keeps their room, whatever state the save gave it.
                 D.Stays[I] = {Visitor, FReception::Rate(I), S.Get(Key(TEXT("stay"), I, TEXT("night")), D.Day, 1, D.Day)};
-                D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), 0, Big);
+                // A bill is never less than the lowest rate, so it always covers what the till was short.
+                D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, Big);
                 D.Stays[I].Budget = S.Get(Key(TEXT("stay"), I, TEXT("budget")), 0, 0, Big);
                 // Older saves have no requests: those guests simply won't call.
                 D.Stays[I].Ask = uint8(S.Get(Key(TEXT("stay"), I, TEXT("ask")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
@@ -352,9 +394,31 @@ struct FMotelSnapshot
             Out.Stock.Rack[I] = S.Get(Key(TEXT("shelf"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
             Out.Stock.Cases[I] = S.Get(Key(TEXT("carton"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
         }
+        // Only things that are there can be broken, and never more than the rules allow at once. The
+        // machines and the desk are told, so a broken machine sells nothing straight after loading.
+        FRepairs& Fix = Out.Repairs;
+        const int32 SavedBroken = S.Get(TEXT("repairs.broken"), 0, 0, (1 << Fault::Count) - 1);
+        for (int32 I = 0; I < Fault::Count; ++I)
+            if (((SavedBroken >> I) & 1) && FRepairs::Exists(I, D, V) && Fix.Count() < FRepairs::MostBroken) Fix.Broken |= uint16(1 << I);
+        // Parts already bought for a half-done repair stay bought.
+        for (int32 I = 0; I < Fault::Count; ++I)
+            Fix.Progress[I] = Fix.IsBroken(I) ? uint8(S.Get(Key(TEXT("repair"), I, TEXT("progress")), 0, 0, FRepairs::Steps - 1)) : 0;
+        Fix.Calm = S.Get(TEXT("repairs.calm"), 0, 0, Big);
+        Fix.Mended = S.Get(TEXT("repairs.mended"), 0, 0, Big);
+        Fix.Breakdowns = S.Get(TEXT("repairs.breakdowns"), 0, 0, Big);
+        Fix.DripDay = S.Get(TEXT("repairs.dripday"), 0, 0, D.Day);
+        Fix.DripBill = S.Get(TEXT("repairs.dripbill"), 0, 0, FReception::MaxRooms * FRepairs::DripCost);
+        const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
+        if (FixDice) Fix.Seed = FixDice;
+        Fix.Tell(D, V);
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
-        Out.Hired = S.Get(TEXT("hired"), 0) != 0 && D.Payroll > 0;
-        if (!Out.Hired) D.Payroll = 0;
+        Out.Hired = D.Employs(Crew::Housekeeper);
+        Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;
+        Out.ClerkNapped = S.Get(TEXT("clerk.napped"), 0) != 0;
+        Out.ClerkDays = S.Get(TEXT("clerk.days"), 0, 0, Big);
+        Out.ClerkSlot = S.Get(TEXT("clerk.slot"), 0, 0, FDeskClerk::NapOdds - 1);
+        const uint32 Dice = (uint32(S.Get(TEXT("clerk.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("clerk.seed.lo"), 0, 0, 0xFFFF));
+        if (Dice) Out.ClerkSeed = Dice;
         Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);
         Out.OwnerInspections = S.Get(TEXT("inspections"), 0, 0, Big);
         // Boxes: at most four of each product and two vending cases waiting or on the way, as the store allows.

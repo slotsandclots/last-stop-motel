@@ -12,6 +12,12 @@ namespace GuestAsk
 }
 enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
 
+// The jobs on the staff ladder that can be hired so far, in the order they open up.
+namespace Crew
+{
+    constexpr int32 Housekeeper = 0, Clerk = 1, Count = 2;
+}
+
 struct FTraveler
 {
     const TCHAR* Name;
@@ -110,9 +116,11 @@ struct FReception
     // The lowest rate the desk allows right now: enough for one room to pay a night's power, the wages on
     // the books and its own supplies, so a motel selling one cheap room a night never runs down to a till
     // that can't buy what the next room needs. $55 with no staff, $70 with the housekeeper.
+    // Only the housekeeper's wage counts here. A bigger crew needs more than one room sold a night, and
+    // anyone further up the ladder is paid from the till at night or not kept on (see EndDay).
     int32 Floor() const
     {
-        const int32 Need=NightlyCost+FMath::Max(Payroll,WagesDue)+RoomSupplies;
+        const int32 Need=NightlyCost+(((OnBooks|Worked)>>Crew::Housekeeper)&1?WageOf(Crew::Housekeeper):0)+RoomSupplies;
         return FMath::Max(MinRate,(Need+RateStep-1)/RateStep*RateStep);
     }
     int32 Lowest(int32 Room) const { return Floor()+(IsRefurbished(Room)?RefurbBonus:0); }
@@ -199,7 +207,16 @@ struct FReception
     // This morning's road report (RoadReport.h). It depends only on the day, so it needs no place in the save.
     const FRoadReport& Road() const { return FRoadReport::For(Day); }
     // Today's walk-ins: what the rating brings, one more or fewer when the road report says so.
-    int32 Arrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
+    // The roadside sign is out (Repairs.h): drivers can't read it, so one walk-in fewer finds the motel.
+    // A motel already down to two walk-ins or fewer loses none, so a dead sign never halves a slow day.
+    bool SignOut=false;
+    // What the road brings before a dead sign has its say.
+    int32 RoadArrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
+    int32 Arrivals() const
+    {
+        const int32 Usual=RoadArrivals();
+        return SignOut && Usual>2?Usual-1:Usual;
+    }
     // Rooms a guest who wants quiet is happy in: the far end, and any room with blackout curtains.
     int32 QuietRooms() const
     {
@@ -212,6 +229,7 @@ struct FReception
     // Why nobody else is walking in once today's guests are all in.
     const TCHAR* NoMoreWhy() const
     {
+        if(SignOut && Arrivals()<RoadArrivals()) return TEXT("The flickering sign kept one away.");
         return Arrivals()<UsualArrivals()?TEXT("Slow roads kept one away."):TEXT("Better reviews bring more.");
     }
     // Who walks in next, counting from a guest in the usual order. When the road report favors one kind of
@@ -409,23 +427,58 @@ struct FReception
         OwedPower=OwedWages=0;
         return true;
     }
-    // Daily wage of the staff on the books now, and the wages already owed for today. Letting someone
-    // go stops tomorrow's wage, but a day that has started is still paid when the night ends.
+    // What each job on the staff ladder is paid for a night.
+    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:0; }
+    static int32 Wages(uint8 Jobs)
+    {
+        int32 Sum=0;
+        for(int32 J=0;J<Crew::Count;++J) if((Jobs>>J)&1) Sum+=WageOf(J);
+        return Sum;
+    }
+    // Who is on the books now (OnBooks), and who is owed a wage for today (Worked), one bit per job.
+    // Letting someone go stops tomorrow's wage, but a day that has started is still paid when the night ends.
+    uint8 OnBooks=0;
+    uint8 Worked=0;
+    // Daily wage of the staff on the books now, and the wages already owed for today. Both follow from
+    // OnBooks and Worked; Employ, Dismiss and EndDay keep them in step.
     int32 Payroll=0;
     int32 WagesDue=0;
-    // Puts a daily wage on the books. Today's wage is held back from spending like the power and
-    // water, so hiring needs that much spendable cash unless today is already paid for.
-    bool Hire(int32 Wage)
+    bool Employs(int32 Job) const { return Job>=0 && Job<Crew::Count && (OnBooks>>Job)&1; }
+    // Puts someone on the books. Today's wage is held back from spending like the power and
+    // water, so hiring needs that much spendable cash unless their day is already being paid for.
+    bool Employ(int32 Job)
     {
-        if(Wage<=0 || Payroll) return false;
-        if(Wage>WagesDue && Wage-WagesDue>Spendable()) return false;
-        Payroll=Wage;
-        WagesDue=FMath::Max(WagesDue,Wage);
+        if(Job<0 || Job>=Crew::Count || Employs(Job)) return false;
+        const bool PaidToday=(Worked>>Job)&1;
+        // Anyone who went home short is paid what they are still owed before they come back.
+        const int32 Back=Job==Crew::Housekeeper?0:BackPay;
+        if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
+        if(Back)
+        {
+            Books.Record(Day,ELedger::Wages,-Back);
+            BackPay=0;
+        }
+        OnBooks|=uint8(1<<Job);
+        Worked|=uint8(1<<Job);
+        Payroll=Wages(OnBooks);
+        WagesDue=Wages(Worked);
         return true;
     }
-    void LetGo() { Payroll=0; }
-    // Power, water and wages that the till could not cover when the night ended. They are taken from
-    // the next bill collected, so cash never goes below zero.
+    void Dismiss(int32 Job)
+    {
+        if(!Employs(Job)) return;
+        OnBooks&=uint8(~(1<<Job));
+        Payroll=Wages(OnBooks);
+    }
+    // Staff who went home when the last night closed because the till could not cover their wage, one
+    // bit per job. Only the housekeeper's wage can wait for the morning's first bill, which the lowest
+    // room rate always covers (see Floor); nobody further up the ladder works on credit.
+    uint8 WalkedOut=0;
+    // What the clerk was left short when they went home. It never comes out of the till by itself, so it
+    // can't starve the motel of supplies, but it is paid in full before the clerk can be hired again.
+    int32 BackPay=0;
+    // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
+    // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
     int32 OwedWages=0;
     // The day whose power and wages include Carried dollars left over from the night before.
@@ -434,6 +487,9 @@ struct FReception
     // Rooms the housekeeper made ready today, and on the day that last closed.
     int32 StaffRooms=0;
     int32 StaffRoomsClosed=0;
+    // Guests the front desk clerk checked in or out today, and on the day that last closed.
+    int32 DeskServed=0;
+    int32 DeskServedClosed=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
@@ -494,12 +550,32 @@ struct FReception
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);
         OwedPower=NightlyCost-Power;
-        const int32 Wages=FMath::Min(WagesDue,Books.Cash);
-        if(Wages) Books.Record(Day,ELedger::Wages,-Wages);
-        OwedWages=WagesDue-Wages;
+        const int32 KeeperDue=(Worked>>Crew::Housekeeper)&1?WageOf(Crew::Housekeeper):0;
+        const int32 KeeperPaid=FMath::Min(KeeperDue,Books.Cash);
+        if(KeeperPaid) Books.Record(Day,ELedger::Wages,-KeeperPaid);
+        OwedWages=KeeperDue-KeeperPaid;
+        // Everyone further up the ladder is paid from what is left. Someone the till can't pay in full
+        // takes what there is and goes home, and the rest is back pay (see Employ). A clerk the owner let
+        // go earlier today is owed the same way.
+        WalkedOut=0;
+        for(int32 J=Crew::Housekeeper+1;J<Crew::Count;++J)
+        {
+            if(!((Worked>>J)&1)) continue;
+            const int32 Paid=FMath::Min(WageOf(J),Books.Cash);
+            if(Paid) Books.Record(Day,ELedger::Wages,-Paid);
+            BackPay+=WageOf(J)-Paid;
+            if(Paid<WageOf(J) && Employs(J))
+            {
+                Dismiss(J);
+                WalkedOut|=uint8(1<<J);
+            }
+        }
+        Worked=OnBooks;
         WagesDue=Payroll;
         StaffRoomsClosed=StaffRooms;
         StaffRooms=0;
+        DeskServedClosed=DeskServed;
+        DeskServed=0;
         Report=Day++;
         Walkins=0;
         ConfirmMorning=false;

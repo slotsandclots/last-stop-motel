@@ -77,6 +77,8 @@ Past the drinks corner, at the far end of the building, stand Rooms **105** and 
 
 The wing's rooms can't be refurbished yet, and the Rooms page says so once the wing is open. They can take a room theme: the Themes page offers all six rooms then. The open wing, its guests and its rates are kept in your save.
 
+Everything else at the motel treats Rooms 105 and 106 like the first four once they are open: the housekeeper cleans them, the clerk sells them and collects their bills, regulars can stay in them (only 104 is Dale's room, and Vern has two more rooms to investigate), the road report counts them as quiet rooms, and their taps can start to drip.
+
 ## Fixing up the place
 
 Two sandwich boards stand out on the property, each where a building work will happen. Like the wing, each work needs a motel level and a rating as well as the money, and is bought once.
@@ -90,7 +92,7 @@ Aim at a board to see the one thing still missing (the level, the rating, the dr
 
 **The lot** changes what guests hope to pay, which the desk shows for the guest at the counter. It earns nothing until you ask for it: a room priced as before sells as before. A guest already checked in keeps the rate they agreed to.
 
-**The neon sign** brings night drivers, not guests: nobody new comes to the desk. How many stop depends on your rating: 2 below 3.8 stars, 3 from 3.8, 4 from 4.4 and 5 from 4.8. Each wants 2 cans and pays up to $3 a can, so above $3 they all drive on. They buy after your guests, from what is left, and what they can't get counts as sales lost to an empty machine. Up to ten more cans a night means the machine needs a case most days. The Machines page counts the drivers in what a price would sell, and says the next morning how many cans they bought.
+**The neon sign** brings night drivers, not guests: nobody new comes to the desk. How many stop depends on your rating: 2 below 3.8 stars, 3 from 3.8, 4 from 4.4 and 5 from 4.8. Each wants 2 cans and pays up to $3 a can, so above $3 they all drive on. They buy after your guests, from what is left, and what they can't get counts as sales lost to an empty machine. Up to ten more cans a night means the machine needs a case most days. The Machines page counts the drivers in what a price would sell, and says the next morning how many cans they bought. On a night the roadside sign is flickering or the drinks machine is out of order (see the section on things that break), no drivers stop until it is mended.
 
 Both works are kept in your save.
 
@@ -137,7 +139,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -192,11 +194,51 @@ A room wears one theme at a time. Buying another replaces it at the full price, 
 
 ## Hiring a housekeeper
 
-After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
+After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it under *Staff wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
 
 The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
 
 **Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
+
+## Hiring a front desk clerk
+
+Once a housekeeper is on staff, the **Staff** tab offers the next hire: a **front desk clerk** for $45 a night. Today's wage is kept in the till like the housekeeper's, and is paid when you end the night.
+
+The clerk stands behind the counter in a burgundy vest and takes over the desk's routine whenever you are away from the desk, so you can leave the lobby:
+
+- **Bills:** each morning, once you have clicked **Start day** on the summary and stepped away (right mouse), they check out every guest and collect the bills, one at a time.
+- **Check-ins:** they give each walk-in a room at the rates you set. They never sell a room that would cost a star for its price or for office noise. Guests who don't mind the office get Room 101 or 102, which keeps the quiet end free.
+- **Regulars:** the clerk only gives a regular what they wish for. Dale waits for Room 104, Vern for a room he hasn't investigated, and Dot for a rate no higher than her book (the clerk asks you to lower one). You can still check a regular into any room yourself.
+- **Wake-up calls:** they book them a few seconds after the phone rings. Any call still waiting when you end the night is booked too, so a wake-up call never costs a star while a clerk is on staff.
+
+Each job takes them about six seconds. Towel runs, room rates and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you about each bill, check-in and call. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in. If a guest arrives at a room while you're still inside, press **E** on the door to let yourself out.
+
+When a guest is waiting and the clerk has no room for them, the CLERK line says why:
+
+- **Waiting for a room:** nothing is ready yet. Clean a room and the clerk carries on.
+- **Needs a quiet room** (gold): only rooms beside the office are ready and this guest wants quiet. Get Room 103 or 104 ready, or check them in yourself.
+- **Needs you at the desk** (gold): every ready room costs more than the guest will pay without minding. Lower a rate, or check them in yourself and accept the lost star.
+
+The clerk has one quirk:
+
+- **Great with guests:** anyone they check in doesn't mind paying up to $5 more than they hoped, so the clerk can sell a room priced up to $5 over a guest's budget with no star lost. The notice says *charmed* when that happens.
+- **Naps on slow days:** one day in every six (never their first two), after 20 quiet seconds, they nod off at the desk, once. A ringing phone, a bill or a waiting guest wakes them within 12 seconds, and pressing **E** on the desk wakes them at once (press again to open the desk).
+
+If the till can't cover the clerk's whole wage when you end the night, they take what's there and go home, and the summary says so. What they were left short is back pay: it never comes out of the till by itself, but it is due, with that day's wage, before they'll come back. The same goes for a clerk you let go on a day the till then can't pay for. The housekeeper's wage is different: it can wait for the morning's first bill, as before. With both on staff the lowest room rate is still $70.
+
+**Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. The day summary's *Staff wages* line shows how many rooms the housekeeper made ready and how many guests the clerk checked in or out.
+
+## When things break
+
+From day 3 on, something around the motel gives out every three or four nights. A notice tells you what in the morning, and the objective line points you to it once you can reach it and afford the parts. At most two things are broken at once, and nothing breaks two nights running.
+
+- **A dripping tap** in one of the rooms: a puddle spreads in front of the vanity, and each night it drips adds $5 to the power and water on the day summary. It only ever comes out of spare cash, never out of the money kept back for the night's power, water and wages.
+- **The ice machine** or **the drinks machine** (once you own them): the OUT OF ORDER card goes back up and it sells nothing overnight. The drinks machine keeps its stock.
+- **The roadside sign:** the big MOTEL letters flicker, and one walk-in fewer finds the motel each day. A motel already down to two walk-ins or fewer loses none.
+
+To mend something, walk up to it and press **E** three times: at the room's vanity, at the machine, or at the grey service box on the sign's post. The first press buys the parts ($10 for a tap, $15 for the sign, $20 for a machine), keeping tonight's power, water and wages in the till like any other purchase. The third press mends it. Parts show under **Upgrades and rooms** in the day summary.
+
+A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. What is broken, and how far each repair has got, is kept in your save.
 
 ## Ice and drinks machines
 
