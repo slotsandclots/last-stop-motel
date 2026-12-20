@@ -297,6 +297,30 @@ static void RegularChecks()
         CHECK(Ok, "A bill collected through room themes is remembered once, and regulars have no favourite theme to muddle their wish");
     }
 
+    // With the morning road report: the regular still comes first and both adjustments reach the budget.
+    {
+        bool First = true, Budget = true, After = true;
+        int32 PayDays = 0, CrowdDays = 0;
+        for (int32 Day = 1; Day <= 60; ++Day)
+        {
+            FReception Desk;
+            Desk.Day = Day;
+            PayDays += Desk.Road().Pay != 0;
+            CrowdDays += Desk.Favored(Desk.Next) != Desk.Next;
+            Desk.Caller = G::Visitor(G::Dale);
+            Desk.Goodwill = 2 * G::FondDollars;
+            First &= Desk.Customer() == Desk.Caller;
+            Budget &= Desk.WillPay(Desk.Caller) == FReception::Profile(Desk.Caller).Budget + FReception::BudgetShift(Desk.Rating()) + Desk.Road().Pay + 2 * G::FondDollars &&
+                Desk.WillPay(0) == FReception::Profile(0).Budget + FReception::BudgetShift(Desk.Rating()) + Desk.Road().Pay;
+            const int32 Next = Desk.Next;
+            FRoomTurnover Door;
+            After &= Desk.CheckIn(3, Door) && Desk.Stays[3].Visitor == G::Visitor(G::Dale) && Desk.Next == Next && Desk.Caller == INDEX_NONE &&
+                (Desk.Customer() == INDEX_NONE || Desk.Customer() == Desk.Favored(Next));
+        }
+        CHECK(PayDays > 0 && CrowdDays > 0 && First && Budget && After,
+            "On any road report day a regular comes before the guest the news sends, hopes to pay with both the news and their fondness counted, and leaves the walk-in order alone");
+    }
+
     // One regular a day, never one who is still in a room.
     {
         FMotel M;

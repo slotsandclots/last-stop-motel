@@ -35,10 +35,22 @@ Guests pay and leave their stars at checkout. The notice says why any stars were
 
 The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
 
-- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1. Once today's guests are in, the desk says *No more guests today* and you can close the night.
+- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1. The morning road report can add or take away one (see Morning road report). Once today's guests are in, the desk says *No more guests today* and you can close the night.
 - **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
 
 So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
+
+## Morning road report
+
+Every morning the lobby radio has a road report, and from day 4 on it can change the day. It is the last box on the day's summary, under **Start day**: the headline, then what it means for you, in gold when it changes the day. On those days, while a guest is waiting for a room, the desk shows the report's name beside the guest count and its effect on the line below. The effect goes by your rating, so it can change once the morning's reviews are in.
+
+A report can do up to three things:
+
+- **One guest more or fewer.** A detour or a long weekend brings one more walk-in than your rating would, unless you already get four. Cows on the highway cost you one, though the guests who get past pay $5 more. You never get more guests than you have rooms, and never fewer than one.
+- **Change who comes first.** Some news sends guests who want quiet to the front of the line (the Stapler Expo, a rare bird sighting). Other news sends easygoing guests first (a long weekend, a rubber duck spill). Quiet guests hope to pay more and leave less mess. Easygoing guests pay less, leave a full clean and buy ice if you have the machine. The news never sends more quiet guests than you have quiet rooms: two for Rooms 103 and 104, and one more for each of Rooms 101 and 102 you refurbish. The rest of that day's guests are easygoing, so a quiet-guest day costs no stars as long as the quiet guests get the quiet rooms.
+- **Move budgets by $5.** Expense accounts at the Stapler Expo add $5 to what every guest hopes to pay. A jump in gas prices takes $5 off. The guest's card always shows the budget for today.
+
+There are ten stories. The first three mornings are always ordinary. From day 4, every ten days each story runs once, in a different order each time, and the same story never runs two mornings in a row. Three of the ten change nothing, and only one costs a guest. The report goes by the day number, so loading a save gives the same news.
 
 ## Motel levels
 

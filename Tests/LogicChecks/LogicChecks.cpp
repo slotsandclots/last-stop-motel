@@ -1003,6 +1003,7 @@ static void FindsChecks()
     CHECK(Honest && AddsUp && Bounded, "With finds, cash never drops below zero and every day's rows still add up");
 }
 
+#include "RoadReportChecks.inl"
 // Motel levels and the guests each one brings (Growth.h).
 #include "GrowthChecks.h"
 // Regulars have their own file, so their checks stay out of the way of everyone else's.
@@ -1028,6 +1029,7 @@ int main()
     GrowthChecks();
     RegularChecks();
     ThemeChecks();
+    RoadReportChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");
