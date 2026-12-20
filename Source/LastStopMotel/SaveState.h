@@ -152,6 +152,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("carton"), I, TEXT("units")), Stock.Cases[I]);
         }
         S.Set(TEXT("upgrades"), Tools.Owned);
+        S.Set(TEXT("refurbished"), Desk.Refurbished);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -244,6 +245,7 @@ struct FMotelSnapshot
             D.Next = (D.Next + 1) % FReception::Count;
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
+        D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, 15));
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         for (int32 I = 0; I < 3; ++I)
         {

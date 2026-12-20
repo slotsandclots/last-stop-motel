@@ -51,6 +51,15 @@ struct FReception
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
     static constexpr int32 Rate(int32 Room) { return 65+Room*5; }
+    // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
+    static constexpr int32 RefurbPrice=90;
+    static constexpr int32 RefurbBonus=10;
+    uint8 Refurbished=0;
+    bool IsRefurbished(int32 Room) const { return Room>=0 && Room<4 && (Refurbished>>Room)&1; }
+    // Tonight's rate for a room. Guests already staying keep the rate they checked in at.
+    int32 Price(int32 Room) const { return Rate(Room)+(IsRefurbished(Room)?RefurbBonus:0); }
+    // Blackout curtains keep the office noise out, so quiet guests don't mind Rooms 101 and 102.
+    bool Noisy(int32 Room) const { return Room<2 && !IsRefurbished(Room); }
     // Power and water for the building, charged once when a night ends. Purchases always leave
     // this much in the till, so ending a night never takes cash below zero, and the guests
     // staying that night pay more than it at checkout.
@@ -88,7 +97,7 @@ struct FReception
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {
         if(I<0 || I>=4 || Due()!=INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || !Room.Occupy()) return false;
-        Stays[I]={Next,Rate(I),Day};
+        Stays[I]={Next,Price(I),Day};
         Stays[I].Ask=Profile(Next).Ask;
         for(int32 J=0;J<Count;++J)
         {
@@ -108,7 +117,7 @@ struct FReception
         // A request left unanswered costs a star; an answered one earns a tip with the bill.
         const bool Missed=Bill.Ask!=GuestAsk::None && Bill.AskState==EAskState::Waiting;
         const int32 Tip=Bill.AskState==EAskState::Answered?ThankYouTip:0;
-        const int32 Stars=5-int32(Guest.Quiet && I<2)-int32(Bill.Rate>Guest.Budget)-int32(Missed);
+        const int32 Stars=5-int32(Guest.Quiet && Noisy(I))-int32(Bill.Rate>Guest.Budget)-int32(Missed);
         Receipts.Add({Bill.Visitor,I,Bill.Rate+Tip,Bill.Night,Stars,Tip});
         Books.Record(Day,ELedger::RoomPayment,Bill.Rate+Tip);
         Stays[I]=FStay{};
@@ -185,6 +194,13 @@ struct FReception
         for(int32 I=0;I<4;++I)
             if(Stays[I].Visitor!=INDEX_NONE && Stays[I].AskState==EAskState::Waiting && Stays[I].Night==Day) return I;
         return INDEX_NONE;
+    }
+    // Pays to refurbish a room once, keeping tonight's power, water and wages in the till.
+    bool Refurbish(int32 Room)
+    {
+        if(Room<0 || Room>=4 || IsRefurbished(Room) || !Buy(ELedger::Upgrades,RefurbPrice)) return false;
+        Refurbished|=uint8(1<<Room);
+        return true;
     }
     bool EndDay()
     {

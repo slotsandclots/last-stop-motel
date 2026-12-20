@@ -54,6 +54,8 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<UTextRenderComponent> Sign;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Board;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
+    // Curtains, headboard, sconces and the DELUXE plaque, shown once the room is refurbished.
+    UPROPERTY() TObjectPtr<USceneComponent> Refurb;
 };
 
 USTRUCT()
@@ -237,6 +239,9 @@ private:
     void RouteKeeper(int32 Goal);
     bool TickStaff(float DeltaSeconds);
     void StaffClick();
+    void BuildRefurb(int32 Room);
+    void ShowRefurbs();
+    void RefurbishClick(int32 Room);
     void ScheduleDelivery();
     void Deliver();
     FString PickUp(int32 Index);

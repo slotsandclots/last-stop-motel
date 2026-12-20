@@ -853,6 +853,51 @@ void ACaretaker::RunCheck()
         if(!Answered) UE_LOG(LogTemp,Display,TEXT("MOTEL no guest call was waiting to answer in the motel"));
         break;
     }
+    // Refurbish a room on the computer's Rooms page.
+    case 101:
+    {
+        FReception Book;
+        FRoomTurnover Test[4];
+        Book.Books.Cash=FReception::RefurbPrice+FReception::NightlyCost-1;
+        Expect(!Book.Refurbish(0) && Book.Books.Entries.IsEmpty(),TEXT("Refurbishing needs the cash and keeps the night's money"));
+        Book.Books.Cash=300;
+        Expect(Book.Refurbish(0) && !Book.Refurbish(0) && Book.Books.Total(ELedger::Upgrades)==-FReception::RefurbPrice &&
+            Book.Price(0)==FReception::Rate(0)+FReception::RefurbBonus && Book.Price(1)==FReception::Rate(1),
+            TEXT("A refurbished room is paid once and charges more"));
+        // Ben Ortiz wants quiet: Room 101 no longer costs a star once refurbished.
+        Book.Next=1;
+        Expect(Book.CheckIn(0,Test[0]) && Book.Stays[0].Rate==FReception::Rate(0)+FReception::RefurbBonus && Book.EndDay() &&
+            Book.Collect(0,Test[0]) && Book.Receipts.Last().Stars==5,TEXT("Quiet guests are happy in a refurbished Room 101"));
+        Move(380,-237,{236,-237,140});
+        break;
+    }
+    case 102:
+    {
+        Try("Computer");
+        Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
+        Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
+        const int32 Cash=D.Books.Cash;
+        const FVector2D Button(FSupplier::BuyX,FSupplier::RoomTop);
+        Transfer(Button,Button);
+        if(Cash-FReception::NightlyCost-D.WagesDue<FReception::RefurbPrice)
+        {
+            // The scripted shift may end short of $90 to spare; then the page must refuse and say why.
+            Expect(!D.IsRefurbished(0) && D.Books.Cash==Cash && Site->Shop().Note.StartsWith(TEXT("Not enough")),
+                TEXT("The Rooms page refuses a refurbishment the till can't spare"));
+        }
+        else
+        {
+            Expect(D.IsRefurbished(0) && D.Books.Cash==Cash-FReception::RefurbPrice && Site->Shop().Note.StartsWith(TEXT("Paid")),
+                TEXT("Room 101 is refurbished from the Rooms page"));
+            Transfer(Button,Button);
+            Expect(D.Books.Cash==Cash-FReception::RefurbPrice,TEXT("A refurbished room is never charged twice"));
+        }
+        Photo("RoomsPage");
+        LeaveWork();
+        Move(160,230,{485,317,130});
+        break;
+    }
+    case 103: Photo("Refurbished"); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
