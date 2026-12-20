@@ -100,13 +100,25 @@ FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
     if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab || Button==FSupplier::RoomsTab ||
-        Button==FSupplier::MachinesTab)
+        Button==FSupplier::MachinesTab || Button==FSupplier::ThemesTab)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
         S.StaffPage=Button==FSupplier::StaffTab;
         S.RoomsPage=Button==FSupplier::RoomsTab;
         S.MachinesPage=Button==FSupplier::MachinesTab;
+        S.ThemesPage=Button==FSupplier::ThemesTab;
         S.Note.Empty();
+        return {};
+    }
+    if(Button>=FSupplier::FirstThemeRoom && Button<FSupplier::FirstThemeRoom+4)
+    {
+        S.ThemeRoom=Button-FSupplier::FirstThemeRoom;
+        S.Note.Empty();
+        return {};
+    }
+    if(Button>=FSupplier::FirstTheme && Button<FSupplier::FirstTheme+FRoomThemes::Count)
+    {
+        ThemeClick(Button-FSupplier::FirstTheme);
         return {};
     }
     if(Button>=FSupplier::FirstMachine && Button<FSupplier::FirstMachine+FVending::Count)

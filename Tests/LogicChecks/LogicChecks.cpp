@@ -1004,6 +1004,8 @@ static void FindsChecks()
 
 // Motel levels and the guests each one brings (Growth.h).
 #include "GrowthChecks.h"
+// Room themes have their own file, so their checks stay together.
+#include "ThemeChecks.h"
 
 int main()
 {
@@ -1021,6 +1023,7 @@ int main()
     CloseUpChecks();
     FindsChecks();
     GrowthChecks();
+    ThemeChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");
