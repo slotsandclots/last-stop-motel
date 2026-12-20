@@ -6,7 +6,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Your first shift
 
-1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm the $75 rate. The guest walks to the room. Room 104 already has a guest.
+1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm its $75 rate. The guest walks to the room. Room 104 already has a guest.
 2. At the supply shelf on the lobby's left wall, click **Fill bag**, then right-click to step back. Open Room 101 or 102. The yellow switches beside the doors work from both sides.
 3. Work in any order. Skip anything already marked done. An orange ring marks where to start a drag and a green ring shows the destination.
    - **Bed** — pull the used covers down. Release, then pull the fresh sheet up.
@@ -14,9 +14,30 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
    - **Vanity** — hold the left button and move the cloth across each dirty spot on the mirror and counter. A stationary cloth has no effect.
    - **Towels and soap** — move each item from the tray to the corresponding spot on the wall shelf.
 4. Face the exit from inside the room and use the clipboard next to the door. The room becomes ready only after it passes inspection.
-5. Return to the desk to sell ready rooms. Guests have price and quiet-room preferences. Rooms 103 and 104 are farther from the office.
+5. Return to the desk to sell ready rooms. Each guest says what they hope to pay and some want quiet. Rooms 103 and 104 are farther from the office. You set each room's rate (see Room rates and reviews).
 6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Ending the night costs $20 for power and water. The desk then shows the day's summary: opening cash, room payments, supplies ordered, running costs, the day's profit or loss, closing cash and the bills you are about to collect. Guests pay at checkout, so a night's rooms show up in the next day's summary. Click **Start day** and collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
 7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days, and the game saves every night (see Saving).
+
+## Room rates and reviews
+
+Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, anywhere from $55 to $120 a night ($10 more for a refurbished room). $55 is the lowest so that even the cheapest bill can cover a night's power and a housekeeper's wage if the till runs short. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
+
+The guest at the counter shows what they hope to pay. When you click a room, the line under the room list tells you how it will go:
+
+- **At or under their budget:** a happy guest.
+- **Over their budget:** they take the room but lose a star for every $10 (or part of it) over, and the desk says how many.
+- **More than $20 over:** they won't take it. Lower the rate or pick another room.
+- **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
+- **A guest call nobody answered:** one star off (see Guest calls).
+
+Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
+
+The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
+
+- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1. Once today's guests are in, the desk says *No more guests today* and you can close the night.
+- **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
+
+So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
 
 ## Inventory
 
@@ -26,11 +47,11 @@ Press **Tab** while walking to see supply counts, the chores left in each room, 
 
 ## Ordering supplies
 
-Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. The store always leaves $20 in your cash for the night's power and water, so cash never drops below zero, and the top of the page shows how much you can spend. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
+Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. While a guest is staying, the store keeps $20 back for the night's power and water, plus the housekeeper's wage once you hire one, and the top of the page shows how much you can spend. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
 
 ## Upgrades
 
-The computer's website has a second tab, **Tools + upgrades**. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
+The computer's website has a **Tools** tab. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
 
 - **Microfiber cloth ($40)** wipes a wider path, so a vanity is clean in about half the strokes. In the close-up you'll see a larger blue cloth and a wider ring around the pointer.
 - **Cleaning cart ($120)** parks beside the supply shelf. Your bag then holds four of each product instead of two, enough for four rooms. **Fill bag** packs up to four.
@@ -50,7 +71,7 @@ Everything you find goes into the **lost and found case** in the lobby, against 
 - **Unclaimed:** after three nights nobody has called, so it's yours. Click **Display** to put it in the case, or **Sell** for the price shown.
 - **Display case:** the case has one spot for each of the 12 things, so the board on the right shows which ones you still haven't found. Items on display also show on the case's shelves in the lobby. **Sell** under a spot sells that item and leaves a gap. If you already have one on display, a second one can only be sold.
 
-Tips and sales go into your cash. The day summary shows them as **Lost and found**, under the bills to collect, and they're counted in the day's profit. Finds are kept in your save.
+Tips and sales go into your cash. The day summary shows them as **Lost and found** on its last line, and they're counted in the day's profit. Finds are kept in your save.
 
 ## Saving
 
@@ -61,21 +82,46 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades and the housekeeper. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the housekeeper, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
+## Guest calls
+
+Some guests call the desk once, a little while after they reach their room. A notice tells you who called and the objective line points the way.
+
+- **Extra towels:** take a towel set in your bag to the guest's door and press **E** on it.
+- **A wake-up call:** open the reception desk and click the guest's room in the list.
+
+Your first guest may ask for towels before you've packed your bag. That's fine: the call waits until the night ends, so you can fill your bag at the shelf first. A towel set handed over is one fewer for cleaning, so pack an extra one if you can.
+
+An answered call adds an $8 tip to the guest's bill next morning. A call still unanswered when you end the night costs a star at checkout. Guests who haven't called by the end of the night won't call. The DESK line, the reception list and the **Tab** room list all show who is waiting.
+
 ## When money is tight
 
-While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+
+## Refurbishing rooms
+
+The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 
-After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so you can't spend it by accident.
+After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
 
 The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
 
 **Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
+
+## Ice and drinks machines
+
+The drinks corner past Room 104 has an ice machine and a red drinks machine, both marked **OUT OF ORDER** until you buy them. Open the desk computer and click the **Machines** tab.
+
+- **Ice machine ($40)** makes its own ice, so there is nothing to restock. Road trippers with coolers each buy a $2 bag overnight.
+- **Drinks + snacks machine ($100)** holds 24 cans and snacks. Once you own it, its button becomes **Order a case**: 12 items for $12, so each one costs you $1. The case arrives at the lobby door like a supply box. Carry it past Room 104 and press **E** on the drinks machine to load it. A full case goes in only when all 12 fit. You can have two cases waiting or on the way.
+- **Vending price** sets what guests pay for each item, from $1 to $5 (it starts at $2). Each guest has a most they will pay and buys nothing above it. The page says how many items the guests in now would buy at the price you set.
+
+Guests use the machines while you sleep, room by room, when you confirm the next morning. The takings go into the till before the night's power and water are paid, and the day summary shows them as **Ice and vending**, with how many items and bags of ice were sold. The Machines page also says which guest found the price too high, or how many sales were lost because the machine ran out. Press **E** on a machine to see its stock and last night's sales.
 
 ## Project notes
 
@@ -87,4 +133,5 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
+- The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 

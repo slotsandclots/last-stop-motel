@@ -43,6 +43,8 @@ public:
     bool InventoryOpen = false;
     // Deliveries already announced to the player.
     int32 SeenDeliveries = 0;
+    // Guest calls already announced to the player.
+    int32 SeenCalls = 0;
     // Left-behind finds already shown, and the card for the newest one: which find and until when.
     int32 SeenFinds = 0;
     int32 RevealFind = INDEX_NONE;

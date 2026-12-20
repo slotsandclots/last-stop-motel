@@ -36,7 +36,7 @@ void AMotelSite::BeginPlay()
     Rooms[1].Occupy();
     Rooms[1].Checkout(Chore::Light);
     Rooms[3].Occupy();
-    Register.Stays[3]={5,FReception::Rate(3),1};
+    Register.Stays[3]={5,FReception::Rate(3),1,FReception::Profile(5).Budget};
     ShowCustomer();
     for(int32 i=0;i<4;++i) Refresh(i);
     // Carry on from the last save, so a new session never starts over by accident.
@@ -89,7 +89,8 @@ int32 AMotelSite::InsideRoom(FVector Visitor) const
 FString AMotelSite::Objective(int32 Inside) const
 {
     if(!HasKey) return TEXT("Meet your first guest at reception");
-    if(HeldParcel!=INDEX_NONE) return TEXT("Carry the box to the supply shelf");
+    if(HeldParcel!=INDEX_NONE)
+        return Carrying()==FVending::BoxItem?TEXT("Carry the box to the drinks machine past Room 104"):TEXT("Carry the box to the supply shelf");
     // When a needed product is gone from the bag, shelf and carton, point at the next restock step.
     auto Restock=[&](const FRoomTurnover& R)->FString
     {
@@ -117,7 +118,17 @@ FString AMotelSite::Objective(int32 Inside) const
         return TEXT("Clean in any order");
     }
     if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
-    if(Done()) return Register.Staying()==4?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    // A guest's call comes before cleaning: it is quick and earns a tip.
+    if(const int32 Call=Register.FirstAsk(); Call!=INDEX_NONE)
+    {
+        if(Register.Stays[Call].Ask==GuestAsk::WakeUp)
+            return FString::Printf(TEXT("Book Room %d's wake-up call at the desk"),101+Call);
+        if(Bag.Towels) return FString::Printf(TEXT("Take towels to Room %d's door"),101+Call);
+        if(Store.Rack[2] || Store.Cases[2]) return FString::Printf(TEXT("Pack towels at the shelf for Room %d"),101+Call);
+        // No towels anywhere: the restock steps below say what to do.
+    }
+    // Once today's walk-ins are all in, the only thing left at the desk is the night.
+    if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
     for(int32 i=0;i<4;++i)
@@ -141,6 +152,12 @@ FString AMotelSite::Objective(int32 Inside) const
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
     }
     if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
+    if(Vending.Has(Machine::Vending) && !Vending.Stock)
+    {
+        if(BoxesOf(FVending::BoxItem,false)) return TEXT("Take the cans and snacks box to the drinks machine");
+        if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
+        return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
+    }
     return {};
 }
 
@@ -153,9 +170,11 @@ FString AMotelSite::Prompt(FName T) const
         if(HeldParcel!=INDEX_NONE || I<0 || I>=MaxParcels || Parcels[I].Item==INDEX_NONE) return {};
         return FString::Printf(TEXT("Pick up %s"),FSupplier::Title(Parcels[I].Item));
     }
+    if(Tag.StartsWith(TEXT("Machine"))) return MachinePrompt(FCString::Atoi(*Tag.RightChop(7)));
     if(HeldParcel!=INDEX_NONE)
     {
-        if(T=="Shelf") return FString::Printf(TEXT("Stock %s carton"),FSupplyStock::Name(Carrying()));
+        if(T=="Shelf") return Carrying()==FVending::BoxItem?FString(TEXT("Cans + snacks go in the drinks machine")):
+            FString::Printf(TEXT("Stock %s carton"),FSupplyStock::Name(Carrying()));
         if(!(FStation(T).Action=="Door")) return {};
     }
     if(T=="Computer") return TEXT("Order supplies online");
@@ -171,6 +190,8 @@ FString AMotelSite::Prompt(FName T) const
     const auto& R=Rooms[S.Index];
     if(S.Action=="Door")
     {
+        if(R.State()==ERoomState::Occupied && Register.Asking(S.Index,GuestAsk::Towels))
+            return FString::Printf(TEXT("Hand over towels  /  %d"),101+S.Index);
         const TCHAR* Verb=R.State()==ERoomState::Occupied?TEXT("Occupied"):
             Doors[S.Index].Open?TEXT("Close"):TEXT("Open");
         return FString::Printf(TEXT("%s  /  %d"),Verb,101+S.Index);
@@ -190,6 +211,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(Working()) return {};
     const FString Tag=T.ToString();
     if(Tag.StartsWith(TEXT("Parcel"))) return PickUp(FCString::Atoi(*Tag.RightChop(6)));
+    if(Tag.StartsWith(TEXT("Machine"))) return UseMachine(FCString::Atoi(*Tag.RightChop(7)));
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return ShelveParcel();
@@ -228,6 +250,14 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const int32 I=S.Index;
     if(I==INDEX_NONE) return {};
     auto& R=Rooms[I];
+    if(R.State()==ERoomState::Occupied && S.Action=="Door" && Register.Asking(I,GuestAsk::Towels))
+    {
+        // A towel set from the owner's bag, handed over at the door.
+        if(!Bag.Towels) return TEXT("No towel sets in your bag  /  Fill bag at the shelf");
+        if(!Register.Answer(I,GuestAsk::Towels)) return {};
+        --Bag.Towels;
+        return FString::Printf(TEXT("Towels handed over  /  %d"),101+I);
+    }
     if(R.State()==ERoomState::Occupied) return TEXT("Occupied  /  Do not disturb");
     if(!HasKey) return TEXT("Get the master key at reception");
     if(S.Action=="Door")

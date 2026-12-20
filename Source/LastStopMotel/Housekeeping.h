@@ -91,7 +91,7 @@ struct FSupplyStock
     int32 Cases[3]={4,4,4};
     static const TCHAR* Name(int32 Index)
     {
-        return Index==0?TEXT("Sheets"):Index==1?TEXT("Cleaner"):TEXT("Towels");
+        return Index==0?TEXT("Sheets"):Index==1?TEXT("Cleaner"):Index==3?TEXT("Vending"):TEXT("Towels");
     }
     // A transfer can never produce a negative source or overfill its destination.
     static int32 Transfer(int32& From,int32& To,int32 Max,int32 Requested)

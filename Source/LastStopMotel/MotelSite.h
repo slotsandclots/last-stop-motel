@@ -8,6 +8,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "SaveState.h"
+#include "Machines.h"
 #include "Finds.h"
 #include "MotelSite.generated.h"
 
@@ -55,6 +56,8 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<UTextRenderComponent> Sign;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Board;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
+    // Curtains, headboard, sconces and the DELUXE plaque, shown once the room is refurbished.
+    UPROPERTY() TObjectPtr<USceneComponent> Refurb;
 };
 
 USTRUCT()
@@ -96,6 +99,8 @@ public:
     float DeliverySeconds = 60.f;
     const FSupplier& Shop() const { return Supplier; }
     const FToolkit& Toolkit() const { return Tools; }
+    // The ice and vending machines in the drinks corner past Room 104.
+    const FVending& Machines() const { return Vending; }
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -118,6 +123,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
     float StaffChoreSeconds = 10.f;
     const FHousekeeper& Keeper() const { return Staff; }
+    // Seconds after a guest reaches their room before they may call the desk with a request.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
+    float AskSeconds = 25.f;
+    // Calls from rooms so far, and the latest one, so the HUD can announce each once.
+    int32 CallCount() const { return Calls; }
+    FString CallText() const;
     bool CanHire() const { return OwnerInspections>0; }
     // Saves to the one save slot, or loads it back. Each returns a short line for the player.
     FString SaveMotel();
@@ -190,7 +201,7 @@ private:
     void StockGuide();
     FSupplier Supplier;
     TArray<FShipment> Shipments;
-    static constexpr int32 MaxParcels=FSupplier::MaxBoxes;
+    static constexpr int32 MaxParcels=FSupplier::MaxBoxes+FVending::MaxBoxes;
     FParcel Parcels[MaxParcels];
     UPROPERTY() FParcelRig ParcelRigs[MaxParcels];
     int32 HeldParcel=INDEX_NONE;
@@ -208,6 +219,19 @@ private:
     void BuyUpgrade(int32 Index);
     // Brings the world in line with the upgrades owned: bag size, cart and cloth.
     void ApplyTools();
+    FVending Vending;
+    // Shown on each machine until it is bought, then taken down.
+    UPROPERTY() TObjectPtr<USceneComponent> MachineCards[FVending::Count];
+    // Cans and snacks behind the vending machine's glass, one per item in stock.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> VendingItems[FVending::Capacity];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> VendingPrice;
+    void BuildMachines();
+    // Brings the drinks corner in line with the machines owned, their stock and price.
+    void ShowMachines();
+    void MachineClick(int32 Index);
+    void ChangePrice(int32 Step);
+    FString MachinePrompt(int32 Index) const;
+    FString UseMachine(int32 Index);
     FHousekeeper Staff;
     UPROPERTY() FTravelerRig KeeperRig;
     TArray<FVector> KeeperRoute;
@@ -218,6 +242,15 @@ private:
     // Rooms the owner has inspected by hand. Hiring opens after the first.
     int32 OwnerInspections=0;
     int32 SavedDay=0;
+    // World time at which each room's guest calls, or 0 when no call is coming.
+    double AskAt[4]={0,0,0,0};
+    FTimerHandle AskTimer;
+    int32 Calls=0;
+    int32 LastCall=INDEX_NONE;
+    void QueueAsk(int32 Room);
+    void ScheduleAsks();
+    void RaiseAsks();
+    void ClearAsks();
     FMotelSnapshot Capture() const;
     void Apply(const FMotelSnapshot& Snapshot);
     void ReadSlot();
@@ -242,6 +275,9 @@ private:
     void RouteKeeper(int32 Goal);
     bool TickStaff(float DeltaSeconds);
     void StaffClick();
+    void BuildRefurb(int32 Room);
+    void ShowRefurbs();
+    void RefurbishClick(int32 Room);
     void ScheduleDelivery();
     void Deliver();
     FString PickUp(int32 Index);
@@ -256,6 +292,8 @@ private:
     void Office();
     void Room(int32 Index);
     void Grounds();
+    // Lived-in props from DressingData.h (written by Tools/Art/motel_dressing.py).
+    void Dressing();
 };
 
 
