@@ -169,6 +169,8 @@ Open questions, not yet decided:
 
 **The closed wing (built as the first big purchase):** Rooms 105 and 106 stand boarded up past the drinks corner from the first day. They open for $600 once the motel is level 3 with a 4.0 rating, which takes the motel from four rooms to six and brings up to two more walk-ins a day. The price and both requirements are placeholder tuning.
 
+**Fixing up (built, the first rung of a building ladder):** a repaved parking lot ($250, level 2, 4.0 stars: guests hope to pay $5 more) and a neon sign ($350, level 3, 4.3 stars: one more walk-in a day while there are rooms). Each is bought at a board out on the property. Later rungs (comforts, attractions, landmark) are not built. All numbers are placeholder tuning, and neither work has a running cost yet.
+
 ### Content for the climb to 5 stars
 
 The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.

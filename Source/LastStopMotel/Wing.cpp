@@ -64,8 +64,8 @@ FString AMotelSite::WingPrompt() const
     const int32 Rated=Register.Rating();
     if(Rated<MotelPlan::WingRating)
         return FString::Printf(TEXT("Closed  /  Needs %d.%d stars (now %d.%d)"),MotelPlan::WingRating/10,MotelPlan::WingRating%10,Rated/10,Rated%10);
-    if(Register.WingBudget()<MotelPlan::WingPrice)
-        return FString::Printf(TEXT("Wing $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.WingBudget());
+    if(Register.ProjectBudget()<MotelPlan::WingPrice)
+        return FString::Printf(TEXT("Wing $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.ProjectBudget());
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     if(Now<WingConfirmUntil) return FString::Printf(TEXT("Pay $%d  /  Press again"),MotelPlan::WingPrice);
     return FString::Printf(TEXT("Open the wing  /  $%d"),MotelPlan::WingPrice);
@@ -80,8 +80,8 @@ FString AMotelSite::WingClick()
         return FString::Printf(TEXT("Wing needs level %d and %d.%d stars  /  Now level %d, %d.%d"),MotelPlan::WingLevel,
             MotelPlan::WingRating/10,MotelPlan::WingRating%10,Register.Level(),Rated/10,Rated%10);
     }
-    const FString Short=FString::Printf(TEXT("The wing costs $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.WingBudget());
-    if(Register.WingBudget()<MotelPlan::WingPrice) return Short;
+    const FString Short=FString::Printf(TEXT("The wing costs $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.ProjectBudget());
+    if(Register.ProjectBudget()<MotelPlan::WingPrice) return Short;
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     // A big purchase is never one stray press or a quick double tap: the first press names the price,
     // and a second one, at least a moment later and within a few seconds, pays.

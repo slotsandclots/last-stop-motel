@@ -192,7 +192,7 @@ static void WingChecks()
     const bool Sold = Busy.CheckIn(0, BusyRooms[0]) && Busy.Hire(FHousekeeper::Wage);
     const bool Refused = !Busy.OpenWing(BusyRooms);
     Busy.Books.Record(Busy.Day, ELedger::RoomPayment, 1);
-    CHECK(Sold && Refused && Kit == 48 && Busy.WingBudget() == P::WingPrice && Busy.OpenWing(BusyRooms) && Busy.Books.Cash == R::NightlyCost + FHousekeeper::Wage &&
+    CHECK(Sold && Refused && Kit == 48 && Busy.ProjectBudget() == P::WingPrice && Busy.OpenWing(BusyRooms) && Busy.Books.Cash == R::NightlyCost + FHousekeeper::Wage &&
         Busy.Arrivals() == 6 && Busy.Customer() != INDEX_NONE,
         "With a guest staying, the wing leaves tonight's power and the housekeeper's wage in the till, and more guests can walk in the same day");
     CHECK(Low.Level() < P::WingLevel && !Low.WingEarned() && !Low.OpenWing(Spare) && Low.Books.Cash == LowCash,
@@ -363,4 +363,107 @@ static void WingChecks()
     CHECK(AlwaysEnds && Run.Day == Start + 60 && NeverNegative && NoDouble && Sum == Run.Books.Cash && Run.Receipts.Num() - Reviews + Run.Staying() == CheckIns,
         "Sixty days with six rooms: every night ends, cash matches the ledger and every guest pays once");
     CHECK(FullHouses > 30 && CheckIns > 300, "A well-run motel with the wing open fills all six rooms on most days");
+}
+
+// A motel at a given level with five-star reviews and Cash in the till.
+static FReception AtLevel(int32 Level, int32 Cash)
+{
+    FReception Desk;
+    for (int32 I = 0; I * 5 < FMotelGrowth::StarsFor(Level); ++I) Desk.Receipts.Add(FReceipt{I % 6, I % 4, 70, 1, 5});
+    Desk.Books.Record(1, ELedger::RoomPayment, Cash - Desk.Books.Cash);
+    return Desk;
+}
+
+// Fixing up the place: the repaved parking lot and the neon sign.
+static void WorksChecks()
+{
+    Section("Fixing up: parking lot and neon sign");
+    using R = FReception;
+    bool Plans = true;
+    for (int32 I = 0; I < SiteWork::Count; ++I)
+    {
+        const FSiteWorkPlan& P = FSiteWorks::Plan(I);
+        Plans &= P.Title && *P.Title && *P.Board && *P.Effect && *P.Done && P.Price > 0 && P.Level >= 1 && P.Level <= FMotelGrowth::Levels && P.Rating >= 10 && P.Rating <= 50;
+    }
+    CHECK(Plans && FSiteWorks::Plan(SiteWork::Lot).Level <= FSiteWorks::Plan(SiteWork::Sign).Level && FSiteWorks::Plan(SiteWork::Lot).Price < FSiteWorks::Plan(SiteWork::Sign).Price &&
+        FSiteWorks::Plan(SiteWork::Sign).Price < MotelPlan::WingPrice, "Each work has a board, a price, a level it can reach and a rating; the lot comes before the sign, and both cost less than the wing");
+
+    const int32 LotPrice = FSiteWorks::Plan(SiteWork::Lot).Price, SignPrice = FSiteWorks::Plan(SiteWork::Sign).Price, Kit = 4 * R::RoomSupplies;
+    FReception New;
+    New.Books.Record(1, ELedger::RoomPayment, 5000);
+    const int32 NewCash = New.Books.Cash;
+    CHECK(!New.HasWork(SiteWork::Lot) && !New.WorkEarned(SiteWork::Lot) && !New.BuyWork(SiteWork::Lot) && !New.BuyWork(SiteWork::Sign) && !New.BuyWork(-1) &&
+        !New.BuyWork(SiteWork::Count) && New.Books.Cash == NewCash && New.Works == 0, "Money alone can't buy a building work: a level 1 motel is refused and pays nothing");
+    FReception Rough = AtLevel(3, 5000);
+    for (int32 I = 0; I < R::ReviewWindow; ++I) Rough.Receipts.Add(FReceipt{0, 0, 70, 1, 3});
+    CHECK(Rough.Level() >= 3 && Rough.Rating() == 30 && !Rough.BuyWork(SiteWork::Lot) && !Rough.BuyWork(SiteWork::Sign) && Rough.Works == 0,
+        "A motel with the level but a poor rating can't buy one either");
+    FReception Poor = AtLevel(2, LotPrice + R::NightlyCost + Kit - 1);
+    CHECK(Poor.WorkEarned(SiteWork::Lot) && !Poor.BuyWork(SiteWork::Lot) && Poor.Works == 0, "An empty motel keeps tonight's power and a case of each product back from a work's price");
+
+    // The lot: every guest hopes to pay $5 more.
+    FReception Lot = AtLevel(2, LotPrice + R::NightlyCost + Kit);
+    const int32 Before = Lot.WillPay(0), Guests = Lot.Arrivals();
+    const bool Paved = Lot.BuyWork(SiteWork::Lot);
+    CHECK(Paved && Lot.HasWork(SiteWork::Lot) && !Lot.HasWork(SiteWork::Sign) && Lot.Books.Cash == R::NightlyCost + Kit && Lot.Books.Entries.Last().Kind == ELedger::Upgrades &&
+        Lot.Books.Entries.Last().Amount == -LotPrice && !Lot.BuyWork(SiteWork::Lot) && Lot.Books.Cash == R::NightlyCost + Kit, "The lot is paid for once, as an upgrade");
+    CHECK(Lot.WillPay(0) == Before + FSiteWorks::LotBudget && Lot.WillPay(8) == R::Profile(8).Budget + R::BudgetShift(Lot.Rating()) + 5 && Lot.Arrivals() == Guests,
+        "With the lot repaved every guest hopes to pay $5 more, and no more guests come for it");
+    FRoomTurnover Rooms[R::MaxRooms];
+    Lot.Prices[0] = Before + 5;
+    const bool In = Lot.CheckIn(0, Rooms[0]) && Lot.Stays[0].Budget == Before + 5;
+    Lot.EndDay();
+    CHECK(In && Lot.Collect(0, Rooms[0]) && Lot.Receipts.Last().Stars == 5 && Lot.Receipts.Last().Over == 0, "A guest charged that $5 more still leaves five stars");
+    CHECK(!Lot.WorkEarned(SiteWork::Sign) && !Lot.BuyWork(SiteWork::Sign), "The neon sign waits for a higher level than the lot");
+
+    // The sign: one more walk-in, while there are rooms for one.
+    FReception Sign = AtLevel(3, 5000);
+    CHECK(Sign.Rating() == 50 && Sign.Arrivals() == 4 && Sign.BuyWork(SiteWork::Sign) && Sign.Arrivals() == 4,
+        "A four-room motel that already fills up gets no more walk-ins from the sign than it has rooms");
+    for (int32 I = 0; I < R::ReviewWindow; ++I) Sign.Receipts.Add(FReceipt{0, 0, 70, 1, I < 4 ? 3 : 4});
+    FReception Plain = Sign;
+    Plain.Works = 0;
+    CHECK(Sign.Rating() == 35 && Plain.Arrivals() == 3 && Sign.Arrivals() == 4, "After a bad patch the sign still brings one more walk-in than the rating would");
+    FReception Wide = AtLevel(3, 5000);
+    FRoomTurnover Six[R::MaxRooms];
+    Wide.OpenWing(Six);
+    for (int32 I = 0; I < R::ReviewWindow; ++I) Wide.Receipts.Add(FReceipt{0, 0, 70, 1, I < 2 ? 5 : 4});
+    const int32 WideBefore = Wide.Arrivals();
+    for (int32 I = 0; I < R::ReviewWindow; ++I) Wide.Receipts.Add(FReceipt{0, 0, 70, 1, 5});
+    const bool Lit = Wide.BuyWork(SiteWork::Sign) && Wide.BuyWork(SiteWork::Lot);
+    FReception Dim = Wide;
+    for (int32 I = 0; I < R::ReviewWindow; ++I) Dim.Receipts.Add(FReceipt{0, 0, 70, 1, I < 2 ? 5 : 4});
+    CHECK(WideBefore == 5 && Lit && Wide.Arrivals() == 6 && Dim.Rating() == 43 && Dim.Arrivals() == 6 && Wide.Works == 3,
+        "With the wing open, a motel rated 4.3 gets six walk-ins with the sign where it got five, and never more than six");
+
+    // Saves.
+    FMotelSnapshot Kept, Back;
+    Kept.Desk = Wide;
+    for (int32 I = 0; I < R::MaxRooms; ++I) Kept.Rooms[I] = Six[I];
+    CHECK(Back.Read(Kept.Write()) && Back.Desk.HasWork(SiteWork::Lot) && Back.Desk.HasWork(SiteWork::Sign) && Back.Desk.WillPay(0) == Wide.WillPay(0) &&
+        Back.Desk.Arrivals() == Wide.Arrivals() && Back.Write() == Kept.Write(), "Both works survive a save");
+    FMotelSnapshot Old, Cheat;
+    CHECK(Old.Read(TEXT("version=1\nday=4\n")) && Old.Desk.Works == 0 && Cheat.Read(TEXT("version=1\nday=4\nworks=3\n")) && Cheat.Desk.Works == 0,
+        "A save from before has neither work, and an edited save can't add one below its level");
+
+    // Forty days with both works and the wing: the books still balance.
+    FReception Run = Wide;
+    FRoomTurnover Beds[R::MaxRooms];
+    for (FRoomTurnover& Bed : Beds) { Bed.Occupy(); Bed.Checkout(Chore::Full); CleanAndInspect(Bed); }
+    bool NeverNegative = true, AlwaysEnds = true;
+    int32 CheckIns = 0;
+    const int32 Reviews = Run.Receipts.Num();
+    for (int32 Day = 0; Day < 40; ++Day)
+    {
+        while (Run.Due() != INDEX_NONE) { const int32 I = Run.Due(); if (!Run.Collect(I, Beds[I])) break; }
+        for (FRoomTurnover& Room : Beds)
+            if (Room.State() == ERoomState::Dirty && Run.Buy(ELedger::Supplies, R::RoomSupplies)) CleanAndInspect(Room);
+        for (int32 I = 0; I < R::MaxRooms; ++I) CheckIns += Run.CheckIn(I, Beds[I]);
+        AlwaysEnds &= Run.EndDay();
+        NeverNegative &= Run.Books.Cash >= 0;
+    }
+    int32 Sum = FLedger::StartingCash;
+    for (const FLedgerEntry& E : Run.Books.Entries) Sum += E.Amount;
+    CHECK(AlwaysEnds && NeverNegative && Sum == Run.Books.Cash && Run.Receipts.Num() - Reviews + Run.Staying() == CheckIns && CheckIns == 240,
+        "Forty days with the lot, the sign and the wing: six guests a day, cash matches the ledger and every guest pays once");
 }

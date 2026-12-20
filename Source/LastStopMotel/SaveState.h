@@ -126,6 +126,7 @@ struct FMotelSnapshot
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
         S.Set(TEXT("wing"), Desk.Wing);
+        S.Set(TEXT("works"), Desk.Works);
         S.Set(TEXT("ledger"), Desk.Books.Entries.Num());
         for (int32 I = 0; I < Desk.Books.Entries.Num(); ++I)
         {
@@ -274,6 +275,10 @@ struct FMotelSnapshot
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
         D.Wing = S.Get(TEXT("wing"), 0) != 0 && D.Level() >= MotelPlan::WingLevel;
+        // A building work, like the wing, needs the level its reviews earned.
+        const int32 Built = S.Get(TEXT("works"), 0, 0, (1 << SiteWork::Count) - 1);
+        for (int32 I = 0; I < SiteWork::Count; ++I)
+            if (((Built >> I) & 1) && D.Level() >= FSiteWorks::Plan(I).Level) D.Works |= uint8(1 << I);
         D.Walkins = S.Get(TEXT("walkins"), 0, 0, D.Rooms());
         // Only open rooms are read: while the wing is closed its rooms stay as new and nobody stays in them.
         for (int32 I = 0; I < D.Rooms(); ++I)

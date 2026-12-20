@@ -71,6 +71,47 @@ namespace MotelPlan
     constexpr int32 WingRating = 40;
 }
 
+// Fixing up the place: one-time building works the owner buys out on the property, each at a sign board
+// standing where the work will happen. Like the wing, each needs a motel level and a rating as well as the
+// money, so cash alone can't rush them. Prices and requirements are placeholder tuning.
+namespace SiteWork
+{
+    constexpr int32 Lot = 0, Sign = 1;
+    constexpr int32 Count = 2;
+}
+
+struct FSiteWorkPlan
+{
+    const TCHAR* Title;
+    // The board's two lines out on the property: what it is, then what it does.
+    const TCHAR* Board;
+    const TCHAR* Effect;
+    // Said once it is paid for.
+    const TCHAR* Done;
+    int32 Price;
+    int32 Level;
+    // In tenths of a star.
+    int32 Rating;
+};
+
+struct FSiteWorks
+{
+    // A repaved lot puts guests in a better mood before they reach the desk: each hopes to pay this much more.
+    static constexpr int32 LotBudget = 5;
+    // The neon sign is seen from the highway: this many more walk-ins a day, while there are rooms for them.
+    static constexpr int32 SignArrivals = 1;
+    static const FSiteWorkPlan& Plan(int32 Work)
+    {
+        static const FSiteWorkPlan Plans[SiteWork::Count] = {
+            {TEXT("Repaved parking lot"), TEXT("REPAVE THE LOT"), TEXT("Guests hope to pay $5 more"),
+                TEXT("Lot repaved  /  Guests now hope to pay $5 more"), 250, 2, 40},
+            {TEXT("Neon sign"), TEXT("A NEON SIGN"), TEXT("One more walk-in a day"),
+                TEXT("The neon is lit  /  One more walk-in a day, while there are rooms"), 350, 3, 43},
+        };
+        return Plans[Work < 0 ? 0 : Work >= SiteWork::Count ? SiteWork::Count - 1 : Work];
+    }
+};
+
 static_assert(MotelPlan::RoomAtY(0) == 0 && MotelPlan::RoomAtY(MotelPlan::FirstRooms * MotelPlan::RoomPitch) == -1 &&
     MotelPlan::RoomAtY(MotelPlan::RoomY(MotelPlan::FirstRooms)) == MotelPlan::FirstRooms && MotelPlan::RoomAtY(MotelPlan::NorthEnd) == -1 &&
     MotelPlan::WingLevel <= FMotelGrowth::Levels, "The drinks corner lies between Room 104 and the wing, and the wing's level can be reached");

@@ -65,6 +65,19 @@ Past the drinks corner, at the far end of the building, stand Rooms **105** and 
 
 The wing's rooms can't be refurbished yet, and the Rooms page says so once the wing is open. They can take a room theme: the Themes page offers all six rooms then. The open wing, its guests and its rates are kept in your save.
 
+## Fixing up the place
+
+Two sandwich boards stand out on the property, each where a building work will happen. Like the wing, each work needs a motel level and a rating as well as the money, and is bought once.
+
+| Work | Where its board stands | Needs | Price | What it does |
+|---|---|---|---|---|
+| Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 4.0 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more |
+| Neon sign | Under the LAST STOP MOTEL sign by the drive | Level 3 and 4.3 stars | $350 | Pink neon round the sign, seen from the highway: one more walk-in a day, as long as there is a room for them |
+
+Aim at a board to see the one thing still missing (the level, the rating or the cash), and press **E** to buy: the first press names the price, and a second within 8 seconds pays. A quick double tap doesn't pay. Like the wing, a work leaves tonight's power, water and wages in the till, and $48 more if no guest is staying. Once it is paid for, the board goes and the work shows.
+
+The neon sign does most for a motel with the wing open: a four-room motel rated 3.8 or better already fills up. Both works are kept in your save.
+
 ## Inventory
 
 Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
@@ -170,7 +183,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - C++ builds the placeholder scenery and handles movement, interaction, prompts and the shift. The scene uses Unreal shapes and materials. Enhanced Input handles the controls.
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
-- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.

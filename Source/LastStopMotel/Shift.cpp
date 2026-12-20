@@ -142,7 +142,7 @@ FString AMotelSite::Objective(int32 Inside) const
     {
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
-        if(!Register.Wing && Register.WingEarned() && Register.WingBudget()>=MotelPlan::WingPrice)
+        if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
         return TEXT("Advance to morning at the desk");
     }
@@ -188,6 +188,8 @@ FString AMotelSite::Prompt(FName T) const
         return FString::Printf(TEXT("Pick up %s"),FSupplier::Title(Parcels[I].Item));
     }
     if(Tag.StartsWith(TEXT("Machine"))) return MachinePrompt(FCString::Atoi(*Tag.RightChop(7)));
+    // A building work's sign board. Hands full of a box, the owner can't pay for one.
+    if(Tag.StartsWith(TEXT("Work"))) return HeldParcel==INDEX_NONE?WorkPrompt(FCString::Atoi(*Tag.RightChop(4))):FString();
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return Carrying()==FVending::BoxItem?FString(TEXT("Cans + snacks go in the drinks machine")):
@@ -231,6 +233,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const FString Tag=T.ToString();
     if(Tag.StartsWith(TEXT("Parcel"))) return PickUp(FCString::Atoi(*Tag.RightChop(6)));
     if(Tag.StartsWith(TEXT("Machine"))) return UseMachine(FCString::Atoi(*Tag.RightChop(7)));
+    if(Tag.StartsWith(TEXT("Work")))
+        return HeldParcel==INDEX_NONE?WorkClick(FCString::Atoi(*Tag.RightChop(4))):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return ShelveParcel();

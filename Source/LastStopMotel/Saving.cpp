@@ -116,7 +116,9 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowParcels();
     DisplayStock();
     WingConfirmUntil=WingConfirmFrom=0;
+    for(int32 I=0;I<SiteWork::Count;++I) WorkConfirmUntil[I]=WorkConfirmFrom[I]=0;
     ShowWing();
+    ShowWorks();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);

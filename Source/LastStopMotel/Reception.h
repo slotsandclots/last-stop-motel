@@ -165,18 +165,22 @@ struct FReception
     // With the wing open there are two more rooms to fill, and a well-rated motel fills them: one more
     // walk-in a day from 3.8 stars and two more from 4.4.
     static constexpr int32 WingArrivalsAt(int32 Tenths) { return Tenths>=44?2:Tenths>=38?1:0; }
-    int32 Arrivals() const { return ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0); }
+    // The neon sign adds a walk-in too, but never more guests than the motel has rooms.
+    int32 Arrivals() const
+    {
+        return FMath::Min(Rooms(),ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0)+(HasWork(SiteWork::Sign)?FSiteWorks::SignArrivals:0));
+    }
     // Whether the motel has earned the wing: the level and the rating, whatever the cash.
     bool WingEarned() const { return Level()>=MotelPlan::WingLevel && Rating()>=MotelPlan::WingRating; }
     // Pays to open Rooms 105 and 106, once, keeping tonight's power, water and wages in the till.
     // AllRooms is the motel's MaxRooms rooms. The wing has stood empty for years, so its rooms come dirty:
     // each needs a full turnover and an inspection before its first guest.
-    // What the till can put toward the wing. With nobody staying there is no bill coming in the morning,
+    // What the till can put toward the wing or a building work. With nobody staying there is no bill coming in the morning,
     // so a case of each product stays in the till too: the owner can always clean a room and sell it.
-    int32 WingBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
+    int32 ProjectBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
     bool OpenWing(FRoomTurnover* AllRooms)
     {
-        if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>WingBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
+        if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>ProjectBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
         Wing=true;
         for(int32 I=FirstRooms;I<MaxRooms;++I) AllRooms[I].Restore(int32(ERoomState::Dirty),Chore::Full);
         return true;
@@ -184,7 +188,24 @@ struct FReception
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
-    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating()); }
+    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating())+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0); }
+    // Building works bought out on the property (Growth.h): one bit for each SiteWork.
+    uint8 Works=0;
+    bool HasWork(int32 Work) const { return Work>=0 && Work<SiteWork::Count && (Works>>Work)&1; }
+    // Whether the motel has the level and the rating a work needs, whatever the cash.
+    bool WorkEarned(int32 Work) const
+    {
+        return Work>=0 && Work<SiteWork::Count && Level()>=FSiteWorks::Plan(Work).Level && Rating()>=FSiteWorks::Plan(Work).Rating;
+    }
+    // Pays for a work once, leaving in the till what a big purchase always leaves (ProjectBudget).
+    bool BuyWork(int32 Work)
+    {
+        if(Work<0 || Work>=SiteWork::Count || HasWork(Work) || !WorkEarned(Work)) return false;
+        const int32 Cost=FSiteWorks::Plan(Work).Price;
+        if(Cost>ProjectBudget() || !Buy(ELedger::Upgrades,Cost)) return false;
+        Works|=uint8(1<<Work);
+        return true;
+    }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
     static constexpr int32 PriceStars(int32 Over) { return Over<=0?0:(Over+9)/10; }
     // The waiting guest walks away from a room priced more than Stretch over their budget.
