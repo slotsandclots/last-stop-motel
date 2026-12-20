@@ -133,6 +133,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("amount")), R.Amount);
             S.Set(Key(TEXT("receipt"), I, TEXT("night")), R.Night);
             S.Set(Key(TEXT("receipt"), I, TEXT("stars")), R.Stars);
+            S.Set(Key(TEXT("receipt"), I, TEXT("tip")), R.Tip);
         }
         for (int32 I = 0; I < 4; ++I)
         {
@@ -141,6 +142,8 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("stay"), I, TEXT("visitor")), Desk.Stays[I].Visitor);
             S.Set(Key(TEXT("stay"), I, TEXT("rate")), Desk.Stays[I].Rate);
             S.Set(Key(TEXT("stay"), I, TEXT("night")), Desk.Stays[I].Night);
+            S.Set(Key(TEXT("stay"), I, TEXT("ask")), Desk.Stays[I].Ask);
+            S.Set(Key(TEXT("stay"), I, TEXT("askstate")), int32(Desk.Stays[I].AskState));
         }
         for (int32 I = 0; I < 3; ++I)
         {
@@ -209,7 +212,8 @@ struct FMotelSnapshot
                 S.Get(Key(TEXT("receipt"), I, TEXT("room")), 0, 0, 3),
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
-                S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5)});
+                S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
+                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip)});
         for (int32 I = 0; I < 4; ++I)
         {
             Out.Rooms[I].Restore(S.Get(Key(TEXT("room"), I, TEXT("state")), int32(ERoomState::Dirty)),
@@ -222,6 +226,10 @@ struct FMotelSnapshot
                 // A guest keeps their room, whatever state the save gave it.
                 D.Stays[I] = {Visitor, FReception::Rate(I), S.Get(Key(TEXT("stay"), I, TEXT("night")), D.Day, 1, D.Day)};
                 D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), 0, Big);
+                // Older saves have no requests: those guests simply won't call.
+                D.Stays[I].Ask = uint8(S.Get(Key(TEXT("stay"), I, TEXT("ask")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
+                D.Stays[I].AskState = EAskState(S.Get(Key(TEXT("stay"), I, TEXT("askstate")), int32(EAskState::Dropped),
+                    int32(EAskState::Quiet), int32(EAskState::Dropped)));
                 Out.Rooms[I].Restore(int32(ERoomState::Occupied), 0);
             }
             else if (Out.Rooms[I].State() == ERoomState::Occupied)

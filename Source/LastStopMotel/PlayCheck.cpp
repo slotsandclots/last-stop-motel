@@ -206,6 +206,7 @@ void ACaretaker::RunCheck()
         // Keep the unattended check short; players wait about a minute.
         Site->DeliverySeconds=2.f;
         Site->StaffChoreSeconds=.5f;
+        Site->AskSeconds=.5f;
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -806,6 +807,46 @@ void ACaretaker::RunCheck()
         Expect(Site->LoadMotel().StartsWith(TEXT("Loaded")) && Site->Keeper().Hired()==Before && !Site->Working(),
             TEXT("Loading undoes changes made after the save"));
         Photo("Loaded");
+        break;
+    }
+    // Guest calls: a tip for an answered request, a lost star for an ignored one.
+    case 100:
+    {
+        FReception Book;
+        FRoomTurnover Test[4];
+        // June Ellis (towels) then Ben Ortiz (wake-up call).
+        Expect(Book.CheckIn(2,Test[2]) && Book.Stays[2].Ask==GuestAsk::Towels && Book.CheckIn(3,Test[3]) &&
+            Book.Stays[3].Ask==GuestAsk::WakeUp,TEXT("Guests arrive with a request in mind"));
+        Expect(!Book.Answer(2,GuestAsk::Towels) && Book.Raise(2) && !Book.Raise(2) && Book.Raise(3) &&
+            !Book.Answer(2,GuestAsk::WakeUp) && Book.Answer(2,GuestAsk::Towels) && !Book.Answer(2,GuestAsk::Towels),
+            TEXT("A request is answered once, only after the call and with the right thing"));
+        Expect(Book.EndDay() && !Book.Answer(3,GuestAsk::WakeUp),TEXT("A request can't be answered after the night ends"));
+        Expect(Book.Collect(2,Test[2]) && Book.Receipts.Last().Tip==FReception::ThankYouTip &&
+            Book.Receipts.Last().Amount==FReception::Rate(2)+FReception::ThankYouTip,TEXT("An answered request earns a tip with the bill"));
+        const int32 Before=Book.Receipts.Last().Stars;
+        Expect(Book.Collect(3,Test[3]) && !Book.Receipts.Last().Tip && Book.Receipts.Last().Stars==Before-1,
+            TEXT("An ignored request costs a star"));
+        Expect(Book.Books.Closing(Book.Day)==Book.Books.Cash,TEXT("Tips keep the books reconciled"));
+        // In the motel: answer any call that is waiting now.
+        bool Answered=false;
+        for(int32 I=0;I<4 && !Answered;++I)
+        {
+            if(D.Asking(I,GuestAsk::WakeUp))
+            {
+                Site->Use("Desk",GetActorLocation());
+                ClickDesk(I);
+                Answered=D.Stays[I].AskState==EAskState::Answered;
+                LeaveWork();
+                Expect(Answered,TEXT("Clicking a room's row books its wake-up call"));
+            }
+            else if(D.Asking(I,GuestAsk::Towels) && Bag.Towels)
+            {
+                Site->Use(FName(*FString::Printf(TEXT("Door%d"),I)),FVector(-145,100.+460*I,95));
+                Answered=D.Stays[I].AskState==EAskState::Answered;
+                Expect(Answered,TEXT("Towels are handed over at the guest's door"));
+            }
+        }
+        if(!Answered) UE_LOG(LogTemp,Display,TEXT("MOTEL no guest call was waiting to answer in the motel"));
         break;
     }
     default:

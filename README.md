@@ -51,6 +51,15 @@ A save keeps the day, cash and every ledger entry, the guests and their rooms, e
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
+## Guest calls
+
+Some guests call the desk once, a little while after they reach their room. A notice tells you who called and the objective line points the way.
+
+- **Extra towels:** take a towel set in your bag to the guest's door and press **E** on it.
+- **A wake-up call:** open the reception desk and click the guest's room in the list.
+
+An answered call adds an $8 tip to the guest's bill next morning. A call still unanswered when you end the night costs a star at checkout. Guests who haven't called by the end of the night won't call. The DESK line, the reception list and the **Tab** room list all show who is waiting.
+
 ## When money is tight
 
 While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.

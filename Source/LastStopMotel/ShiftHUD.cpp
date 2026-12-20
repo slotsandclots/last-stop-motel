@@ -48,6 +48,11 @@ void AShiftHUD::DrawHUD()
         const int32 N=Site.WaitingBoxes();
         P->Announce(FString::Printf(TEXT("Delivery arrived  /  %d %s at the lobby entrance"),N,N==1?TEXT("box"):TEXT("boxes")),4.f);
     }
+    if(Site.CallCount()!=P->SeenCalls)
+    {
+        P->SeenCalls=Site.CallCount();
+        P->Announce(Site.CallText(),5.f);
+    }
     const FLinearColor Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
     if(Site.Working())
     {
@@ -138,9 +143,11 @@ void AShiftHUD::DrawHUD()
                     if(Active || Hover) Panel(L,Y-25,5,50,Active?Mint:Gold);
                     Line(FString::FromInt(101+I),L+15,Y-13,23,White);
                     FString Info=Site.StatusText(I);
-                    if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):TEXT("In house"));
+                    if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):
+                        D.Asking(I,GuestAsk::WakeUp)?TEXT("Book wake-up"):D.Asking(I,GuestAsk::Towels)?TEXT("Wants towels"):TEXT("In house"));
                     else if(R.Available()) Info+=I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
-                    Line(Info,L+118,Y-11,20,Active||R.Available()?Mint:Muted);
+                    const bool Calling=V>=0 && D.Stays[I].AskState==EAskState::Waiting && D.Stays[I].Night==D.Day;
+                    Line(Info,L+118,Y-11,20,Calling?Gold:Active||R.Available()?Mint:Muted);
                     Line(FString::Printf(TEXT("$%d"),FReception::Rate(I)),L+452,Y-12,22,White,true);
                 }
                 Line(D.Note.IsEmpty()?(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Only inspected rooms can be sold.")):D.Note,L,CY+101,18,Gold);
@@ -579,6 +586,11 @@ void AShiftHUD::DrawHUD()
                 Info=FString::Printf(TEXT("%s   /   $%d %s"),FReception::Profile(Stay.Visitor).Name,
                     Stay.Rate,Due?TEXT("due"):TEXT("tonight"));
                 Tint=Due?Gold:White;
+                if(!Due && Stay.AskState==EAskState::Waiting && Stay.Night==D.Day)
+                {
+                    Info=FString::Printf(TEXT("%s   /   wants %s"),FReception::Profile(Stay.Visitor).Name,FReception::AskText(Stay.Ask));
+                    Tint=Gold;
+                }
             }
             else if(Room.Available()) Info=TEXT("Ready for check-in");
             else if(Room.CanInspect()) Info=TEXT("Final inspection");
@@ -601,8 +613,8 @@ void AShiftHUD::DrawHUD()
         else
         {
             const auto& Last=D.Receipts.Last();
-            Line(FString::Printf(TEXT("Last checkout    /    %d    /    $%d    /    %d of 5 stars"),
-                101+Last.Room,Last.Amount,Last.Stars),49,523,18,Cream);
+            Line(FString::Printf(TEXT("Last checkout    /    %d    /    $%d%s    /    %d of 5 stars"),
+                101+Last.Room,Last.Amount,Last.Tip?TEXT(" with tip"):TEXT(""),Last.Stars),49,523,18,Cream);
         }
     }
 }
