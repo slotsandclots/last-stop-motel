@@ -100,7 +100,8 @@ void AShiftHUD::DrawHUD()
                     {TEXT("Upgrades"),B.DayTotal(Day,ELedger::Upgrade)},
                     {FString::Printf(TEXT("Running costs   ($%d + $%d x %d %s)"),FReception::NightlyBase,
                         FReception::NightlyPerRoom,Rooms,Rooms==1?TEXT("room"):TEXT("rooms")),-Running},
-                    {TEXT("Staff wages"),B.DayTotal(Day,ELedger::Wages)}};
+                    {D.StaffRooms.Contains(Day)?FString::Printf(TEXT("Staff wages   (Dot readied %d %s)"),D.StaffRooms[Day],
+                        D.StaffRooms[Day]==1?TEXT("room"):TEXT("rooms")):FString(TEXT("Staff wages")),B.DayTotal(Day,ELedger::Wages)}};
                 auto Money=[](int32 V){ return V<0?FString::Printf(TEXT("-$%d"),-V):V?FString::Printf(TEXT("+$%d"),V):FString(TEXT("$0")); };
                 for(int32 I=0;I<int32(UE_ARRAY_COUNT(Rows));++I)
                 {
@@ -136,7 +137,8 @@ void AShiftHUD::DrawHUD()
                 L,CY-253,34,White);
             const FString Intro=Busy?(Guest>=0?FString::Printf(TEXT("%s steps up to the counter next."),FReception::Profile(Guest).Name):
                     FString(TEXT("Nobody else is waiting."))):
-                Morning?FString::Printf(TEXT("%d staying tonight. Tonight's running costs: $%d."),D.Staying(),D.RunningCost()):
+                Morning?(D.WagesTonight()?FString::Printf(TEXT("%d staying tonight. Tonight's bills: $%d running + $%d Dot."),D.Staying(),D.RunningCost(),D.WagesTonight()):
+                    FString::Printf(TEXT("%d staying tonight. Tonight's running costs: $%d."),D.Staying(),D.RunningCost())):
                 Due>=0?FString::Printf(TEXT("Room %d   /   One night   /   Payment due"),Due+101):
                 Guest<0?TEXT("All four rooms are occupied."):TEXT("One night   /   Click a ready room to confirm the rate.");
             Line(Intro,L,CY-206,20,Cream);

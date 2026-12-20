@@ -94,7 +94,15 @@ void AMotelSite::BuildFigure(FTravelerRig& Rig,int32 I,FString Coat,FString Hair
             Round({0,0,-15},{17,16,44},Coat,Arm);
             Round({2,0,-41},{14,14,36},Coat,Arm)->SetRelativeRotation({12,0,0});
             Round({6,0,-60},{12,11,17},Skin,Arm);
-            if(J==1)
+            if(J==1 && I==StaffLook)
+            {
+                // A cleaning caddy: a blue tub with a spray bottle and a handle.
+                Trim({6,5,-70},{2,3,22},"5B6168",Arm);
+                Round({6,5,-88},{26,22,18},"3E7CB1",Arm);
+                Round({6,12,-78},{7,7,16},"F2E6CF",Arm);
+                Trim({6,12,-68},{4,3,5},"C2493C",Arm);
+            }
+            else if(J==1)
             {
                 for(double X:{-2.,14.}) Trim({X,4,-71},{2,3,18},"4C3930",Arm);
                 Trim({6,4,-63},{19,4,4},"4C3930",Arm);

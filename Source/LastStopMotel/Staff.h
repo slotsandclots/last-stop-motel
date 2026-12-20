@@ -37,6 +37,8 @@ struct FHousekeeper
     float Pace = 0.f;
     // Letting her go takes a second press within a few seconds, so a stray click never fires her.
     double ConfirmUntil = 0.0;
+    // A door she has to shut once the owner steps out of the doorway.
+    int32 PendingShut = INDEX_NONE;
 
     bool Busy() const { return State == EStaffState::ToRoom || State == EStaffState::Cleaning; }
 

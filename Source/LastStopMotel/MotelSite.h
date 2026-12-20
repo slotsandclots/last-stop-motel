@@ -165,7 +165,10 @@ private:
     void StaffFinishJob();
     void StaffWalk(bool ToRoom);
     void StaffTurnBack();
-    bool PlayerWorkingIn(int32 Room) const;
+    bool PlayerWorkingIn(int32 Room,bool Presence=false) const;
+    FVector OwnerSpot() const;
+    void StaffShut(int32 Room);
+    void TryStaffShut();
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;

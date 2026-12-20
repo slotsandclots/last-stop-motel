@@ -135,6 +135,8 @@ FString AMotelSite::Objective(int32 Inside) const
     {
         const auto& R=Rooms[i];
         if(R.State()!=ERoomState::Dirty) continue;
+        // Dot already has this one in hand.
+        if(Staff.Busy() && Staff.Room==i) continue;
         if(Bag.ShortFor(R))
         {
             const FString Step=Restock(R);
@@ -165,7 +167,7 @@ FString AMotelSite::Goal(FString& Detail,float& Fraction) const
         // The milestone after the owner's own tools: someone else to turn rooms over.
         const int32 Cushion=3*FHousekeeper::Wage;
         Fraction=FMath::Clamp(float(Cash)/Cushion,0.f,1.f);
-        Detail=Cash<Cushion?FString::Printf(TEXT("Save %s for three nights' wages  /  Board by the sofa"),*FLedger::Money(Cushion)):
+        Detail=Cash<Cushion?FString::Printf(TEXT("Aim for %s, three nights' wages  /  Board by the sofa"),*FLedger::Money(Cushion)):
             FString(TEXT("Help-wanted board by the sofa  /  She cleans while you work the desk"));
         return FString::Printf(TEXT("Hire a housekeeper   $%d a night"),FHousekeeper::Wage);
     }

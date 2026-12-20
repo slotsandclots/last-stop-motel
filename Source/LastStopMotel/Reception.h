@@ -90,6 +90,11 @@ struct FReception
     int32 RunningCost() const { return NightlyBase+NightlyPerRoom*Staying(); }
     // Staff wages owed each night, set when someone is hired or let go.
     int32 Payroll=0;
+    // Tonight's wages stay owed once someone has worked today, even if they are let go before the close.
+    int32 WagesOwed=0;
+    // Rooms the housekeeper made ready, by day, for the summary.
+    TMap<int32,int32> StaffRooms;
+    int32 WagesTonight() const { return FMath::Max(Payroll,WagesOwed); }
     // The day whose summary is waiting on the desk screen, or 0 when none is.
     int32 Report=0;
     // Close the night: pay the running costs on the day that is ending, then open the next day
@@ -98,7 +103,8 @@ struct FReception
     {
         if(Due()!=INDEX_NONE || !Staying() || Report) return false;
         Books.Record(Day,ELedger::Running,-RunningCost());
-        if(Payroll) Books.Record(Day,ELedger::Wages,-Payroll);
+        if(const int32 Wages=WagesTonight()) Books.Record(Day,ELedger::Wages,-Wages);
+        WagesOwed=Payroll;
         Report=Day;
         ++Day;
         ConfirmMorning=false;

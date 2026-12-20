@@ -63,6 +63,10 @@ private:
     void RunCheck();
     int32 CheckStep = 0;
     int32 WaitChecks = 0;
+    // Housekeeper walkthrough: the room she is sent to, and the cash and shelf stock before she cleans.
+    int32 CheckRoom = INDEX_NONE;
+    int32 CheckCash = 0;
+    int32 CheckStock = 0;
     bool CheckOK = true;
     FTimerHandle CheckTimer;
     UPROPERTY() TObjectPtr<class UInputMappingContext> Mapping;

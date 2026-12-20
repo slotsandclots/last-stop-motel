@@ -239,6 +239,14 @@ void ACaretaker::RunCheck()
             Expect(Night.EndNight() && Night.Books.DayTotal(1,ELedger::Wages)==-FHousekeeper::Wage &&
                 Night.Books.DayNet(1)==-(FReception::NightlyBase+FReception::NightlyPerRoom+FHousekeeper::Wage),
                 TEXT("Staff wages are charged once a night and show in the day's net"));
+            // Letting her go before the close still pays for the day she worked, then wages stop.
+            FReception Dodge;
+            FRoomTurnover Other;
+            Dodge.WagesOwed=FHousekeeper::Wage;
+            Dodge.CheckIn(2,Other);
+            Dodge.EndNight();
+            Expect(Dodge.Books.DayTotal(1,ELedger::Wages)==-FHousekeeper::Wage && Dodge.WagesOwed==0,
+                TEXT("Firing before the night's close cannot skip the day's wage"));
             // She only takes a room the shelf can finish, and names the product she lacks.
             FRoomTurnover Room;
             Room.Occupy();
@@ -767,6 +775,83 @@ void ACaretaker::RunCheck()
     case 99: Photo("Cart"); break;
     case 100: Move(-760,-330,{-264,-493,230}); break;
     case 101: Photo("Sign"); break;
+    // Milestone 6: hire the housekeeper, see her stop for a missing product, then clean a room unaided.
+    case 102: Move(400,-560,{486,-660,158}); break;
+    case 103:
+    {
+        Expect(Site->Prompt(Focus()).Contains(FString::Printf(TEXT("$%d a night"),FHousekeeper::Wage)),
+            TEXT("The wage is shown before hiring"));
+        CheckCash=D.Books.Cash;
+        Try("Hire");
+        const FHousekeeper& Dot=Site->Housekeeper();
+        Expect(Dot.Hired && D.Payroll==FHousekeeper::Wage && D.Books.Cash==CheckCash,
+            TEXT("Hiring commits a nightly wage without charging up front"));
+        break;
+    }
+    case 104: Photo("HireBoard"); break;
+    case 105:
+    {
+        CheckRoom=INDEX_NONE;
+        for(int32 I=0;I<4 && CheckRoom==INDEX_NONE;++I) if(Site->Status(I).Available()) CheckRoom=I;
+        Expect(CheckRoom!=INDEX_NONE,TEXT("A ready room is free for the housekeeper test"));
+        bool Tidy=true;
+        for(int32 I=0;I<4;++I) Tidy&=Site->Status(I).State()!=ERoomState::Dirty;
+        Expect(Tidy && Site->Housekeeper().State==EStaffState::Idle && Site->StaffStatus().Contains(TEXT("no rooms")),
+            TEXT("With every room clean she waits in the lobby"));
+        if(CheckRoom==INDEX_NONE) CheckRoom=3;
+        Site->SetTestStock(0,2,2);
+        Site->SetTestStock(1,2,2);
+        Site->SetTestStock(2,0,0);
+        Expect(Site->MessTestRoom(CheckRoom,Chore::Full),TEXT("Test room turned over"));
+        break;
+    }
+    case 106:
+        Expect(Site->Housekeeper().State==EStaffState::Blocked && Site->StaffStatus().Contains(TEXT("towels")) &&
+            Site->Status(CheckRoom).Needs(Chore::Full),TEXT("With no towels she waits and says why, leaving the room as it was"));
+        Move(100,-660,{420,-500,130});
+        break;
+    case 107: Photo("StaffBlocked"); break;
+    case 108:
+        Site->SetTestStock(2,2,2);
+        CheckStock=0;
+        for(int32 I=0;I<3;++I) CheckStock+=Site->Stock().Rack[I]+Site->Stock().Cases[I];
+        break;
+    case 109:
+        Expect(Site->Housekeeper().State==EStaffState::ToRoom && Site->StaffStatus().Contains(FString::FromInt(101+CheckRoom)),
+            TEXT("Restocked, she sets off for the room"));
+        break;
+    case 110:
+        if(Site->Housekeeper().State!=EStaffState::Cleaning && ++WaitChecks<40) { --CheckStep; break; }
+        WaitChecks=0;
+        Expect(Site->Housekeeper().State==EStaffState::Cleaning && Site->IsOpen(CheckRoom),
+            TEXT("She reaches the room and props the door open while cleaning"));
+        Move(-170,460.*CheckRoom+30,{230,460.*CheckRoom+190,110});
+        break;
+    case 111: Photo("StaffCleaning"); break;
+    case 112:
+    {
+        if(!Site->Status(CheckRoom).Available() && ++WaitChecks<60) { --CheckStep; break; }
+        WaitChecks=0;
+        int32 Left=0;
+        for(int32 I=0;I<3;++I) Left+=Site->Stock().Rack[I]+Site->Stock().Cases[I];
+        Expect(Site->Status(CheckRoom).Available() && Site->Housekeeper().RoomsDone==1,
+            TEXT("The housekeeper finishes a full turnover and marks the room ready"));
+        Expect(Left==CheckStock-3 && D.Books.Cash==CheckCash,TEXT("She uses one of each product from the shelf and costs nothing extra"));
+        break;
+    }
+    case 113:
+        if(Site->Housekeeper().State!=EStaffState::Idle && ++WaitChecks<30) { --CheckStep; break; }
+        WaitChecks=0;
+        Expect(!Site->IsOpen(CheckRoom) && Site->Housekeeper().State==EStaffState::Idle,TEXT("She shuts the door and heads back to the lobby"));
+        Move(400,-560,{486,-660,158});
+        break;
+    case 114:
+        Try("Hire");
+        Expect(Site->Housekeeper().Hired && Notice.Contains(TEXT("again")),TEXT("Letting her go asks for a second press"));
+        Try("Hire");
+        Expect(!Site->Housekeeper().Hired && D.Payroll==0 && D.WagesTonight()==FHousekeeper::Wage,
+            TEXT("Letting her go stops future wages but today's is still owed"));
+        break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

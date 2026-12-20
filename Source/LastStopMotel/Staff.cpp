@@ -2,11 +2,13 @@
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 
 namespace
 {
     // Dot waits in the lobby between jobs and leaves through its entrance, like the guests.
-    const FVector StaffHome(300,-580,0);
+    const FVector StaffHome(420,-500,0);
     // Rounds the end of the front desk on the way to and from the entrance.
     const FVector DeskEnd(150,-560,0);
     const FVector LobbyInside(60,-381,0);
@@ -23,8 +25,10 @@ void AMotelSite::BuildStaff()
     Box({487.5,-660,168},{3,120,80},"C9A06A","Hire");
     Box({485.5,-660,158},{1.5,112,46},"FFF8E6","Hire");
     for(double Y:{-700.,-620.}) Box({485,Y,203},{2,6,6},"C2493C","Hire",nullptr,Ball);
-    Label(TEXT("HELP WANTED"),{485,-660,196},12,"B93F29");
-    HireCard=Label(FString::Printf(TEXT("Housekeeper  $%d a night"),FHousekeeper::Wage),{484.5,-660,158},6.5f,"3A2A24");
+    Label(TEXT("HELP WANTED"),{485,-660,196},14,"7E1F14");
+    HireCard=Label(FString::Printf(TEXT("Housekeeper  $%d a night"),FHousekeeper::Wage),{484.5,-660,165},6.5f,"3A2A24");
+    // Her rules, so nobody expects her to empty the cart or fit bulbs.
+    Label(TEXT("Cleans with shelf stock  /  lamps are yours"),{484.5,-660,147},5.f,"5A4636");
 }
 
 FString AMotelSite::ToggleHire()
@@ -41,6 +45,7 @@ FString AMotelSite::ToggleHire()
         S.Hired=true;
         S.State=EStaffState::Idle;
         Register.Payroll=FHousekeeper::Wage;
+        Register.WagesOwed=FHousekeeper::Wage;
         Rig.Body->SetRelativeLocationAndRotation(StaffHome,FRotator(0,180,0));
         Rig.Body->SetVisibility(true,true);
         HireCard->SetText(FText::FromString(FString::Printf(TEXT("Dot is on staff  $%d a night"),FHousekeeper::Wage)));
@@ -54,18 +59,48 @@ FString AMotelSite::ToggleHire()
         return FString::Printf(TEXT("Press again to let Dot go  /  saves $%d a night"),FHousekeeper::Wage);
     }
     // Letting her go mid-job leaves the room exactly as it was: she only changes a room when she finishes.
-    if(S.Room!=INDEX_NONE) Doors[S.Room].Open=false;
+    const int32 Left=S.Room;
     S=FHousekeeper{};
+    if(Left!=INDEX_NONE && Doors[Left].Open) StaffShut(Left);
     Register.Payroll=0;
     Rig.Body->SetVisibility(false,true);
     HireCard->SetText(FText::FromString(FString::Printf(TEXT("Housekeeper  $%d a night"),FHousekeeper::Wage)));
     SetActorTickEnabled(true);
-    return TEXT("Dot has finished her last shift  /  no more wages");
+    return TEXT("Dot has finished her last shift  /  wages stop after tonight");
 }
 
-bool AMotelSite::PlayerWorkingIn(int32 Room) const
+// The owner counts as busy in a room during a close-up there, and also (when choosing a job) while
+// simply standing inside it, so she never walks in on them or shuts the door on them.
+bool AMotelSite::PlayerWorkingIn(int32 Room,bool Presence) const
 {
-    return Working() && Hands.Room==Room && (Hands.Task&(Chore::Full|Chore::Repair));
+    if(Working() && Hands.Room==Room && (Hands.Task&(Chore::Full|Chore::Repair))) return true;
+    return Presence && InsideRoom(OwnerSpot())==Room;
+}
+
+FVector AMotelSite::OwnerSpot() const
+{
+    const APlayerController* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
+    const APawn* Caretaker=PC?PC->GetPawn():nullptr;
+    return Caretaker?Caretaker->GetActorLocation():FVector(-1e6);
+}
+
+// Her door closes go through the same doorway check as the owner's own: if they are standing in it,
+// the door waits until they step clear.
+void AMotelSite::StaffShut(int32 Room)
+{
+    Staff.PendingShut=Room;
+    TryStaffShut();
+}
+
+void AMotelSite::TryStaffShut()
+{
+    const int32 Room=Staff.PendingShut;
+    if(Room==INDEX_NONE) return;
+    const FVector Local=GetActorTransform().InverseTransformPosition(OwnerSpot());
+    if(FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-DoorY(Room))<104) return;
+    Doors[Room].Open=false;
+    Staff.PendingShut=INDEX_NONE;
+    SetActorTickEnabled(true);
 }
 
 // The job queue is the dirty rooms in order. She skips rooms that only need a repair (that is the
@@ -78,7 +113,7 @@ void AMotelSite::StaffPickJob()
     {
         const FRoomTurnover& R=Rooms[I];
         if(R.State()!=ERoomState::Dirty || !(R.Needs(Chore::Full) || R.CanInspect())) continue;
-        if(PlayerWorkingIn(I)) { Yielded=I; continue; }
+        if(PlayerWorkingIn(I,true)) { Yielded=I; continue; }
         const int32 Missing=FHousekeeper::MissingFor(R,Store);
         if(Missing!=INDEX_NONE)
         {
@@ -95,8 +130,11 @@ void AMotelSite::StaffPickJob()
     if(ShortRoom!=INDEX_NONE)
     {
         S.State=EStaffState::Blocked;
-        S.Blocker=FString::Printf(TEXT("No %s left for %d"),
-            *FString(FSupplyStock::Name(Short)).ToLower(),101+ShortRoom);
+        // Point at the step that frees her: a box to unpack, one on the way, or an order to place.
+        const FString What=FString(FSupplyStock::Name(Short)).ToLower();
+        S.Blocker=BoxesOf(Short,false)?FString::Printf(TEXT("Unpack the %s box for %d"),*What,101+ShortRoom):
+            BoxesOf(Short)?FString::Printf(TEXT("Waiting on %s for %d"),*What,101+ShortRoom):
+            FString::Printf(TEXT("Needs %s on the shelf for %d"),*What,101+ShortRoom);
         return;
     }
     S.State=EStaffState::Idle;
@@ -112,7 +150,6 @@ void AMotelSite::StaffWalk(bool ToRoom)
         S.Route={DeskEnd,LobbyInside,LobbyOutside,{-100,Y,0},{130,Y,0},WorkSpot(S.Room)};
     else
         S.Route={{130,Y,0},{-100,Y,0},LobbyOutside,LobbyInside,DeskEnd,StaffHome};
-    Doors[S.Room].Open=!ToRoom;
 }
 
 // The room was finished by someone else on her way over: retrace her steps home from wherever she is.
@@ -122,7 +159,14 @@ void AMotelSite::StaffTurnBack()
     S.State=EStaffState::Returning;
     S.Blocker.Empty();
     const int32 Left=S.Route.Num();
-    if(Left<=2) { StaffWalk(false); return; }
+    // Already through the door: walk back out of the room as usual.
+    if(Left<=1) { StaffWalk(false); return; }
+    // On the walkway with the door just opened: turn round there and shut it behind her.
+    if(Left==2)
+    {
+        S.Route={{-100,DoorY(S.Room),0},LobbyOutside,LobbyInside,DeskEnd,StaffHome};
+        return;
+    }
     // Points still ahead on the way out map onto the same points in reverse on the way back.
     const FVector Back[]={LobbyOutside,LobbyInside,DeskEnd,StaffHome};
     S.Route.Reset();
@@ -148,16 +192,18 @@ void AMotelSite::StaffFinishJob()
         --From;
         R.Complete(Task);
     }
-    Partial[I]=FWorkProgress{};
+    // Keep the owner's half-done progress on any chore she had to leave.
+    if(Short==INDEX_NONE) Partial[I]=FWorkProgress{};
     DisplayStock();
     if(Short!=INDEX_NONE)
-        S.Note=FString::Printf(TEXT("Ran out of %s in %d"),*FString(FSupplyStock::Name(Short)).ToLower(),101+I);
+        S.Note=FString::Printf(TEXT("Left %d short of %s"),101+I,*FString(FSupplyStock::Name(Short)).ToLower());
     else if(R.Needs(Chore::Repair))
         S.Note=FString::Printf(TEXT("%d clean, lamp needs a bulb"),101+I);
     else
     {
         R.Inspect();
         ++S.RoomsDone;
+        ++Register.StaffRooms.FindOrAdd(Register.Day);
         S.Note=FString::Printf(TEXT("Finished %d  /  ready"),101+I);
     }
     S.NoteUntil=GetWorld()?GetWorld()->GetTimeSeconds()+8.0:0.0;
@@ -167,7 +213,8 @@ void AMotelSite::StaffFinishJob()
 bool AMotelSite::TickStaff(float Dt)
 {
     FHousekeeper& S=Staff;
-    if(!S.Hired) return false;
+    TryStaffShut();
+    if(!S.Hired) return S.PendingShut!=INDEX_NONE;
     switch(S.State)
     {
     case EStaffState::Off:
@@ -211,7 +258,7 @@ bool AMotelSite::TickStaff(float Dt)
         // Shut the door once, as she steps back out onto the walkway.
         const int32 Before=S.Route.Num();
         const bool Walking=StepFigure(StaffRig,S.Route,S.Pace,FHousekeeper::Speed,Dt);
-        if(Before==5 && S.Route.Num()==4) Doors[S.Room].Open=false;
+        if(Before==5 && S.Route.Num()==4) StaffShut(S.Room);
         if(!Walking)
         {
             S.Room=INDEX_NONE;
@@ -240,11 +287,17 @@ FString AMotelSite::StaffStatus() const
     {
     case EStaffState::Blocked: return S.Blocker;
     case EStaffState::ToRoom: return FString::Printf(TEXT("Heading to %d"),101+S.Room);
-    case EStaffState::Cleaning: return FString::Printf(TEXT("Cleaning %d  /  %ds"),101+S.Room,FMath::CeilToInt(S.Timer));
+    case EStaffState::Cleaning:
+        if(S.Timer<=0) return FString::Printf(TEXT("Waiting for you to finish %d"),101+S.Room);
+        return FString::Printf(TEXT("Cleaning %d  /  %ds"),101+S.Room,FMath::CeilToInt(S.Timer));
     case EStaffState::Returning: return Fresh?S.Note:FString(TEXT("Heading back"));
     case EStaffState::Idle:
         if(Fresh) return S.Note;
         if(S.Yielded!=INDEX_NONE) return FString::Printf(TEXT("Leaving %d to you"),101+S.Yielded);
+        // A room left dirty only for a lamp repair is the owner's job, so say so rather than "nothing to do".
+        for(int32 I=0;I<4;++I)
+            if(Rooms[I].State()==ERoomState::Dirty && Rooms[I].Needs(Chore::Repair) && !Rooms[I].Needs(Chore::Full))
+                return FString::Printf(TEXT("Free  /  %d needs a bulb from you"),101+I);
         return TEXT("Free, no rooms to clean");
     default: return {};
     }
