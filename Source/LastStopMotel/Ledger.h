@@ -1,7 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
 
-enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages };
+// Machines is what guests spent at the ice and vending machines overnight.
+enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines };
 
 struct FLedgerEntry
 {

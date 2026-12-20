@@ -77,7 +77,9 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(D.ConfirmMorning)
     {
-        if(!D.EndDay()) return {};
+        // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
+        if(!Vending.CloseNight(D)) return {};
+        ShowMachines();
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};

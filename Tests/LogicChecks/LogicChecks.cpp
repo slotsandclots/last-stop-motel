@@ -13,6 +13,8 @@
 #include "Upgrades.h"
 #include "Supplier.h"
 #include "HandWork.h"
+#include "Machines.h"
+#include "SaveState.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
 #include "GuestProfiles.inl"
@@ -283,6 +285,172 @@ static void StoreChecks()
         Upgrades &= Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + I * FSupplier::UpgradeStep}) == FSupplier::FirstUpgrade + I;
     CHECK(Upgrades, "On the upgrades page only the Buy buttons and tabs respond");
     CHECK(Shop.Button({FSupplier::UpgradesTabX, FSupplier::TabY}) == FSupplier::UpgradesTab, "Tabs still work on the upgrades page");
+    FSupplier Front;
+    bool Tabs = Front.Button({FSupplier::StaffTabX, FSupplier::TabY}) == FSupplier::StaffTab &&
+        Front.Button({FSupplier::MachinesTabX, FSupplier::TabY}) == FSupplier::MachinesTab;
+    const double Order[4] = {FSupplier::SuppliesTabX, FSupplier::UpgradesTabX, FSupplier::StaffTabX, FSupplier::MachinesTabX};
+    for (int32 I = 0; I < 3; ++I) Tabs &= Order[I] + FSupplier::TabHalfWidth < Order[I + 1] - FSupplier::TabHalfWidth;
+    CHECK(Tabs, "All four page tabs work and none overlap");
+    Front.MachinesPage = true;
+    const double PriceY = FSupplier::UpgradeTop + 2 * FSupplier::UpgradeStep;
+    CHECK(Front.Button({FSupplier::BuyX, FSupplier::UpgradeTop}) == FSupplier::FirstMachine &&
+        Front.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep}) == FSupplier::FirstMachine + 1 &&
+        Front.Button({FSupplier::BuyX - FSupplier::PriceStep, PriceY}) == FSupplier::PriceDown &&
+        Front.Button({FSupplier::BuyX + FSupplier::PriceStep, PriceY}) == FSupplier::PriceUp &&
+        Front.Button({FSupplier::BuyX, PriceY}) == INDEX_NONE && Front.Button({FSupplier::OrderX, FSupplier::OrderY}) == INDEX_NONE &&
+        Front.Button({FSupplier::MinusX, FSupplier::RowTop}) == INDEX_NONE,
+        "On the machines page only its buttons and the tabs respond");
+}
+
+static void VendingChecks()
+{
+    Section("Ice and vending machines");
+    FVending V;
+    FReception Desk;
+    FRoomTurnover Rooms[4];
+    CHECK(!V.Has(Machine::Ice) && !V.Has(Machine::Vending) && !V.Stock && V.ItemPrice == FVending::StartPrice,
+        "The drinks corner starts out of order, empty, at $2 an item");
+    CHECK(!V.Load() && !V.CanLoad() && !V.Stock, "Nothing loads into a machine the motel does not own");
+    CHECK(V.Buy(Machine::Vending, Desk) && !V.Buy(Machine::Vending, Desk) && !V.Buy(FVending::Count, Desk) && !V.Buy(-1, Desk) &&
+        Desk.Books.Cash == FLedger::StartingCash - FVending::Price(Machine::Vending) && Desk.Books.Entries.Num() == 1 &&
+        Desk.Books.Total(ELedger::Upgrades) == -FVending::Price(Machine::Vending),
+        "A machine is paid for once, as a tools and upgrades line");
+    FVending Spare;
+    FReception Tight;
+    Tight.Books.Cash = FVending::Price(Machine::Ice) + FReception::NightlyCost - 1;
+    const bool Refused = !Spare.Buy(Machine::Ice, Tight) && Tight.Books.Entries.IsEmpty();
+    ++Tight.Books.Cash;
+    CHECK(Refused && Spare.Buy(Machine::Ice, Tight) && Tight.Books.Cash == FReception::NightlyCost,
+        "Buying a machine leaves tonight's power and water in the till");
+    CHECK(V.Load() && V.Stock == 12 && V.Load() && V.Stock == 24 && !V.Load() && V.Stock == 24,
+        "A case adds 12 and the machine holds 24");
+    V.Stock = 13;
+    CHECK(!V.CanLoad() && !V.Load() && V.Stock == 13, "A full case only goes in when all 12 fit");
+    V.Stock = 24;
+    CHECK(!V.SetPrice(0) && !V.SetPrice(6) && V.ItemPrice == 2 && V.SetPrice(5) && V.SetPrice(1) && V.ItemPrice == 1,
+        "The price runs from $1 to $5");
+    V.SetPrice(2);
+
+    // A night with all six guests' habits: rooms 101 to 104 hold June, Ben, Maya and Sam.
+    for (int32 I = 0; I < 4; ++I) Rooms[I] = FRoomTurnover{};
+    FReception Night;
+    Night.Next = 0;
+    Night.CheckIn(0, Rooms[0]);   // June Ellis
+    Night.CheckIn(1, Rooms[1]);   // Ben Ortiz
+    Night.CheckIn(2, Rooms[2]);   // Maya Reed
+    Night.Next = 5;
+    Night.CheckIn(3, Rooms[3]);   // Sam Brooks
+    CHECK(Night.Stays[0].Visitor == 0 && Night.Stays[1].Visitor == 1 && Night.Stays[2].Visitor == 2 && Night.Stays[3].Visitor == 5,
+        "Test night: June, Ben, Maya and Sam are staying");
+    CHECK(FVending::Demand(Night, 2) == 8 && FVending::Demand(Night, 3) == 7 && FVending::Demand(Night, 4) == 5 &&
+        FVending::Demand(Night, 5) == 0, "Higher prices sell to fewer guests: 8 items at $2, 7 at $3, 5 at $4, none at $5");
+    FVending Both;
+    Both.Owned = (1 << Machine::Ice) | (1 << Machine::Vending);
+    Both.Stock = 24;
+    Both.SetPrice(3);
+    const int32 Before = Night.Books.Cash;
+    CHECK(Both.CloseNight(Night) && Night.Day == 2 && Night.Report == 1, "The machines sell, then the night closes");
+    const FNightSales& L = Both.Last;
+    CHECK(L.Night == 1 && L.Items == 7 && L.IceBags == 2 && L.Takings == 7 * 3 + 2 * FVending::IcePrice && Both.Stock == 17,
+        "At $3 June, Ben and Sam buy 7 items and June and Maya buy ice: $25");
+    CHECK(L.Passed == 1 && L.PassedGuest == 2, "Maya Reed is named as the guest who found $3 too much");
+    CHECK(Night.Books.DayTotal(1, ELedger::Machines) == 25 &&
+        Night.Books.Cash == Before + 25 - FReception::NightlyCost, "The takings are one ledger line on the night they were made");
+    const FLedger& B = Night.Books;
+    CHECK(B.Closing(1) - B.Opening(1) == B.DayTotal(1, ELedger::RoomPayment) + B.DayTotal(1, ELedger::Supplies) +
+        B.DayTotal(1, ELedger::Upgrades) + B.DayTotal(1, ELedger::Operating) + B.DayTotal(1, ELedger::Wages) +
+        B.DayTotal(1, ELedger::Machines), "The day summary still adds up with the machine line");
+
+    // Running out: three items left for eight wanted at $2.
+    FReception Short;
+    FRoomTurnover ShortRooms[4];
+    Short.Next = 5;
+    Short.CheckIn(3, ShortRooms[3]);   // Sam wants 3
+    Short.Next = 1;
+    Short.CheckIn(0, ShortRooms[0]);   // Ben wants 2
+    FVending Low;
+    Low.Owned = 1 << Machine::Vending;
+    Low.Stock = 3;
+    Low.Sell(Short);
+    CHECK(Low.Stock == 0 && Low.Last.Items == 3 && Low.Last.Missed == 2 && Low.Last.IceBags == 0 && Low.Last.Takings == 6,
+        "An empty machine loses the sales it could not make, and no ice is sold without the ice machine");
+    FVending None;
+    FReception Empty;
+    CHECK(!None.CloseNight(Empty) && Empty.Day == 1 && Empty.Books.Entries.IsEmpty(), "No night closes and nothing sells with no one staying");
+    FVending Idle;
+    FReception Quiet;
+    FRoomTurnover QuietRooms[4];
+    Quiet.CheckIn(0, QuietRooms[0]);
+    CHECK(Idle.CloseNight(Quiet) && Quiet.Books.DayTotal(1, ELedger::Machines) == 0 && Quiet.Books.Entries.Num() == 1,
+        "Without machines a night adds no machine line");
+
+    // Forty nights with both machines, restocked when there is room for a case.
+    FReception Desk2;
+    FRoomTurnover Rooms2[4];
+    FVending Run;
+    bool AddsUp = true, NeverNegative = true, StockOk = true;
+    int32 Sold = 0;
+    for (int32 Day = 1; Day <= 40; ++Day)
+    {
+        while (Desk2.Due() != INDEX_NONE)
+        {
+            const int32 I = Desk2.Due();
+            if (!Desk2.Collect(I, Rooms2[I])) break;
+        }
+        for (FRoomTurnover& Room : Rooms2)
+            if (Room.State() == ERoomState::Dirty) CleanAndInspect(Room);
+        for (int32 I = 0; I < 4; ++I)
+            if ((Day + I) % 4 != 0) Desk2.CheckIn(I, Rooms2[I]);
+        for (int32 M = 0; M < FVending::Count; ++M) Run.Buy(M, Desk2);
+        if (Run.CanLoad() && Desk2.Spendable() >= FVending::CasePrice && Desk2.Buy(ELedger::Supplies, FVending::CasePrice)) Run.Load();
+        Run.SetPrice(2 + Day % 3);
+        if (!Desk2.Staying()) Desk2.CheckIn(0, Rooms2[0]);
+        Run.CloseNight(Desk2);
+        Sold += Run.Last.Items;
+        NeverNegative &= Desk2.Books.Cash >= 0;
+        StockOk &= Run.Stock >= 0 && Run.Stock <= FVending::Capacity;
+    }
+    const FLedger& R = Desk2.Books;
+    for (int32 D = 1; D < Desk2.Day; ++D)
+        AddsUp &= R.Closing(D) - R.Opening(D) == R.DayTotal(D, ELedger::RoomPayment) + R.DayTotal(D, ELedger::Supplies) +
+            R.DayTotal(D, ELedger::Upgrades) + R.DayTotal(D, ELedger::Operating) + R.DayTotal(D, ELedger::Wages) +
+            R.DayTotal(D, ELedger::Machines);
+    CHECK(Desk2.Day == 41 && AddsUp && NeverNegative && StockOk, "Forty nights with the machines: every summary adds up and cash stays above zero");
+    CHECK(Run.Has(Machine::Ice) && Run.Has(Machine::Vending) && Sold > 0 && R.Total(ELedger::Machines) > FVending::Price(0) + FVending::Price(1),
+        "Over forty nights the machines earn back what they cost");
+
+    // The machines are kept in the save, and a damaged save cannot overfill them.
+    FMotelSnapshot Save;
+    Save.Vending = Both;
+    Save.Boxes.Add({FVending::BoxItem, -265, -575, 0, 0});
+    Save.ShipItems.Add(FVending::BoxItem);
+    Save.ShipSeconds.Add(9);
+    FMotelSnapshot Back;
+    CHECK(Back.Read(Save.Write()) && Back.Vending.Owned == Both.Owned && Back.Vending.Stock == 17 && Back.Vending.ItemPrice == 3 &&
+        Back.Vending.Last.Items == 7 && Back.Vending.Last.Takings == 25 && Back.Vending.Last.PassedGuest == 2,
+        "The machines, their stock, price and last night are saved");
+    CHECK(Back.Boxes.Num() == 1 && Back.Boxes[0].Item == FVending::BoxItem && Back.ShipItems.Num() == 1,
+        "A case of cans and snacks waiting or on the way is saved");
+    FMotelSnapshot Bad;
+    CHECK(Bad.Read(TEXT("version=1\nday=4\nmachines=99\nvending.stock=500\nvending.price=40\nboxes=3\nbox.0.item=3\nbox.1.item=3\nbox.2.item=3\n")) &&
+        Bad.Vending.Owned == 3 && Bad.Vending.Stock == FVending::Capacity && Bad.Vending.ItemPrice == FVending::HighestPrice &&
+        Bad.Boxes.Num() == FVending::MaxBoxes, "A damaged save is clamped: 24 items, $5 at most, two cases");
+    FMotelSnapshot Old;
+    CHECK(Old.Read(TEXT("version=1\nday=2\nvending.stock=10\n")) && !Old.Vending.Owned && !Old.Vending.Stock &&
+        Old.Vending.ItemPrice == FVending::StartPrice, "A save from before the machines loads them out of order and empty");
+    FMotelSnapshot Ledger;
+    CHECK(Ledger.Read(TEXT("version=1\nday=2\nledger=1\nledger.0.day=1\nledger.0.kind=5\nledger.0.amount=9\n")) &&
+        Ledger.Desk.Books.Total(ELedger::Machines) == 9 && Ledger.Desk.Books.Cash == FLedger::StartingCash + 9,
+        "Machine takings in a save count towards the cash");
+
+    // The parcel names for a vending case.
+    CHECK(FString(FSupplier::Title(FVending::BoxItem)) == FString(TEXT("Cans + snacks")) &&
+        FString(FSupplyStock::Name(FVending::BoxItem)) == FString(TEXT("Vending")) && FVending::BoxItem >= FSupplier::Products,
+        "A vending case is labelled as cans and snacks and never counts as a supply product");
+    bool Words = true;
+    for (int32 I = 0; I < FVending::Count; ++I)
+        Words &= *FVending::Title(I) && *FVending::Pitch(I) && *FVending::Effect(I) && FVending::Price(I) > 0;
+    CHECK(Words, "Every machine has a name, a price and store text");
 }
 
 static void CloseUpChecks()
@@ -315,6 +483,7 @@ int main()
     SimulationChecks();
     UpgradeChecks();
     StoreChecks();
+    VendingChecks();
     CloseUpChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");

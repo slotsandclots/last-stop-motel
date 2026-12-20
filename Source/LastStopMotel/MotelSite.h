@@ -8,6 +8,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "SaveState.h"
+#include "Machines.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -95,6 +96,8 @@ public:
     float DeliverySeconds = 60.f;
     const FSupplier& Shop() const { return Supplier; }
     const FToolkit& Toolkit() const { return Tools; }
+    // The ice and vending machines in the drinks corner past Room 104.
+    const FVending& Machines() const { return Vending; }
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -183,7 +186,7 @@ private:
     void StockGuide();
     FSupplier Supplier;
     TArray<FShipment> Shipments;
-    static constexpr int32 MaxParcels=FSupplier::MaxBoxes;
+    static constexpr int32 MaxParcels=FSupplier::MaxBoxes+FVending::MaxBoxes;
     FParcel Parcels[MaxParcels];
     UPROPERTY() FParcelRig ParcelRigs[MaxParcels];
     int32 HeldParcel=INDEX_NONE;
@@ -201,6 +204,19 @@ private:
     void BuyUpgrade(int32 Index);
     // Brings the world in line with the upgrades owned: bag size, cart and cloth.
     void ApplyTools();
+    FVending Vending;
+    // Shown on each machine until it is bought, then taken down.
+    UPROPERTY() TObjectPtr<USceneComponent> MachineCards[FVending::Count];
+    // Cans and snacks behind the vending machine's glass, one per item in stock.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> VendingItems[FVending::Capacity];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> VendingPrice;
+    void BuildMachines();
+    // Brings the drinks corner in line with the machines owned, their stock and price.
+    void ShowMachines();
+    void MachineClick(int32 Index);
+    void ChangePrice(int32 Step);
+    FString MachinePrompt(int32 Index) const;
+    FString UseMachine(int32 Index);
     FHousekeeper Staff;
     UPROPERTY() FTravelerRig KeeperRig;
     TArray<FVector> KeeperRoute;

@@ -20,6 +20,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Bag=Bag;
     S.Stock=Store;
     S.Tools=Tools;
+    S.Vending=Vending;
     S.HasKey=HasKey;
     S.Hired=Staff.Hired();
     S.Turned=Staff.Turned;
@@ -60,6 +61,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Tools=S.Tools;
     Bag=S.Bag;
     ApplyTools();
+    Vending=S.Vending;
+    ShowMachines();
     HasKey=S.HasKey;
     ShowGroup(Key,!HasKey);
     OwnerInspections=S.OwnerInspections;

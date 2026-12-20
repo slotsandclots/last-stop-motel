@@ -8,10 +8,11 @@ namespace
 {
     // Delivery spots outside the lobby's left window, under the canopy. Nearest the entrance first;
     // the outer row is only used for very large orders.
-    const FVector DropZone[FSupplier::MaxBoxes]={
+    const FVector DropZone[FSupplier::MaxBoxes+FVending::MaxBoxes]={
         {-70,-575,0},{-135,-575,0},{-70,-640,0},{-135,-640,0},
         {-70,-705,0},{-135,-705,0},{-70,-770,0},{-135,-770,0},
-        {-200,-575,0},{-200,-640,0},{-200,-705,0},{-200,-770,0}};
+        {-200,-575,0},{-200,-640,0},{-200,-705,0},{-200,-770,0},
+        {-265,-575,0},{-265,-640,0}};
 
     bool IsParcel(const FName& Tag) { return Tag.ToString().StartsWith(TEXT("Parcel")); }
 }
@@ -98,11 +99,22 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
-    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab)
+    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab || Button==FSupplier::MachinesTab)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
         S.StaffPage=Button==FSupplier::StaffTab;
+        S.MachinesPage=Button==FSupplier::MachinesTab;
         S.Note.Empty();
+        return {};
+    }
+    if(Button>=FSupplier::FirstMachine && Button<FSupplier::FirstMachine+FVending::Count)
+    {
+        MachineClick(Button-FSupplier::FirstMachine);
+        return {};
+    }
+    if(Button==FSupplier::PriceDown || Button==FSupplier::PriceUp)
+    {
+        ChangePrice(Button==FSupplier::PriceUp?1:-1);
         return {};
     }
     if(Button==FSupplier::StaffButton)
@@ -228,6 +240,7 @@ FString AMotelSite::ShelveParcel()
 {
     const int32 Item=Carrying();
     if(Item==INDEX_NONE) return {};
+    if(Item==FVending::BoxItem) return TEXT("Cans and snacks go in the drinks machine past Room 104");
     if(Store.Cases[Item]>0)
         return FString::Printf(TEXT("%s carton still has %d  /  Use it up first"),FSupplyStock::Name(Item),Store.Cases[Item]);
     Store.Cases[Item]=FSupplyStock::Limit;
