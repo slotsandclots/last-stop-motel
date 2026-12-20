@@ -27,10 +27,10 @@ void AMotelSite::BuildRefurb(int32 I)
         Piece({484,317+Side*90,156},{8,10,8},TEXT("C9A15B"));
         Piece({478,317+Side*90,150},{12,16,14},TEXT("FFE7A8"),Ball);
     }
-    // A plant in the front corner.
-    Piece({42,428,20},{28,28,40},TEXT("B5603C"),Tube);
-    Piece({42,428,58},{40,40,44},TEXT("4F7A4C"),Ball);
-    Piece({42,428,84},{28,28,30},TEXT("658455"),Ball);
+    // A plant in the back corner past the foot of the bed, clear of the art pass's chair by the window.
+    Piece({466,432,20},{24,24,40},TEXT("B5603C"),Tube);
+    Piece({466,432,56},{30,30,40},TEXT("4F7A4C"),Ball);
+    Piece({466,432,80},{22,22,28},TEXT("658455"),Ball);
     // Brass plaque beside the door, on the walkway side.
     Piece({-12,17,172},{2,18,14},TEXT("C9A15B"));
     Label(TEXT("DELUXE"),{-13.5,17,172},4,TEXT("2A1E12"),180,G);

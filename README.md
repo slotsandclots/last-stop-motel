@@ -47,7 +47,7 @@ Press **Tab** while walking to see supply counts, the chores left in each room, 
 
 ## Ordering supplies
 
-Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. The store always leaves $20 in your cash for the night's power and water, so cash never drops below zero, and the top of the page shows how much you can spend. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
+Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. While a guest is staying, the store keeps $20 back for the night's power and water, plus the housekeeper's wage once you hire one, and the top of the page shows how much you can spend. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
 
 ## Upgrades
 
@@ -85,15 +85,15 @@ An answered call adds an $8 tip to the guest's bill next morning. A call still u
 
 ## When money is tight
 
-While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
 
 ## Refurbishing rooms
 
-The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 
-After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so you can't spend it by accident.
+After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
 
 The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
 
