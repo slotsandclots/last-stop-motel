@@ -497,10 +497,20 @@ static void WorksChecks()
     FMotelSnapshot Kept, Back;
     Kept.Desk = Wide;
     Kept.Vending = WideCans;
-    Kept.Vending.Last = Good;
+    Kept.Vending.Last = Dear;
     for (int32 I = 0; I < R::MaxRooms; ++I) Kept.Rooms[I] = Six[I];
     CHECK(Back.Read(Kept.Write()) && Back.Desk.HasWork(SiteWork::Lot) && Back.Desk.HasWork(SiteWork::Sign) && Back.Desk.WillPay(0) == Wide.WillPay(0) &&
-        Back.Vending.Last.Drivers == 5 && Back.Vending.Last.DriverItems == 10 && Back.Vending.Last.DroveOn == 0 && Back.Write() == Kept.Write(), "Both works and last night's drivers survive a save");
+        Back.Vending.Last.Drivers == 5 && Back.Vending.Last.DriverItems == 0 && Back.Vending.Last.DroveOn == 5 && Back.Vending.Last.Items == 2 && Back.Write() == Kept.Write(),
+        "Both works and last night's drivers survive a save");
+    Kept.Vending.Last = Good;
+    FMotelSnapshot Back2, Bent;
+    const bool Bends = Bent.Read(Kept.Write() + TEXT("vending.drivers=99\nvending.driveritems=99\nvending.droveon=99\nvending.missed=99\n"));
+    CHECK(Back2.Read(Kept.Write()) && Back2.Vending.Last.DriverItems == 10 && Back2.Vending.Last.DroveOn == 0 && Bends && Bent.Vending.Last.Drivers == FSiteWorks::DriversAt(50) &&
+        Bent.Vending.Last.DriverItems == Bent.Vending.Last.Items && Bent.Vending.Last.DroveOn == Bent.Vending.Last.Drivers && Bent.Vending.Last.Missed == FVending::MostMissed &&
+        FVending::MostMissed >= R::MaxRooms * 3 + FSiteWorks::DriversAt(50) * FSiteWorks::DriverWants,
+        "A night the drivers bought survives too, and damaged driver counts in a save are pulled back into range");
+    CHECK(LotPrice == 250 && SignPrice == 350 && FSiteWorks::Plan(SiteWork::Lot).Level == 2 && FSiteWorks::Plan(SiteWork::Sign).Level == 3 && FSiteWorks::LotBudget == 5 &&
+        FSiteWorks::DriverWants == 2 && FSiteWorks::DriverMost == 3, "The prices and numbers the boards and the README print are the ones in the rules");
     FMotelSnapshot Old, Cheat, Two, Odd, NoCans;
     FString Level2 = TEXT("version=1\nday=9\nmachines=3\nreceipts=13\n"), Level3 = TEXT("version=1\nday=30\nreceipts=41\n");
     for (int32 I = 0; I < 13; ++I) Level2 += FString::Printf(TEXT("receipt.%d.stars=5\nreceipt.%d.amount=70\nreceipt.%d.night=1\n"), I, I, I);

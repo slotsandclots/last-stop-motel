@@ -57,6 +57,9 @@ struct FVending
     static constexpr int32 LowestPrice = 1;
     static constexpr int32 HighestPrice = 5;
     static constexpr int32 StartPrice = 2;
+    // The most a night can leave unsold for want of stock: three items a room at most (see Habit), and
+    // every night driver's cans. A save keeps the count within this.
+    static constexpr int32 MostMissed = MotelPlan::MaxRooms * 3 + 5 * FSiteWorks::DriverWants;
 
     static int32 Price(int32 I) { return I == Machine::Ice ? 40 : 100; }
     static const TCHAR* Title(int32 I) { return I == Machine::Ice ? TEXT("Ice machine") : TEXT("Drinks + snacks machine"); }

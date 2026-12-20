@@ -18,7 +18,8 @@ void AMotelSite::NoteLevel()
     if(Was<MotelPlan::WingLevel && Level>=MotelPlan::WingLevel && !Register.Wing) Add(TEXT("the closed wing"));
     if(Was<FSiteWorks::Plan(SiteWork::Lot).Level && Level>=FSiteWorks::Plan(SiteWork::Lot).Level && !Register.HasWork(SiteWork::Lot)) Add(TEXT("a repaved lot"));
     if(Was<FSiteWorks::Plan(SiteWork::Sign).Level && Level>=FSiteWorks::Plan(SiteWork::Sign).Level && !Register.HasWork(SiteWork::Sign)) Add(TEXT("a neon sign"));
-    if(!New.IsEmpty()) LevelNews+=TEXT("  /  New to buy: ")+New;
+    // Kept to one line: the title gives way to what there is to buy.
+    if(!New.IsEmpty()) LevelNews=FString::Printf(TEXT("Level %d  /  %s now stop by  /  New to buy: %s"),Level,FMotelGrowth::Brings(Level),*New);
 }
 
 FString AMotelSite::TakeLevelNews()

@@ -113,9 +113,9 @@ struct FSiteWorks
     {
         static const FSiteWorkPlan Plans[SiteWork::Count] = {
             {TEXT("Repaved parking lot"), TEXT("Lot"), TEXT("Repave the lot"), TEXT("REPAVE THE LOT"), TEXT("Guests will pay $5 more"),
-                TEXT("Goodbye, potholes  /  Guests will pay $5 more"), 250, 2, 40},
+                TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 40},
             {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
-                TEXT("The neon buzzes on  /  Night drivers will stop"), 350, 3, 43},
+                TEXT("The neon buzzes on  /  Drivers stop for cans at $3 or less"), 350, 3, 43},
         };
         return Plans[Work < 0 ? 0 : Work >= SiteWork::Count ? SiteWork::Count - 1 : Work];
     }

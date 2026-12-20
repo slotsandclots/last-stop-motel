@@ -37,6 +37,7 @@ void AMotelSite::BuildWorks()
             Label(FString::Printf(TEXT("$%d"),Plan.Price),{X,0,82},11,TEXT("2A1E12"),Yaw,Board);
             Label(Plan.Effect,{X,0,66},3.8f,TEXT("2A1E12"),Yaw,Board);
             Label(FString::Printf(TEXT("LEVEL %d + %d.%d STARS"),Plan.Level,Plan.Rating/10,Plan.Rating%10),{X,0,54},3.8f,TEXT("2A1E12"),Yaw,Board);
+            if(I==SiteWork::Sign) Label(TEXT("AND THE DRINKS MACHINE"),{X,0,46},3.8f,TEXT("2A1E12"),Yaw,Board);
         }
         WorkDone[I]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     }
@@ -101,7 +102,11 @@ FString AMotelSite::WorkClick(int32 I)
     if(I<0 || I>=SiteWork::Count || Register.HasWork(I)) return {};
     const FSiteWorkPlan& Plan=FSiteWorks::Plan(I);
     if(!Register.WorkEarned(I))
-        return FString::Printf(TEXT("%s needs level %d and %d.%d stars"),Plan.Short,Plan.Level,Plan.Rating/10,Plan.Rating%10);
+    {
+        const int32 Rated=Register.Rating();
+        return FString::Printf(TEXT("%s needs level %d and %d.%d stars  /  Now level %d, %d.%d"),Plan.Short,Plan.Level,Plan.Rating/10,Plan.Rating%10,
+            Register.Level(),Rated/10,Rated%10);
+    }
     if(!Vending.WorkReady(I)) return TEXT("Drivers stop for a cold can  /  Buy the drinks machine first");
     const FString Short=FString::Printf(TEXT("%s costs $%d  /  You can spend $%d"),Plan.Short,Plan.Price,Register.ProjectBudget());
     if(Register.ProjectBudget()<Plan.Price) return Short;

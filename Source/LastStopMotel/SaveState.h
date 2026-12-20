@@ -328,14 +328,14 @@ struct FMotelSnapshot
         V.Stock = V.Has(Machine::Vending) ? S.Get(TEXT("vending.stock"), 0, 0, FVending::Capacity) : 0;
         V.ItemPrice = S.Get(TEXT("vending.price"), FVending::StartPrice, FVending::LowestPrice, FVending::HighestPrice);
         // The neon sign is only ever bought by a motel with the drinks machine.
-        if (!V.WorkReady(SiteWork::Sign)) D.Works &= uint8(~(1 << SiteWork::Sign));
+        if (!V.WorkReady(SiteWork::Sign)) D.Works = uint8(D.Works & ~(1 << SiteWork::Sign));
         V.Last.Night = S.Get(TEXT("vending.night"), 0, 0, D.Day);
         V.Last.Items = S.Get(TEXT("vending.items"), 0, 0, FVending::Capacity);
         V.Last.IceBags = S.Get(TEXT("vending.ice"), 0, 0, FReception::MaxRooms);
         V.Last.Takings = S.Get(TEXT("vending.takings"), 0, 0, FVending::Capacity * FVending::HighestPrice + FReception::MaxRooms * FVending::IcePrice);
         V.Last.Passed = S.Get(TEXT("vending.passed"), 0, 0, FReception::MaxRooms);
         V.Last.PassedGuest = V.Last.Passed ? S.Get(TEXT("vending.passedguest"), 0, 0, FReception::Count - 1) : INDEX_NONE;
-        V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::Capacity);
+        V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::MostMissed);
         V.Last.Drivers = S.Get(TEXT("vending.drivers"), 0, 0, FSiteWorks::DriversAt(50));
         V.Last.DriverItems = S.Get(TEXT("vending.driveritems"), 0, 0, V.Last.Items);
         V.Last.DroveOn = S.Get(TEXT("vending.droveon"), 0, 0, V.Last.Drivers);
