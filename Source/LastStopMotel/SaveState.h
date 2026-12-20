@@ -7,6 +7,7 @@
 #include "Clerk.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Regulars.h"
 #include "Themes.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
@@ -114,6 +115,8 @@ struct FMotelSnapshot
     TArray<int32> ShipSeconds;
     // Things guests left behind: still in a room, in the lost and found box, on display, sold or returned.
     FLostAndFound Finds;
+    // Regulars and what they remember of earlier stays.
+    FRegulars Regulars;
     // The decor theme each room wears.
     FRoomThemes Themes;
 
@@ -165,6 +168,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("noisy")), R.Noisy);
             S.Set(Key(TEXT("receipt"), I, TEXT("over")), R.Over);
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
+            S.Set(Key(TEXT("receipt"), I, TEXT("snubbed")), R.Snubbed);
         }
         for (int32 I = 0; I < 4; ++I)
         {
@@ -233,6 +237,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("find"), I, TEXT("day")), F.Day);
             S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
         }
+        Regulars.Write(S, Desk);
         return S.ToText();
     }
 
@@ -288,7 +293,7 @@ struct FMotelSnapshot
         const int32 Paid = S.Get(TEXT("receipts"), 0, 0, Big);
         for (int32 I = 0; I < Paid; ++I)
         {
-            FReceipt Bill{S.Get(Key(TEXT("receipt"), I, TEXT("visitor")), 0, 0, FReception::Count - 1),
+            FReceipt Bill{S.Get(Key(TEXT("receipt"), I, TEXT("visitor")), 0, 0, FReception::Everyone - 1),
                 S.Get(Key(TEXT("receipt"), I, TEXT("room")), 0, 0, 3),
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
@@ -298,13 +303,15 @@ struct FMotelSnapshot
             Bill.Noisy = S.Get(Key(TEXT("receipt"), I, TEXT("noisy")), 0) != 0;
             Bill.Over = S.Get(Key(TEXT("receipt"), I, TEXT("over")), 0, 0, Big);
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
+            // Only a regular's review can say their wish was missed.
+            Bill.Snubbed = Bill.Visitor >= FReception::Count && S.Get(Key(TEXT("receipt"), I, TEXT("snubbed")), 0) != 0;
             D.Receipts.Add(Bill);
         }
         for (int32 I = 0; I < 4; ++I)
         {
             Out.Rooms[I].Restore(S.Get(Key(TEXT("room"), I, TEXT("state")), int32(ERoomState::Dirty)),
                 S.Get(Key(TEXT("room"), I, TEXT("left")), Chore::Full));
-            const int32 Visitor = S.Get(Key(TEXT("stay"), I, TEXT("visitor")), INDEX_NONE, INDEX_NONE, FReception::Count - 1);
+            const int32 Visitor = S.Get(Key(TEXT("stay"), I, TEXT("visitor")), INDEX_NONE, INDEX_NONE, FReception::Everyone - 1);
             bool Twice = false;
             for (int32 J = 0; J < I; ++J) Twice |= Visitor != INDEX_NONE && D.Stays[J].Visitor == Visitor;
             if (Visitor != INDEX_NONE && !Twice)
@@ -347,7 +354,7 @@ struct FMotelSnapshot
         V.Last.IceBags = S.Get(TEXT("vending.ice"), 0, 0, 4);
         V.Last.Takings = S.Get(TEXT("vending.takings"), 0, 0, FVending::Capacity * FVending::HighestPrice + 4 * FVending::IcePrice);
         V.Last.Passed = S.Get(TEXT("vending.passed"), 0, 0, 4);
-        V.Last.PassedGuest = V.Last.Passed ? S.Get(TEXT("vending.passedguest"), 0, 0, FReception::Count - 1) : INDEX_NONE;
+        V.Last.PassedGuest = V.Last.Passed ? S.Get(TEXT("vending.passedguest"), 0, 0, FReception::Everyone - 1) : INDEX_NONE;
         V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::Capacity);
         for (int32 I = 0; I < 3; ++I)
         {
@@ -403,7 +410,7 @@ struct FMotelSnapshot
             F.Item = S.Get(Key(TEXT("find"), I, TEXT("item")), INDEX_NONE);
             if (F.Item < 0 || F.Item >= FLostAndFound::Items) continue;
             F.Room = S.Get(Key(TEXT("find"), I, TEXT("room")), 0, 0, 3);
-            F.Guest = S.Get(Key(TEXT("find"), I, TEXT("guest")), INDEX_NONE, INDEX_NONE, FReception::Count - 1);
+            F.Guest = S.Get(Key(TEXT("find"), I, TEXT("guest")), INDEX_NONE, INDEX_NONE, FReception::Everyone - 1);
             F.Receipt = S.Get(Key(TEXT("find"), I, TEXT("receipt")), INDEX_NONE, INDEX_NONE, D.Receipts.Num() - 1);
             F.Spot = EFindSpot(S.Get(Key(TEXT("find"), I, TEXT("spot")), int32(EFindSpot::Television), 0, int32(EFindSpot::Television)));
             F.State = EFindState(S.Get(Key(TEXT("find"), I, TEXT("state")), int32(EFindState::Waiting), 0, int32(EFindState::Returned)));
@@ -416,6 +423,8 @@ struct FMotelSnapshot
             if (F.State == EFindState::Displayed && L.InCase(F.Item) != INDEX_NONE) F.State = EFindState::Unclaimed;
             L.Finds.Add(F);
         }
+        // Regulars last, once the day and the stays are known.
+        Out.Regulars.Read(S, D);
         *this = Out;
         return true;
     }

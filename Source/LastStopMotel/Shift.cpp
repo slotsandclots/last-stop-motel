@@ -129,6 +129,10 @@ FString AMotelSite::Objective(int32 Inside) const
         return FDeskClerk::CanLower(Register,Rooms)?FString::Printf(TEXT("%s is waiting  /  Lower a rate at the desk"),Guest):
             FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),Guest);
     }
+    // A regular is waiting for the room they wish for and none of those is left to clean: the owner decides.
+    if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
+        Regulars.RoomToReady(Register,Rooms)==INDEX_NONE)
+        return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
     // When the clerk is only waiting for a room, the cleaning steps below say what to do.
     if(!DeskCovered && Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
     // A guest's call comes before cleaning: it is quick and earns a tip.

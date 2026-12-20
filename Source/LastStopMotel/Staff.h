@@ -23,6 +23,8 @@ struct FHousekeeper
     EStaffState State = EStaffState::Off;
     // The room being turned over or walked to. INDEX_NONE means the housekeeper's spot in the lobby.
     int32 Room = INDEX_NONE;
+    // A room to start ahead of the others: the one a waiting regular wants. Set by the site each tick.
+    int32 Prefer = INDEX_NONE;
     // The chore in hand, or 0 while inspecting or between chores.
     uint8 Task = 0;
     float Clock = 0;
@@ -78,8 +80,10 @@ struct FHousekeeper
     }
     // The first dirty room the stock lets the housekeeper work on, else the first dirty room at all.
     // Avoid is the room the owner is in.
-    static int32 PickRoom(const FRoomTurnover* Rooms, int32 Count, int32 Avoid, const FSupplyStock& Stock)
+    // First is a room to do ahead of the others when it can be worked on (a waiting regular's room).
+    static int32 PickRoom(const FRoomTurnover* Rooms, int32 Count, int32 Avoid, const FSupplyStock& Stock, int32 First = INDEX_NONE)
     {
+        if (First >= 0 && First < Count && First != Avoid && Rooms[First].State() == ERoomState::Dirty && CanProgress(Rooms[First], Stock)) return First;
         int32 Fallback = INDEX_NONE;
         for (int32 I = 0; I < Count; ++I)
         {
@@ -87,6 +91,8 @@ struct FHousekeeper
             if (CanProgress(Rooms[I], Stock)) return I;
             if (Fallback == INDEX_NONE) Fallback = I;
         }
+        // Nothing can be worked on: wait at the room that matters most, so the STAFF line names what it needs.
+        if (First >= 0 && First < Count && First != Avoid && Rooms[First].State() == ERoomState::Dirty) return First;
         return Fallback;
     }
 
@@ -108,7 +114,7 @@ struct FHousekeeper
         }
         if (Room == INDEX_NONE)
         {
-            Room = PickRoom(Rooms, Count, OwnerRoom, Stock);
+            Room = PickRoom(Rooms, Count, OwnerRoom, Stock, Prefer);
             if (Room == INDEX_NONE)
             {
                 State = EStaffState::Idle;
