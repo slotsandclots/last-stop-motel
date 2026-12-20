@@ -149,10 +149,14 @@ These are broad experience stages, not a mandatory linear campaign. Exact room c
 
 ### Long-term goal: one famous motel
 
-The player's long-term goal is to make this one motel famous. Open questions, not yet decided:
+The player's long-term goal is to make this one motel famous.
 
-- How fame is measured and shown to the player (for example a rating, reviews, press, a fame level, or something else).
-- Whether reaching fame ends the game, unlocks a final goal, or simply continues as an open-ended game.
+**How fame is measured (decided):** fame comes primarily from the motel's star rating climbing. Guest reviews add up to the motel's star rating, and a rising rating is the main sign that the motel is becoming famous.
+
+Open questions, not yet decided:
+
+- Whether anything besides the star rating adds to fame, and how much.
+- What happens at the top rating: whether reaching it ends the game, unlocks a final goal, or simply continues as an open-ended game.
 - What milestones mark the path from struggling motel to famous motel, and what each one unlocks.
 
 ## 7. The motel and surrounding world
