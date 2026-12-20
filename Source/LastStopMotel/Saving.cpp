@@ -21,6 +21,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Stock=Store;
     S.Tools=Tools;
     S.Vending=Vending;
+    S.Themes=Themes;
     S.HasKey=HasKey;
     S.Hired=Staff.Hired();
     S.Turned=Staff.Turned;
@@ -69,6 +70,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ApplyTools();
     Vending=S.Vending;
     ShowMachines();
+    Themes=S.Themes;
+    ShowThemes();
     HasKey=S.HasKey;
     ShowGroup(Key,!HasKey);
     OwnerInspections=S.OwnerInspections;
@@ -79,6 +82,9 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Finds.LastFound=INDEX_NONE;
     FindsNote.Empty();
     FindNews.Empty();
+    // The loaded motel's level is already known, so loading never announces it again.
+    KnownLevel=Register.Level();
+    LevelNews.Empty();
     ShowFindCase();
     Staff=FHousekeeper{};
     if(S.Hired)

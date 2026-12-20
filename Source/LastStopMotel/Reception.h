@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Housekeeping.h"
 #include "Ledger.h"
+#include "Growth.h"
 
 // What an in-house guest may call the desk for, once, a little while after reaching their room.
 namespace GuestAsk
@@ -59,7 +60,9 @@ struct FReceipt
 
 struct FReception
 {
-    static constexpr int32 Count=6;
+    // Every traveler who can ever stop here. The first six come from day one; the rest arrive as the
+    // motel's level rises (Growth.h).
+    static constexpr int32 Count=FMotelGrowth::Guests;
     // The counter sits 1 m from Room 101's wall, leaving walkways at both ends.
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
@@ -146,6 +149,17 @@ struct FReception
         Sum+=(ReviewWindow-(Receipts.Num()-First))*StartingStars;
         return (Sum*10+ReviewWindow/2)/ReviewWindow;
     }
+    // Every star guests have ever left. It only grows, and it sets the motel's level (Growth.h). It is
+    // counted from the receipts, so they must all be kept; the motel's fame is still its Rating().
+    int32 LifetimeStars() const
+    {
+        int32 Sum=0;
+        for(const FReceipt& Bill:Receipts) Sum+=Bill.Stars;
+        return Sum;
+    }
+    int32 Level() const { return FMotelGrowth::LevelAt(LifetimeStars()); }
+    // How many different travelers stop here now. Each level adds one to the first six.
+    int32 Pool() const { return FMotelGrowth::GuestsAt(Level()); }
     // How many walk-ins come in a day at a rating. Never fewer than one, so an empty motel always has
     // someone to sell a room to.
     static constexpr int32 ArrivalsAt(int32 Tenths) { return Tenths>=38?4:Tenths>=30?3:Tenths>=22?2:1; }
@@ -212,9 +226,11 @@ struct FReception
         Stays[I]={Next,Price(I),Day,WillPay(Next)};
         Stays[I].Ask=Profile(Next).Ask;
         ++Walkins;
-        for(int32 J=0;J<Count;++J)
+        // The next walk-in comes from the travelers this level brings, and is never someone already staying.
+        const int32 Known=Pool();
+        for(int32 J=0;J<Known;++J)
         {
-            Next=(Next+1)%Count;
+            Next=(Next+1)%Known;
             bool InHouse=false;
             for(const auto& S:Stays) InHouse|=S.Visitor==Next;
             if(!InHouse) break;

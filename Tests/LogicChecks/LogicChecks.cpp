@@ -1003,6 +1003,11 @@ static void FindsChecks()
     CHECK(Honest && AddsUp && Bounded, "With finds, cash never drops below zero and every day's rows still add up");
 }
 
+// Motel levels and the guests each one brings (Growth.h).
+#include "GrowthChecks.h"
+// Room themes have their own file, so their checks stay together.
+#include "ThemeChecks.h"
+
 // Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
 static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true)
 {
@@ -1423,6 +1428,8 @@ int main()
     VendingChecks();
     CloseUpChecks();
     FindsChecks();
+    GrowthChecks();
+    ThemeChecks();
     CrewChecks();
     ClerkChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);

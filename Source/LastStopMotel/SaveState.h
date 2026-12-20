@@ -7,6 +7,7 @@
 #include "Clerk.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Themes.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -113,6 +114,8 @@ struct FMotelSnapshot
     TArray<int32> ShipSeconds;
     // Things guests left behind: still in a room, in the lost and found box, on display, sold or returned.
     FLostAndFound Finds;
+    // The decor theme each room wears.
+    FRoomThemes Themes;
 
     FString Write() const
     {
@@ -183,6 +186,7 @@ struct FMotelSnapshot
         }
         S.Set(TEXT("upgrades"), Tools.Owned);
         S.Set(TEXT("refurbished"), Desk.Refurbished);
+        Themes.Save(S);
         S.Set(TEXT("machines"), Vending.Owned);
         S.Set(TEXT("vending.stock"), Vending.Stock);
         S.Set(TEXT("vending.price"), Vending.ItemPrice);
@@ -289,7 +293,8 @@ struct FMotelSnapshot
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
                 S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
-                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip)};
+                // A tip can be a thank-you for an answered call plus one from a guest who loved the room's theme.
+                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip + FRoomThemes::BestTip)};
             Bill.Noisy = S.Get(Key(TEXT("receipt"), I, TEXT("noisy")), 0) != 0;
             Bill.Over = S.Get(Key(TEXT("receipt"), I, TEXT("over")), 0, 0, Big);
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
@@ -319,15 +324,19 @@ struct FMotelSnapshot
                 Out.Rooms[I].Restore(int32(ERoomState::Dirty), Chore::Full);
         }
         // The next walk-in is never someone already staying.
-        for (int32 J = 0; J < FReception::Count; ++J)
+        // They also come from the travelers the motel's level brings, which the saved reviews decide.
+        const int32 Known = D.Pool();
+        if (D.Next >= Known) D.Next = 0;
+        for (int32 J = 0; J < Known; ++J)
         {
             bool InHouse = false;
             for (const FStay& Stay : D.Stays) InHouse |= Stay.Visitor == D.Next;
             if (!InHouse) break;
-            D.Next = (D.Next + 1) % FReception::Count;
+            D.Next = (D.Next + 1) % Known;
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, 15));
+        Out.Themes.Load(S);
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;
         V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));

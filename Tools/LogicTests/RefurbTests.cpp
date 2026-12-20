@@ -1,6 +1,6 @@
 #include "SaveState.h"
 #include <cstdio>
-const FTraveler& FReception::Profile(int32 I){ static FTraveler G[6]={}; for(int i=0;i<6;i++){G[i].Turnover=Chore::Full;G[i].Budget=i==1?85:79;G[i].Quiet=i==1;} return G[I]; }
+const FTraveler& FReception::Profile(int32 I){ static FTraveler G[FReception::Count]={}; for(int i=0;i<FReception::Count;i++){G[i].Turnover=Chore::Full;G[i].Budget=i==1?85:79;G[i].Quiet=i==1;} return G[I]; }
 int fails=0;
 #define CHECK(c) do{ if(!(c)){printf("FAIL line %d: %s\n",__LINE__,#c);++fails;} }while(0)
 int main(){

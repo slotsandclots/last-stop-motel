@@ -11,6 +11,7 @@
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Themes.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -102,6 +103,8 @@ public:
     const FToolkit& Toolkit() const { return Tools; }
     // The ice and vending machines in the drinks corner past Room 104.
     const FVending& Machines() const { return Vending; }
+    // The decor theme each room wears, bought on the Themes page of the desk computer.
+    const FRoomThemes& RoomThemes() const { return Themes; }
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -161,6 +164,10 @@ public:
     const FString& FindsPanelNote() const { return FindsNote; }
     // News from the night's calls about left-behind things, given once, then empty.
     FString TakeFindNews();
+    // Said once when the motel reaches a new level (Growth.h), then empty.
+    FString TakeLevelNews();
+    // One line on the motel's level and what the next one needs, for the Tab panel.
+    FString LevelStatus() const;
 
 private:
     struct FDoor
@@ -173,7 +180,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> Pivots[4];
     bool HasKey = false;
     FReception Register;
-    UPROPERTY() FTravelerRig Figures[6];
+    UPROPERTY() FTravelerRig Figures[FReception::Count];
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;
@@ -278,6 +285,10 @@ private:
     FLostAndFound Finds;
     FString FindsNote;
     FString FindNews;
+    // The level the owner has been told about, and the news waiting to be shown when it rises.
+    int32 KnownLevel=1;
+    FString LevelNews;
+    void NoteLevel();
     static constexpr int32 CaseSpots=FLostAndFound::Items;
     UPROPERTY() TObjectPtr<USceneComponent> CaseItems[CaseSpots];
     void BuildFindCase();
@@ -308,6 +319,13 @@ private:
     void RouteKeeper(int32 Goal);
     bool TickStaff(float DeltaSeconds);
     void StaffClick();
+    FRoomThemes Themes;
+    // Each room's hidden decor for every theme: room * FRoomThemes::Count + theme.
+    UPROPERTY() TObjectPtr<USceneComponent> ThemeRigs[FRoomThemes::Rigs];
+    void BuildThemes(int32 Room);
+    // Shows the decor of the theme each room wears and hides the rest.
+    void ShowThemes();
+    void ThemeClick(int32 Theme);
     void BuildRefurb(int32 Room);
     void ShowRefurbs();
     void RefurbishClick(int32 Room);

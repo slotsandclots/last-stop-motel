@@ -165,6 +165,8 @@ Open questions, not yet decided:
 - Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like.
 - What milestones mark the path from struggling motel to 5 stars, and what each one unlocks.
 
+**Motel levels (built as a first answer, not yet decided):** the game now has motel levels as milestones. Every star in every review counts toward the level and the count never drops. Each level brings a new kind of guest, and later levels are meant to open the bigger purchases (new rooms and facilities). Levels do not replace the star rating: fame and the ending are still the rating. The level thresholds (60, 200 and 450 stars) are placeholder tuning and come far too fast for a 20-hour climb.
+
 ### Content for the climb to 5 stars
 
 The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.
@@ -173,7 +175,7 @@ The climb needs more to buy, chase and protect at the higher ratings. These six 
    - **3 stars, locally famous:** a regional radio DJ, the county fair pie champion, a minor league mascot (in costume).
    - **4 stars, quirky famous:** a one-hit-wonder band on a comeback tour, a travel vlogger, a ghost-hunting TV crew.
    - **Near 5 stars, actually famous:** a real celebrity hiding from photographers, who picked the motel because it is the last place anyone would look.
-2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up money, earn higher rates and give the motel its look.
+2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up money, earn higher rates and give the motel its look. A first, cheaper step is already in the game: four room themes (decor kits of $70 to $120 on the desk computer's Themes page) that earn tips from the guests who love them, who also forgive a star for noise or a missed call. Themed suites should build on those: bigger, dearer makeovers that unlock at a higher rating.
 3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is on its way to fame.
 4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
 5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so the rating stays at risk on the way up and the top stars are worth protecting.

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Upgrades.h"
+#include "Themes.h"
 
 // Online wholesale store on the front desk computer. Each product ships as one case of four units.
 // A second page sells the one-time upgrades in Upgrades.h.
@@ -21,11 +22,14 @@ struct FSupplier
 
     int32 Cart[Products] = {0, 0, 0};
     FString Note;
-    // Which page of the website is showing: supplies, tools and upgrades, staff, rooms or machines.
+    // Which page of the website is showing: supplies, tools and upgrades, staff, rooms, machines or themes.
     bool UpgradesPage = false;
     bool StaffPage = false;
     bool RoomsPage = false;
     bool MachinesPage = false;
+    bool ThemesPage = false;
+    // The room the Themes page is dressing: 0 for Room 101.
+    int32 ThemeRoom = 0;
     int32 Total() const { return Cart[0] * Price(0) + Cart[1] * Price(1) + Cart[2] * Price(2); }
     int32 Boxes() const { return Cart[0] + Cart[1] + Cart[2]; }
 
@@ -43,7 +47,16 @@ struct FSupplier
     static constexpr double StaffTabX = 75;
     static constexpr double RoomsTabX = 195;
     static constexpr double MachinesTabX = 315;
+    static constexpr double ThemesTabX = 435;
     static constexpr double TabHalfWidth = 56;
+    // Themes page: a row of four room buttons, then one row per theme with its button on the right.
+    static constexpr double PickY = -178;
+    static constexpr double PickLeft = -300;
+    static constexpr double PickStep = 160;
+    static constexpr double PickHalfWidth = 75;
+    static constexpr double PickHalfHeight = 20;
+    static constexpr double ThemeTop = -112;
+    static constexpr double ThemeStep = 74;
     // Room rows on the Rooms page, closer together than upgrades so all four fit.
     static constexpr double RoomTop = -160;
     static constexpr double RoomStep = 84;
@@ -60,6 +73,7 @@ struct FSupplier
     // Rooms page: 15 + n refurbishes room n.
     // Machines page: 20 buys the ice machine, 21 buys the vending machine or, once owned, orders a case
     // for it; 22 and 23 lower and raise the vending price.
+    // 24 shows themes. Themes page: 25 + n picks room n, 29 + n puts theme n up in the picked room.
     static constexpr int32 SuppliesTab = 7;
     static constexpr int32 UpgradesTab = 8;
     static constexpr int32 FirstUpgrade = 9;
@@ -71,7 +85,11 @@ struct FSupplier
     static constexpr int32 FirstMachine = 20;
     static constexpr int32 PriceDown = 22;
     static constexpr int32 PriceUp = 23;
-    static constexpr int32 ClerkButton = 24;
+    static constexpr int32 ThemesTab = 24;
+    static constexpr int32 FirstThemeRoom = 25;
+    static constexpr int32 FirstTheme = 29;
+    // The front desk clerk's Hire button on the Staff page, clear of the Themes page's buttons.
+    static constexpr int32 ClerkButton = 40;
     int32 Button(FVector2D Cursor) const
     {
         if (FMath::Abs(Cursor.Y - TabY) <= 22)
@@ -81,6 +99,16 @@ struct FSupplier
             if (FMath::Abs(Cursor.X - StaffTabX) <= TabHalfWidth) return StaffTab;
             if (FMath::Abs(Cursor.X - RoomsTabX) <= TabHalfWidth) return RoomsTab;
             if (FMath::Abs(Cursor.X - MachinesTabX) <= TabHalfWidth) return MachinesTab;
+            if (FMath::Abs(Cursor.X - ThemesTabX) <= TabHalfWidth) return ThemesTab;
+        }
+        if (ThemesPage)
+        {
+            for (int32 I = 0; I < 4; ++I)
+                if (FMath::Abs(Cursor.X - (PickLeft + I * PickStep)) <= PickHalfWidth && FMath::Abs(Cursor.Y - PickY) <= PickHalfHeight)
+                    return FirstThemeRoom + I;
+            for (int32 I = 0; I < FRoomThemes::Count; ++I)
+                if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (ThemeTop + I * ThemeStep)) <= 26) return FirstTheme + I;
+            return INDEX_NONE;
         }
         if (MachinesPage)
         {

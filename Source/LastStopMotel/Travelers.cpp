@@ -14,8 +14,8 @@ void AMotelSite::BuildGuests()
         auto& Rig=Figures[I];
         const FTraveler& Data=FReception::Profile(I);
         const FString Skin=Data.Skin, Hair=Data.Hair, Coat=Data.Coat;
-        const bool LongHair=I==0 || I==2 || I==4;
-        const bool Specs=I==1 || I==4 || I==5;
+        const bool LongHair=I==0 || I==2 || I==4 || I==8;
+        const bool Specs=I==1 || I==4 || I==5 || I==6;
         auto* Body=Part(NewObject<USceneComponent>(this),Counter);
         Rig.Body=Body;
         auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
@@ -48,7 +48,18 @@ void AMotelSite::BuildGuests()
             Round({0,0,177},{43,47,21},"925134");
             Round({16,0,171},{38,48,3},"AF6C3F");
         }
-        if(I==1 || I==5)
+        // The birdwatcher's sun hat and the accordionist's flat cap.
+        if(I==6)
+        {
+            Round({0,0,178},{40,44,18},"D8C79A");
+            Round({0,0,172},{62,66,3},"C9B683");
+        }
+        if(I==7)
+        {
+            Round({-2,0,178},{40,44,13},"3A3F45");
+            Round({17,0,174},{20,34,3},"2B2F34");
+        }
+        if(I==1 || I==5 || I==7)
         {
             Round({2,0,140},{26,31,13},Hair);
         }
