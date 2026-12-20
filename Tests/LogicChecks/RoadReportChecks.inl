@@ -147,7 +147,7 @@ static void RoadReportChecks()
         }
         FReception Flush = RoadDesk(RoadDay(Rich), 4), Lean = RoadDesk(RoadDay(Tight), 4);
         CHECK(Flush.Rating() == 40 && Flush.WillPay(2) == R::Profile(2).Budget + N::MostPay && Lean.WillPay(2) == R::Profile(2).Budget - N::MostPay &&
-            Flush.RoadEffect().Contains(TEXT("$5 higher")) && Lean.RoadEffect().Contains(TEXT("$5 lower")),
+            Flush.RoadEffect().Contains(TEXT("$5 higher")) && Lean.RoadEffect().Contains(TEXT("up to $5 lower")),
             "Some news adds $5 to every budget and some takes $5 off, and the desk says which");
         // The budget a guest checked in with is the one their review uses, whatever tomorrow's news is.
         FRoomTurnover Rooms[4];
@@ -172,10 +172,19 @@ static void RoadReportChecks()
             FReception Spare = RoadDesk(RoadDay(Tight), 4);
             CHECK(Spare.Hire(FHousekeeper::Wage) && Spare.WillPay(1) == R::Profile(1).Budget - N::MostPay && Spare.WillPay(0) == R::Profile(0).Budget - N::MostPay,
                 "Guests with room to spare still hope to pay $5 less that day");
+            // In between: Ria usually hopes for $75, so the news takes her to the $70 lowest rate and no further.
+            CHECK(R::Profile(4).Budget == 75 && Spare.WillPay(4) == 70 && Spare.Cheapest() == 70, "A budget $5 over the lowest rate stops exactly at it");
+            // Every room refurbished: the cheapest room is $10 dearer, and the news stops there instead.
+            FReception Deluxe = RoadDesk(RoadDay(Tight), 5), DeluxePlain = RoadDesk(1, 5);
+            Deluxe.Refurbished = DeluxePlain.Refurbished = 15;
+            const bool Staffed = Deluxe.Hire(FHousekeeper::Wage) && DeluxePlain.Hire(FHousekeeper::Wage);
+            CHECK(Staffed && Deluxe.Cheapest() == 80 && DeluxePlain.WillPay(2) == 80 && Deluxe.WillPay(2) == 80 && Deluxe.WillPay(1) == DeluxePlain.WillPay(1) - N::MostPay,
+                "With every room refurbished, the news stops at the cheapest room's $80 instead");
             // At every rating, with and without the housekeeper: tight-budget news never costs a star at the
             // lowest rate that an ordinary day wouldn't, and never raises a budget.
             bool Fair = true, Lower = true;
             for (int32 Staff = 0; Staff < 2; ++Staff)
+              for (int32 Curtains = 0; Curtains < 16; ++Curtains)
                 for (int32 Stars = 1; Stars <= 5; ++Stars)
                     for (int32 Mixed = 0; Mixed < 8; ++Mixed)
                         for (int32 Guest = 0; Guest < R::Count; ++Guest)
@@ -184,11 +193,12 @@ static void RoadReportChecks()
                             // Mix in some lower reviews to visit the ratings in between.
                             for (int32 I = 0; I < Mixed; ++I) { Gas.Receipts.Add({0, 0, 70, 1, FMath::Max(1, Stars - 1)}); Plain.Receipts.Add({0, 0, 70, 1, FMath::Max(1, Stars - 1)}); }
                             if (Staff) { Gas.Hire(FHousekeeper::Wage); Plain.Hire(FHousekeeper::Wage); }
-                            Fair &= Gas.Rating() == Plain.Rating() && Gas.Floor() == Plain.Floor();
-                            Fair &= R::PriceStars(Gas.Floor() - Gas.WillPay(Guest)) == R::PriceStars(Plain.Floor() - Plain.WillPay(Guest));
+                            Gas.Refurbished = Plain.Refurbished = uint8(Curtains);
+                            Fair &= Gas.Rating() == Plain.Rating() && Gas.Cheapest() == Plain.Cheapest();
+                            Fair &= R::PriceStars(Gas.Cheapest() - Gas.WillPay(Guest)) == R::PriceStars(Plain.Cheapest() - Plain.WillPay(Guest));
                             Lower &= Gas.WillPay(Guest) <= Plain.WillPay(Guest) && Gas.WillPay(Guest) >= Plain.WillPay(Guest) - N::MostPay;
                         }
-            CHECK(Fair, "At any rating, staffed or not, tight-budget news never costs a star at the lowest rate that an ordinary day wouldn't");
+            CHECK(Fair, "At any rating, staffed or not, whichever rooms are refurbished, tight-budget news never costs a star in the cheapest room that an ordinary day wouldn't");
             CHECK(Lower, "Tight-budget news only ever lowers a budget, by $5 at most");
         }
         bool Sellable = true;
