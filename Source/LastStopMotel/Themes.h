@@ -160,7 +160,7 @@ struct FRoomThemes
             if (Bill.Noisy) Bill.Noisy = false;
             else Bill.Missed = GuestAsk::None;
             // Counted again from the reasons left, so a stay already at one star only rises if it earned it.
-            Bill.Stars = FMath::Max(1, 5 - int32(Bill.Noisy) - FReception::PriceStars(Bill.Over) - int32(Bill.Missed != GuestAsk::None));
+            Bill.Stars = FMath::Max(1, 5 - int32(Bill.Noisy) - FReception::PriceStars(Bill.Over) - int32(Bill.Missed != GuestAsk::None) - int32(Bill.Snubbed));
             Glad.Star = true;
         }
         if (Thanks) *Thanks = Glad;
