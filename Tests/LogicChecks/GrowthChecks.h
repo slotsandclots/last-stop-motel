@@ -441,4 +441,49 @@ static void WingChecks()
         CHECK(Offers && In && Billed, "The clerk gives a ready wing room to a guest and collects its bill once the wing is open, and never while it is closed");
     }
 
+    // Breakdowns, with six rooms.
+    {
+        using R = FReception;
+        FReception Shut = EarnedWing(5000), Wide = EarnedWing(5000);
+        FRoomTurnover Six[R::MaxRooms];
+        Wide.OpenWing(Six);
+        FVending Machines;
+        Machines.Owned = 3;
+        bool Taps = FRepairs::TapOf(0) == 0 && FRepairs::TapOf(3) == 3 && FRepairs::TapOf(4) == Fault::WingTap && FRepairs::TapOf(5) == Fault::WingTap + 1 &&
+            Fault::IceMachine == 4 && Fault::DrinksMachine == 5 && Fault::Sign == 6;
+        for (int32 I = 0; I < R::MaxRooms; ++I) Taps &= FRepairs::IsTap(FRepairs::TapOf(I)) && FRepairs::TapRoom(FRepairs::TapOf(I)) == I;
+        Taps &= !FRepairs::IsTap(Fault::IceMachine) && !FRepairs::IsTap(Fault::DrinksMachine) && !FRepairs::IsTap(Fault::Sign) && !FRepairs::IsTap(Fault::Count);
+        CHECK(Taps && FRepairs::Name(Fault::WingTap + 1) == FString("Room 106's tap") && FRepairs::Broke(Fault::WingTap).Contains("Room 105"),
+            "Each of the six rooms has its own tap, and the machines and the sign keep the numbers old saves gave them");
+        FRepairs None, Fix;
+        const bool ClosedTap = !None.Break(Fault::WingTap, Shut, Machines) && !FRepairs::Exists(Fault::WingTap + 1, Shut, Machines) && None.Broken == 0;
+        const bool Broke = Fix.Break(Fault::WingTap + 1, Wide, Machines) && Fix.Break(FRepairs::TapOf(0), Wide, Machines) && Fix.IsBroken(Fault::WingTap + 1) && Fix.Drips() == 2 &&
+            !Wide.SignOut && Machines.Down == 0;
+        const int32 Cash = Wide.Books.Cash;
+        const bool Paid = Fix.PayDrips(Wide) == 2 * FRepairs::DripCost && Wide.Books.Cash == Cash - 2 * FRepairs::DripCost;
+        FMotelSnapshot Keep, Back, Old;
+        Keep.Desk = Wide;
+        Keep.Vending = Machines;
+        Keep.Repairs = Fix;
+        for (int32 I = 0; I < R::MaxRooms; ++I) Keep.Rooms[I] = Six[I];
+        const bool Saved = Back.Read(Keep.Write()) && Back.Repairs.IsBroken(Fault::WingTap + 1) && Back.Repairs.IsBroken(0) && Back.Repairs.Drips() == 2 && Back.Write() == Keep.Write();
+        Keep.Desk = Shut;
+        const bool Dropped = Old.Read(Keep.Write()) && !Old.Desk.Wing && !Old.Repairs.IsBroken(Fault::WingTap + 1) && Old.Repairs.IsBroken(0);
+        int32 Mends = 0;
+        while (Fix.IsBroken(Fault::WingTap + 1) && Mends < 9) { Fix.Fix(Fault::WingTap + 1, Wide, Machines); ++Mends; }
+        CHECK(ClosedTap && Broke && Paid && Saved && Dropped && Mends == FRepairs::Steps && Fix.Drips() == 1,
+            "A wing tap can drip only once the wing is open: it costs like any other, is mended in three goes, survives a save, and is dropped by a save whose wing is closed");
+        int32 Kinds = 0;
+        FRepairs Long;
+        for (int32 Night = 0; Night < 900; ++Night)
+        {
+            ++Wide.Day;
+            const int32 Thing = Long.Night(Wide, Machines);
+            if (Thing != INDEX_NONE) Kinds |= 1 << Thing;
+            for (int32 I = 0; I < Fault::Count; ++I)
+                while (Long.IsBroken(I)) { Wide.Books.Cash = 500; Long.Fix(I, Wide, Machines); }
+        }
+        CHECK(Kinds == (1 << Fault::Count) - 1, "With the wing open, all six taps, both machines and the sign take their turn to break");
+    }
+
 }

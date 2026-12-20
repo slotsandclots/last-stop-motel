@@ -207,7 +207,16 @@ struct FReception
     // This morning's road report (RoadReport.h). It depends only on the day, so it needs no place in the save.
     const FRoadReport& Road() const { return FRoadReport::For(Day); }
     // Today's walk-ins: what the rating brings, one more or fewer when the road report says so.
-    int32 Arrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
+    // The roadside sign is out (Repairs.h): drivers can't read it, so one walk-in fewer finds the motel.
+    // A motel already down to two walk-ins or fewer loses none, so a dead sign never halves a slow day.
+    bool SignOut=false;
+    // What the road brings before a dead sign has its say.
+    int32 RoadArrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
+    int32 Arrivals() const
+    {
+        const int32 Usual=RoadArrivals();
+        return SignOut && Usual>2?Usual-1:Usual;
+    }
     // Rooms a guest who wants quiet is happy in: the far end, and any room with blackout curtains.
     int32 QuietRooms() const
     {
@@ -220,6 +229,7 @@ struct FReception
     // Why nobody else is walking in once today's guests are all in.
     const TCHAR* NoMoreWhy() const
     {
+        if(SignOut && Arrivals()<RoadArrivals()) return TEXT("The flickering sign kept one away.");
         return Arrivals()<UsualArrivals()?TEXT("Slow roads kept one away."):TEXT("Better reviews bring more.");
     }
     // Who walks in next, counting from a guest in the usual order. When the road report favors one kind of

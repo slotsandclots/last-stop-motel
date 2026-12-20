@@ -149,6 +149,8 @@ void AMotelSite::ShowCustomer()
 
 void AMotelSite::SendGuest(int32 Room)
 {
+    // Nobody at the counter to send: the callers show the guest before they get here.
+    if(VisibleGuest==INDEX_NONE) return;
     Destination=Room;
     Pace=0;
     Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
