@@ -233,7 +233,22 @@ struct FReception
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
     // The road report can add or take a few dollars on top, and so can a regular's memory of earlier stays.
-    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating())+Road().Pay+(Visitor==Caller?Goodwill:0); }
+    // News that tightens budgets never pushes one below the cheapest rate the motel can charge: the owner
+    // can't go lower, so that would be a star lost with nothing to do about it. A budget already under
+    // that rate (a poor rating does that) is left where it was.
+    int32 WillPay(int32 Visitor) const
+    {
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0);
+        return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
+    }
+    // The lowest rate of the motel's cheapest room. Refurbished rooms cost more, so this is above Floor()
+    // only when every room is refurbished.
+    int32 Cheapest() const
+    {
+        int32 Rate=Lowest(0);
+        for(int32 I=1;I<4;++I) Rate=FMath::Min(Rate,Lowest(I));
+        return Rate;
+    }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
     static constexpr int32 PriceStars(int32 Over) { return Over<=0?0:(Over+9)/10; }
     // The waiting guest walks away from a room priced more than Stretch over their budget.
