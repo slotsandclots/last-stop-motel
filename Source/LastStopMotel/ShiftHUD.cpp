@@ -184,6 +184,13 @@ void AShiftHUD::DrawHUD()
                 Line(V.Kind,BX+397,BY+22,18,Gold,true);
                 Line(Due>=0?TEXT("I'm ready to check out. Could I get my bill?"):V.Request,BX+23,BY+58,21,Cream);
                 Line(Due>=0?TEXT("DEPARTURE"):TEXT("WALK-IN    /    ONE NIGHT"),BX+23,BY+99,16,Mint);
+                // What word of mouth lets this guest pay, so the player can price the room.
+                if(Due<0)
+                {
+                    const int32 Extra=D.WordOfMouth();
+                    Line(Extra?FString::Printf(TEXT("Pays up to $%d  (%s$%d rating)"),D.WillPay(Guest),Extra>0?TEXT("+"):TEXT("-"),FMath::Abs(Extra)):
+                        FString::Printf(TEXT("Pays up to $%d"),D.WillPay(Guest)),BX+397,BY+99,16,Gold,true);
+                }
             }
             const FVector2D Point=Centre+Job.Cursor;
             Ring(Job.Cursor,8,Navy);
@@ -482,7 +489,9 @@ void AShiftHUD::DrawHUD()
     const float Height=Working?235.f:139.f;
     Panel(Left,27,408,Height,Navy);
     Panel(Left,27,5,Height,Site.Done()?Mint:Gold);
-    FString Title=FString::Printf(TEXT("MOTEL    /    DAY %02d    /    CASH $%d"),Site.Desk().Day,Site.Desk().Books.Cash);
+    const int32 Rating=Site.Desk().Rating10();
+    FString Title=FString::Printf(TEXT("DAY %02d    /    CASH $%d    /    %s"),Site.Desk().Day,Site.Desk().Books.Cash,
+        *(Rating?FString::Printf(TEXT("RATING %d.%d"),Rating/10,Rating%10):FString(TEXT("NEW MOTEL"))));
     if(Working) Title=FString::Printf(TEXT("ROOM %d    /    HOUSEKEEPING"),101+Inside);
     Line(Title,Left+21,39,18,Site.Done()?Mint:Gold);
     Line(Site.Objective(Inside),Left+21,64,22,White);

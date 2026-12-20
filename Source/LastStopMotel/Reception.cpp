@@ -81,7 +81,7 @@ FString AMotelSite::DeskClick(int32 Button)
         }
         D.Selected=Button;
         const auto& Guest=FReception::Profile(D.Customer());
-        D.Note=D.Price(Button)>Guest.Budget?TEXT("Above the guest's preferred price."):
+        D.Note=D.Price(Button)>D.WillPay(D.Customer())?TEXT("Above what this guest wants to pay."):
             Guest.Quiet && D.Noisy(Button)?TEXT("This room hears the office. Try a quieter one."):TEXT("This room matches the request.");
         return {};
     }

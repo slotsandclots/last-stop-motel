@@ -117,7 +117,7 @@ struct FReception
         // A request left unanswered costs a star; an answered one earns a tip with the bill.
         const bool Missed=Bill.Ask!=GuestAsk::None && Bill.AskState==EAskState::Waiting;
         const int32 Tip=Bill.AskState==EAskState::Answered?ThankYouTip:0;
-        const int32 Stars=5-int32(Guest.Quiet && Noisy(I))-int32(Bill.Rate>Guest.Budget)-int32(Missed);
+        const int32 Stars=5-int32(Guest.Quiet && Noisy(I))-int32(Bill.Rate>WillPay(Bill.Visitor))-int32(Missed);
         Receipts.Add({Bill.Visitor,I,Bill.Rate+Tip,Bill.Night,Stars,Tip});
         Books.Record(Day,ELedger::RoomPayment,Bill.Rate+Tip);
         Stays[I]=FStay{};
@@ -166,6 +166,26 @@ struct FReception
     {
         return Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost);
     }
+    // The motel's rating: the average stars of the latest reviews. Word of mouth moves what walk-ins
+    // will pay by up to $10 either way, once there are enough reviews to go on.
+    static constexpr int32 RatingReviews=10;
+    static constexpr int32 RatingMinimum=5;
+    // In tenths of a star (46 means 4.6), or 0 while there are fewer than RatingMinimum reviews.
+    int32 Rating10() const
+    {
+        const int32 N=FMath::Min(Receipts.Num(),RatingReviews);
+        if(N<RatingMinimum) return 0;
+        int32 Sum=0;
+        for(int32 I=Receipts.Num()-N;I<Receipts.Num();++I) Sum+=Receipts[I].Stars;
+        return (Sum*10+N/2)/N;
+    }
+    // Dollars added to every guest's budget: +6 at a 4.6 rating, -10 at 3.0 or below.
+    int32 WordOfMouth() const
+    {
+        const int32 R=Rating10();
+        return R?FMath::Clamp(R-40,-10,10):0;
+    }
+    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+WordOfMouth(); }
     static constexpr int32 ThankYouTip=8;
     static const TCHAR* AskText(uint8 Kind) { return Kind==GuestAsk::Towels?TEXT("extra towels"):TEXT("a wake-up call"); }
     // The guest in room I calls the desk. Only once per stay, and only on the night they arrived.

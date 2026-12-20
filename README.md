@@ -66,6 +66,10 @@ An answered call adds an $8 tip to the guest's bill next morning. A call still u
 
 While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
 
+## Your motel's rating
+
+Each guest leaves a review of 1 to 5 stars at checkout. They take a star off for a noisy room, a rate over what they want to pay, or a call you didn't answer. Once five guests have reviewed you, the top of the screen shows your rating: the average of the last ten reviews. Word gets around: at 4.6 every walk-in will pay $6 more than usual, at 5.0 they'll pay $10 more, and a rating below 4.0 takes up to $10 off. The guest card at the desk shows what the guest at the counter will pay, so you can tell whether a deluxe room is within their budget.
+
 ## Refurbishing rooms
 
 The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.

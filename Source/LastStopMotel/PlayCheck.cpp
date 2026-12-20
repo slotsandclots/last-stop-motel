@@ -898,6 +898,24 @@ void ACaretaker::RunCheck()
         break;
     }
     case 103: Photo("Refurbished"); break;
+    // The motel's rating moves what walk-ins will pay, once there are five reviews.
+    case 104:
+    {
+        FReception Book;
+        auto Review=[&](int32 Stars) { Book.Receipts.Add({0,0,65,1,Stars}); };
+        for(int32 J=0;J<4;++J) Review(5);
+        Expect(!Book.Rating10() && !Book.WordOfMouth() && Book.WillPay(0)==FReception::Profile(0).Budget,
+            TEXT("A new motel has no rating yet"));
+        Review(3);
+        Expect(Book.Rating10()==46 && Book.WordOfMouth()==6 && Book.WillPay(0)==FReception::Profile(0).Budget+6,
+            TEXT("A 4.6 rating lets guests pay $6 more"));
+        for(int32 J=0;J<10;++J) Review(2);
+        Expect(Book.Rating10()==20 && Book.WordOfMouth()==-10,TEXT("Only the latest ten reviews count, and the effect stops at $10"));
+        Expect(D.Rating10()==0 || D.Rating10()>=10,TEXT("The motel's own rating is shown in tenths of a star"));
+        UE_LOG(LogTemp,Display,TEXT("MOTEL rating after the scripted shift: %d reviews, %d tenths"),D.Receipts.Num(),D.Rating10());
+        Photo("Rating");
+        break;
+    }
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
