@@ -3,6 +3,13 @@
 #include "Housekeeping.h"
 #include "Ledger.h"
 
+// What an in-house guest may call the desk for, once, a little while after reaching their room.
+namespace GuestAsk
+{
+    constexpr uint8 None = 0, Towels = 1, WakeUp = 2;
+}
+enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
+
 struct FTraveler
 {
     const TCHAR* Name;
@@ -14,6 +21,7 @@ struct FTraveler
     int32 Budget;
     uint8 Turnover;
     bool Quiet;
+    uint8 Ask;
 };
 
 struct FStay
@@ -21,6 +29,8 @@ struct FStay
     int32 Visitor=INDEX_NONE;
     int32 Rate=0;
     int32 Night=0;
+    uint8 Ask=GuestAsk::None;
+    EAskState AskState=EAskState::Quiet;
 };
 
 struct FReceipt
@@ -30,6 +40,8 @@ struct FReceipt
     int32 Amount;
     int32 Night;
     int32 Stars;
+    // Part of Amount: a thank-you for a request answered during the stay.
+    int32 Tip=0;
 };
 
 struct FReception
@@ -77,6 +89,7 @@ struct FReception
     {
         if(I<0 || I>=4 || Due()!=INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || !Room.Occupy()) return false;
         Stays[I]={Next,Rate(I),Day};
+        Stays[I].Ask=Profile(Next).Ask;
         for(int32 J=0;J<Count;++J)
         {
             Next=(Next+1)%Count;
@@ -92,9 +105,12 @@ struct FReception
         const FStay Bill=Stays[I];
         const auto& Guest=Profile(Bill.Visitor);
         if(!Room.Checkout(Guest.Turnover)) return false;
-        const int32 Stars=5-int32(Guest.Quiet && I<2)-int32(Bill.Rate>Guest.Budget);
-        Receipts.Add({Bill.Visitor,I,Bill.Rate,Bill.Night,Stars});
-        Books.Record(Day,ELedger::RoomPayment,Bill.Rate);
+        // A request left unanswered costs a star; an answered one earns a tip with the bill.
+        const bool Missed=Bill.Ask!=GuestAsk::None && Bill.AskState==EAskState::Waiting;
+        const int32 Tip=Bill.AskState==EAskState::Answered?ThankYouTip:0;
+        const int32 Stars=5-int32(Guest.Quiet && I<2)-int32(Bill.Rate>Guest.Budget)-int32(Missed);
+        Receipts.Add({Bill.Visitor,I,Bill.Rate+Tip,Bill.Night,Stars,Tip});
+        Books.Record(Day,ELedger::RoomPayment,Bill.Rate+Tip);
         Stays[I]=FStay{};
         // Anything last night's till could not cover comes out of the first bill, which always covers it.
         if(OwedPower) Books.Record(Day,ELedger::Operating,-OwedPower);
@@ -141,9 +157,41 @@ struct FReception
     {
         return Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost);
     }
+    static constexpr int32 ThankYouTip=8;
+    static const TCHAR* AskText(uint8 Kind) { return Kind==GuestAsk::Towels?TEXT("extra towels"):TEXT("a wake-up call"); }
+    // The guest in room I calls the desk. Only once per stay, and only on the night they arrived.
+    bool Raise(int32 I)
+    {
+        if(I<0 || I>=4) return false;
+        FStay& S=Stays[I];
+        if(S.Visitor==INDEX_NONE || S.Ask==GuestAsk::None || S.AskState!=EAskState::Quiet || S.Night!=Day) return false;
+        S.AskState=EAskState::Waiting;
+        return true;
+    }
+    bool Asking(int32 I,uint8 Kind) const
+    {
+        return I>=0 && I<4 && Stays[I].Visitor!=INDEX_NONE && Stays[I].Ask==Kind && Stays[I].AskState==EAskState::Waiting &&
+            Stays[I].Night==Day;
+    }
+    // Answers count only on the night of the stay; by morning the guest has given up.
+    bool Answer(int32 I,uint8 Kind)
+    {
+        if(!Asking(I,Kind) || Stays[I].Night!=Day) return false;
+        Stays[I].AskState=EAskState::Answered;
+        return true;
+    }
+    int32 FirstAsk() const
+    {
+        for(int32 I=0;I<4;++I)
+            if(Stays[I].Visitor!=INDEX_NONE && Stays[I].AskState==EAskState::Waiting && Stays[I].Night==Day) return I;
+        return INDEX_NONE;
+    }
     bool EndDay()
     {
         if(Due()!=INDEX_NONE || !Staying()) return false;
+        // Guests who never got round to calling won't call now.
+        for(FStay& S:Stays)
+            if(S.Visitor!=INDEX_NONE && S.AskState==EAskState::Quiet) S.AskState=EAskState::Dropped;
         // Pay what the till holds now; the rest waits for the morning's first bill.
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);
@@ -169,7 +217,7 @@ struct FReception
     {
         int32 Sum=0;
         for(const auto& S:Stays)
-            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate;
+            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate+(S.AskState==EAskState::Answered?ThankYouTip:0);
         return Sum;
     }
     static constexpr double PanelX=300;

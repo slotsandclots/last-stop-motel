@@ -117,6 +117,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
     float StaffChoreSeconds = 10.f;
     const FHousekeeper& Keeper() const { return Staff; }
+    // Seconds after a guest reaches their room before they may call the desk with a request.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
+    float AskSeconds = 25.f;
+    // Calls from rooms so far, and the latest one, so the HUD can announce each once.
+    int32 CallCount() const { return Calls; }
+    FString CallText() const;
     bool CanHire() const { return OwnerInspections>0; }
     // Saves to the one save slot, or loads it back. Each returns a short line for the player.
     FString SaveMotel();
@@ -211,6 +217,15 @@ private:
     // Rooms the owner has inspected by hand. Hiring opens after the first.
     int32 OwnerInspections=0;
     int32 SavedDay=0;
+    // World time at which each room's guest calls, or 0 when no call is coming.
+    double AskAt[4]={0,0,0,0};
+    FTimerHandle AskTimer;
+    int32 Calls=0;
+    int32 LastCall=INDEX_NONE;
+    void QueueAsk(int32 Room);
+    void ScheduleAsks();
+    void RaiseAsks();
+    void ClearAsks();
     FMotelSnapshot Capture() const;
     void Apply(const FMotelSnapshot& Snapshot);
     void ReadSlot();
