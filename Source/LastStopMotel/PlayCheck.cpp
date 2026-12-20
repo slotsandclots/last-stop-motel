@@ -212,6 +212,7 @@ void ACaretaker::RunCheck()
         // Keep the unattended check short; players wait about a minute.
         Site->DeliverySeconds=2.f;
         Site->StaffChoreSeconds=.5f;
+        Site->AskSeconds=.5f;
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -643,8 +644,11 @@ void ACaretaker::RunCheck()
         Transfer(FVector2D(FSupplier::SuppliesTabX,FSupplier::TabY),FVector2D(FSupplier::SuppliesTabX,FSupplier::TabY));
         Expect(!Site->Shop().UpgradesPage,TEXT("Supplies tab returns to the order page"));
         LeaveWork();
-        // End the day so the summary shows the purchases.
+        // Book the wake-up call Ben asked for, then end the day so the summary shows the purchases.
         Site->Use("Desk",GetActorLocation());
+        Expect(D.Asking(2,GuestAsk::WakeUp),TEXT("The guest in 103 calls for a wake-up call"));
+        ClickDesk(2);
+        Expect(D.Stays[2].AskState==EAskState::Answered && D.Selected==INDEX_NONE,TEXT("Clicking the room's row books its wake-up call"));
         ClickDesk(5);ClickDesk(4);
         const int32 Day=D.Report;
         const FLedger& B=D.Books;
@@ -660,6 +664,7 @@ void ACaretaker::RunCheck()
         Expect(!D.Report && D.Due()==2,TEXT("Next day starts with the guest in 103 due"));
         ClickDesk(4);
         Expect(Site->Status(2).Needs(Chore::Sink),TEXT("Checkout leaves a vanity to clean"));
+        Expect(D.Receipts.Last().Tip==FReception::ThankYouTip,TEXT("The booked wake-up call earns a tip"));
         WaitChecks=0;
         break;
     case 90:
@@ -814,8 +819,94 @@ void ACaretaker::RunCheck()
         Photo("Loaded");
         break;
     }
-    // Room rates and the motel rating: change a rate with - and + at the desk, then check the rules with real guests.
+    // Guest calls: a tip for an answered request, a lost star for an ignored one.
     case 100:
+    {
+        FReception Book;
+        FRoomTurnover Test[4];
+        // June Ellis (towels) then Ben Ortiz (wake-up call).
+        Expect(Book.CheckIn(2,Test[2]) && Book.Stays[2].Ask==GuestAsk::Towels && Book.CheckIn(3,Test[3]) &&
+            Book.Stays[3].Ask==GuestAsk::WakeUp,TEXT("Guests arrive with a request in mind"));
+        Expect(!Book.Answer(2,GuestAsk::Towels) && Book.Raise(2) && !Book.Raise(2) && Book.Raise(3) &&
+            !Book.Answer(2,GuestAsk::WakeUp) && Book.Answer(2,GuestAsk::Towels) && !Book.Answer(2,GuestAsk::Towels),
+            TEXT("A request is answered once, only after the call and with the right thing"));
+        Expect(Book.EndDay() && !Book.Answer(3,GuestAsk::WakeUp),TEXT("A request can't be answered after the night ends"));
+        Expect(Book.Collect(2,Test[2]) && Book.Receipts.Last().Tip==FReception::ThankYouTip &&
+            Book.Receipts.Last().Amount==FReception::Rate(2)+FReception::ThankYouTip,TEXT("An answered request earns a tip with the bill"));
+        const int32 Before=Book.Receipts.Last().Stars;
+        Expect(Book.Collect(3,Test[3]) && !Book.Receipts.Last().Tip && Book.Receipts.Last().Stars==Before-1,
+            TEXT("An ignored request costs a star"));
+        Expect(Book.Books.Closing(Book.Day)==Book.Books.Cash,TEXT("Tips keep the books reconciled"));
+        // In the motel: answer any call that is waiting now.
+        bool Answered=false;
+        for(int32 I=0;I<4 && !Answered;++I)
+        {
+            if(D.Asking(I,GuestAsk::WakeUp))
+            {
+                Site->Use("Desk",GetActorLocation());
+                ClickDesk(I);
+                Answered=D.Stays[I].AskState==EAskState::Answered;
+                LeaveWork();
+                Expect(Answered,TEXT("Clicking a room's row books its wake-up call"));
+            }
+            else if(D.Asking(I,GuestAsk::Towels) && Bag.Towels)
+            {
+                Site->Use(FName(*FString::Printf(TEXT("Door%d"),I)),FVector(-145,100.+460*I,95));
+                Answered=D.Stays[I].AskState==EAskState::Answered;
+                Expect(Answered,TEXT("Towels are handed over at the guest's door"));
+            }
+        }
+        if(!Answered) UE_LOG(LogTemp,Display,TEXT("MOTEL no guest call was waiting to answer in the motel"));
+        break;
+    }
+    // Refurbish a room on the computer's Rooms page.
+    case 101:
+    {
+        FReception Book;
+        FRoomTurnover Test[4];
+        Book.Books.Cash=FReception::RefurbPrice+FReception::NightlyCost-1;
+        Expect(!Book.Refurbish(0) && Book.Books.Entries.IsEmpty(),TEXT("Refurbishing needs the cash and keeps the night's money"));
+        Book.Books.Cash=300;
+        Expect(Book.Refurbish(0) && !Book.Refurbish(0) && Book.Books.Total(ELedger::Upgrades)==-FReception::RefurbPrice &&
+            Book.Price(0)==FReception::Rate(0)+FReception::RefurbBonus && Book.Price(1)==FReception::Rate(1),
+            TEXT("A refurbished room is paid once and charges more"));
+        // Ben Ortiz wants quiet: Room 101 no longer costs a star once refurbished.
+        Book.Next=1;
+        Expect(Book.CheckIn(0,Test[0]) && Book.Stays[0].Rate==FReception::Rate(0)+FReception::RefurbBonus && Book.EndDay() &&
+            Book.Collect(0,Test[0]) && Book.Receipts.Last().Stars==5,TEXT("Quiet guests are happy in a refurbished Room 101"));
+        Move(380,-237,{236,-237,140});
+        break;
+    }
+    case 102:
+    {
+        Try("Computer");
+        Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
+        Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
+        const int32 Cash=D.Books.Cash;
+        const FVector2D Button(FSupplier::BuyX,FSupplier::RoomTop);
+        Transfer(Button,Button);
+        if(Cash-FReception::NightlyCost-D.WagesDue<FReception::RefurbPrice)
+        {
+            // The scripted shift may end short of $90 to spare; then the page must refuse and say why.
+            Expect(!D.IsRefurbished(0) && D.Books.Cash==Cash && Site->Shop().Note.StartsWith(TEXT("Not enough")),
+                TEXT("The Rooms page refuses a refurbishment the till can't spare"));
+        }
+        else
+        {
+            Expect(D.IsRefurbished(0) && D.Books.Cash==Cash-FReception::RefurbPrice && Site->Shop().Note.StartsWith(TEXT("Paid")),
+                TEXT("Room 101 is refurbished from the Rooms page"));
+            Transfer(Button,Button);
+            Expect(D.Books.Cash==Cash-FReception::RefurbPrice,TEXT("A refurbished room is never charged twice"));
+        }
+        Photo("RoomsPage");
+        LeaveWork();
+        Move(160,230,{485,317,130});
+        break;
+    }
+    case 103: Photo("Refurbished"); break;
+    // Room rates and the motel rating: change a rate with - and + at the desk, then check the rules with real guests.
+    case 104: Move(380,-237,{236,-237,140}); break;
+    case 105:
     {
         if(Site->Working()) LeaveWork();
         Site->Use("Desk",GetActorLocation());
@@ -831,7 +922,7 @@ void ACaretaker::RunCheck()
         for(int32 J=0;J<20;++J) ClickRate(1,false);
         const int32 Floor=D.Prices[1];
         for(int32 J=0;J<20;++J) ClickRate(1,true);
-        Expect(Floor==FReception::MinRate && D.Prices[1]==FReception::MaxRate,TEXT("Rates stop at $40 and $120"));
+        Expect(Floor==FReception::MinRate && D.Prices[1]==FReception::MaxRate,TEXT("Rates stop at $55 and $120"));
         for(int32 J=0;J<20 && D.Prices[1]>FReception::Rate(1);++J) ClickRate(1,false);
         Expect(D.Prices[1]==FReception::Rate(1),TEXT("Room 102 back at its usual rate"));
         // The same rules with the real guests: June hopes to pay $79.
@@ -846,8 +937,8 @@ void ACaretaker::RunCheck()
         Expect(Book.Rating()==20 && Book.Arrivals()==1,TEXT("A poor rating brings fewer guests"));
         break;
     }
-    case 101: Photo("RoomRates"); break;
-    case 102: LeaveWork(); break;
+    case 106: Photo("RoomRates"); break;
+    case 107: LeaveWork(); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

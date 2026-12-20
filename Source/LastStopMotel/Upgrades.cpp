@@ -40,6 +40,7 @@ void AMotelSite::ApplyTools()
     // Never shrink the bag below what it already holds.
     Bag.Capacity=FMath::Max3(Tools.BagCapacity(),Bag.Sheets,FMath::Max(Bag.Cleaner,Bag.Towels));
     if(CartRig) ShowGroup(CartRig,Tools.Has(Upgrade::Cart));
+    ShowRefurbs();
     if(Cloth)
     {
         // A larger blue microfiber cloth replaces the teal terry rag in the vanity close-up; a save from

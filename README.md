@@ -20,16 +20,17 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Room rates and reviews
 
-Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, anywhere from $40 to $120 a night. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
+Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, anywhere from $55 to $120 a night ($10 more for a refurbished room). $55 is the lowest so that even the cheapest bill can cover a night's power and a housekeeper's wage if the till runs short. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
 
 The guest at the counter shows what they hope to pay. When you click a room, the line under the room list tells you how it will go:
 
 - **At or under their budget:** a happy guest.
 - **Over their budget:** they take the room but lose a star for every $10 (or part of it) over, and the desk says how many.
 - **More than $20 over:** they won't take it. Lower the rate or pick another room.
-- **A quiet guest in Room 101 or 102:** one star off for noise.
+- **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
+- **A guest call nobody answered:** one star off (see Guest calls).
 
-Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget*, and **Tab** shows the last review.
+Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
 
 The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
 
@@ -50,7 +51,7 @@ Supplies cost money. Walk behind the front desk and press **E** on the computer 
 
 ## Upgrades
 
-The computer's website has a second tab, **Tools + upgrades**. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
+The computer's website has a **Tools** tab. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
 
 - **Microfiber cloth ($40)** wipes a wider path, so a vanity is clean in about half the strokes. In the close-up you'll see a larger blue cloth and a wider ring around the pointer.
 - **Cleaning cart ($120)** parks beside the supply shelf. Your bag then holds four of each product instead of two, enough for four rooms. **Fill bag** packs up to four.
@@ -71,9 +72,24 @@ A save keeps the day, cash and every ledger entry, the guests and their rooms, e
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
+## Guest calls
+
+Some guests call the desk once, a little while after they reach their room. A notice tells you who called and the objective line points the way.
+
+- **Extra towels:** take a towel set in your bag to the guest's door and press **E** on it.
+- **A wake-up call:** open the reception desk and click the guest's room in the list.
+
+Your first guest may ask for towels before you've packed your bag. That's fine: the call waits until the night ends, so you can fill your bag at the shelf first. A towel set handed over is one fewer for cleaning, so pack an extra one if you can.
+
+An answered call adds an $8 tip to the guest's bill next morning. A call still unanswered when you end the night costs a star at checkout. Guests who haven't called by the end of the night won't call. The DESK line, the reception list and the **Tab** room list all show who is waiting.
+
 ## When money is tight
 
 While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+
+## Refurbishing rooms
+
+The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 

@@ -3,6 +3,13 @@
 #include "Housekeeping.h"
 #include "Ledger.h"
 
+// What an in-house guest may call the desk for, once, a little while after reaching their room.
+namespace GuestAsk
+{
+    constexpr uint8 None = 0, Towels = 1, WakeUp = 2;
+}
+enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
+
 struct FTraveler
 {
     const TCHAR* Name;
@@ -14,6 +21,7 @@ struct FTraveler
     int32 Budget;
     uint8 Turnover;
     bool Quiet;
+    uint8 Ask;
 };
 
 struct FStay
@@ -23,6 +31,8 @@ struct FStay
     int32 Night=0;
     // What the guest hoped to pay when they checked in. 0 means their usual budget.
     int32 Budget=0;
+    uint8 Ask=GuestAsk::None;
+    EAskState AskState=EAskState::Quiet;
 };
 
 struct FReceipt
@@ -32,9 +42,13 @@ struct FReceipt
     int32 Amount;
     int32 Night;
     int32 Stars;
-    // Why stars were lost: a quiet guest put near the office, and dollars paid over their budget.
+    // Part of Amount: a thank-you for a request answered during the stay.
+    int32 Tip=0;
+    // Why stars were lost: a quiet guest put near the office, dollars paid over their budget and a
+    // request nobody answered (the GuestAsk they made, or None).
     bool Noisy=false;
     int32 Over=0;
+    uint8 Missed=0;
 };
 
 struct FReception
@@ -45,7 +59,10 @@ struct FReception
     static const FTraveler& Profile(int32 Index);
     // The starting nightly rate of each room. The owner can change it at the desk.
     static constexpr int32 Rate(int32 Room) { return 65+Room*5; }
-    static constexpr int32 MinRate=40;
+    // The owner's nightly rate for each room, set with - and + at the desk. A refurbished room adds
+    // RefurbBonus on top. The lowest rate still covers a night's power and a housekeeper's wage, so the
+    // first bill of a morning can always pay what last night's till was short (see Staff.h).
+    static constexpr int32 MinRate=55;
     static constexpr int32 MaxRate=120;
     static constexpr int32 RateStep=5;
     // A guest takes a room up to this much over their budget, losing a star for every $10 or part of it.
@@ -57,6 +74,16 @@ struct FReception
     int32 Prices[4]={Rate(0),Rate(1),Rate(2),Rate(3)};
     // Walk-ins checked in today. The rating decides how many come (Arrivals).
     int32 Walkins=0;
+    // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
+    static constexpr int32 RefurbPrice=90;
+    static constexpr int32 RefurbBonus=10;
+    uint8 Refurbished=0;
+    bool IsRefurbished(int32 Room) const { return Room>=0 && Room<4 && (Refurbished>>Room)&1; }
+    // Tonight's rate for a room: the owner's rate plus the refurbished bonus. Guests already staying
+    // keep the rate they checked in at.
+    int32 Price(int32 Room) const { return Room<0 || Room>=4?0:Prices[Room]+(IsRefurbished(Room)?RefurbBonus:0); }
+    // Blackout curtains keep the office noise out, so quiet guests don't mind Rooms 101 and 102.
+    bool Noisy(int32 Room) const { return Room<2 && !IsRefurbished(Room); }
     // Power and water for the building, charged once when a night ends. Purchases always leave
     // this much in the till, so ending a night never takes cash below zero, and the guests
     // staying that night pay more than it at checkout.
@@ -110,12 +137,11 @@ struct FReception
     int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating()); }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
     static constexpr int32 PriceStars(int32 Over) { return Over<=0?0:(Over+9)/10; }
-    static constexpr bool Noisy(const FTraveler& Guest,int32 Room) { return Guest.Quiet && Room<2; }
     // The waiting guest walks away from a room priced more than Stretch over their budget.
     bool TooDear(int32 Room) const
     {
         const int32 Guest=Customer();
-        return Room>=0 && Room<4 && Guest!=INDEX_NONE && Due()==INDEX_NONE && Prices[Room]>WillPay(Guest)+Stretch;
+        return Room>=0 && Room<4 && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>WillPay(Guest)+Stretch;
     }
     // Moves a room's rate by Delta in RateSteps, within MinRate and MaxRate. A guest already staying
     // keeps the rate they agreed to.
@@ -132,11 +158,11 @@ struct FReception
         const int32 Guest=Customer();
         if(Room<0 || Room>=4 || Guest==INDEX_NONE) return {};
         const FTraveler& G=Profile(Guest);
-        const int32 Over=Prices[Room]-WillPay(Guest);
-        if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Lower the rate or pick another room."),G.Name,Prices[Room]);
+        const int32 Over=Price(Room)-WillPay(Guest);
+        if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Lower the rate or pick another room."),G.Name,Price(Room));
         if(Over>0) return FString::Printf(TEXT("$%d over what they hoped. Expect to lose %d %s."),Over,PriceStars(Over),
             PriceStars(Over)==1?TEXT("star"):TEXT("stars"));
-        if(Noisy(G,Room)) return TEXT("Rooms 103 and 104 are quieter.");
+        if(G.Quiet && Noisy(Room)) return TEXT("This room hears the office. Try a quieter one.");
         return TEXT("This room matches the request.");
     }
     // The reasons a guest gave for the stars they took off, or an empty string for five stars.
@@ -149,13 +175,19 @@ struct FReception
             if(!Text.IsEmpty()) Text+=TEXT(", ");
             Text+=FString::Printf(TEXT("$%d over budget"),Bill.Over);
         }
+        if(Bill.Missed!=GuestAsk::None)
+        {
+            if(!Text.IsEmpty()) Text+=TEXT(", ");
+            Text+=FString::Printf(TEXT("Never got %s"),AskText(Bill.Missed));
+        }
         return Text;
     }
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {
         if(I<0 || I>=4 || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
         if(!Room.Occupy()) return false;
-        Stays[I]={Next,Prices[I],Day,WillPay(Next)};
+        Stays[I]={Next,Price(I),Day,WillPay(Next)};
+        Stays[I].Ask=Profile(Next).Ask;
         ++Walkins;
         for(int32 J=0;J<Count;++J)
         {
@@ -172,14 +204,18 @@ struct FReception
         const FStay Bill=Stays[I];
         const auto& Guest=Profile(Bill.Visitor);
         if(!Room.Checkout(Guest.Turnover)) return false;
+        // A request left unanswered costs a star; an answered one earns a tip with the bill.
+        const bool Missed=Bill.Ask!=GuestAsk::None && Bill.AskState==EAskState::Waiting;
+        const int32 Tip=Bill.AskState==EAskState::Answered?ThankYouTip:0;
         const int32 Over=FMath::Max(0,Bill.Rate-(Bill.Budget>0?Bill.Budget:Guest.Budget));
-        const bool Loud=Noisy(Guest,I);
-        const int32 Stars=FMath::Max(1,5-int32(Loud)-PriceStars(Over));
-        FReceipt Review{Bill.Visitor,I,Bill.Rate,Bill.Night,Stars};
+        const bool Loud=Guest.Quiet && Noisy(I);
+        const int32 Stars=FMath::Max(1,5-int32(Loud)-PriceStars(Over)-int32(Missed));
+        FReceipt Review{Bill.Visitor,I,Bill.Rate+Tip,Bill.Night,Stars,Tip};
         Review.Noisy=Loud;
         Review.Over=Over;
+        Review.Missed=Missed?Bill.Ask:GuestAsk::None;
         Receipts.Add(Review);
-        Books.Record(Day,ELedger::RoomPayment,Bill.Rate);
+        Books.Record(Day,ELedger::RoomPayment,Bill.Rate+Tip);
         Stays[I]=FStay{};
         // Anything last night's till could not cover comes out of the first bill, which always covers it.
         if(OwedPower) Books.Record(Day,ELedger::Operating,-OwedPower);
@@ -226,9 +262,48 @@ struct FReception
     {
         return Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost);
     }
+    static constexpr int32 ThankYouTip=8;
+    static const TCHAR* AskText(uint8 Kind) { return Kind==GuestAsk::Towels?TEXT("extra towels"):TEXT("a wake-up call"); }
+    // The guest in room I calls the desk. Only once per stay, and only on the night they arrived.
+    bool Raise(int32 I)
+    {
+        if(I<0 || I>=4) return false;
+        FStay& S=Stays[I];
+        if(S.Visitor==INDEX_NONE || S.Ask==GuestAsk::None || S.AskState!=EAskState::Quiet || S.Night!=Day) return false;
+        S.AskState=EAskState::Waiting;
+        return true;
+    }
+    bool Asking(int32 I,uint8 Kind) const
+    {
+        return I>=0 && I<4 && Stays[I].Visitor!=INDEX_NONE && Stays[I].Ask==Kind && Stays[I].AskState==EAskState::Waiting &&
+            Stays[I].Night==Day;
+    }
+    // Answers count only on the night of the stay; by morning the guest has given up.
+    bool Answer(int32 I,uint8 Kind)
+    {
+        if(!Asking(I,Kind) || Stays[I].Night!=Day) return false;
+        Stays[I].AskState=EAskState::Answered;
+        return true;
+    }
+    int32 FirstAsk() const
+    {
+        for(int32 I=0;I<4;++I)
+            if(Stays[I].Visitor!=INDEX_NONE && Stays[I].AskState==EAskState::Waiting && Stays[I].Night==Day) return I;
+        return INDEX_NONE;
+    }
+    // Pays to refurbish a room once, keeping tonight's power, water and wages in the till.
+    bool Refurbish(int32 Room)
+    {
+        if(Room<0 || Room>=4 || IsRefurbished(Room) || !Buy(ELedger::Upgrades,RefurbPrice)) return false;
+        Refurbished|=uint8(1<<Room);
+        return true;
+    }
     bool EndDay()
     {
         if(Due()!=INDEX_NONE || !Staying()) return false;
+        // Guests who never got round to calling won't call now.
+        for(FStay& S:Stays)
+            if(S.Visitor!=INDEX_NONE && S.AskState==EAskState::Quiet) S.AskState=EAskState::Dropped;
         // Pay what the till holds now; the rest waits for the morning's first bill.
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);
@@ -255,7 +330,7 @@ struct FReception
     {
         int32 Sum=0;
         for(const auto& S:Stays)
-            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate;
+            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate+(S.AskState==EAskState::Answered?ThankYouTip:0);
         return Sum;
     }
     static constexpr double PanelX=300;
@@ -286,3 +361,5 @@ struct FReception
     }
 };
 
+static_assert(FReception::MinRate%FReception::RateStep==0 && FReception::MaxRate%FReception::RateStep==0 &&
+    FReception::Rate(0)>=FReception::MinRate && FReception::Rate(3)<=FReception::MaxRate,"Usual rates sit on the desk's $5 steps");

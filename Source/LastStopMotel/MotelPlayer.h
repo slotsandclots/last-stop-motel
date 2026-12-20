@@ -43,6 +43,8 @@ public:
     bool InventoryOpen = false;
     // Deliveries already announced to the player.
     int32 SeenDeliveries = 0;
+    // Guest calls already announced to the player.
+    int32 SeenCalls = 0;
     void Announce(FString Text, float Seconds = 1.95f);
     void RefreshCarry();
 private:

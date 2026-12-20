@@ -23,6 +23,7 @@ struct FSupplier
     // Which page of the website is showing: supplies, tools and upgrades, or staff.
     bool UpgradesPage = false;
     bool StaffPage = false;
+    bool RoomsPage = false;
     int32 Total() const { return Cart[0] * Price(0) + Cart[1] * Price(1) + Cart[2] * Price(2); }
     int32 Boxes() const { return Cart[0] + Cart[1] + Cart[2]; }
 
@@ -35,22 +36,29 @@ struct FSupplier
     static constexpr double OrderY = 178;
     // Page tabs in the website's header bar.
     static constexpr double TabY = -261;
-    static constexpr double SuppliesTabX = -120;
-    static constexpr double UpgradesTabX = 50;
-    static constexpr double StaffTabX = 220;
-    static constexpr double TabHalfWidth = 80;
+    static constexpr double SuppliesTabX = -150;
+    static constexpr double UpgradesTabX = -5;
+    static constexpr double StaffTabX = 140;
+    static constexpr double RoomsTabX = 285;
+    static constexpr double TabHalfWidth = 70;
+    // Room rows on the Rooms page, closer together than upgrades so all four fit.
+    static constexpr double RoomTop = -160;
+    static constexpr double RoomStep = 84;
     // Upgrade rows and their Buy buttons.
     static constexpr double UpgradeTop = -150;
     static constexpr double UpgradeStep = 100;
     static constexpr double BuyX = 410;
-    // Every page: 7 shows supplies, 8 shows upgrades, 12 shows staff.
+    // Every page: 7 shows supplies, 8 shows upgrades, 12 shows staff, 14 shows rooms.
     // Supplies page: 0-2 remove one case, 3-5 add one case, 6 place order.
     // Upgrades page: 9 + n buys upgrade n. Staff page: 13 hires or lets go of the housekeeper.
+    // Rooms page: 15 + n refurbishes room n.
     static constexpr int32 SuppliesTab = 7;
     static constexpr int32 UpgradesTab = 8;
     static constexpr int32 FirstUpgrade = 9;
     static constexpr int32 StaffTab = 12;
     static constexpr int32 StaffButton = 13;
+    static constexpr int32 RoomsTab = 14;
+    static constexpr int32 FirstRoom = 15;
     int32 Button(FVector2D Cursor) const
     {
         if (FMath::Abs(Cursor.Y - TabY) <= 22)
@@ -58,6 +66,13 @@ struct FSupplier
             if (FMath::Abs(Cursor.X - SuppliesTabX) <= TabHalfWidth) return SuppliesTab;
             if (FMath::Abs(Cursor.X - UpgradesTabX) <= TabHalfWidth) return UpgradesTab;
             if (FMath::Abs(Cursor.X - StaffTabX) <= TabHalfWidth) return StaffTab;
+            if (FMath::Abs(Cursor.X - RoomsTabX) <= TabHalfWidth) return RoomsTab;
+        }
+        if (RoomsPage)
+        {
+            for (int32 I = 0; I < 4; ++I)
+                if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (RoomTop + I * RoomStep)) <= 26) return FirstRoom + I;
+            return INDEX_NONE;
         }
         if (StaffPage)
             return FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - UpgradeTop) <= 28 ? StaffButton : INDEX_NONE;

@@ -88,6 +88,9 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Shipments.Add(MoveTemp(Order));
     }
     Supplier=FSupplier{};
+    // Guests who have not called yet may still call tonight.
+    ClearAsks();
+    for(int32 I=0;I<4;++I) QueueAsk(I);
     // Guests are in their rooms; nobody is out on the path.
     Route.Reset();
     Destination=INDEX_NONE;

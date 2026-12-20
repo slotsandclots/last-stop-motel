@@ -7,12 +7,12 @@
 const FTraveler& FReception::Profile(int32 Index)
 {
     static const FTraveler Guests[Count]={
-        {TEXT("June Ellis"),TEXT("Road trip"),TEXT("Just one night. Nothing fancy, please."),TEXT("BA4D32"),TEXT("472E2A"),TEXT("CD895F"),79,Chore::Full,false},
-        {TEXT("Ben Ortiz"),TEXT("Field engineer"),TEXT("Early start tomorrow. Somewhere quiet?"),TEXT("217578"),TEXT("272629"),TEXT("B77455"),85,Chore::Light,true},
-        {TEXT("Maya Reed"),TEXT("Weekend traveler"),TEXT("What's your cheapest room tonight?"),TEXT("BE7634"),TEXT("2C2324"),TEXT("89513B"),70,Chore::Full,false},
-        {TEXT("Cal Bennett"),TEXT("Photographer"),TEXT("Could I stay away from the office?"),TEXT("445B83"),TEXT("814324"),TEXT("E3AE86"),85,Chore::Light,true},
-        {TEXT("Ria Shah"),TEXT("Road trip"),TEXT("A clean bed for the night, that's all."),TEXT("84628A"),TEXT("28202A"),TEXT("AD6D48"),75,Chore::Full,false},
-        {TEXT("Sam Brooks"),TEXT("Sales rep"),TEXT("I'd prefer the quiet end of the building."),TEXT("3B6955"),TEXT("56413A"),TEXT("E3AD8B"),85,Chore::Light,true}
+        {TEXT("June Ellis"),TEXT("Road trip"),TEXT("Just one night. Nothing fancy, please."),TEXT("BA4D32"),TEXT("472E2A"),TEXT("CD895F"),79,Chore::Full,false,GuestAsk::Towels},
+        {TEXT("Ben Ortiz"),TEXT("Field engineer"),TEXT("Early start tomorrow. Somewhere quiet?"),TEXT("217578"),TEXT("272629"),TEXT("B77455"),85,Chore::Light,true,GuestAsk::WakeUp},
+        {TEXT("Maya Reed"),TEXT("Weekend traveler"),TEXT("What's your cheapest room tonight?"),TEXT("BE7634"),TEXT("2C2324"),TEXT("89513B"),70,Chore::Full,false,GuestAsk::None},
+        {TEXT("Cal Bennett"),TEXT("Photographer"),TEXT("Could I stay away from the office?"),TEXT("445B83"),TEXT("814324"),TEXT("E3AE86"),85,Chore::Light,true,GuestAsk::Towels},
+        {TEXT("Ria Shah"),TEXT("Road trip"),TEXT("A clean bed for the night, that's all."),TEXT("84628A"),TEXT("28202A"),TEXT("AD6D48"),75,Chore::Full,false,GuestAsk::None},
+        {TEXT("Sam Brooks"),TEXT("Sales rep"),TEXT("I'd prefer the quiet end of the building."),TEXT("3B6955"),TEXT("56413A"),TEXT("E3AD8B"),85,Chore::Light,true,GuestAsk::WakeUp}
     };
     return Guests[Index];
 }
@@ -23,6 +23,11 @@ FString AMotelSite::DeskStatus() const
         FString::Printf(TEXT("Guest walking to %d"),101+Destination);
     if(Register.Due()!=INDEX_NONE)
         return FString::Printf(TEXT("Checkout  /  %d"),101+Register.Due());
+    if(Register.FirstAsk()!=INDEX_NONE)
+    {
+        const int32 I=Register.FirstAsk();
+        return FString::Printf(TEXT("Room %d wants %s"),101+I,FReception::AskText(Register.Stays[I].Ask));
+    }
     if(Register.Customer()==INDEX_NONE) return Register.Staying()==4?TEXT("No vacancy"):TEXT("No more guests today");
     return FString::Printf(TEXT("%s waiting"),FReception::Profile(Register.Customer()).Name);
 }
@@ -58,7 +63,9 @@ FString AMotelSite::DeskClick(int32 Button)
         const int32 Room=Button-(Up?FReception::FirstPlus:FReception::FirstMinus);
         if(!D.SetRate(Room,Up?1:-1))
         {
-            D.Note=FString::Printf(TEXT("Rates run from $%d to $%d a night."),FReception::MinRate,FReception::MaxRate);
+            // A refurbished room's range includes its bonus, so say the prices the desk actually shows.
+            const int32 Bonus=D.Price(Room)-D.Prices[Room];
+            D.Note=FString::Printf(TEXT("Room %d's rate runs from $%d to $%d a night."),101+Room,FReception::MinRate+Bonus,FReception::MaxRate+Bonus);
             return {};
         }
         // A guest already in the room keeps the rate they agreed to; the new one is for the next sale.
@@ -67,7 +74,7 @@ FString AMotelSite::DeskClick(int32 Button)
         else if(Room==D.Selected) D.Note=D.Advice(Room);
         else D.Note.Empty();
         if(D.Selected==Room && D.TooDear(Room)) D.Selected=INDEX_NONE;
-        return FString::Printf(TEXT("Room %d  /  $%d a night"),101+Room,D.Prices[Room]);
+        return FString::Printf(TEXT("Room %d  /  $%d a night"),101+Room,D.Price(Room));
     }
     if(Button==5)
     {
@@ -76,6 +83,11 @@ FString AMotelSite::DeskClick(int32 Button)
         D.Selected=INDEX_NONE;
         D.Note.Empty();
         return {};
+    }
+    if(Button!=4 && !D.ConfirmMorning && D.Answer(Button,GuestAsk::WakeUp))
+    {
+        D.Note=FString::Printf(TEXT("Wake-up call booked for Room %d."),101+Button);
+        return FString::Printf(TEXT("Wake-up call booked  /  %d"),101+Button);
     }
     if(Button!=4)
     {
@@ -100,6 +112,7 @@ FString AMotelSite::DeskClick(int32 Button)
     if(D.ConfirmMorning)
     {
         if(!D.EndDay()) return {};
+        ClearAsks();
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
@@ -119,8 +132,9 @@ FString AMotelSite::DeskClick(int32 Button)
         SendGuest(INDEX_NONE);
         const auto& Bill=D.Receipts.Last();
         const FString Why=FReception::Reasons(Bill);
-        return Why.IsEmpty()?FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Stars):
-            FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars   /   %s"),101+Due,Bill.Amount,Bill.Stars,*Why);
+        const FString Paid=Bill.Tip?FString::Printf(TEXT("%d paid $%d with a $%d tip   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Tip,Bill.Stars):
+            FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Stars);
+        return Why.IsEmpty()?Paid:Paid+TEXT("   /   ")+Why;
     }
     const int32 I=D.Selected;
     if(I==INDEX_NONE || !D.CheckIn(I,Rooms[I])) return {};

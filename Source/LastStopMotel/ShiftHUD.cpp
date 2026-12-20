@@ -48,6 +48,11 @@ void AShiftHUD::DrawHUD()
         const int32 N=Site.WaitingBoxes();
         P->Announce(FString::Printf(TEXT("Delivery arrived  /  %d %s at the lobby entrance"),N,N==1?TEXT("box"):TEXT("boxes")),4.f);
     }
+    if(Site.CallCount()!=P->SeenCalls)
+    {
+        P->SeenCalls=Site.CallCount();
+        P->Announce(Site.CallText(),5.f);
+    }
     const FLinearColor Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
     if(Site.Working())
     {
@@ -114,7 +119,7 @@ void AShiftHUD::DrawHUD()
                 Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),-169,Muted,19);
                 Row(TEXT("Room payments"),Money(Rooms),-145,Rooms?Mint:Muted,19);
                 Row(TEXT("Supplies ordered"),Money(Stock),-121,Stock?Cream:Muted,19);
-                Row(TEXT("Tools and upgrades"),Money(Bought),-97,Bought?Cream:Muted,19);
+                Row(TEXT("Upgrades and rooms"),Money(Bought),-97,Bought?Cream:Muted,19);
                 const FString WageLabel=D.StaffRoomsClosed?FString::Printf(TEXT("Housekeeper wages  /  %d %s ready"),
                     D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms")):FString(TEXT("Housekeeper wages"));
                 Row(*WageLabel,Money(Paid),-73,Paid?Cream:Muted,19);
@@ -140,15 +145,18 @@ void AShiftHUD::DrawHUD()
                     const int V=D.Stays[I].Visitor;
                     const float Y=CY+D.RowTop+I*D.RowStep;
                     const bool Active=I==Due || I==D.Selected;
-                    const bool Hover=Hot==I && !Morning && Due<0 && R.Available() && Guest>=0;
+                    const bool Hover=Hot==I && !Morning && ((Due<0 && R.Available() && Guest>=0) || D.Asking(I,GuestAsk::WakeUp));
                     Panel(L,Y-25,516,50,Active?FLinearColor(.055f,.22f,.17f):Hover?FLinearColor(.04f,.135f,.15f):Tile);
                     if(Active || Hover) Panel(L,Y-25,5,50,Active?Mint:Gold);
                     Line(FString::FromInt(101+I),L+15,Y-13,23,White);
                     FString Info=Site.StatusText(I);
-                    if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):TEXT("In house"));
-                    else if(R.Available()) Info+=I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
-                    Line(Info,L+118,Y-11,20,Active||R.Available()?Mint:Muted);
-                    // Nightly rate with - and + either side. A guest staying keeps the rate they agreed to.
+                    if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):
+                        D.Asking(I,GuestAsk::WakeUp)?TEXT("Book wake-up"):D.Asking(I,GuestAsk::Towels)?TEXT("Wants towels"):TEXT("In house"));
+                    else if(R.Available()) Info+=D.IsRefurbished(I)?(I<2?TEXT("   /   Deluxe"):TEXT("   /   Deluxe, quiet end")):I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
+                    const bool Calling=V>=0 && D.Stays[I].AskState==EAskState::Waiting && D.Stays[I].Night==D.Day;
+                    Line(Info,L+118,Y-11,20,Calling?Gold:Active||R.Available()?Mint:Muted);
+                    // Tonight's rate with - and + either side. A guest already staying pays the rate they
+                    // checked in at, shown in its place.
                     const float MX=CX+D.MinusX-D.PanelX, PX=CX+D.PlusX-D.PanelX, Half=D.ArrowHalf;
                     for(int32 Side=0;Side<2;++Side)
                     {
@@ -157,17 +165,23 @@ void AShiftHUD::DrawHUD()
                         Panel(AX-Half,Y-Half,2*Half,2*Half,Over?Gold:FLinearColor(.06f,.16f,.17f));
                         Line(Side?TEXT("+"):TEXT("-"),AX,Y-13,24,Over?Navy:Cream,true);
                     }
-                    Line(FString::Printf(TEXT("$%d"),D.Prices[I]),(MX+PX)/2,Y-12,22,
+                    Line(FString::Printf(TEXT("$%d"),V>=0?D.Stays[I].Rate:D.Price(I)),(MX+PX)/2,Y-12,22,
                         V<0 && Guest>=0 && Due<0 && D.TooDear(I)?Gold:White,true);
                 }
-                Line(D.Note.IsEmpty()?(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Use - and + to change a room's nightly rate.")):D.Note,L,CY+101,18,Gold);
+                int32 WakeUp=INDEX_NONE;
+                for(int32 I=0;I<4;++I) if(D.Asking(I,GuestAsk::WakeUp)) WakeUp=I;
+                const FString Hint=WakeUp>=0?FString::Printf(TEXT("Click Room %d to book its wake-up call."),101+WakeUp):
+                    FString(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Use - and + to change a room's nightly rate."));
+                Line(D.Note.IsEmpty()?Hint:D.Note,L,CY+101,18,Gold);
             }
             const bool Enabled=Closed || Morning || Due>=0 || D.Selected>=0;
             FString Primary=TEXT("Select a ready room");
             if(Closed) Primary=FString::Printf(TEXT("Start day %02d"),D.Day);
             else if(Morning) Primary=TEXT("Confirm next morning");
-            else if(Due>=0) Primary=FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
-            else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,D.Prices[D.Selected]);
+            else if(Due>=0) Primary=D.Stays[Due].AskState==EAskState::Answered?
+                FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+FReception::ThankYouTip):
+                FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
+            else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,D.Price(D.Selected));
             else if(Guest<0) Primary=D.Staying()==4?TEXT("No rooms available"):TEXT("No more guests today");
             Panel(L,CY+D.AcceptY-27,516,54,Enabled?(Hot==4?Cream:Gold):Tile);
             Line(Primary,CX,CY+D.AcceptY-13,23,Enabled?Navy:Muted,true);
@@ -205,7 +219,8 @@ void AShiftHUD::DrawHUD()
             const FToolkit& Tools=Site.Toolkit();
             // Purchases keep tonight's power and water money in the till.
             // Supply orders may use the power and water money while no guest is staying.
-            const int32 Cash=Shop.UpgradesPage||Shop.StaffPage?Site.Desk().Spendable():Site.Desk().Budget(ELedger::Supplies);
+            const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage;
+            const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Site.Desk().Spendable();
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
             const FLinearColor Brand(.06f,.33f,.35f), RowTint(.87f,.91f,.9f), Key(.78f,.84f,.83f), Warn(.78f,.29f,.12f);
@@ -213,18 +228,51 @@ void AShiftHUD::DrawHUD()
             Panel(CX-540,CY-290,1080,58,Brand);
             Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
             // With no guest staying, supplies may use the power and water money, so say what the figure is for.
-            const bool Reserve=!Shop.UpgradesPage && !Shop.StaffPage && Cash>Site.Desk().Spendable();
-            Line(FString::Printf(Reserve?TEXT("Supplies budget $%d"):TEXT("You can spend $%d"),Cash),CX+425,CY-273,22,Gold,true);
+            const bool Reserve=SuppliesPage && Cash>Site.Desk().Spendable();
+            // Under the header bar, at the right, clear of the four page tabs.
+            Line(FString::Printf(Reserve?TEXT("Supplies budget $%d"):TEXT("You can spend $%d"),Cash),CX+430,CY-220,21,Brand,true);
             // Page tabs. The open page's tab joins the page below it.
-            for(int32 Tab=0;Tab<3;++Tab)
+            const int32 OpenTab=Shop.RoomsPage?3:Shop.StaffPage?2:Shop.UpgradesPage?1:0;
+            static const TCHAR* TabNames[4]={TEXT("Supplies"),TEXT("Tools"),TEXT("Staff"),TEXT("Rooms")};
+            const int32 TabIds[4]={FSupplier::SuppliesTab,FSupplier::UpgradesTab,FSupplier::StaffTab,FSupplier::RoomsTab};
+            const double TabXs[4]={FSupplier::SuppliesTabX,FSupplier::UpgradesTabX,FSupplier::StaffTabX,FSupplier::RoomsTabX};
+            for(int32 Tab=0;Tab<4;++Tab)
             {
-                const int32 OpenTab=Shop.StaffPage?2:Shop.UpgradesPage?1:0;
                 const bool Open=Tab==OpenTab;
-                const bool Over=Hot==(Tab==2?FSupplier::StaffTab:Tab?FSupplier::UpgradesTab:FSupplier::SuppliesTab);
-                const float TX=CX+(Tab==2?FSupplier::StaffTabX:Tab?FSupplier::UpgradesTabX:FSupplier::SuppliesTabX);
+                const bool Over=Hot==TabIds[Tab];
+                const float TX=CX+TabXs[Tab];
                 const float Half=FSupplier::TabHalfWidth;
                 Panel(TX-Half,CY+FSupplier::TabY-22,2*Half,Open?51.f:44.f,Open?Page:Over?FLinearColor(.12f,.45f,.47f):FLinearColor(.035f,.24f,.26f));
-                Line(Tab==2?TEXT("Staff"):Tab?TEXT("Tools + upgrades"):TEXT("Supplies"),TX,CY+FSupplier::TabY-11,18,Open?Brand:White,true);
+                Line(TabNames[Tab],TX,CY+FSupplier::TabY-11,18,Open?Brand:White,true);
+            }
+            if(Shop.RoomsPage)
+            {
+                const FReception& Desk=Site.Desk();
+                Line("Refurbish a room once   /   Higher rate, and quiet guests sleep well",CX-515,CY-218,18,Soft);
+                for(int32 I=0;I<4;++I)
+                {
+                    const float Y=CY+FSupplier::RoomTop+I*FSupplier::RoomStep;
+                    const bool Done=Desk.IsRefurbished(I);
+                    const bool Afford=FReception::RefurbPrice<=Cash;
+                    const bool Over=Hot==FSupplier::FirstRoom+I;
+                    Panel(CX-520,Y-36,1040,72,RowTint);
+                    Panel(CX-520,Y-36,8,72,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("3A2E5C"))));
+                    Line(FString::Printf(TEXT("Room %d   /   %s"),101+I,I<2?TEXT("near the office"):TEXT("quiet end")),CX-495,Y-30,21,Ink);
+                    Line(FString::Printf(TEXT("$%d a night  ->  $%d%s"),Desk.Prices[I],Desk.Prices[I]+FReception::RefurbBonus,
+                        I<2?TEXT("   /   Blackout curtains keep out the office noise"):TEXT("   /   New headboard, curtains and plaque")),CX-495,Y+2,17,Brand);
+                    Line(FString::Printf(TEXT("$%d"),FReception::RefurbPrice),CX+250,Y-13,23,Done?Soft:Ink,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Done?FLinearColor(.75f,.92f,.84f):Afford?(Over?Gold:Brand):Key);
+                    Line(Done?TEXT("Deluxe"):TEXT("Refurbish"),CX+FSupplier::BuyX,Y-12,22,Done?Brand:Afford?White:Soft,true);
+                }
+                if(!Shop.Note.IsEmpty())
+                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                Line("Guests already staying keep the rate they checked in at.",CX-515,CY+190,17,Soft);
+                Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+                const FVector2D Point=Centre+Job.Cursor;
+                Ring(Job.Cursor,8,Ink);
+                Ring(Job.Cursor,6,White);
+                Panel(Point.X-2,Point.Y-2,4,4,Ink);
+                return;
             }
             if(Shop.StaffPage)
             {
@@ -235,7 +283,7 @@ void AShiftHUD::DrawHUD()
                 const bool Afford=Hired || (Site.CanHire() && (Desk.WagesDue>=FHousekeeper::Wage || FHousekeeper::Wage<=Cash));
                 const bool Over=Hot==FSupplier::StaffButton;
                 const float Y=CY+FSupplier::UpgradeTop;
-                Line("Hire help for the motel   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
+                Line("Hire help   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
                 Panel(CX-520,Y-44,1040,88,RowTint);
                 Panel(CX-520,Y-44,8,88,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("1F6E73"))));
                 Line("Housekeeper",CX-495,Y-37,22,Ink);
@@ -269,7 +317,7 @@ void AShiftHUD::DrawHUD()
             }
             if(Shop.UpgradesPage)
             {
-                Line("Tools and services for the motel   /   Each one is bought once and works right away",CX-515,CY-218,18,Soft);
+                Line("Tools and services   /   Bought once, they work right away",CX-515,CY-218,18,Soft);
                 for(int32 I=0;I<FToolkit::Count;++I)
                 {
                     const float Y=CY+FSupplier::UpgradeTop+I*FSupplier::UpgradeStep;
@@ -296,8 +344,8 @@ void AShiftHUD::DrawHUD()
                 return;
             }
             const bool Express=Tools.Has(Upgrade::Express);
-            Line(Express?TEXT("Wholesale housekeeping supplies   /   Free express delivery to your lobby door in about 20 seconds"):
-                TEXT("Wholesale housekeeping supplies   /   Free delivery to your lobby door in about a minute"),CX-515,CY-218,18,Soft);
+            Line(Express?TEXT("Wholesale supplies   /   Free express delivery in about 20 seconds"):
+                TEXT("Wholesale supplies   /   Free delivery in about a minute"),CX-515,CY-218,18,Soft);
             Line("PRODUCT",CX-495,CY-178,15,Soft);
             Line("YOUR STOCK",CX-310,CY-178,15,Soft);
             Line("PRICE",CX-88,CY-178,15,Soft,true);
@@ -598,6 +646,11 @@ void AShiftHUD::DrawHUD()
                 Info=FString::Printf(TEXT("%s   /   $%d %s"),FReception::Profile(Stay.Visitor).Name,
                     Stay.Rate,Due?TEXT("due"):TEXT("tonight"));
                 Tint=Due?Gold:White;
+                if(!Due && Stay.AskState==EAskState::Waiting && Stay.Night==D.Day)
+                {
+                    Info=FString::Printf(TEXT("%s   /   wants %s"),FReception::Profile(Stay.Visitor).Name,FReception::AskText(Stay.Ask));
+                    Tint=Gold;
+                }
             }
             else if(Room.Available()) Info=TEXT("Ready for check-in");
             else if(Room.CanInspect()) Info=TEXT("Final inspection");
@@ -621,8 +674,8 @@ void AShiftHUD::DrawHUD()
         {
             const auto& Last=D.Receipts.Last();
             const FString Why=FReception::Reasons(Last);
-            Line(FString::Printf(TEXT("Last checkout    /    %d    /    $%d    /    %d of 5 stars"),
-                101+Last.Room,Last.Amount,Last.Stars),49,512,18,Cream);
+            Line(FString::Printf(TEXT("Last checkout    /    %d    /    $%d%s    /    %d of 5 stars"),
+                101+Last.Room,Last.Amount,Last.Tip?TEXT(" with tip"):TEXT(""),Last.Stars),49,512,18,Cream);
             if(!Why.IsEmpty()) Line(Why,49,531,16,Gold);
         }
         const int32 Rated=D.Rating();

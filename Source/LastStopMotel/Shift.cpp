@@ -114,6 +114,15 @@ FString AMotelSite::Objective(int32 Inside) const
         return TEXT("Clean in any order");
     }
     if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
+    // A guest's call comes before cleaning: it is quick and earns a tip.
+    if(const int32 Call=Register.FirstAsk(); Call!=INDEX_NONE)
+    {
+        if(Register.Stays[Call].Ask==GuestAsk::WakeUp)
+            return FString::Printf(TEXT("Book Room %d's wake-up call at the desk"),101+Call);
+        if(Bag.Towels) return FString::Printf(TEXT("Take towels to Room %d's door"),101+Call);
+        if(Store.Rack[2] || Store.Cases[2]) return FString::Printf(TEXT("Pack towels at the shelf for Room %d"),101+Call);
+        // No towels anywhere: the restock steps below say what to do.
+    }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
     if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
@@ -164,6 +173,8 @@ FString AMotelSite::Prompt(FName T) const
     const auto& R=Rooms[S.Index];
     if(S.Action=="Door")
     {
+        if(R.State()==ERoomState::Occupied && Register.Asking(S.Index,GuestAsk::Towels))
+            return FString::Printf(TEXT("Hand over towels  /  %d"),101+S.Index);
         const TCHAR* Verb=R.State()==ERoomState::Occupied?TEXT("Occupied"):
             Doors[S.Index].Open?TEXT("Close"):TEXT("Open");
         return FString::Printf(TEXT("%s  /  %d"),Verb,101+S.Index);
@@ -216,6 +227,14 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const int32 I=S.Index;
     if(I==INDEX_NONE) return {};
     auto& R=Rooms[I];
+    if(R.State()==ERoomState::Occupied && S.Action=="Door" && Register.Asking(I,GuestAsk::Towels))
+    {
+        // A towel set from the owner's bag, handed over at the door.
+        if(!Bag.Towels) return TEXT("No towel sets in your bag  /  Fill bag at the shelf");
+        if(!Register.Answer(I,GuestAsk::Towels)) return {};
+        --Bag.Towels;
+        return FString::Printf(TEXT("Towels handed over  /  %d"),101+I);
+    }
     if(R.State()==ERoomState::Occupied) return TEXT("Occupied  /  Do not disturb");
     if(!HasKey) return TEXT("Get the master key at reception");
     if(S.Action=="Door")
