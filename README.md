@@ -68,7 +68,7 @@ While no guest is staying, supply orders may use the $20 kept for power and wate
 
 ## Refurbishing rooms
 
-The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 
