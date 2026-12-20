@@ -39,8 +39,9 @@ struct FReception
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
     static int32 Rate(int32 Room) { return 65+Room*5; }
-    // Power and water for the building, charged once when a night ends. A night always has
-    // at least one paying guest, so this cost alone can never run the motel out of money.
+    // Power and water for the building, charged once when a night ends. Purchases always leave
+    // this much in the till, so ending a night never takes cash below zero, and the guests
+    // staying that night pay more than it at checkout.
     static constexpr int32 NightlyCost=20;
     FStay Stays[4];
     TArray<FReceipt> Receipts;
@@ -96,6 +97,12 @@ struct FReception
         Books.Record(Day,ELedger::RoomPayment,Bill.Rate);
         Stays[I]=FStay{};
         return true;
+    }
+    // What the owner can spend right now without touching tonight's power and water money.
+    int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost); }
+    bool Buy(ELedger Kind,int32 Cost)
+    {
+        return Cost<=Spendable() && Books.Spend(Day,Kind,Cost);
     }
     bool EndDay()
     {

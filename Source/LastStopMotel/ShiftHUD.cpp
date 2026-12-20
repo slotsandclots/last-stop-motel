@@ -171,7 +171,7 @@ void AShiftHUD::DrawHUD()
             Panel(CX-540,CY-290,1080,580,Page);
             Panel(CX-540,CY-290,1080,58,Brand);
             Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
-            Line(FString::Printf(TEXT("Your cash   $%d"),Site.Desk().Books.Cash),CX+420,CY-273,22,Gold,true);
+            Line(FString::Printf(TEXT("You can spend   $%d"),Site.Desk().Spendable()),CX+420,CY-273,22,Gold,true);
             Line("Wholesale housekeeping supplies   /   Free delivery to your lobby door in about a minute",CX-515,CY-218,18,Soft);
             Line("PRODUCT",CX-495,CY-178,15,Soft);
             Line("YOUR STOCK",CX-310,CY-178,15,Soft);
@@ -218,7 +218,7 @@ void AShiftHUD::DrawHUD()
             Line("Total",X0+18,CY+88,23,Ink);
             Line(FString::Printf(TEXT("$%d"),Shop.Total()),X0+320,CY+88,23,Ink,true);
             Line("Delivery   Free, about 1 minute",X0+18,CY+120,16,Soft);
-            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Site.Desk().Books.Cash;
+            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Site.Desk().Spendable();
             Panel(CX+FSupplier::OrderX-170,CY+FSupplier::OrderY-30,340,60,CanBuy?(Hot==6?Gold:Brand):Key);
             Line(Shop.Boxes()?FString::Printf(TEXT("Place order   /   $%d"),Shop.Total()):FString(TEXT("Place order")),
                 CX+FSupplier::OrderX,CY+FSupplier::OrderY-14,23,CanBuy?White:Soft,true);

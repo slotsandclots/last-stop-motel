@@ -171,6 +171,20 @@ void ACaretaker::RunCheck()
         Expect(!Till.Spend(1,ELedger::Supplies,Till.Cash+1) && Till.Entries.IsEmpty() &&
             Till.Spend(1,ELedger::Supplies,40) && Till.Cash==FLedger::StartingCash-40 && Till.Entries.Num()==1,
             TEXT("Purchases need enough cash and are recorded once"));
+        {
+            // Spend down as far as the store allows, then end a night with one guest.
+            FReception Low;
+            FRoomTurnover LowRooms[4];
+            Low.CheckIn(0,LowRooms[0]);
+            const int32 Most=Low.Books.Cash-FReception::NightlyCost;
+            Expect(Low.Spendable()==Most && !Low.Buy(ELedger::Supplies,Most+1) && Low.Books.Entries.IsEmpty() &&
+                Low.Buy(ELedger::Supplies,Most) && Low.Spendable()==0 && !Low.Buy(ELedger::Supplies,1),
+                TEXT("Purchases leave tonight's power and water in the till"));
+            Expect(Low.EndDay() && Low.Books.Cash==0 && Low.Books.Closing(1)==0,
+                TEXT("Ending a night never takes cash below zero"));
+            Expect(Low.Collect(0,LowRooms[0]) && Low.Books.Cash==FReception::Rate(0) && Low.Spendable()>0,
+                TEXT("The morning bill brings back money to spend"));
+        }
         // Keep the unattended check short; players wait about a minute.
         Site->DeliverySeconds=2.f;
         Photo("Arrival"); break;
@@ -385,13 +399,16 @@ void ACaretaker::RunCheck()
         break;
     case 54:
         // Photograph the summary, dismiss it on the next pass, then photograph the checkout page.
-        if(D.Report)
+        // Each pass runs once, so a summary that will not close fails the check instead of looping.
+        if(WaitChecks==0) { Photo("DaySummary"); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==1)
         {
-            if(WaitChecks++) { ClickDesk(4); Expect(!D.Report && !D.Revenue(),TEXT("Starting the day does not collect a bill")); }
-            else Photo("DaySummary");
-            --CheckStep;
-            break;
+            ClickDesk(4);
+            Expect(!D.Report && !D.Revenue(),TEXT("Starting the day does not collect a bill"));
+            ++WaitChecks; --CheckStep; break;
         }
+        // Later waits count from zero again.
+        WaitChecks=0;
         Photo("CheckOut");break;
     case 55:
         ClickDesk(4);

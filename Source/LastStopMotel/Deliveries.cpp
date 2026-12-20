@@ -126,9 +126,9 @@ FString AMotelSite::ShopClick(int32 Button)
         return {};
     }
     const int32 Cost=S.Total();
-    if(!Register.Books.Spend(Register.Day,ELedger::Supplies,Cost))
+    if(!Register.Buy(ELedger::Supplies,Cost))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. You have $%d."),Register.Books.Cash);
+        S.Note=FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power and water."),FReception::NightlyCost);
         return {};
     }
     FShipment Order;
