@@ -11,11 +11,19 @@ void AMotelSite::BuildGuests()
 {
     for(int32 I=0;I<FReception::Count;++I)
     {
-        auto& Rig=Figures[I];
         const FTraveler& Data=FReception::Profile(I);
-        const FString Skin=Data.Skin, Hair=Data.Hair, Coat=Data.Coat;
-        const bool LongHair=I==0 || I==2 || I==4;
-        const bool Specs=I==1 || I==4 || I==5;
+        BuildFigure(Figures[I],I,Data.Coat,Data.Hair,Data.Skin);
+    }
+    // Dot, the housekeeper: a teal work smock, an apron and a headscarf. Hidden until hired.
+    BuildFigure(StaffRig,StaffLook,TEXT("2F7F86"),TEXT("3A2A24"),TEXT("C98B62"));
+}
+
+void AMotelSite::BuildFigure(FTravelerRig& Rig,int32 I,FString Coat,FString Hair,FString Skin)
+{
+    {
+        // Looks follow the person: Ria (3) has long hair and glasses, Cal (4) wears the hat.
+        const bool LongHair=I==0 || I==2 || I==3;
+        const bool Specs=I==1 || I==3 || I==5;
         auto* Body=Part(NewObject<USceneComponent>(this),Counter);
         Rig.Body=Body;
         auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
@@ -43,7 +51,7 @@ void AMotelSite::BuildGuests()
                 Round({0,6.*J,177.-J*J*.8},{22,16,16},Hair);
         Round({10,-7,172},{15,26,13},Hair)->SetRelativeRotation({0,0,18});
         Round({9,12,170},{14,16,14},Hair);
-        if(I==3)
+        if(I==4)
         {
             Round({0,0,177},{43,47,21},"925134");
             Round({16,0,171},{38,48,3},"AF6C3F");
@@ -99,12 +107,22 @@ void AMotelSite::BuildGuests()
         Round({15.65,0,146.3},{2,5,1.5},"783B34");
         Trim({16.4,0,113},{1.8,2,39},"FAD896");
         for(double Z:{103.,116.,129.}) Round({17.7,0,Z},{2,2,2},"614536");
+        if(I==StaffLook)
+        {
+            // Work apron with a pocket, and a headscarf knotted at the back.
+            Trim({17.5,0,104},{2,34,46},"F2E6CF");
+            Trim({18.7,0,98},{1,18,12},"D9C7A6");
+            Round({-3,0,174},{38,44,16},"C2493C");
+            Round({-22,0,168},{10,12,10},"C2493C");
+        }
         Rig.Hit=Trim({0,0,111},{46,61,144},Coat);
         Rig.Hit->SetHiddenInGame(true);
         Rig.Hit->SetCastShadow(false);
-        Rig.Hit->ComponentTags.Add("Desk");
+        // Talking to a guest means using the desk; the housekeeper is not a desk target.
+        if(I!=StaffLook) Rig.Hit->ComponentTags.Add("Desk");
         Rig.Hit->SetCollisionResponseToAllChannels(ECR_Ignore);
         Rig.Hit->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+        if(I==StaffLook) Rig.Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Body->SetVisibility(false,true);
     }
 }
@@ -146,36 +164,64 @@ void AMotelSite::SendGuest(int32 Room)
     SetActorTickEnabled(true);
 }
 
+// Moves a figure one tick along its path with a swinging stride, turning on the spot at corners.
+// Shared by guests and staff. Returns whether any of the path is left.
+bool AMotelSite::StepFigure(FTravelerRig& Rig,TArray<FVector>& Path,float& Stride,float Speed,float Dt)
+{
+    if(Path.IsEmpty()) return false;
+    auto* Root=Rig.Body.Get();
+    const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
+    const FVector Goal=Path[0];
+    const FVector Dir=Goal-Here;
+    const FRotator Facing=FMath::RInterpConstantTo(Root->GetRelativeRotation(),Dir.Rotation(),Dt,760);
+    const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
+    const float Travel=Turning?0.f:Speed*Dt;
+    const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
+    Stride+=Travel*UE_PI/96.f;
+    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Stride))),Facing);
+    for(int J=0;J<2;++J)
+    {
+        const float Swing=(J?1.f:-1.f)*FMath::Sin(Stride);
+        Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
+        Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*(J?6:20),0,0));
+    }
+    if(Pos.Equals(Goal,.1)) Path.RemoveAt(0);
+    return !Path.IsEmpty();
+}
+
 bool AMotelSite::WalkGuest(float Dt)
 {
     if(!Walking()) return false;
     auto& Rig=Figures[VisibleGuest];
-    auto* Root=Rig.Body.Get();
-    const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
-    const FVector Goal=Route[0];
-    const FVector Dir=Goal-Here;
-    const FRotator Facing=FMath::RInterpConstantTo(Root->GetRelativeRotation(),Dir.Rotation(),Dt,440);
-    const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
-    const float Speed=Destination<0?265.f:204.f;
-    const float Travel=Turning?0.f:Speed*Dt;
-    const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
-    Pace+=Travel*UE_PI/79.f;
-    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Pace))),Facing);
-    for(int J=0;J<2;++J)
-    {
-        const float Swing=(J?1.f:-1.f)*FMath::Sin(Pace);
-        Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
-        Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*(J?6:20),0,0));
-    }
-    if(Destination>=0 && FMath::Abs(Pos.Y-(100.+460*Destination))<95)
+    // A brisk walk: playtesters found the earlier stroll slow. Leaving guests walk faster still.
+    StepFigure(Rig,Route,Pace,Destination<0?440.f:360.f,Dt);
+    const FVector Pos=Rig.Body->GetRelativeLocation();
+    // Open the door a few steps early (keys out) so it has swung clear by the time the guest reaches it.
+    if(Destination>=0 && FMath::Abs(Pos.Y-(100.+460*Destination))<250)
         Doors[Destination].Open=true;
-    if(Pos.Equals(Goal,.1)) Route.RemoveAt(0);
     if(!Walking())
     {
         if(Destination>=0) Doors[Destination].Open=false;
         Destination=INDEX_NONE;
+        // A note about the guest who just left would confuse the next one, unless the player has
+        // already picked a room for the newcomer while waiting.
+        if(Register.Selected==INDEX_NONE) Register.Note.Empty();
         ShowCustomer();
     }
     return Walking();
+}
+
+float AMotelSite::WalkSecondsLeft() const
+{
+    if(!Walking()) return 0.f;
+    FVector From=Figures[VisibleGuest].Body->GetRelativeLocation()*FVector(1,1,0);
+    double Left=0;
+    for(const FVector& Stop:Route)
+    {
+        Left+=FVector::Dist(From,Stop);
+        From=Stop;
+    }
+    // Each corner costs a short turn on the spot.
+    return float(Left/(Destination<0?440.:360.))+.15f*Route.Num();
 }
 

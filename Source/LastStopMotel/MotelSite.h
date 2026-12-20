@@ -5,6 +5,7 @@
 #include "HandWork.h"
 #include "Reception.h"
 #include "Supplier.h"
+#include "Staff.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -48,9 +49,13 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<USceneComponent> Tray;
     UPROPERTY() TObjectPtr<UPointLightComponent> Lamp;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Shade;
+    // The spare bulb on the nightstand, shown only while replacing a blown one.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Bulb;
     UPROPERTY() TObjectPtr<UTextRenderComponent> Sign;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Board;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
+    // Heavy curtains, door seals and a QUIET ROOM plate, shown once the room is soundproofed.
+    UPROPERTY() TObjectPtr<USceneComponent> Soundproofing;
 };
 
 USTRUCT()
@@ -106,6 +111,31 @@ public:
     const FReception& Desk() const { return Register; }
     bool Walking() const { return Route.Num()>0; }
     FString DeskStatus() const;
+    // The review the guest at the counter would give this room, in words for the desk screen.
+    FString Forecast(int32 Room) const;
+    // The progression goal shown on screen: what to save for, why, and how close the cash is.
+    FString Goal(FString& Detail,float& Fraction) const;
+    bool ShowsSoundproofing(int32 Room) const;
+    bool ShowsCart() const;
+    bool LampLit(int32 Room) const;
+    // The housekeeper, once hired from the help-wanted board in the lobby.
+    const FHousekeeper& Housekeeper() const { return Staff; }
+    FString StaffStatus() const;
+    FVector StaffPosition() const;
+    // What the roadside pylon says: vacancy and the average review.
+    FString SignText() const;
+    // Automated check only: stands in for a third day of takings so the cart can be bought and seen.
+    void GrantTestCash(int32 Amount) { Register.Books.Record(Register.Day,ELedger::RoomPayment,Amount); }
+    // Automated check only: set one product's shelf stock, and turn a ready room straight into a dirty one.
+    void SetTestStock(int32 Item,int32 Rack,int32 Cases) { Store.Rack[Item]=Rack; Store.Cases[Item]=Cases; DisplayStock(); }
+    bool MessTestRoom(int32 Room,uint8 Tasks) { const bool Done=Rooms[Room].Occupy() && Rooms[Room].Checkout(Tasks); Refresh(Room); return Done; }
+    // Nothing of this product left anywhere: bag, shelf, carton, boxes outside or on the way.
+    bool OutOf(int32 Item) const;
+    // The cart holds only one case of each product the motel is completely out of, so the
+    // supplier will ship it on account even without the cash.
+    bool EmergencyOrder() const;
+    // Seconds until the walking guest arrives, for the desk screen.
+    float WalkSecondsLeft() const;
     FString StatusText(int32 Index) const;
     virtual void BeginPlay() override;
     bool IsOpen(int32 Room) const { return Doors[Room].Open; }
@@ -122,6 +152,20 @@ private:
     bool HasKey = false;
     FReception Register;
     UPROPERTY() FTravelerRig Figures[6];
+    UPROPERTY() FTravelerRig StaffRig;
+    static constexpr int32 StaffLook=6;
+    FHousekeeper Staff;
+    UPROPERTY() TObjectPtr<UTextRenderComponent> HireCard;
+    void BuildFigure(FTravelerRig& Rig,int32 Look,FString Coat,FString Hair,FString Skin);
+    bool StepFigure(FTravelerRig& Rig,TArray<FVector>& Path,float& Stride,float Speed,float Dt);
+    void BuildStaff();
+    FString ToggleHire();
+    bool TickStaff(float Dt);
+    void StaffPickJob();
+    void StaffFinishJob();
+    void StaffWalk(bool ToRoom);
+    void StaffTurnBack();
+    bool PlayerWorkingIn(int32 Room) const;
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;
@@ -173,6 +217,16 @@ private:
     void ShowParcels();
     void OpenComputer();
     FString ShopClick(int32 Button);
+    FString BuyUpgrade();
+    FString BuyCart();
+    UPROPERTY() TObjectPtr<USceneComponent> CartProp;
+    void BuildCart();
+    UPROPERTY() TObjectPtr<USceneComponent> CartLoad[3];
+    void RefreshCart();
+    UPROPERTY() TObjectPtr<UTextRenderComponent> Vacancy;
+    UPROPERTY() TObjectPtr<UTextRenderComponent> RatingSign;
+    void UpdateSign();
+    void ShowUpgrades();
     void ScheduleDelivery();
     void Deliver();
     FString PickUp(int32 Index);

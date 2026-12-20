@@ -105,6 +105,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     Office();
     BuildParcels();
     BuildGuests();
+    BuildStaff();
     for(int32 i=0;i<4;++i) Room(i);
 }
 
@@ -190,7 +191,11 @@ void AMotelSite::Grounds()
     for(double Y:{-627.,-359.})
         for(int i=0;i<7;i++)
             Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball);
-    Label("VACANCY",{-282,-493,227},33,"FFDF84");
+    Vacancy=Label("VACANCY",{-282,-493,227},33,"FFDF84");
+    // The motel's average review, shown to the road and updated after every checkout.
+    Box({-264,-493,158},{33,226,44},"FBE2B1");
+    Box({-264,-493,158},{36,214,36},"235259");
+    RatingSign=Label("NEW IN TOWN",{-283,-493,158},21,"FFF5C8");
     // Building slab, back wall, roof and canopy run from the office end wall to Room 104.
     Box({160,500,-8},{774,2700,16},"CAB9A5");
     Box({522,500,146},{18,2690,292},"F0CF9C");
@@ -298,6 +303,7 @@ void AMotelSite::Office()
     Box({400,-790,82},{58,58,70},"4F7A4C",NAME_None,nullptr,Ball);
     Box({400,-790,122},{40,40,44},"658455",NAME_None,nullptr,Ball);
     BuildShelves();
+    BuildCart();
     Glow({119,-347+FSupplyStock::ShelfShift,171},360,228,FColor(255,239,214));
     Glow({159,-240+D,214},2200,500,FColor(255,228,183));
     Glow({330,-640,240},1500,480,FColor(255,228,190));
@@ -345,6 +351,27 @@ void AMotelSite::Room(int32 Index)
     for(int j=0;j<7;j++) Box({-33,Y+310,31.+j*5},{2,93,3},"38484A");
     Box({-18,Y+184,178},{13,15,33},"FFF0BB");
     Box({-18,Y+184,196},{18,19,7},"583D36");
+    // Soundproofing package, hidden until bought: heavy drapes inside the front window,
+    // rubber seals around the door frame and a QUIET ROOM plate over the window outside.
+    auto* Quiet=Part(NewObject<USceneComponent>(this),{0,Y,0});
+    Parts.Soundproofing=Quiet;
+    auto Trim=[&](FVector P,FVector Size,FString Hex)
+    {
+        return Box(P,Size,Hex,NAME_None,Quiet,nullptr,false);
+    };
+    Trim({16,310,232},{4,262,4},"3A2A26");
+    Trim({18,310,222},{9,250,20},"6E2634");
+    for(int32 Side=0;Side<2;++Side)
+        for(int32 Fold=0;Fold<5;++Fold)
+        {
+            const double Along=(Side?1.:-1.)*(96.+Fold*8.);
+            Trim({16.+(Fold%2)*3.,310+Along,150},{7,9,146},Fold%2?"5C1E2B":"7B2E3A");
+        }
+    for(double Edge:{37.,163.}) Trim({11.5,Edge,111},{3,4,222},"23292B");
+    Trim({11.5,100,228},{3,130,4},"23292B");
+    Trim({-30,310,207},{2,112,15},"1D3F45");
+    Label(TEXT("QUIET ROOM"),{-31.5,310,207},9,"FFE08A",180,Quiet);
+    Quiet->SetVisibility(false,true);
     Box({249,Y+230,0.6},{486,444,1},"9B654A");
     Box({253,Y+275,1.6},{283,314,1.2},"358182");
     for(double X:{124.,137.,373.,386.})
@@ -385,6 +412,8 @@ void AMotelSite::Room(int32 Index)
     Parts.Shade=Box({457,Y+173,131},{42,42,34},"BBBBA4",LightId,nullptr,Tube);
     Parts.Lamp=Glow({425,Y+173,140},1000,290,FColor(255,183,85));
     Parts.Lamp->SetVisibility(false);
+    Parts.Bulb=Box({440,Y+145,83},{8,8,11},"FFF6D8",NAME_None,nullptr,Ball,false);
+    Parts.Bulb->SetVisibility(false);
     CleaningStations(Index);
     // A framed desert print above the headboard and a wall-mounted TV.
     Box({491,Y+317,209},{7,136,87},"603733");
@@ -402,6 +431,7 @@ void AMotelSite::Tick(float Dt)
     Super::Tick(Dt);
     bool Moving=TickTrash(Dt);
     Moving|=WalkGuest(Dt);
+    Moving|=TickStaff(Dt);
     for(int32 i=0;i<4;i++)
     {
         auto& D=Doors[i];

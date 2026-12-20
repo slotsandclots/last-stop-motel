@@ -59,6 +59,9 @@ ACaretaker::ACaretaker()
         Shape->SetRelativeScale3D(Size/100.);
         Shape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Shape->SetCastShadow(false);
+        // Each piece starts hidden on its own: in a constructor the rig has no attached children
+        // yet, so hiding the rig alone would leave the box floating in front of the camera.
+        Shape->SetVisibility(false);
         return Shape;
     };
     Piece(TEXT("CarryBox"),{0,0,0},{42,52,34});
@@ -73,6 +76,8 @@ ACaretaker::ACaretaker()
     CarryLabel->SetWorldSize(8);
     CarryLabel->SetTextRenderColor(FColor(58,42,30));
     CarryLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CarryLabel->SetText(FText::GetEmpty());
+    CarryLabel->SetVisibility(false);
     CarryRig->SetVisibility(false,true);
     bUseControllerRotationYaw=true;
     GetCharacterMovement()->MaxWalkSpeed=320;
@@ -85,6 +90,8 @@ void ACaretaker::BeginPlay()
 {
     Super::BeginPlay();
     Site=Cast<AMotelSite>(UGameplayStatics::GetActorOfClass(this,AMotelSite::StaticClass()));
+    // Start empty-handed. Values saved in BP_Caretaker cannot bring the carry box back into view.
+    RefreshCarry();
     if (FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")))
         GetWorldTimerManager().SetTimer(CheckTimer,this,&ACaretaker::RunCheck,0.85f,true,3.f);
 }

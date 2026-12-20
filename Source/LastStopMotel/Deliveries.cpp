@@ -1,5 +1,6 @@
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -98,6 +99,8 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
+    if(Button==7) return BuyUpgrade();
+    if(Button==8) return BuyCart();
     if(Button<0 || Button>6) return {};
     if(Button<3)
     {
@@ -122,14 +125,23 @@ FString AMotelSite::ShopClick(int32 Button)
     }
     if(!S.Boxes())
     {
-        S.Note=TEXT("Add a case to your cart first.");
+        S.Note=TEXT("Add a case to your order first.");
         return {};
     }
     const int32 Cost=S.Total();
+    // A motel that has run completely out of something can always get one case of it, on account if
+    // need be. Otherwise a player short of cash with only dirty rooms would have no way forward.
+    bool OnAccount=false;
     if(!Register.Books.Spend(Register.Day,ELedger::Supplies,Cost))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. You have $%d."),Register.Books.Cash);
-        return {};
+        if(!EmergencyOrder())
+        {
+            S.Note=FString::Printf(TEXT("Not enough cash (%s). Out of a product entirely? 1 case of it can go on account."),
+                *FLedger::Money(Register.Books.Cash));
+            return {};
+        }
+        Register.Books.Record(Register.Day,ELedger::Supplies,-Cost);
+        OnAccount=true;
     }
     FShipment Order;
     for(int32 I=0;I<FSupplier::Products;++I)
@@ -138,9 +150,62 @@ FString AMotelSite::ShopClick(int32 Button)
     const int32 Count=Order.Items.Num();
     Shipments.Add(MoveTemp(Order));
     S=FSupplier{};
-    S.Note=FString::Printf(TEXT("Paid $%d. %d %s on the way to the lobby entrance."),Cost,Count,Count==1?TEXT("box"):TEXT("boxes"));
+    S.Note=OnAccount?FString::Printf(TEXT("Paid on account: cash is now %s. %d %s on the way."),
+            *FLedger::Money(Register.Books.Cash),Count,Count==1?TEXT("box"):TEXT("boxes")):
+        FString::Printf(TEXT("Paid $%d. %d %s on the way to the lobby entrance."),Cost,Count,Count==1?TEXT("box"):TEXT("boxes"));
     ScheduleDelivery();
     return {};
+}
+
+bool AMotelSite::OutOf(int32 Item) const
+{
+    return Item>=0 && Item<FSupplier::Products && !Bag.Item(Item) && !Store.Rack[Item] && !Store.Cases[Item] && !BoxesOf(Item);
+}
+
+bool AMotelSite::EmergencyOrder() const
+{
+    if(!Supplier.Boxes()) return false;
+    for(int32 I=0;I<FSupplier::Products;++I)
+        if(Supplier.Cart[I] && (Supplier.Cart[I]>1 || !OutOf(I))) return false;
+    return true;
+}
+
+// Soundproofing is fitted at once: the drapes, seals and door plate appear in the room and the
+// desk starts listing it as quiet. Rooms with a guest staying wait until checkout.
+FString AMotelSite::BuyUpgrade()
+{
+    auto& S=Supplier;
+    auto& D=Register;
+    if(!D.UpgradesLeft())
+    {
+        S.Note=TEXT("Rooms 101 and 102 are already soundproofed.");
+        return {};
+    }
+    const int32 Room=D.UpgradeTarget();
+    if(Room==INDEX_NONE)
+    {
+        S.Note=TEXT("A guest is staying there. Install after checkout.");
+        return {};
+    }
+    if(!D.Soundproof(Room))
+    {
+        S.Note=FString::Printf(TEXT("Not enough cash. Soundproofing costs $%d; you have %s."),
+            FReception::SoundproofCost,*FLedger::Money(D.Books.Cash));
+        return {};
+    }
+    ShowUpgrades();
+    S.Note=FString::Printf(TEXT("Paid $%d. Room %d is soundproofed: quiet guests will rate it 5 stars."),
+        FReception::SoundproofCost,101+Room);
+    return FString::Printf(TEXT("Room %d soundproofed"),101+Room);
+}
+
+void AMotelSite::ShowUpgrades()
+{
+    for(int32 I=0;I<4;++I)
+        if(Fixtures[I].Soundproofing)
+            Fixtures[I].Soundproofing->SetVisibility(Register.Quiet(I) && I<2,true);
+    if(CartProp) CartProp->SetVisibility(Bag.HasCart(),true);
+    RefreshCart();
 }
 
 void AMotelSite::ScheduleDelivery()
@@ -252,4 +317,42 @@ FString AMotelSite::DropParcel(const AActor* Who,FRotator Facing)
     HeldParcel=INDEX_NONE;
     ShowParcels();
     return TEXT("Box put down");
+}
+
+FString AMotelSite::BuyCart()
+{
+    auto& S=Supplier;
+    if(Bag.HasCart())
+    {
+        S.Note=TEXT("The housekeeping cart is already parked by the shelf.");
+        return {};
+    }
+    if(!Bag.BuyCart(Register.Books,Register.Day))
+    {
+        S.Note=FString::Printf(TEXT("Not enough cash. The cart costs $%d; you have %s."),
+            FSupplyBag::CartCost,*FLedger::Money(Register.Books.Cash));
+        return {};
+    }
+    ShowUpgrades();
+    S.Note=FString::Printf(TEXT("Paid $%d. The cart is by the supply shelf: carry %d of each now."),
+        FSupplyBag::CartCost,FSupplyBag::CartCapacity);
+    return TEXT("Housekeeping cart bought");
+}
+
+bool AMotelSite::ShowsCart() const
+{
+    return CartProp && CartProp->IsVisible();
+}
+
+// The cart shows what is actually packed, matching the CART bar at the bottom of the screen.
+void AMotelSite::RefreshCart()
+{
+    if(!CartProp) return;
+    for(int32 I=0;I<3;++I)
+        if(CartLoad[I]) CartLoad[I]->SetVisibility(Bag.HasCart() && Bag.Item(I)>0,true);
+}
+
+bool AMotelSite::LampLit(int32 Room) const
+{
+    return Room>=0 && Room<4 && Fixtures[Room].Lamp && Fixtures[Room].Lamp->IsVisible();
 }

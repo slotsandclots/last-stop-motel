@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Ledger.h"
 
 enum class ERoomState : uint8 { Ready, Occupied, Dirty };
 
@@ -11,6 +12,11 @@ namespace Chore
     constexpr uint8 Stockroom = 16;
     constexpr uint8 Reception = 32;
     constexpr uint8 Computer = 64;
+    // A guest who stays up late leaves a blown bulb in the bedside lamp. Room chores and the
+    // close-up screens share these bits, so every value must stay distinct.
+    constexpr uint8 Repair = 128;
+    static_assert(Trash+Bed+Sink+Towels+Stockroom+Reception+Computer+Repair==
+        (Trash|Bed|Sink|Towels|Stockroom|Reception|Computer|Repair),"Chore bits must not overlap");
 }
 
 struct FRoomTurnover
@@ -18,6 +24,9 @@ struct FRoomTurnover
     ERoomState State() const { return Status; }
     bool Available() const { return Status == ERoomState::Ready; }
     bool Needs(uint8 Task) const { return (Remaining & Task) != 0; }
+    // Whether this turnover included the chore at all. A tidy guest leaves no trash, so that
+    // chore reads "Not needed" rather than "Done".
+    bool Expected(uint8 Task) const { return (Assigned & Task) != 0; }
     bool CanInspect() const { return Status == ERoomState::Dirty && Remaining == 0; }
     bool Occupy()
     {
@@ -27,9 +36,10 @@ struct FRoomTurnover
     }
     bool Checkout(uint8 Tasks)
     {
-        if (Status != ERoomState::Occupied || (Tasks & ~Chore::Full)) return false;
+        if (Status != ERoomState::Occupied || (Tasks & ~(Chore::Full | Chore::Repair))) return false;
         Status = ERoomState::Dirty;
         Remaining = Tasks;
+        Assigned = Tasks;
         return true;
     }
     bool Complete(uint8 Task)
@@ -47,12 +57,27 @@ struct FRoomTurnover
 private:
     ERoomState Status = ERoomState::Ready;
     uint8 Remaining = 0;
+    uint8 Assigned = 0;
 };
 
 struct FSupplyBag
 {
-    static constexpr int32 Capacity = 2;
+    // A shoulder bag holds two of each product. The housekeeping cart, bought on the desk
+    // computer, holds four, so one trip to the shelf covers two room turnovers.
+    static constexpr int32 BaseCapacity = 2;
+    static constexpr int32 CartCapacity = 4;
+    static constexpr int32 CartCost = 180;
+    // A replacement bulb for a bedside lamp, paid when it is fitted.
+    static constexpr int32 BulbCost = 4;
+    int32 Capacity = BaseCapacity;
     int32 Sheets = 0, Cleaner = 0, Towels = 0;
+    bool HasCart() const { return Capacity == CartCapacity; }
+    bool BuyCart(FLedger& Books, int32 Day)
+    {
+        if (HasCart() || !Books.Spend(Day, ELedger::Upgrade, CartCost)) return false;
+        Capacity = CartCapacity;
+        return true;
+    }
     int32& Item(int32 I) { return I==0?Sheets:I==1?Cleaner:Towels; }
     int32 Item(int32 I) const { return I==0?Sheets:I==1?Cleaner:Towels; }
     bool Full() const { return Sheets == Capacity && Cleaner == Capacity && Towels == Capacity; }

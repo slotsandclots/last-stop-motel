@@ -31,8 +31,10 @@ void AMotelSite::BeginPlay()
     Rooms[1].Occupy();
     Rooms[1].Checkout(Chore::Light);
     Rooms[3].Occupy();
-    Register.Stays[3]={5,FReception::Rate(3),1};
+    Register.Stays[3]={5,FReception::BaseRate(3),1};
     ShowCustomer();
+    ShowUpgrades();
+    UpdateSign();
     for(int32 i=0;i<4;++i) Refresh(i);
 }
 
@@ -56,7 +58,9 @@ FString AMotelSite::StatusText(int32 I) const
     const auto& R=Rooms[I];
     if(R.Available()) return TEXT("Ready");
     if(R.State()==ERoomState::Occupied) return TEXT("Occupied");
-    return R.CanInspect() ? TEXT("Inspect") : TEXT("Dirty");
+    if(R.CanInspect()) return TEXT("Inspect");
+    // Cleaning done and only the blown bulb left: say so on the door and the room list.
+    return R.Needs(Chore::Repair) && !R.Needs(Chore::Full)?TEXT("Repair"):TEXT("Dirty");
 }
 
 void AMotelSite::Refresh(int32 I)
@@ -93,7 +97,7 @@ FString AMotelSite::Objective(int32 Inside) const
             const FString What=FString(FSupplyStock::Name(I)).ToLower();
             if(BoxesOf(I,false)) return FString::Printf(TEXT("Stock the %s box from the entrance"),*What);
             if(BoxesOf(I)) return FString::Printf(TEXT("More %s is on the way"),*What);
-            return FString::Printf(TEXT("Out of %s  /  Order on the desk computer"),*What);
+            return FString::Printf(TEXT("Out of %s  /  Order at the desk PC"),*What);
         }
         return {};
     };
@@ -107,9 +111,25 @@ FString AMotelSite::Objective(int32 Inside) const
             const FString Step=Restock(R);
             return Step.IsEmpty()?TEXT("Refill at the supply shelf in the lobby"):Step;
         }
+        if(R.Needs(Chore::Repair) && !R.Needs(Chore::Full)) return TEXT("Fit a new bulb in the bedside lamp");
         return TEXT("Clean in any order");
     }
     if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
+    // A walk-in is waiting and a room is ready for them: serving them beats more cleaning.
+    if(Register.Customer()!=INDEX_NONE && !Walking())
+    {
+        // Point at a ready room only when it fully suits the guest; otherwise the desk advice (clean a
+        // better room first) and the cleaning objective below take over.
+        int32 Pick=INDEX_NONE, Stars=0;
+        for(int32 i=0;i<4;++i)
+        {
+            if(!Rooms[i].Available()) continue;
+            const int32 S=Register.Review(Register.Customer(),i,Register.Rate(i)).Stars;
+            if(S==5 && S>Stars) { Pick=i; Stars=S; }
+        }
+        if(Pick!=INDEX_NONE)
+            return FString::Printf(TEXT("Check in %s  /  %d is ready"),*FReception::FirstName(Register.Customer()),101+Pick);
+    }
     if(Done()) return Register.Staying()==4?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     for(int32 i=0;i<4;++i)
     {
@@ -120,9 +140,72 @@ FString AMotelSite::Objective(int32 Inside) const
             const FString Step=Restock(R);
             return Step.IsEmpty()?TEXT("Take supplies from the lobby shelf"):Step;
         }
-        return FString::Printf(TEXT("%s Room %d"),R.CanInspect()?TEXT("Inspect"):TEXT("Clean"),101+i);
+        return FString::Printf(TEXT("%s Room %d"),R.CanInspect()?TEXT("Inspect"):R.Needs(Chore::Full)?TEXT("Clean"):TEXT("Fix the lamp in"),101+i);
     }
     return {};
+}
+
+FString AMotelSite::Goal(FString& Detail,float& Fraction) const
+{
+    const FReception& D=Register;
+    const int32 Cash=D.Books.Cash;
+    const int32 Cost=FReception::SoundproofCost;
+    if(!D.UpgradesLeft() && !Bag.HasCart())
+    {
+        // With the rooms quiet, the next saving goes into the owner's own work.
+        const int32 Price=FSupplyBag::CartCost;
+        Fraction=FMath::Clamp(float(Cash)/Price,0.f,1.f);
+        Detail=Cash<Price?FString::Printf(TEXT("%s to go  /  Carry %d of each, not %d"),*FLedger::Money(Price-Cash),
+                FSupplyBag::CartCapacity,FSupplyBag::BaseCapacity):
+            FString(TEXT("Affordable now  /  Buy it on the desk computer"));
+        return FString::Printf(TEXT("Buy a housekeeping cart   $%d"),Price);
+    }
+    if(!D.UpgradesLeft() && !Staff.Hired)
+    {
+        // The milestone after the owner's own tools: someone else to turn rooms over.
+        const int32 Cushion=3*FHousekeeper::Wage;
+        Fraction=FMath::Clamp(float(Cash)/Cushion,0.f,1.f);
+        Detail=Cash<Cushion?FString::Printf(TEXT("Save %s for three nights' wages  /  Board by the sofa"),*FLedger::Money(Cushion)):
+            FString(TEXT("Help-wanted board by the sofa  /  She cleans while you work the desk"));
+        return FString::Printf(TEXT("Hire a housekeeper   $%d a night"),FHousekeeper::Wage);
+    }
+    if(!D.UpgradesLeft())
+    {
+        // A countable target once both rooms are done, rather than an open-ended "do well".
+        const int32 Best=D.FiveStarStays(), Aim=FReception::FiveStarGoal;
+        Fraction=FMath::Clamp(float(Best)/Aim,0.f,1.f);
+        if(Best>=Aim)
+        {
+            Detail=TEXT("That's all the upgrades in this build for now");
+            return FString::Printf(TEXT("Goal met: %d five-star stays"),Aim);
+        }
+        Detail=FString::Printf(TEXT("%d of %d so far  /  Each one adds a $%d tip"),Best,Aim,FReception::TipAmount);
+        return FString::Printf(TEXT("Earn %d five-star stays"),Aim);
+    }
+    const int32 Target=D.UpgradeTarget();
+    const FString Title=D.UpgradesLeft()==2?TEXT("Soundproof Room 101 or 102"):
+        FString::Printf(TEXT("Soundproof Room %d"),Target!=INDEX_NONE?101+Target:(D.Soundproofed[0]?102:101));
+    Fraction=FMath::Clamp(float(Cash)/Cost,0.f,1.f);
+    // Money already earned by guests in the rooms tonight, so the player can see when the goal lands.
+    const int32 Coming=D.DueAtCheckout();
+    if(Target==INDEX_NONE)
+    {
+        Detail=Cash<Cost?FString::Printf(TEXT("%s to go  /  Install after its guest checks out"),*FLedger::Money(Cost-Cash)):
+            FString(TEXT("Install once its guest checks out"));
+        Fraction=FMath::Min(Fraction,.99f);
+    }
+    else if(Cash<Cost)
+        // Includes forecast tips, which guests leave but don't owe, hence "expected".
+        Detail=Coming?FString::Printf(TEXT("%s to go  /  $%d expected at checkouts"),*FLedger::Money(Cost-Cash),Coming):
+            FString::Printf(TEXT("%s to go  /  Quiet guests stop losing a star"),*FLedger::Money(Cost-Cash));
+    else Detail=TEXT("Affordable now  /  Buy it on the desk computer");
+    return FString::Printf(TEXT("%s   $%d"),*Title,Cost);
+}
+
+bool AMotelSite::ShowsSoundproofing(int32 Room) const
+{
+    const auto* Group=Room>=0 && Room<4?Fixtures[Room].Soundproofing.Get():nullptr;
+    return Group && Group->IsVisible();
 }
 
 FString AMotelSite::Prompt(FName T) const
@@ -139,8 +222,12 @@ FString AMotelSite::Prompt(FName T) const
         if(T=="Shelf") return FString::Printf(TEXT("Stock %s carton"),FSupplyStock::Name(Carrying()));
         if(!(FStation(T).Action=="Door")) return {};
     }
-    if(T=="Computer") return TEXT("Order supplies online");
-    if(T=="Desk") return Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
+    if(T=="Hire") return Staff.Hired?FString::Printf(TEXT("Let Dot go  /  saves $%d a night"),FHousekeeper::Wage):
+        FString::Printf(TEXT("Hire Dot, housekeeper  /  $%d a night"),FHousekeeper::Wage);
+    if(T=="Computer") return TEXT("Supplies + upgrades");
+    // While a guest walks off, the desk still opens; the prompt says who is on the move.
+    if(T=="Desk") return Walking()?FString::Printf(TEXT("Use desk  /  %s"),*DeskStatus()):
+        Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
     if(T=="Shelf") return TEXT("Manage supplies");
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
@@ -152,6 +239,7 @@ FString AMotelSite::Prompt(FName T) const
         return FString::Printf(TEXT("%s  /  %d"),Verb,101+S.Index);
     }
     if(R.State()==ERoomState::Occupied) return {};
+    if(S.Action=="Lamp" && R.Needs(Chore::Repair)) return FString::Printf(TEXT("Replace blown bulb  /  $%d"),FSupplyBag::BulbCost);
     if(S.Action=="Lamp") return Fixtures[S.Index].Lamp->IsVisible()?TEXT("Turn off lamp"):TEXT("Turn on lamp");
     if(S.Action=="Inspect") return R.CanInspect()?TEXT("Mark room ready"):TEXT("Inspect room");
     if(S.Action=="Bed" && R.Needs(Chore::Bed)) return TEXT("Change linens");
@@ -171,6 +259,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(T=="Shelf") return ShelveParcel();
         if(!(FStation(T).Action=="Door")) return TEXT("Hands full  /  Right mouse puts the box down");
     }
+    if(T=="Hire") return ToggleHire();
     if(T=="Computer")
     {
         // From the guest side the monitor is just part of the front desk.
@@ -181,7 +270,6 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     }
     if(T=="Desk")
     {
-        if(Walking()) return DeskStatus();
         if(!HasKey)
         {
             HasKey=true;
@@ -214,6 +302,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(InsideRoom(Visitor)!=I) return TEXT("Step inside the room first");
     if(S.Action=="Lamp")
     {
+        if(R.Needs(Chore::Repair))
+        {
+            BeginWork(I,Chore::Repair);
+            return {};
+        }
         auto& F=Fixtures[I];
         const bool On=!F.Lamp->IsVisible();
         F.Lamp->SetVisibility(On);
@@ -242,3 +335,22 @@ FString AMotelSite::Use(FName T,FVector Visitor)
 }
 
 
+
+FString AMotelSite::SignText() const
+{
+    // Read back from the sign itself, so a check proves the pylon was actually updated.
+    if(!Vacancy || !RatingSign) return {};
+    return Vacancy->Text.ToString()+TEXT("  /  ")+RatingSign->Text.ToString();
+}
+
+void AMotelSite::UpdateSign()
+{
+    if(!Vacancy || !RatingSign) return;
+    const FReception& D=Register;
+    const bool Full=D.Staying()==4;
+    Vacancy->SetText(FText::FromString(Full?TEXT("NO VACANCY"):TEXT("VACANCY")));
+    Vacancy->SetTextRenderColor(Full?FColor(255,104,77):FColor::FromHex(TEXT("FFDF84")));
+    Vacancy->SetWorldSize(Full?27:33);
+    RatingSign->SetText(FText::FromString(D.Receipts.IsEmpty()?FString(TEXT("NEW IN TOWN")):
+        FString::Printf(TEXT("RATED %.1f / 5"),D.Rating())));
+}

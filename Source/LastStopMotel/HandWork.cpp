@@ -1,6 +1,7 @@
 #include "HandWork.h"
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 
 namespace
 {
@@ -8,6 +9,9 @@ namespace
     const FVector Litter[2]={{198,345,11},{97,345,9}};
     const FVector OnTray[2]={{300,82,76},{380,82,76}};
     const FVector OnShelf[2]={{310,28,112},{372,28,112}};
+    // Bedside lamp: the socket under the shade, and the spare bulb waiting on the nightstand.
+    const FVector Socket(457,173,118);
+    const FVector SpareBulb(440,145,83);
     int32 CountPair(uint8 Flags) { return (Flags&1)+((Flags>>1)&1); }
 
     double DistanceToStroke(FVector2D P,FVector2D A,FVector2D B)
@@ -34,6 +38,11 @@ void AMotelSite::BeginWork(int32 I,uint8 Task)
     {
         Hands.Frame({182,317,258},{341,317,66},655);
         Hands.Title=TEXT("BED LINEN");
+    }
+    else if(Task==Chore::Repair)
+    {
+        Hands.Frame({318,128,168},{452,166,104},760);
+        Hands.Title=TEXT("BEDSIDE LAMP");
     }
     else if(Task==Chore::Trash)
     {
@@ -75,8 +84,19 @@ FString AMotelSite::FinishWork()
         case Chore::Trash: Message=TEXT("Trash removed"); break;
         case Chore::Towels: --Bag.Towels; Message=TEXT("Fresh towels and soap set out"); break;
         case Chore::Sink: --Bag.Cleaner; Message=TEXT("Sink and mirror cleaned"); break;
+        case Chore::Repair:
+        {
+            // A bulb is cheap and never blocks the room, so it is paid even when cash has run out.
+            Register.Books.Record(Register.Day,ELedger::Repairs,-FSupplyBag::BulbCost);
+            auto& F=Fixtures[I];
+            F.Lamp->SetVisibility(true);
+            F.Shade->SetMaterial(0,Color("FFDC81"));
+            Message=FString::Printf(TEXT("New bulb fitted  /  $%d"),FSupplyBag::BulbCost);
+            break;
+        }
         }
     }
+    RefreshCart();
     PutAway();
     Refresh(I);
     return Message;
@@ -111,6 +131,14 @@ void AMotelSite::UpdateGuide()
         const FVector2D Head=H.Project({427,317,85}),Foot=H.Project({263,317,86});
         const FVector2D Handle=Strip?FMath::Lerp(Head,Foot,P.Strip):FMath::Lerp(Foot,Head,P.Spread);
         H.Guides.Add({Handle,Strip?Foot:Head,Strip?TEXT("Pull down"):TEXT("Pull up"),88,0});
+        return;
+    }
+    if(H.Task==Chore::Repair)
+    {
+        H.Hint=TEXT("Drag the new bulb from the nightstand up into the lamp");
+        H.Meter=TEXT("Replace bulb");
+        H.Fraction=0;
+        H.Guides.Add({H.Project(SpareBulb),H.Project(Socket),TEXT("New bulb"),80,0});
         return;
     }
     const bool Trash=H.Task==Chore::Trash;
@@ -179,8 +207,15 @@ FString AMotelSite::Grip(bool Pressed)
     if(H.Task==Chore::Reception)
     {
         const int32 Button=FReception::Button(H.Cursor);
-        if(Pressed) H.Grab=Button;
-        else if(H.Grab!=INDEX_NONE && Button==H.Grab) return DeskClick(Button);
+        // A press on Confirm or Next morning during a walk is ignored, so releasing it after the next
+        // guest steps up cannot charge or check them in by accident.
+        if(Pressed) H.Grab=Walking() && Button>=4?INDEX_NONE:Button;
+        else if(H.Grab!=INDEX_NONE && Button==H.Grab)
+        {
+            const FString Result=DeskClick(Button);
+            UpdateSign();
+            return Result;
+        }
         return {};
     }
     if(H.Task==Chore::Computer)
@@ -253,6 +288,10 @@ FString AMotelSite::MoveTool(FVector2D Delta)
         Wipe(Previous,H.Cursor);
         if(P.Wiped.Num()==H.Spots) return FinishWork();
     }
+    else if(H.Grab!=INDEX_NONE && H.Task==Chore::Repair)
+    {
+        if(DistanceToStroke(H.Project(Socket),Previous,H.Cursor)<50) return FinishWork();
+    }
     else if(H.Grab!=INDEX_NONE)
     {
         if(H.Task==Chore::Bed || (H.Task==Chore::Trash && H.Grab==2))
@@ -301,7 +340,9 @@ void AMotelSite::UpdateTools(int32 I)
     const auto& P=Partial[I];
     const auto& H=Hands;
     const FVector Origin(0,I*460.,0);
-    const uint8 Task=I==H.Room?H.Task:0;
+    // Only a room chore counts as work in this room; the desk, store and shelf screens also set
+    // Hands.Room, and must not stop room 101's props from refreshing after a checkout.
+    const uint8 Task=I==H.Room && (H.Task&(Chore::Full|Chore::Repair))?H.Task:0;
     const bool Idle=Task==0;
     if(Idle || Task==Chore::Sink)
     {
@@ -372,6 +413,19 @@ void AMotelSite::UpdateTools(int32 I)
             if(Held || Collected) for(USceneComponent* C:Item->GetAttachChildren())
                 CastChecked<UPrimitiveComponent>(C)->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         }
+    }
+    if(Idle || Task==Chore::Repair)
+    {
+        // A blown bulb keeps the lamp dark until it is replaced.
+        if(R.Needs(Chore::Repair) && F.Lamp->IsVisible())
+        {
+            F.Lamp->SetVisibility(false);
+            F.Shade->SetMaterial(0,Color("77705F"));
+        }
+        const bool InUse=Task==Chore::Repair;
+        F.Bulb->SetVisibility(InUse);
+        if(InUse)
+            F.Bulb->SetRelativeLocation(Origin+(H.Grab==0?H.AtDepth(H.Cursor,SpareBulb):SpareBulb));
     }
     if(Idle || Task==Chore::Towels)
     {

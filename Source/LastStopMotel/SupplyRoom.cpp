@@ -52,6 +52,7 @@ void AMotelSite::BuildShelves()
 
 void AMotelSite::DisplayStock()
 {
+    RefreshCart();
     for(int32 I=0;I<3;++I)
     {
         auto& D=Bins[I];
@@ -77,10 +78,10 @@ void AMotelSite::OpenStock()
 
 void AMotelSite::StockGuide()
 {
-    Hands.Meter=FString::Printf(TEXT("%d / 6   Packed"),Bag.Sheets+Bag.Cleaner+Bag.Towels);
-    Hands.Fraction=(Bag.Sheets+Bag.Cleaner+Bag.Towels)/6.f;
-    Hands.Hint=Bag.Full()?TEXT("Bag full. Right-click to return to the motel."):
-        TEXT("Click Fill bag for all supplies, or click individual items.");
+    Hands.Meter=FString::Printf(TEXT("%d / %d   Packed"),Bag.Sheets+Bag.Cleaner+Bag.Towels,3*Bag.Capacity);
+    Hands.Fraction=(Bag.Sheets+Bag.Cleaner+Bag.Towels)/(3.f*Bag.Capacity);
+    Hands.Hint=Bag.Full()?FString(Bag.HasCart()?TEXT("Cart full: enough for two rooms. Right-click to return."):TEXT("Bag full. Right-click to return to the motel.")):
+        FString(Bag.HasCart()?TEXT("Click Fill cart for all supplies, or click individual items."):TEXT("Click Fill bag for all supplies, or click individual items."));
 }
 
 void AMotelSite::StockGrip(bool Pressed)
@@ -120,7 +121,7 @@ void AMotelSite::StockGrip(bool Pressed)
             if(Near(FSupplyStock::ShelfPoint(I),77,112))
             {
                 if(Store.Rack[I]==0) H.Hint=TEXT("Empty shelf. Click its carton below.");
-                else if(Bag.Item(I)==FSupplyBag::Capacity) H.Hint=TEXT("You already have two of these.");
+                else if(Bag.Item(I)==Bag.Capacity) H.Hint=FString::Printf(TEXT("You already have %d of these."),Bag.Capacity);
                 else { H.Grab=I; H.Hint=TEXT("Release over your bag to pack one unit."); }
             }
             else if(Near(FSupplyStock::CasePoint(I),77,94))
@@ -143,7 +144,7 @@ void AMotelSite::StockGrip(bool Pressed)
         const bool Unpack=H.Grab>=3 && H.Grab<6;
         int32 Moved=0;
         if(Pack && (!H.Dragged || Near({448.,0.},128,150)))
-            Moved=FSupplyStock::Transfer(Store.Rack[I],Bag.Item(I),FSupplyBag::Capacity,1);
+            Moved=FSupplyStock::Transfer(Store.Rack[I],Bag.Item(I),Bag.Capacity,1);
         if(!Pack && (!H.Dragged || Near(FSupplyStock::ShelfPoint(I),78,112)))
             Moved=FSupplyStock::Transfer(Unpack?Store.Cases[I]:Bag.Item(I),Store.Rack[I],FSupplyStock::Limit,Unpack?4:1);
         H.Grab=INDEX_NONE;
@@ -155,3 +156,35 @@ void AMotelSite::StockGrip(bool Pressed)
     DisplayStock();
 }
 
+
+// The housekeeping cart, parked against the end wall beside the shelf. Hidden until bought on the
+// desk computer. Not solid, so a hidden cart never blocks the player.
+void AMotelSite::BuildCart()
+{
+    CartProp=Part(NewObject<USceneComponent>(this),{285,-782,0});
+    auto Piece=[&](FVector P,FVector Size,FString Hex,UStaticMesh* Shape=nullptr)
+    {
+        return Box(P,Size,Hex,NAME_None,CartProp,Shape,false);
+    };
+    // Frame: two shelves on four posts, a push handle at the open end.
+    for(double X:{-52.,52.}) for(double Y:{-22.,22.})
+    {
+        Piece({X,Y,52},{4,4,88},"3B4447");
+        Piece({X,Y,5},{9,9,9},"1E2324",Tube);
+    }
+    for(double Z:{18.,56.,94.}) Piece({0,0,Z},{110,48,4},"5D7F86");
+    Piece({62,0,104},{4,44,4},"2A3133");
+    for(double Y:{-20.,20.}) Piece({58,Y,100},{10,4,4},"2A3133");
+    // Clean linen, towels and a spray bottle ride on the cart only while they are packed.
+    for(int32 I=0;I<3;++I) CartLoad[I]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector,CartProp);
+    Box({-20,0,66},{50,40,16},"FFF0D3",NAME_None,CartLoad[0],nullptr,false);
+    Box({-20,0,76},{50,40,4},"F2D9A6",NAME_None,CartLoad[0],nullptr,false);
+    Box({28,0,64},{36,36,12},"98CBB6",NAME_None,CartLoad[2],nullptr,false);
+    Box({28,0,72},{36,36,4},"7FB3A0",NAME_None,CartLoad[2],nullptr,false);
+    Box({-30,-6,104},{10,10,18},"278C9A",NAME_None,CartLoad[1],Tube,false);
+    Box({-30,-6,116},{5,5,6},"F5CC6A",NAME_None,CartLoad[1],Tube,false);
+    Piece({20,0,28},{70,40,16},"CBB79A");
+    Piece({0,25,37},{96,3,34},"2F5B60");
+    Label(TEXT("HOUSEKEEPING"),{0,27,37},9,"FFE08A",90,CartProp);
+    CartProp->SetVisibility(false,true);
+}
