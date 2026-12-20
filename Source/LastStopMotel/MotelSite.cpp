@@ -107,6 +107,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildGuests();
     BuildKeeper();
     for(int32 i=0;i<4;++i) Room(i);
+    Dressing();
 }
 
 // The front of the motel faces -X. Dimensions are in centimetres.
