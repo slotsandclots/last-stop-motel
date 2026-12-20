@@ -115,7 +115,7 @@ void AShiftHUD::DrawHUD()
                 Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),-169,Muted,19);
                 Row(TEXT("Room payments"),Money(Rooms),-145,Rooms?Mint:Muted,19);
                 Row(TEXT("Supplies ordered"),Money(Stock),-121,Stock?Cream:Muted,19);
-                Row(TEXT("Tools and upgrades"),Money(Bought),-97,Bought?Cream:Muted,19);
+                Row(TEXT("Upgrades and rooms"),Money(Bought),-97,Bought?Cream:Muted,19);
                 const FString WageLabel=D.StaffRoomsClosed?FString::Printf(TEXT("Housekeeper wages  /  %d %s ready"),
                     D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms")):FString(TEXT("Housekeeper wages"));
                 Row(*WageLabel,Money(Paid),-73,Paid?Cream:Muted,19);
@@ -145,10 +145,11 @@ void AShiftHUD::DrawHUD()
                     FString Info=Site.StatusText(I);
                     if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):
                         D.Asking(I,GuestAsk::WakeUp)?TEXT("Book wake-up"):D.Asking(I,GuestAsk::Towels)?TEXT("Wants towels"):TEXT("In house"));
-                    else if(R.Available()) Info+=D.IsRefurbished(I)?TEXT("   /   Deluxe"):I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
+                    else if(R.Available()) Info+=D.IsRefurbished(I)?(I<2?TEXT("   /   Deluxe"):TEXT("   /   Deluxe, quiet end")):I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
                     const bool Calling=V>=0 && D.Stays[I].AskState==EAskState::Waiting && D.Stays[I].Night==D.Day;
                     Line(Info,L+118,Y-11,20,Calling?Gold:Active||R.Available()?Mint:Muted);
-                    Line(FString::Printf(TEXT("$%d"),D.Price(I)),L+452,Y-12,22,White,true);
+                    // A guest already staying pays the rate they checked in at.
+                    Line(FString::Printf(TEXT("$%d"),V>=0?D.Stays[I].Rate:D.Price(I)),L+452,Y-12,22,White,true);
                 }
                 int32 WakeUp=INDEX_NONE;
                 for(int32 I=0;I<4;++I) if(D.Asking(I,GuestAsk::WakeUp)) WakeUp=I;

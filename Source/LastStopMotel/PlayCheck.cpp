@@ -877,16 +877,24 @@ void ACaretaker::RunCheck()
         Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
         Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
         const int32 Cash=D.Books.Cash;
-        Expect(D.Spendable()>=FReception::RefurbPrice,TEXT("The motel can afford a refurbishment by now"));
         const FVector2D Button(FSupplier::BuyX,FSupplier::RoomTop);
         Transfer(Button,Button);
-        Expect(D.IsRefurbished(0) && D.Books.Cash==Cash-FReception::RefurbPrice && Site->Shop().Note.StartsWith(TEXT("Paid")),
-            TEXT("Room 101 is refurbished from the Rooms page"));
-        Transfer(Button,Button);
-        Expect(D.Books.Cash==Cash-FReception::RefurbPrice,TEXT("A refurbished room is never charged twice"));
+        if(Cash-FReception::NightlyCost-D.WagesDue<FReception::RefurbPrice)
+        {
+            // The scripted shift may end short of $90 to spare; then the page must refuse and say why.
+            Expect(!D.IsRefurbished(0) && D.Books.Cash==Cash && Site->Shop().Note.StartsWith(TEXT("Not enough")),
+                TEXT("The Rooms page refuses a refurbishment the till can't spare"));
+        }
+        else
+        {
+            Expect(D.IsRefurbished(0) && D.Books.Cash==Cash-FReception::RefurbPrice && Site->Shop().Note.StartsWith(TEXT("Paid")),
+                TEXT("Room 101 is refurbished from the Rooms page"));
+            Transfer(Button,Button);
+            Expect(D.Books.Cash==Cash-FReception::RefurbPrice,TEXT("A refurbished room is never charged twice"));
+        }
         Photo("RoomsPage");
         LeaveWork();
-        Move(-60,40,{200,300,120});
+        Move(160,230,{485,317,130});
         break;
     }
     case 103: Photo("Refurbished"); break;

@@ -15,25 +15,25 @@ void AMotelSite::BuildRefurb(int32 I)
     // Curtains either side of the front window, on a brass rail.
     for(double Y:{222.,398.})
     {
-        Piece({16,Y,138},{7,44,156},TEXT("3A2E5C"));
-        for(double Fold:{-12.,0.,12.}) Piece({19.5,Y+Fold,138},{1,3,152},TEXT("4B3D73"));
+        Piece({12,Y,138},{4,44,156},TEXT("3A2E5C"));
+        for(double Fold:{-12.,0.,12.}) Piece({14.2,Y+Fold,138},{.4,3,152},TEXT("4B3D73"));
     }
-    Piece({18,310,222},{5,238,5},TEXT("C9A15B"),Tube);
+    Piece({14,310,222},{5,5,238},TEXT("C9A15B"),Tube)->SetRelativeRotation(FRotator(0,0,90));
     // Upholstered headboard and two reading lights above the bed.
     Piece({485,317,104},{6,196,72},TEXT("2F6E73"));
     for(double Y:{-60.,0.,60.}) for(double Z:{88.,120.}) Piece({481.5,317+Y,Z},{2,4,4},TEXT("1F4F53"),Ball);
     for(double Side:{-1.,1.})
     {
-        Piece({484,317+Side*124,156},{8,10,8},TEXT("C9A15B"));
-        Piece({478,317+Side*124,150},{12,16,14},TEXT("FFE7A8"),Ball);
+        Piece({484,317+Side*90,156},{8,10,8},TEXT("C9A15B"));
+        Piece({478,317+Side*90,150},{12,16,14},TEXT("FFE7A8"),Ball);
     }
     // A plant in the front corner.
     Piece({42,428,20},{28,28,40},TEXT("B5603C"),Tube);
     Piece({42,428,58},{40,40,44},TEXT("4F7A4C"),Ball);
     Piece({42,428,84},{28,28,30},TEXT("658455"),Ball);
     // Brass plaque beside the door, on the walkway side.
-    Piece({-12,28,172},{2,24,14},TEXT("C9A15B"));
-    Label(TEXT("DELUXE"),{-13.5,28,172},5,TEXT("2A1E12"),180,G);
+    Piece({-12,17,172},{2,18,14},TEXT("C9A15B"));
+    Label(TEXT("DELUXE"),{-13.5,17,172},4,TEXT("2A1E12"),180,G);
     G->SetVisibility(false,true);
 }
 
