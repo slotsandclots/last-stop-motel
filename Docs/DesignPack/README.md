@@ -18,8 +18,9 @@ Give the agent these files together and ask it to read them before changing the 
 - **Engine:** Unreal Engine (preserve the exact installed version; discover and record it during the initial audit)
 - **Implementation approach:** Blueprint-first for the initial prototype; preserve an existing C++ project structure and introduce C++ only when there is a clear technical reason
 - **Setting:** A modern-day fictional American highway town
-- **Tone:** Grounded, approachable, occasionally humorous
-- **Core fantasy:** Start as an owner-operator doing every job personally; earn money, improve the motel, hire staff, and grow into the manager of a successful hospitality business.
+- **Tone:** Cozy and comedic, with absurd touches sprinkled in
+- **Core fantasy:** Start as an owner-operator doing every job personally; earn money, improve the motel, hire staff, and turn this one motel into a famous one.
+- **Long-term goal:** One famous motel. The game stays with a single property; there is no second motel and no chain.
 - **Primary design priority:** Make the hands-on gameplay loop enjoyable before expanding simulation depth or world size.
 
 ## Source-of-truth rules
@@ -47,7 +48,7 @@ The first build should let a player:
 8. see whether the day's operation made or lost money; and
 9. reinvest in at least one visible motel improvement.
 
-Employees, a large town, driving, advanced guest personalities, multiple properties, and deep economic simulation are later expansions. They are not prerequisites for proving the core game.
+Employees, a large town, driving, advanced guest personalities, and deep economic simulation are later expansions. They are not prerequisites for proving the core game. Multiple properties or a motel chain are not planned at any stage.
 
 ## How to use this pack
 

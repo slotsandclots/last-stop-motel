@@ -11,13 +11,13 @@
 
 ## 1. High concept
 
-Last Stop Motel is a first-person motel management simulator set in a modern-day fictional American highway town. The player takes over a small, struggling roadside motel and builds it into a successful hospitality business.
+Last Stop Motel is a cozy, comedic first-person motel management simulator set in a modern-day fictional American highway town. The player takes over a small, struggling roadside motel and turns it into one famous motel.
 
 The player begins as an **owner-operator**. There is little money and no meaningful staff, so the player personally handles reception, room preparation, cleaning, restocking, basic maintenance, guest service, and business decisions. As the motel earns money, the player reinvests in better rooms, more capacity, new amenities, equipment, and employees. Staff gradually take over routine work, allowing the player to supervise a larger operation and pursue further growth.
 
 The central progression fantasy is simple and visible:
 
-> **Work → Earn money → Improve the motel → Hire staff → Expand the business → Repeat.**
+> **Work → Earn money → Improve the motel → Hire staff → Grow the motel's fame → Repeat.**
 
 The game should be approachable and immediately understandable, while offering enough interconnected systems to make business decisions matter.
 
@@ -30,7 +30,9 @@ The player should feel the difference between:
 - a tired owner cleaning the last room before a guest arrives;
 - an owner who can finally afford a housekeeper;
 - a growing operator juggling more rooms, bookings, maintenance, and employees; and
-- an established motel manager who has built a reliable business and can focus on expansion and improvements.
+- an established motel manager who has built a reliable business and can focus on improvements and on making the motel famous.
+
+The early game is chore-heavy and hands-on. As customers grow and the motel is built up, play shifts toward running the business: hiring and directing employees, choosing upgrades and setting priorities. Touchstones for this shape are TCG Card Shop Simulator and waterpark management sims.
 
 The motel should feel like a place the player knows, owns, improves, and takes pride in.
 
@@ -70,9 +72,9 @@ Renovations should be visible in the world. Better furniture, lighting, fixtures
 - **Mode:** Single-player, offline-first.
 - **Session structure:** Open-ended business days with a clear daily summary and the ability to advance to the next day.
 - **Setting:** Modern-day, fictional American highway town. The initial playable area is the motel property, with a small amount of nearby context visible beyond it.
-- **Tone:** Grounded and accessible, with occasional light humor from guest situations and everyday motel operations. Avoid turning the game into a parody or a horror game by default.
+- **Tone:** Cozy and comedic, with absurd touches sprinkled in. The motel is a warm, low-stress place to work, and the humor comes from guests, their odd requests and the strange things that happen around an everyday roadside motel. The absurd moments are seasoning on top of an understandable business game: the systems stay readable, and the game is not a horror game.
 - **Art direction:** Readable, appealing, moderately stylized realism is acceptable. Prioritize a coherent, achievable visual style over expensive photorealism.
-- **Primary audience promise:** Enjoyable first-person business operation with satisfying upgrades and a clear path from small owner-operated business to staffed enterprise.
+- **Primary audience promise:** Enjoyable, cozy first-person business operation with satisfying upgrades and a clear path from a struggling owner-operated motel to one famous, fully staffed motel.
 
 ## 5. Core progression loop
 
@@ -139,11 +141,19 @@ These are broad experience stages, not a mandatory linear campaign. Exact room c
 - Maintain standards across multiple rooms and service areas.
 - Make meaningful choices about premium rooms, amenities, staffing, and property improvements.
 
-### Stage 5 — Hospitality entrepreneur
+### Stage 5 — A famous motel
 
-- The original motel has become a successful destination or regional business.
+- The motel has become famous: a destination in its own right that travelers seek out.
 - The player can continue improving the property and optimizing the operation.
-- Further expansion, including other properties, is a possible late-game direction, not a requirement for the initial release plan.
+- Growth happens within this one motel (new rooms, wings and amenities). There is no second property and no chain; managing several motels was ruled out as too much scope.
+
+### Long-term goal: one famous motel
+
+The player's long-term goal is to make this one motel famous. Open questions, not yet decided:
+
+- How fame is measured and shown to the player (for example a rating, reviews, press, a fame level, or something else).
+- Whether reaching fame ends the game, unlocks a final goal, or simply continues as an open-ended game.
+- What milestones mark the path from struggling motel to famous motel, and what each one unlocks.
 
 ## 7. The motel and surrounding world
 
@@ -270,18 +280,18 @@ Upgrades can influence comfort, perceived quality, maintenance reliability, or o
 ### Later, after the core loop works
 
 - Employee AI and task assignment.
-- More room types and larger properties.
+- More room types and a larger motel property.
 - More guest archetypes and returning regulars.
 - Additional amenities and services.
 - Nearby businesses and local events affecting demand.
 - More nuanced pricing, reputation, and market conditions.
-- Property expansion and multiple properties.
+- Property expansion within the one motel (new rooms, wings and amenities).
 
 ### Explicit non-goals for the first playable version
 
 - A fully explorable open-world town.
 - Driving simulation or a vehicle ownership system.
-- Multiple motel properties.
+- Multiple motel properties (ruled out for the whole game, not only the first version).
 - Deep life simulation for every guest.
 - Complex social relationships or narrative campaigns.
 - Realistic hotel-industry accounting.
@@ -310,7 +320,7 @@ The concept is succeeding when:
 | Cleaning becomes repetitive busywork | Keep room turnover compact; use a few satisfying interactions; vary room conditions and supply needs. |
 | Management becomes spreadsheet-heavy | Present only actionable information; keep key numbers visible and explain changes. |
 | Automation removes the fun | Preserve hands-on options and introduce higher-level responsibilities as routine work is delegated. |
-| Simulation scope expands too early | Use the milestone plan; defer town simulation, complex guests, and extra properties. |
+| Simulation scope expands too early | Use the milestone plan; defer town simulation and complex guests; keep the game to one motel. |
 | Economy becomes arbitrary | Tie each income or expense to a visible action, service, or operating responsibility. |
 | First-person interaction feels clumsy | Prototype movement, targeting, prompts, and interaction feedback before building large content sets. |
 
