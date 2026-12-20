@@ -96,6 +96,11 @@ void AShiftHUD::DrawHUD()
             else if(P->NoticeEnd<=Now) P->Announce(P->LevelNotice,P->LevelNoticeLeft);
         }
     }
+    // A regular's line waits its turn, and comes back if a chore or another notice cut it short.
+    {
+        const FString Regular=P->Site->NextRegularNews(P->Notice,GetWorld()->GetTimeSeconds(),P->NoticeEnd);
+        if(!Regular.IsEmpty()) P->Announce(Regular,FRegulars::NewsSeconds);
+    }
     auto TierTint=[](EFindTier Tier) { return FLinearColor::FromSRGBColor(FColor::FromHex(FLostAndFound::TierColor(Tier))); };
     if(Site.Working())
     {
@@ -286,9 +291,16 @@ void AShiftHUD::DrawHUD()
                 Panel(BX,BY,5,132,Gold);
                 Line(V.Name,BX+23,BY+15,28,White);
                 Line(V.Kind,BX+397,BY+22,18,Gold,true);
-                Line(Due>=0?TEXT("I'm ready to check out. Could I get my bill?"):V.Request,BX+23,BY+58,21,Cream);
+                // A regular says hello according to how their last stay went.
+                const int32 Regular=Due>=0?INDEX_NONE:FRegulars::Waiting(D);
+                const int32 Leaving=Due>=0?FRegulars::Of(Guest):INDEX_NONE;
+                const FString Hello=Regular>=0?Site.Guestbook().Greeting(Regular):FString(V.Request);
+                const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
+                Line(Due>=0?Bye:Hello,BX+23,BY+58,21,Cream);
                 // Say the number behind every review: what this guest hopes to pay at today's rating.
-                Line(Due>=0?FString(TEXT("DEPARTURE")):FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
+                Line(Due>=0?FString(TEXT("DEPARTURE")):Regular>=0?FString::Printf(TEXT("REGULAR  /  VISIT %d%s  /  HOPES TO PAY ABOUT $%d"),
+                    Site.Guestbook().Memory[Regular].Visits+1,Site.Guestbook().Mood(Regular),D.WillPay(Guest)):
+                    FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
                     BX+23,BY+99,16,Mint);
             }
             const FVector2D Point=Centre+Job.Cursor;

@@ -15,6 +15,7 @@
 #include "HandWork.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Regulars.h"
 #include "SaveState.h"
 #include "Clerk.h"
 #include "Repairs.h"
@@ -1007,19 +1008,105 @@ static void FindsChecks()
 #include "RoadReportChecks.inl"
 // Motel levels and the guests each one brings (Growth.h).
 #include "GrowthChecks.h"
+// Regulars have their own file, so their checks stay out of the way of everyone else's.
+#include "RegularChecks.inl"
 // Room themes have their own file, so their checks stay together.
 #include "ThemeChecks.h"
 
 // Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
-static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true)
+static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true, FRegulars* Book = nullptr)
 {
     int32 Done = 0;
     for (float T = 0; T < Seconds; T += 1.f)
     {
-        const FClerkTask Task = Clerk.Work(1.f, Desk, Rooms, Avoid, Free);
-        if (Task.Job != EClerkJob::None) Done += FDeskClerk::Do(Task, Desk, Rooms);
+        const FClerkTask Task = Clerk.Work(1.f, Desk, Rooms, Avoid, Free, Book);
+        if (Task.Job != EClerkJob::None) Done += FDeskClerk::Do(Task, Desk, Rooms, Book);
     }
     return Done;
+}
+
+// The clerk and the regulars: the clerk gives a regular their wish or leaves them for the owner.
+static void ClerkRegularChecks()
+{
+    using RegularSim::FMotel;
+    using G = FRegulars;
+    Section("The clerk and the regulars");
+    {
+        FMotel M;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        const bool Came = M.Until(G::Dale);
+        M.Desk.Report = 0;
+        // Room 104 still needs cleaning; the other three are ready.
+        M.Rooms[3] = FRoomTurnover{};
+        M.Rooms[3].Occupy();
+        M.Rooms[3].Checkout(Chore::Bed);
+        const bool Dirty = M.Rooms[3].State() == ERoomState::Dirty && M.Rooms[0].Available();
+        CHECK(Came && Dirty && FDeskClerk::BestRoom(M.Desk, M.Rooms, INDEX_NONE) != INDEX_NONE &&
+            FDeskClerk::BestRoom(M.Desk, M.Rooms, INDEX_NONE, &M.Book) == INDEX_NONE,
+            "With Room 104 not ready the clerk has other rooms, but none for Dale");
+        CHECK(RunClerk(Clerk, M.Desk, M.Rooms, 60, INDEX_NONE, true, &M.Book) == 0 && M.Desk.Staying() == 0 && Clerk.State == EClerkState::Stuck &&
+            Clerk.Hold == EClerkHold::Wish && !Clerk.NeedsDecision() && Clerk.Status(M.Desk, M.Rooms, INDEX_NONE, &M.Book) == FString("Dale is waiting for Room 104"),
+            "The clerk keeps Dale waiting for Room 104 and never seats him in a room that costs a star");
+        CHECK(M.Book.RoomToReady(M.Desk, M.Rooms) == 3, "The housekeeper is still sent to Room 104 first while the clerk holds Dale");
+        CHECK(!FDeskClerk::CheckIn(M.Desk, 0, M.Rooms, &M.Book) && M.Desk.Staying() == 0, "The clerk's check-in refuses a room that misses the wish");
+        CleanAndInspect(M.Rooms[3]);
+        const int32 Served = M.Desk.DeskServed;
+        CHECK(RunClerk(Clerk, M.Desk, M.Rooms, 6, INDEX_NONE, true, &M.Book) == 1 && M.Desk.Stays[3].Visitor == G::Visitor(G::Dale) &&
+            M.Book.Memory[G::Dale].Seated == 1 && M.Desk.DeskServed == Served + 1,
+            "Once Room 104 is ready the clerk seats Dale in his favorite room and the stay is noted");
+        const bool Closed = M.Night();
+        M.Desk.Report = 0;
+        Clerk.NewDay();
+        Clerk.Sleepy = false;
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 30, INDEX_NONE, true, &M.Book);
+        const FRegularMemory& Mem = M.Book.Memory[G::Dale];
+        CHECK(Closed && Jobs >= 1 && Mem.Visits == 1 && Mem.Kept == 1 && !Mem.Seated && !Mem.Snubbed && Mem.Due > M.Desk.Day &&
+            !M.Desk.Receipts.Last().Snubbed, "The clerk takes Dale's bill and he remembers a stay with his wish granted");
+    }
+    {
+        // Dot's wish is about the price, so the clerk asks the owner to lower a rate instead.
+        FMotel M;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        const bool Came = M.Until(G::Dot);
+        M.Desk.Report = 0;
+        M.Book.Memory[G::Dot].LastRate = M.Desk.Lowest(0);
+        bool Over = true;
+        for (int32 I = 0; I < 4; ++I) Over &= M.Rooms[I].Available() && M.Desk.Price(I) > FMath::Max(M.Desk.Lowest(0), M.Desk.Lowest(I));
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 30, INDEX_NONE, true, &M.Book);
+        if (Over)
+            CHECK(Came && Jobs == 0 && M.Desk.Staying() == 0 && Clerk.Hold == EClerkHold::Price && Clerk.NeedsDecision() && FDeskClerk::CanLower(M.Desk, M.Rooms),
+                "With every rate over Dot's book the clerk asks the owner to lower one");
+        else
+            CHECK(Came && Jobs >= 1 && M.Book.Memory[G::Dot].Seated == 1, "The clerk seats Dot at a rate no higher than her book");
+    }
+    {
+        // Vern only gets a room he hasn't investigated.
+        FMotel M;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        const bool Came = M.Until(G::Vern);
+        M.Desk.Report = 0;
+        M.Book.Memory[G::Vern].Rooms = 0b1011;
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 6, INDEX_NONE, true, &M.Book);
+        CHECK(Came && Jobs == 1 && M.Desk.Stays[2].Visitor == G::Visitor(G::Vern) && M.Book.Memory[G::Vern].Seated == 1,
+            "The clerk gives Vern the one room he hasn't investigated");
+    }
+    {
+        // An ordinary walk-in is treated just as before, with or without the regulars' book.
+        FMotel A, B;
+        FDeskClerk CA, CB;
+        CA.Hire();
+        CB.Hire();
+        A.Checkouts();
+        B.Checkouts();
+        A.Desk.Report = B.Desk.Report = 0;
+        const int32 JA = RunClerk(CA, A.Desk, A.Rooms, 60), JB = RunClerk(CB, B.Desk, B.Rooms, 60, INDEX_NONE, true, &B.Book);
+        bool Same = JA == JB && JA > 0;
+        for (int32 I = 0; I < 4; ++I) Same &= A.Desk.Stays[I].Visitor == B.Desk.Stays[I].Visitor;
+        CHECK(Same, "The regulars' book changes nothing about how the clerk seats ordinary walk-ins");
+    }
 }
 
 static void CrewChecks()
@@ -1656,11 +1743,13 @@ int main()
     CloseUpChecks();
     FindsChecks();
     GrowthChecks();
+    RegularChecks();
     ThemeChecks();
     RoadReportChecks();
     CrewChecks();
     ClerkChecks();
     RepairChecks();
+    ClerkRegularChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

@@ -123,6 +123,23 @@ Your first guest may ask for towels before you've packed your bag. That's fine: 
 
 An answered call adds an $8 tip to the guest's bill next morning. A call still unanswered when you end the night costs a star at checkout. Guests who haven't called by the end of the night won't call. The DESK line, the reception list and the **Tab** room list all show who is waiting.
 
+## Regulars
+
+Three guests keep coming back. They turn up one at a time: Dale on day 6, Vern on day 8 and Dot on day 10. A regular takes the place of the day's first walk-in, and a notice that morning says who is in the lot and what they want. The guest card at the desk says **REGULAR**, which visit this is and how they feel about the place. Each one has a single wish. Click any room without a guest in it, clean or not, and the line under the room list tells you how it sits with that wish before you check them in.
+
+- **Dale Pruitt, long-haul trucker,** always wants **Room 104**, where he can see his truck from the bed.
+- **Vern Whitlow** is sure the motel is haunted. He wants **a room he hasn't investigated yet**, and once he has started, his morning notice lists the rooms still to do. Once he has been through all four he gives his verdict and starts again.
+- **Dot Kowalski, retired bookkeeper,** writes what she pays in her little book and expects to pay **no more than last time**. A room at the lowest rate the desk allows is always fine by her, and the desk says so.
+
+Regulars remember how you treated them:
+
+- **Wish granted and five stars:** they grow fonder, up to three steps. Each step adds $3 to what they hope to pay.
+- **Wish missed:** one star off, and the review says why, for example *Wanted Room 104*. They become one step less fond (down to two steps below neutral, $3 less each) and bring it up next time. Nothing else changes how fond they are.
+- **How often:** a regular checks in again 6 days after their last check-in, 5 days once they are two steps fond, and 8 days while they are sore. With all three, a regular is at the desk on roughly half the days.
+- A wish can always be granted: clean the room they want, or take the rate down. If you have a housekeeper, the room a regular needs is the next one they start. A regular never stops coming, however the last visit went.
+
+Each regular says something at the counter in the morning and something more on the way out, and their jokes move on from visit to visit. The parting line shows as a notice once you step back from the desk. Grant Dale's or Dot's wish three times, or let Vern finish all four rooms, and the joke pays off. What each regular remembers is kept in your save. A save from before regulars carries on normally. If it is already past day 10, the three arrive on three mornings in a row.
+
 ## When money is tight
 
 While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
@@ -160,6 +177,7 @@ The clerk stands behind the counter in a burgundy vest and takes over the desk's
 
 - **Bills:** each morning, once you have clicked **Start day** on the summary and stepped away (right mouse), they check out every guest and collect the bills, one at a time.
 - **Check-ins:** they give each walk-in a room at the rates you set. They never sell a room that would cost a star for its price or for office noise. Guests who don't mind the office get Room 101 or 102, which keeps the quiet end free.
+- **Regulars:** the clerk only gives a regular what they wish for. Dale waits for Room 104, Vern for a room he hasn't investigated, and Dot for a rate no higher than her book (the clerk asks you to lower one). You can still check a regular into any room yourself.
 - **Wake-up calls:** they book them a few seconds after the phone rings. Any call still waiting when you end the night is booked too, so a wake-up call never costs a star while a clerk is on staff.
 
 Each job takes them about six seconds. Towel runs, room rates and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you about each bill, check-in and call. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in. If a guest arrives at a room while you're still inside, press **E** on the door to let yourself out.

@@ -103,7 +103,7 @@ bool AMotelSite::TickClerk(float Dt)
     const bool Free=!Walking() && Hands.Task!=Chore::Reception;
     const int32 Avoid=OwnerDoorway();
     const float Rate=FDeskClerk::ServeSeconds/FMath::Max(.1f,ClerkServeSeconds);
-    const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free);
+    const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free,&Regulars);
     if(Task.Job!=EClerkJob::None && Free)
     {
         // The figure at the counter is always the guest the desk is dealing with.
@@ -158,7 +158,7 @@ FString AMotelSite::ClerkStatus() const
 {
     if(Clerk.Hired() && Hands.Task==Chore::Reception && Clerk.State!=EClerkState::Napping)
         return TEXT("Standing by while you use the desk");
-    return Clerk.Status(Register,Rooms,OwnerDoorway());
+    return Clerk.Status(Register,Rooms,OwnerDoorway(),&Regulars);
 }
 
 FString AMotelSite::TakeDeskNews()

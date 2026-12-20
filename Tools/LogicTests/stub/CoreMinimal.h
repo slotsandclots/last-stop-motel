@@ -27,7 +27,7 @@ struct FString {
 };
 template<class T> struct TArray { std::vector<T> V; void Add(const T& t){V.push_back(t);} int32 Num() const {return (int32)V.size();} bool IsEmpty() const {return V.empty();}
   T& operator[](int32 i){return V[i];} const T& operator[](int32 i) const {return V[i];} T& Last(){return V.back();} const T& Last() const {return V.back();}
-  void RemoveAt(int32 i){V.erase(V.begin()+i);} void Reset(){V.clear();} void Empty(){V.clear();} auto begin(){return V.begin();} auto end(){return V.end();} auto begin() const {return V.begin();} auto end() const {return V.end();} };
+  void RemoveAt(int32 i){V.erase(V.begin()+i);} void Insert(const T& x,int32 i){V.insert(V.begin()+i,x);} void Reset(){V.clear();} void Empty(){V.clear();} auto begin(){return V.begin();} auto end(){return V.end();} auto begin() const {return V.begin();} auto end() const {return V.end();} };
 template<class T> struct TSet { std::set<T> V; void Add(const T&t){V.insert(t);} bool Contains(const T&t) const {return V.count(t);} int32 Num() const {return (int32)V.size();} };
 struct FMath { template<class T> static T Max(T a,T b){return a>b?a:b;} template<class T> static T Min(T a,T b){return a<b?a:b;}
   template<class T> static T Max3(T a,T b,T c){return Max(Max(a,b),c);} template<class T> static T Min3(T a,T b,T c){return Min(Min(a,b),c);}
