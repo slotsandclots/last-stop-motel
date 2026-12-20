@@ -157,6 +157,40 @@ static void RoadReportChecks()
         CHECK(In && Lean.Stays[0].Visitor == 2 && Lean.Stays[0].Budget == R::Profile(2).Budget - N::MostPay && Lean.EndDay() &&
             Lean.Collect(0, Rooms[0]) && Lean.Receipts.Last().Over == N::MostPay && Lean.Receipts.Last().Stars == 4,
             "On a tight-budget day the usual price is $5 over, and the review says so");
+        {
+            // QA's case: the housekeeper lifts the lowest rate to $70, the rating is 4.0 and gas prices are up.
+            // Maya hopes to pay $70 on an ordinary day, so the news must not make the $70 room cost a star.
+            FReception Hired = RoadDesk(RoadDay(Tight), 4);
+            FRoomTurnover Doors[4];
+            const bool OnBooks = Hired.Hire(FHousekeeper::Wage);
+            Hired.Next = 2;
+            while (Hired.SetRate(0, -1)) {}
+            CHECK(OnBooks && Hired.Floor() == 70 && R::Profile(2).Budget == 70 && Hired.WillPay(2) == 70 && Hired.Price(0) == 70 &&
+                !Hired.Advice(0).Contains(TEXT("over")) && Hired.CheckIn(0, Doors[0]) && Hired.EndDay() && Hired.Collect(0, Doors[0]) &&
+                Hired.Receipts.Last().Over == 0 && Hired.Receipts.Last().Stars == 5,
+                "With the housekeeper hired, a gas-price day never drops a budget under the $70 lowest rate: no star is lost");
+            FReception Spare = RoadDesk(RoadDay(Tight), 4);
+            CHECK(Spare.Hire(FHousekeeper::Wage) && Spare.WillPay(1) == R::Profile(1).Budget - N::MostPay && Spare.WillPay(0) == R::Profile(0).Budget - N::MostPay,
+                "Guests with room to spare still hope to pay $5 less that day");
+            // At every rating, with and without the housekeeper: tight-budget news never costs a star at the
+            // lowest rate that an ordinary day wouldn't, and never raises a budget.
+            bool Fair = true, Lower = true;
+            for (int32 Staff = 0; Staff < 2; ++Staff)
+                for (int32 Stars = 1; Stars <= 5; ++Stars)
+                    for (int32 Mixed = 0; Mixed < 8; ++Mixed)
+                        for (int32 Guest = 0; Guest < R::Count; ++Guest)
+                        {
+                            FReception Gas = RoadDesk(RoadDay(Tight), Stars), Plain = RoadDesk(1, Stars);
+                            // Mix in some lower reviews to visit the ratings in between.
+                            for (int32 I = 0; I < Mixed; ++I) { Gas.Receipts.Add({0, 0, 70, 1, FMath::Max(1, Stars - 1)}); Plain.Receipts.Add({0, 0, 70, 1, FMath::Max(1, Stars - 1)}); }
+                            if (Staff) { Gas.Hire(FHousekeeper::Wage); Plain.Hire(FHousekeeper::Wage); }
+                            Fair &= Gas.Rating() == Plain.Rating() && Gas.Floor() == Plain.Floor();
+                            Fair &= R::PriceStars(Gas.Floor() - Gas.WillPay(Guest)) == R::PriceStars(Plain.Floor() - Plain.WillPay(Guest));
+                            Lower &= Gas.WillPay(Guest) <= Plain.WillPay(Guest) && Gas.WillPay(Guest) >= Plain.WillPay(Guest) - N::MostPay;
+                        }
+            CHECK(Fair, "At any rating, staffed or not, tight-budget news never costs a star at the lowest rate that an ordinary day wouldn't");
+            CHECK(Lower, "Tight-budget news only ever lowers a budget, by $5 at most");
+        }
         bool Sellable = true;
         for (int32 Day = 1; Day <= 60; ++Day)
             for (int32 Stars = 1; Stars <= 5; ++Stars)
