@@ -553,7 +553,10 @@ void AShiftHUD::DrawHUD()
     Line("DESK",42,H-99,17,Gold);
     Line(Site.DeskStatus(),112,H-101,20,Cream);
     // Rows stack upward from the desk row: supply news, the housekeeper, then a carried box.
+    // The Tab panel covers that space, so the stack waits until it closes.
     float Stack=H-158;
+    if(!P->InventoryOpen)
+    {
     const float Wait=Site.NextDelivery();
     const int32 Waiting=Site.WaitingBoxes();
     if(Wait>=0 || Waiting)
@@ -587,6 +590,7 @@ void AShiftHUD::DrawHUD()
         Panel(28,Stack,5,39,FLinearColor::FromSRGBColor(FColor::FromHex(FSupplier::Accent(Carried))));
         Line("CARRY",42,Stack+10,17,Gold);
         Line(FString::Printf(TEXT("%s  /  Right mouse puts it down"),FSupplyStock::Name(Carried)),112,Stack+8,20,Cream);
+    }
     }
     Panel(28,H-58,574,35,Navy);
     Line(FString::Printf(TEXT("WASD  Walk     Mouse  Look     %s  Use     Tab  Rooms + stock     Esc  Pause"),*P->UseKey.GetDisplayName().ToString()),42,H-51,18,White);
