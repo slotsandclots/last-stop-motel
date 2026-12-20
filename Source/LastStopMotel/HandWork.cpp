@@ -90,7 +90,7 @@ FString AMotelSite::FinishWork()
             Register.Books.Record(Register.Day,ELedger::Repairs,-FSupplyBag::BulbCost);
             auto& F=Fixtures[I];
             F.Lamp->SetVisibility(true);
-            F.Shade->SetMaterial(0,Color("FFDC81"));
+            SetShade(F,TEXT("FFDC81"));
             Message=FString::Printf(TEXT("New bulb fitted  /  $%d"),FSupplyBag::BulbCost);
             break;
         }
@@ -420,7 +420,7 @@ void AMotelSite::UpdateTools(int32 I)
         if(R.Needs(Chore::Repair) && F.Lamp->IsVisible())
         {
             F.Lamp->SetVisibility(false);
-            F.Shade->SetMaterial(0,Color("77705F"));
+            SetShade(F,TEXT("77705F"));
         }
         const bool InUse=Task==Chore::Repair;
         F.Bulb->SetVisibility(InUse);

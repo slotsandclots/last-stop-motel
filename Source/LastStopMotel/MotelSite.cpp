@@ -53,6 +53,7 @@ UStaticMeshComponent* AMotelSite::Box(FVector P, FVector D, FString Hex, FName T
     C->SetCollisionResponseToAllChannels(ECR_Block);
     if (!Tag.IsNone()) C->ComponentTags.Add(Tag);
     Part(C,P,Parent);
+    Built.Add(C);
     return C;
 }
 
@@ -67,6 +68,7 @@ UTextRenderComponent* AMotelSite::Label(FString Text, FVector P, float H, FStrin
     C->SetRelativeRotation(FRotator(0,Yaw,0));
     C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Part(C,P,Parent);
+    Built.Add(C);
     return C;
 }
 
@@ -85,6 +87,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
     Swatches.Empty();
+    Built.Empty();
     auto* Sun = NewObject<UDirectionalLightComponent>(this);
     Sun->SetAtmosphereSunLight(true);
     Sun->SetIntensity(6.f);
@@ -251,16 +254,21 @@ void AMotelSite::Office()
     Box({-45,-380,1},{89,181,2},"266369");
     Box({250,-470,1},{480,560,1},"7A4A3A",NAME_None,nullptr,nullptr,false);
     // Front desk: the guest stands on the -X side and the owner works from the +X side.
+    int32 Mark=Built.Num();
     Box({240,-217+D,50},{77,316,100},"955436","Desk");
     for(int i=0;i<19;++i) Box({199,-366+i*16.5+D,51},{5,8,94},"D0854A","Desk");
     Box({240,-217+D,103},{93,332,9},"472F28","Desk");
     Box({194,-217+D,63},{5,148,45},"165959","Desk");
     Label("FRONT DESK",{190,-217+D,63},19,"FFEAC3");
+    Dress(TEXT("Lobby_Desk_Counter"),{240,-217+D,50},Mark);
     // Front desk computer. The lit screen faces the staff side; the keyboard and mouse sit in front of it.
     const double PcY=-137+D;
+    Mark=Built.Num();
     Box({231,PcY,139},{10,77,49},"233739","Computer");
     Box({235,PcY,112},{17,18,10},"233739","Computer");
     Box({237,PcY,104},{26,30,3},"233739","Computer");
+    // The website panels below stay: they sit just in front of the art's screen.
+    Dress(TEXT("Lobby_Desk_Computer"),{231,PcY,139},Mark);
     Box({236.6,PcY,140},{1.2,70,42},"E9F3F1","Computer");
     Box({236.9,PcY,156},{1,70,9},"1F6E73","Computer");
     Label("ROADSIDE SUPPLY",{237.6,PcY,156},4.2f,"FFFFFF",0);
@@ -271,21 +279,33 @@ void AMotelSite::Office()
     }
     Box({236.9,PcY+26,128},{1,16,6},"F7B451","Computer");
     Glow({252,PcY,140},90,90,FColor(190,235,245));
+    Mark=Built.Num();
     Box({263,PcY,108.5},{17,46,2},"2A2D31","Computer");
     for(int j=0;j<4;j++) Box({257.+j*4,PcY,109.7},{2.4,42,.5},"5B6168","Computer");
+    Dress(TEXT("Lobby_Desk_Keyboard"),{263,PcY,108.5},Mark);
+    Mark=Built.Num();
     Box({264,PcY+36,109},{10,6,3.5},"2A2D31","Computer",nullptr,Ball);
     Box({264,PcY+36,108},{18,22,.6},"1F6E73","Computer");
+    Dress(TEXT("Lobby_Desk_Mouse"),{264,PcY+36,109},Mark);
+    Mark=Built.Num();
     Box({216,-230+D,109},{32,56,3},"FCEBC9","Desk");
     for(int j=0;j<5;j++)
         Box({206.+j*4.,-230+D,110.6},{.6,42,.15},"B7B2A4","Desk");
+    Dress(TEXT("Lobby_Desk_Register"),{216,-230+D,109},Mark);
     Key = Part(NewObject<USceneComponent>(this),{215,-224+D,112});
+    Mark=Built.Num();
     Box({0,0,0},{15,8,3},"EF643B","Desk",Key,Ball);
     Box({0,-8,0},{3,13,2},"F3AD3A","Desk",Key);
+    Dress(TEXT("Lobby_Desk_Key"),{215,-224+D,112},Mark,Key);
+    Mark=Built.Num();
     Box({212,-310+D,110},{19,19,4},"273F40","Desk",nullptr,Tube);
     Box({212,-310+D,113},{16,16,12},"FAB64F","Desk",nullptr,Ball);
+    Dress(TEXT("Lobby_Desk_Bell"),{212,-310+D,110},Mark);
     // Staff side: a stool and a key board on the back wall.
+    Mark=Built.Num();
     Box({450,-110+D,32},{36,36,64},"3B3A3D",NAME_None,nullptr,Tube);
     Box({450,-110+D,66},{44,44,7},"B93F29",NAME_None,nullptr,Tube);
+    Dress(TEXT("Lobby_Stool"),{450,-110+D,32},Mark);
     Box({507,-160+D,160},{8,90,70},"6B4130");
     for(int j=0;j<4;j++) Box({502,-190.+j*20+D,165},{3,5,14},"F3AD3A");
     Box({504,-232+D,153},{14,227,121},"245D5F");
@@ -377,11 +397,16 @@ void AMotelSite::Room(int32 Index)
     for(double X:{124.,137.,373.,386.})
         Box({X,Y+275,2.4},{5,308,0.5},"EBC795",NAME_None,nullptr,nullptr,false);
     Box({504,Y+230,142},{16,444,282},"366466");
+    int32 Mark=Built.Num();
     Box({493,Y+317,75},{10,208,148},"7C4431");
+    Dress(TEXT("Room_Bed_Headboard"),{493,Y+317,75},Mark);
     FName BedId(*FString::Printf(TEXT("Bed%d"),Index));
+    Mark=Built.Num();
     Box({368,Y+317,22},{228,178,40},"583930",BedId);
     Box({368,Y+317,55},{225,180,31},"CEC3AC",BedId);
+    Dress(TEXT("Room_Bed_Frame"),{368,Y+317,22},Mark);
     auto* Covers=Part(NewObject<USceneComponent>(this),{367,Y+317,72});
+    Mark=Built.Num();
     Box({-19,0,0},{195,187,13},"FFF3D9",BedId,Covers);
     Box({-19,0,-11},{195,187,18},"F2E2C6",BedId,Covers);
     for(double X:{-83.,-78.,-50.,-45.})
@@ -389,8 +414,10 @@ void AMotelSite::Room(int32 Index)
     Box({-64,0,1},{50,189,17},"D9743D",BedId,Covers);
     for(double Offset : {-44.,44.})
         Box({80,Offset,10},{52,82,22},"FFF3E2",BedId,Covers,Ball);
+    Dress(TEXT("Room_Bed_CleanCovers"),{367,Y+317,72},Mark,Covers);
     Parts.CleanBed=Covers;
     Parts.Laundry=Part(NewObject<USceneComponent>(this),{349,Y+317,74});
+    Mark=Built.Num();
     Box({84,15,9},{62,90,24},"E3D6BC",BedId,Parts.Laundry,Ball)->SetRelativeRotation(FRotator(6,-19,3));
     for(int i=0;i<6;i++)
     {
@@ -398,8 +425,10 @@ void AMotelSite::Room(int32 Index)
             i<2?"C9683B":"D2B399",BedId,Parts.Laundry,Ball);
         Fold->SetRelativeRotation(FRotator(2,12-i*5,5));
     }
+    Dress(TEXT("Room_Bed_Laundry"),{349,Y+317,74},Mark,Parts.Laundry);
     ShowGroup(Parts.Laundry,false);
     FName LightId(*FString::Printf(TEXT("Lamp%d"),Index));
+    Mark=Built.Num();
     Box({457,Y+173,36},{69,79,69},"B87547",LightId);
     Box({457,Y+173,73},{77,85,6},"603829",LightId);
     for(double Z:{22.,53.})
@@ -407,22 +436,31 @@ void AMotelSite::Room(int32 Index)
         Box({421,Y+173,Z},{3,72,27},"975431",LightId);
         Box({418,Y+173,Z},{6,22,4},"E6AC61",LightId);
     }
+    Dress(TEXT("Room_Nightstand"),{457,Y+173,36},Mark);
+    Mark=Built.Num();
     Box({457,Y+173,79},{30,30,6},"DEA751",LightId,nullptr,Tube);
     Box({457,Y+173,103},{7,7,46},"A66C2C",LightId,nullptr,Tube);
+    Dress(TEXT("Room_Lamp_Base"),{457,Y+173,79},Mark);
+    Mark=Built.Num();
     Parts.Shade=Box({457,Y+173,131},{42,42,34},"BBBBA4",LightId,nullptr,Tube);
+    Parts.ShadeArt=Dress(TEXT("Room_Lamp_Shade"),{457,Y+173,131},Mark);
     Parts.Lamp=Glow({425,Y+173,140},1000,290,FColor(255,183,85));
     Parts.Lamp->SetVisibility(false);
     Parts.Bulb=Box({440,Y+145,83},{8,8,11},"FFF6D8",NAME_None,nullptr,Ball,false);
     Parts.Bulb->SetVisibility(false);
     CleaningStations(Index);
     // A framed desert print above the headboard and a wall-mounted TV.
+    Mark=Built.Num();
     Box({491,Y+317,209},{7,136,87},"603733");
     Box({486,Y+317,209},{4,126,78},"F0AE6A");
     Box({483,Y+332,217},{3,38,38},"FFE49B",NAME_None,nullptr,Ball);
     Box({481,Y+317,189},{4,126,36},"BF613E");
     Box({478,Y+292,183},{4,74,24},"874535");
+    Dress(TEXT("Room_WallPrint"),{491,Y+317,209},Mark);
+    Mark=Built.Num();
     Box({24,Y+320,152},{10,152,90},"302F32");
     Box({30,Y+320,152},{3,145,83},"1B2930");
+    Dress(TEXT("Room_TV"),{24,Y+320,152},Mark);
     Glow({225,Y+236,240},1150,495,FColor(255,225,201));
 }
 

@@ -13,6 +13,7 @@ class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
 class UMaterialInterface;
+class UPrimitiveComponent;
 
 USTRUCT()
 struct FTravelerRig
@@ -56,6 +57,10 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
     // Heavy curtains, door seals and a QUIET ROOM plate, shown once the room is soundproofed.
     UPROPERTY() TObjectPtr<USceneComponent> Soundproofing;
+    // Production art for the lamp shade and the inspection board, when imported. Their colour and glow
+    // follow the placeholder through SetShade() and SetBoard().
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ShadeArt;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BoardArt;
 };
 
 USTRUCT()
@@ -79,6 +84,9 @@ public:
     FLinearColor DoorPaint = FLinearColor::FromSRGBColor(FColor(29,130,131));
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
     float DoorSeconds = 0.46f;
+    // Show the placeholder shapes instead of the imported art, to check collision and close-up framing.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel|Art")
+    bool bShowPlaceholders = false;
     FString Objective(int32 Inside) const;
     FString Prompt(FName Target) const;
     FString Use(FName Target, FVector Visitor);
@@ -236,6 +244,14 @@ private:
     FString ShelveParcel();
     UPROPERTY() TObjectPtr<USceneComponent> Key;
     UMaterialInstanceDynamic* Color(const FString& Hex);
+    // Production art (ArtSlots.cpp). Every Box() and Label() is recorded in Built; Dress() hangs the
+    // imported mesh for a slot on the actor or a moving group and hides the placeholder parts built
+    // since From. Hidden parts keep their tags and collision, so gameplay is unchanged. A slot with no
+    // imported mesh keeps its placeholder.
+    UPROPERTY(Transient) TArray<TObjectPtr<UPrimitiveComponent>> Built;
+    UStaticMeshComponent* Dress(const TCHAR* Slot, FVector Pivot, int32 From, USceneComponent* Group=nullptr);
+    void SetShade(FRoomFixtures& Room, const FString& Hex);
+    void SetBoard(FRoomFixtures& Room, const FString& Hex);
     USceneComponent* Part(USceneComponent* Component, FVector Pos, USceneComponent* Parent = nullptr);
     UStaticMeshComponent* Box(FVector Pos, FVector Dimensions, FString Hex, FName Tag=NAME_None,
         USceneComponent* Parent=nullptr, UStaticMesh* Shape=nullptr, bool Solid=true);

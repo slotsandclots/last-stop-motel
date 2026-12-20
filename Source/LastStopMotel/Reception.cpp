@@ -96,7 +96,7 @@ FString AMotelSite::DeskClick(int32 Button)
         Partial[Due]=FWorkProgress{};
         Fixtures[Due].Lamp->SetVisibility(false);
         // A blown bulb leaves a scorched shade, so the broken lamp reads differently from one switched off.
-        Fixtures[Due].Shade->SetMaterial(0,Color(Rooms[Due].Needs(Chore::Repair)?TEXT("77705F"):TEXT("BBBBA4")));
+        SetShade(Fixtures[Due],Rooms[Due].Needs(Chore::Repair)?TEXT("77705F"):TEXT("BBBBA4"));
         Doors[Due].Open=false;
         Refresh(Due);
         SendGuest(INDEX_NONE);
