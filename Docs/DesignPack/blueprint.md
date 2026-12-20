@@ -239,6 +239,8 @@ For the initial game, guest satisfaction can be based on a few legible factors:
 
 The motel has recurring regular guests who come back again and again, each with a running joke. Examples: a trucker who always wants Room 104, or a man convinced the motel is haunted. Regulars give the motel its comedy and make guests feel like people rather than counters. Which regulars there are, how often they return and how their jokes pay off are open for design and tuning.
 
+First version, built (rules in `Source/LastStopMotel/Regulars.h`, player guide in the main `README.md` under Regulars): three regulars, each with one wish that is the joke. Dale the trucker wants Room 104, Vern the ghost enthusiast wants a room he hasn't investigated, and Dot expects to pay no more than the price in her little book. A regular replaces the day's first walk-in, from day 6. A missed wish costs one star and the review says why. A five-star stay with the wish granted makes the regular fonder, so they hope to pay a little more, and a regular who is fond enough returns a day sooner. Each returns about every six days, so one is at the desk on roughly half the days. A wish can always be granted and a regular never stops coming, so the downside stays small, in line with the rule for staff quirks. Visit gaps, dollar amounts, the lines and the payoffs are tuning data. More regulars are still future work.
+
 Deep guest simulation (full life schedules, relationships between guests, long personal storylines) is still a later possibility and must not delay the core business loop.
 
 ## 9. Employees and delegation

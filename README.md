@@ -35,10 +35,22 @@ Guests pay and leave their stars at checkout. The notice says why any stars were
 
 The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
 
-- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1 (up to 6 once the wing is open: see The closed wing). Once today's guests are in, the desk says *No more guests today* and you can close the night.
+- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1 (up to 6 once the wing is open: see The closed wing). The morning road report can add or take away one (see Morning road report). Once today's guests are in, the desk says *No more guests today* and you can close the night.
 - **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
 
 So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
+
+## Morning road report
+
+Every morning the lobby radio has a road report, and from day 4 on it can change the day. It is the last box on the day's summary, under **Start day**: the headline, then what it means for you, in gold when it changes the day. On those days, while a guest is waiting for a room, the desk shows the report's name beside the guest count and its effect on the line below. The effect goes by your rating, so it can change once the morning's reviews are in.
+
+A report can do up to three things:
+
+- **One guest more or fewer.** A detour or a long weekend brings one more walk-in than your rating would, unless every room you have is already spoken for. Cows on the highway cost you one, though the guests who get past pay $5 more. You never get more guests than you have rooms, and never fewer than one.
+- **Change who comes first.** Some news sends guests who want quiet to the front of the line (the Stapler Expo, a rare bird sighting). Other news sends easygoing guests first (a long weekend, a rubber duck spill). Quiet guests hope to pay more and leave less mess. Easygoing guests pay less, leave a full clean and buy ice if you have the machine. The news never sends more quiet guests than you have quiet rooms: two for Rooms 103 and 104, one more for each of Rooms 101 and 102 you refurbish, and two more for Rooms 105 and 106 once the wing is open. The rest of that day's guests are easygoing, so a quiet-guest day costs no stars as long as the quiet guests get the quiet rooms.
+- **Move budgets by $5.** Expense accounts at the Stapler Expo add $5 to what every guest hopes to pay. A jump in gas prices takes up to $5 off, but never takes a budget below the lowest rate of your cheapest room, so that room never costs a star because of the news. The guest's card always shows the budget for today.
+
+There are ten stories. The first three mornings are always ordinary. From day 4, every ten days each story runs once, in a different order each time, and the same story never runs two mornings in a row. Three of the ten change nothing, and only one costs a guest. The report goes by the day number, so loading a save gives the same news.
 
 ## Motel levels
 
@@ -122,6 +134,23 @@ Some guests call the desk once, a little while after they reach their room. A no
 Your first guest may ask for towels before you've packed your bag. That's fine: the call waits until the night ends, so you can fill your bag at the shelf first. A towel set handed over is one fewer for cleaning, so pack an extra one if you can.
 
 An answered call adds an $8 tip to the guest's bill next morning. A call still unanswered when you end the night costs a star at checkout. Guests who haven't called by the end of the night won't call. The DESK line, the reception list and the **Tab** room list all show who is waiting.
+
+## Regulars
+
+Three guests keep coming back. They turn up one at a time: Dale on day 6, Vern on day 8 and Dot on day 10. A regular takes the place of the day's first walk-in, and a notice that morning says who is in the lot and what they want. The guest card at the desk says **REGULAR**, which visit this is and how they feel about the place. Each one has a single wish. Click any room without a guest in it, clean or not, and the line under the room list tells you how it sits with that wish before you check them in.
+
+- **Dale Pruitt, long-haul trucker,** always wants **Room 104**, where he can see his truck from the bed.
+- **Vern Whitlow** is sure the motel is haunted. He wants **a room he hasn't investigated yet**, and once he has started, his morning notice lists the rooms still to do. Once he has been through every open room (four, or six with the wing) he gives his verdict and starts again. Rooms 105 and 106 are new ground for Vern, and they are not Dale's room.
+- **Dot Kowalski, retired bookkeeper,** writes what she pays in her little book and expects to pay **no more than last time**. A room at the lowest rate the desk allows is always fine by her, and the desk says so.
+
+Regulars remember how you treated them:
+
+- **Wish granted and five stars:** they grow fonder, up to three steps. Each step adds $3 to what they hope to pay.
+- **Wish missed:** one star off, and the review says why, for example *Wanted Room 104*. They become one step less fond (down to two steps below neutral, $3 less each) and bring it up next time. Nothing else changes how fond they are.
+- **How often:** a regular checks in again 6 days after their last check-in, 5 days once they are two steps fond, and 8 days while they are sore. With all three, a regular is at the desk on roughly half the days.
+- A wish can always be granted: clean the room they want, or take the rate down. If you have a housekeeper, the room a regular needs is the next one they start. A regular never stops coming, however the last visit went.
+
+Each regular says something at the counter in the morning and something more on the way out, and their jokes move on from visit to visit. The parting line shows as a notice once you step back from the desk. Grant Dale's or Dot's wish three times, or let Vern finish every room, and the joke pays off. What each regular remembers is kept in your save. A save from before regulars carries on normally. If it is already past day 10, the three arrive on three mornings in a row.
 
 ## When money is tight
 

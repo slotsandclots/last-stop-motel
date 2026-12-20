@@ -363,4 +363,62 @@ static void WingChecks()
     CHECK(AlwaysEnds && Run.Day == Start + 60 && NeverNegative && NoDouble && Sum == Run.Books.Cash && Run.Receipts.Num() - Reviews + Run.Staying() == CheckIns,
         "Sixty days with six rooms: every night ends, cash matches the ledger and every guest pays once");
     CHECK(FullHouses > 30 && CheckIns > 300, "A well-run motel with the wing open fills all six rooms on most days");
+    // The road report and the regulars, with six rooms.
+    {
+        using R = FReception;
+        using G = FRegulars;
+        FReception Four = EarnedWing(5000), Wide = EarnedWing(5000);
+        FRoomTurnover Six[R::MaxRooms];
+        Wide.OpenWing(Six);
+        for (int32 I = 0; I < R::ReviewWindow; ++I) { Four.Receipts.Add(FReceipt{0, 0, 70, 1, 4}); Wide.Receipts.Add(FReceipt{0, 0, 70, 1, 4}); }
+        int32 Busy = 0, Slow = 0;
+        for (int32 Day = 1; Day < 200 && !(Busy && Slow); ++Day)
+        {
+            if (!Busy && FRoadReport::For(Day).Guests > 0) Busy = Day;
+            if (!Slow && FRoadReport::For(Day).Guests < 0) Slow = Day;
+        }
+        bool Roads = Busy && Slow && Wide.Rating() == 40 && Wide.UsualArrivals() == 5 && Four.UsualArrivals() == 4;
+        Wide.Day = Four.Day = Busy;
+        Roads &= Wide.Arrivals() == 6 && Four.Arrivals() == 4 && Wide.RoadEffect().Contains("One more guest") && !Four.RoadEffect().Contains("One more guest");
+        Wide.Day = Four.Day = Slow;
+        Roads &= Wide.Arrivals() == 4 && Four.Arrivals() == 3 && FString(Wide.NoMoreWhy()).Contains("Slow roads");
+        CHECK(Roads, "A busy road brings a sixth guest to six rooms but no fifth to four, and a slow road takes one from either");
+        CHECK(Four.QuietRooms() == 2 && Wide.QuietRooms() == 4 && Wide.Cheapest() == Wide.Lowest(0), "The wing's two rooms are quiet rooms for the road report, and the cheapest room is found among all six");
+
+        G Book;
+        const int32 Dale = G::Visitor(G::Dale), Vern = G::Visitor(G::Vern);
+        (void)Dale;
+        CHECK(!Book.Grants(Wide, G::Dale, 4, Wide.Price(4)) && !Book.Grants(Wide, G::Dale, 5, Wide.Price(5)) && Book.Grants(Wide, G::Dale, G::FavoriteRoom, Wide.Price(3)),
+            "Rooms 105 and 106 are not Dale's room: only 104 grants his wish");
+        Book.Memory[G::Vern].Rooms = 15;
+        CHECK(Book.Grants(Wide, G::Vern, 4, Wide.Price(4)) && Book.Grants(Wide, G::Vern, 5, Wide.Price(5)) && !Book.Grants(Wide, G::Vern, 0, Wide.Price(0)) &&
+            Book.RoomsLeft(Wide) == FString("105, 106") && Book.Arrival(G::Vern, Wide).Contains("105, 106"), "With the wing open Vern still has 105 and 106 to investigate after the first four");
+        Wide.Receipts.Add(FReceipt{Vern, 4, 70, 1, 5});
+        Book.Memory[G::Vern].Seated = 1;
+        Book.Remember(Wide);
+        const bool NotYet = Book.Memory[G::Vern].Rooms == 31 && Book.Verdicts == 0;
+        Wide.Receipts.Add(FReceipt{Vern, 5, 70, 1, 5});
+        Book.Memory[G::Vern].Seated = 1;
+        Book.Remember(Wide);
+        G Small;
+        Small.Memory[G::Vern].Rooms = 7;
+        Small.Memory[G::Vern].Seated = 1;
+        Four.Receipts.Add(FReceipt{Vern, 3, 70, 1, 5});
+        Small.Remember(Four);
+        CHECK(NotYet && Book.Memory[G::Vern].Rooms == 0 && Book.Verdicts == 1 && Small.Memory[G::Vern].Rooms == 0 && Small.Verdicts == 1,
+            "Vern's verdict comes after all six rooms with the wing open, and after four without it");
+        FMotelSnapshot Keep, Open6, Shut;
+        Keep.Desk = Wide;
+        for (int32 I = 0; I < R::MaxRooms; ++I) Keep.Rooms[I] = Six[I];
+        Keep.Regulars.Memory[G::Vern].Rooms = 15 | 16;
+        const bool Read6 = Open6.Read(Keep.Write());
+        Keep.Desk = Four;
+        Keep.Regulars.Memory[G::Vern].Rooms = 5 | 32;
+        const bool Read4 = Shut.Read(Keep.Write());
+        Keep.Regulars.Memory[G::Vern].Rooms = 15;
+        FMotelSnapshot Done4;
+        CHECK(Read6 && Open6.Desk.Wing && Open6.Regulars.Memory[G::Vern].Rooms == 31 && Read4 && !Shut.Desk.Wing && Shut.Regulars.Memory[G::Vern].Rooms == 5 &&
+            Done4.Read(Keep.Write()) && Done4.Regulars.Memory[G::Vern].Rooms == 0, "A save keeps Vern's notes on the wing's rooms only while the wing is open, and never notes with every room done");
+    }
+
 }

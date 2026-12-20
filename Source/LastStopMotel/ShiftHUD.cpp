@@ -88,6 +88,11 @@ void AShiftHUD::DrawHUD()
             else if(P->NoticeEnd<=Now) P->Announce(P->LevelNotice,P->LevelNoticeLeft);
         }
     }
+    // A regular's line waits its turn, and comes back if a chore or another notice cut it short.
+    {
+        const FString Regular=P->Site->NextRegularNews(P->Notice,GetWorld()->GetTimeSeconds(),P->NoticeEnd);
+        if(!Regular.IsEmpty()) P->Announce(Regular,FRegulars::NewsSeconds);
+    }
     auto TierTint=[](EFindTier Tier) { return FLinearColor::FromSRGBColor(FColor::FromHex(FLostAndFound::TierColor(Tier))); };
     if(Site.Working())
     {
@@ -120,6 +125,8 @@ void AShiftHUD::DrawHUD()
             const int32 Rated=D.Rating();
             Line(FString::Printf(TEXT("Rated %d.%d"),Rated/10,Rated%10),L+300,CY-287,19,Rated>=38?Mint:Gold,true);
             const int32 Closed=D.Report;
+            // This morning's road report: local news that changes who stops today (RoadReport.h).
+            const FRoadReport& Radio=D.Road();
             Line(Closed?*FString::Printf(TEXT("Day %02d closed"),Closed):Morning?TEXT("Finish the night?"):
                 Due>=0?TEXT("Guest checkout"):Guest<0?(D.Staying()>=Open?TEXT("No vacancy"):TEXT("No more guests today")):
                 TEXT("Assign a room"),L,CY-253,34,White);
@@ -129,9 +136,12 @@ void AShiftHUD::DrawHUD()
                 FString(TEXT("Guests pay at checkout. Last night's rooms pay this morning."))):
                 Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
                 Due>=0?FString::Printf(TEXT("Room %d   /   One night   /   Payment due"),Due+101):
-                Guest<0?(D.Staying()>=Open?FString::Printf(TEXT("All %s rooms are occupied."),Open>FReception::FirstRooms?TEXT("six"):TEXT("four")):FString::Printf(TEXT("All %d of today's guests are in. Better reviews bring more."),D.Walkins)):
-                FString::Printf(TEXT("Guest %d of %d today   /   Click a ready room to offer it."),D.Walkins+1,D.Arrivals());
+                Guest<0?(D.Staying()>=Open?FString::Printf(TEXT("All %s rooms are occupied."),Open>FReception::FirstRooms?TEXT("six"):TEXT("four")):FString::Printf(TEXT("All %d of today's guests are in. %s"),D.Walkins,D.NoMoreWhy())):
+                Radio.Ordinary()?FString::Printf(TEXT("Guest %d of %d today   /   Click a ready room to offer it."),D.Walkins+1,D.Arrivals()):
+                FString::Printf(TEXT("Guest %d of %d today   /   Road report: %s"),D.Walkins+1,D.Arrivals(),Radio.Title);
             Line(Intro,L,CY-206,Closed?18:20,Cream);
+            // On a day the road report changes, its effect stays in view while a guest is waiting for a room.
+            if(!Closed && !Morning && Due<0 && Guest>=0 && !Radio.Ordinary()) Line(D.RoadEffect(),L,CY-182,15,Gold);
             if(Closed)
             {
                 // Every figure comes from the ledger entries dated with the day that just ended.
@@ -246,6 +256,16 @@ void AShiftHUD::DrawHUD()
                 Panel(L,CY+D.MorningY-23,516,46,Hot==5?FLinearColor(.05f,.2f,.21f):Tile);
                 Line(Morning?TEXT("Cancel"):TEXT("Next morning"),CX,CY+D.MorningY-11,20,Cream,true);
             }
+            if(Closed)
+            {
+                // The summary has no Next morning button, so the radio's road report for the new day goes there.
+                const bool Plain=Radio.Ordinary();
+                Panel(L,CY+192,516,64,Tile);
+                Panel(L,CY+192,5,64,Plain?Muted:Gold);
+                Line(TEXT("THIS MORNING'S ROAD REPORT"),L+15,CY+196,13,Muted);
+                Line(Radio.Headline,L+15,CY+213,15,Plain?Muted:Cream);
+                Line(D.RoadEffect(),L+15,CY+233,15,Plain?Muted:Gold);
+            }
             Line("Right mouse   /   Leave desk",CX,CY+269,17,Muted,true);
             if(Guest>=0)
             {
@@ -255,9 +275,16 @@ void AShiftHUD::DrawHUD()
                 Panel(BX,BY,5,132,Gold);
                 Line(V.Name,BX+23,BY+15,28,White);
                 Line(V.Kind,BX+397,BY+22,18,Gold,true);
-                Line(Due>=0?TEXT("I'm ready to check out. Could I get my bill?"):V.Request,BX+23,BY+58,21,Cream);
+                // A regular says hello according to how their last stay went.
+                const int32 Regular=Due>=0?INDEX_NONE:FRegulars::Waiting(D);
+                const int32 Leaving=Due>=0?FRegulars::Of(Guest):INDEX_NONE;
+                const FString Hello=Regular>=0?Site.Guestbook().Greeting(Regular):FString(V.Request);
+                const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
+                Line(Due>=0?Bye:Hello,BX+23,BY+58,21,Cream);
                 // Say the number behind every review: what this guest hopes to pay at today's rating.
-                Line(Due>=0?FString(TEXT("DEPARTURE")):FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
+                Line(Due>=0?FString(TEXT("DEPARTURE")):Regular>=0?FString::Printf(TEXT("REGULAR  /  VISIT %d%s  /  HOPES TO PAY ABOUT $%d"),
+                    Site.Guestbook().Memory[Regular].Visits+1,Site.Guestbook().Mood(Regular),D.WillPay(Guest)):
+                    FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
                     BX+23,BY+99,16,Mint);
             }
             const FVector2D Point=Centre+Job.Cursor;
@@ -970,7 +997,7 @@ void AShiftHUD::DrawHUD()
             if(!Why.IsEmpty()) Line(Why,49,531,16,Gold);
         }
         const int32 Rated=D.Rating();
-        Line(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests a day"),Rated/10,Rated%10,D.Arrivals()),49,549,16,Muted);
+        Line(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests today"),Rated/10,Rated%10,D.Arrivals()),49,549,16,Muted);
         // The motel's level and how far the next one is, just under the room list.
         Panel(28,574,386,33,Navy);
         Panel(28,574,5,33,Gold);

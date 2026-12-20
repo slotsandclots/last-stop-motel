@@ -153,6 +153,8 @@ bool AMotelSite::TickStaff(float Dt)
     bool DirtyBefore[MotelPlan::MaxRooms];
     for(int32 I=0;I<Open;++I) { LeftBefore[I]=Rooms[I].Left(); DirtyBefore[I]=Rooms[I].State()==ERoomState::Dirty; }
     const float WorkRate=FHousekeeper::ChoreSeconds/FMath::Max(.1f,StaffChoreSeconds);
+    // A waiting regular's room is the next one the housekeeper starts.
+    Staff.Prefer=Regulars.RoomToReady(Register,Rooms);
     if(Staff.Work(Dt*WorkRate,Rooms,Open,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);
