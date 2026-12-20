@@ -92,6 +92,9 @@ void AMotelSite::OpenComputer()
     Hands.Room=0;
     Hands.Task=Chore::Computer;
     Supplier.Note.Empty();
+    // The Themes page offers every open room.
+    Supplier.ThemeRooms=Register.Rooms();
+    Supplier.ThemeRoom=FMath::Clamp(Supplier.ThemeRoom,0,Supplier.ThemeRooms-1);
     const double Y=-137+FReception::DeskShift;
     Hands.Frame({300,Y,150},{236,Y,140},880);
 }
@@ -110,9 +113,10 @@ FString AMotelSite::ShopClick(int32 Button)
         S.Note.Empty();
         return {};
     }
-    if(Button>=FSupplier::FirstThemeRoom && Button<FSupplier::FirstThemeRoom+4)
+    if(FSupplier::PickOf(Button)!=INDEX_NONE)
     {
-        S.ThemeRoom=Button-FSupplier::FirstThemeRoom;
+        if(!Register.IsOpen(FSupplier::PickOf(Button))) return {};
+        S.ThemeRoom=FSupplier::PickOf(Button);
         S.Note.Empty();
         return {};
     }

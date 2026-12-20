@@ -15,7 +15,7 @@ namespace
             const FString Name=Tag.ToString();
             if (Name.Len()<2) return;
             const int32 N=Name[Name.Len()-1]-'0';
-            if (N<0 || N>=4) return;
+            if (N<0 || N>=MotelPlan::MaxRooms) return;
             Index=N;
             Action=FName(*Name.LeftChop(1));
         }
@@ -38,7 +38,8 @@ void AMotelSite::BeginPlay()
     Rooms[3].Occupy();
     Register.Stays[3]={5,FReception::Rate(3),1,FReception::Profile(5).Budget};
     ShowCustomer();
-    for(int32 i=0;i<4;++i) Refresh(i);
+    ShowWing();
+    for(int32 i=0;i<MotelPlan::MaxRooms;++i) Refresh(i);
     // Carry on from the last save, so a new session never starts over by accident.
     ContinueSaved();
 }
@@ -71,6 +72,15 @@ void AMotelSite::Refresh(int32 I)
     const auto& R=Rooms[I];
     auto& F=Fixtures[I];
     UpdateTools(I);
+    // A wing room behind its boards shows a grey CLOSED until the wing is opened.
+    if(!Register.IsOpen(I))
+    {
+        F.Sign->SetText(FText::FromString(TEXT("CLOSED")));
+        F.Sign->SetTextRenderColor(FColor(190,186,170));
+        F.Board->SetMaterial(0,Color("5B5F63"));
+        F.Privacy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        return;
+    }
     F.Sign->SetText(FText::FromString(StatusText(I).ToUpper()));
     F.Sign->SetTextRenderColor(R.Available()?FColor(110,248,185):
         R.State()==ERoomState::Occupied?FColor(255,169,141):FColor(255,212,115));
@@ -82,8 +92,8 @@ void AMotelSite::Refresh(int32 I)
 int32 AMotelSite::InsideRoom(FVector Visitor) const
 {
     const FVector P=GetActorTransform().InverseTransformPosition(Visitor);
-    if(P.X<0 || P.X>510 || P.Y<0 || P.Y>=1840) return INDEX_NONE;
-    return FMath::FloorToInt(P.Y/460.);
+    if(P.X<0 || P.X>510) return INDEX_NONE;
+    return MotelPlan::RoomAtY(P.Y);
 }
 
 FString AMotelSite::Objective(int32 Inside) const
@@ -158,10 +168,16 @@ FString AMotelSite::Objective(int32 Inside) const
         if(const FString Drip=MendLine(false); !Drip.IsEmpty()) return Drip;
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
-        return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    {
+        if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
+        // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
+        if(!Register.Wing && Register.WingEarned() && Register.WingBudget()>=MotelPlan::WingPrice)
+            return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
+        return TEXT("Advance to morning at the desk");
+    }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
-    for(int32 i=0;i<4;++i)
+    for(int32 i=0;i<Register.Rooms();++i)
     {
         const auto& R=Rooms[i];
         if(R.State()!=ERoomState::Dirty || i==KeeperRoom) continue;
@@ -193,11 +209,11 @@ FString AMotelSite::Objective(int32 Inside) const
 
 FString AMotelSite::MendLine(bool Urgent) const
 {
-    for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3})
+    for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3,Fault::WingTap,Fault::WingTap+1})
     {
         if(!Repairs.IsBroken(Thing) || FRepairs::IsTap(Thing)==Urgent) continue;
         // A tap in a guest's room waits until they check out, and one over a dirty vanity until it is scrubbed.
-        if(FRepairs::IsTap(Thing) && (Rooms[Thing].State()==ERoomState::Occupied || Rooms[Thing].Needs(Chore::Sink))) continue;
+        if(const int32 TapRoom=FRepairs::TapRoom(Thing); TapRoom!=INDEX_NONE && (Rooms[TapRoom].State()==ERoomState::Occupied || Rooms[TapRoom].Needs(Chore::Sink))) continue;
         // Parts the till can't spare yet are no use pointing at.
         if(!Repairs.NextStep(Thing) && Register.Spendable()<FRepairs::Parts(Thing)) continue;
         return FString::Printf(TEXT("Mend %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
@@ -233,6 +249,8 @@ FString AMotelSite::Prompt(FName T) const
     }
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
+    // Everything about a boarded-up wing room is the offer to open the wing.
+    if(!Register.IsOpen(S.Index)) return S.Action=="Door"?WingPrompt():FString();
     const auto& R=Rooms[S.Index];
     if(S.Action=="Door")
     {
@@ -248,7 +266,7 @@ FString AMotelSite::Prompt(FName T) const
     if(S.Action=="Bed" && R.Needs(Chore::Bed)) return TEXT("Change linens");
     if(S.Action=="Sink" && R.Needs(Chore::Sink)) return TEXT("Scrub sink and mirror");
     // Once the vanity is clean, a dripping tap can be mended. Cleaning never waits on a repair.
-    if(S.Action=="Sink" && Repairs.IsBroken(Fault::Tap+S.Index)) return Repairs.Prompt(Fault::Tap+S.Index);
+    if(S.Action=="Sink" && Repairs.IsBroken(FRepairs::TapOf(S.Index))) return Repairs.Prompt(FRepairs::TapOf(S.Index));
     if(S.Action=="Trash" && R.Needs(Chore::Trash)) return TEXT("Pick up litter");
     if(S.Action=="Towels" && R.Needs(Chore::Towels)) return TEXT("Restock towels and soap");
     return {};
@@ -300,6 +318,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const FStation S(T);
     const int32 I=S.Index;
     if(I==INDEX_NONE) return {};
+    if(!Register.IsOpen(I)) return S.Action=="Door"?WingClick():FString();
     auto& R=Rooms[I];
     if(R.State()==ERoomState::Occupied && S.Action=="Door" && Register.Asking(I,GuestAsk::Towels))
     {
@@ -328,7 +347,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     {
         auto& D=Doors[I];
         FVector Local=GetActorTransform().InverseTransformPosition(Visitor);
-        if(D.Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-100.-460*I)<104)
+        if(D.Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-MotelPlan::DoorY(I))<104)
             return TEXT("Step clear of the doorway");
         D.Open=!D.Open;
         SetActorTickEnabled(true);
@@ -353,7 +372,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return FString::Printf(TEXT("Room %d is ready for a guest"),101+I);
     }
 
-    if(S.Action=="Sink" && !R.Needs(Chore::Sink) && Repairs.IsBroken(Fault::Tap+I)) return Mend(Fault::Tap+I);
+    if(S.Action=="Sink" && !R.Needs(Chore::Sink) && Repairs.IsBroken(FRepairs::TapOf(I))) return Mend(FRepairs::TapOf(I));
     uint8 Task=0;
     if(S.Action=="Bed") Task=Chore::Bed;
     if(S.Action=="Sink") Task=Chore::Sink;

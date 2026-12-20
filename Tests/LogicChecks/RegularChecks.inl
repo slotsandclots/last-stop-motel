@@ -225,7 +225,7 @@ static void RegularChecks()
         CHECK(Fresh && M.Stay(1) && M.Desk.Receipts.Last().Stars == 5 && Vern.Rooms == 2, "On his first visit any room is new to Vern");
         CHECK(M.Until(G::Vern) && !M.Book.Grants(M.Desk, G::Vern, 1, M.Desk.Price(1)) && M.Book.Grants(M.Desk, G::Vern, 0, M.Desk.Price(0)) &&
             M.Book.Advice(M.Desk, 1).Contains("already investigated") && M.Book.Advice(M.Desk, 0).Contains("hasn't investigated") &&
-            M.Book.RoomsLeft() == FString("101, 103, 104") && M.Book.Arrival(G::Vern).Contains("Still to investigate: 101, 103, 104."),
+            M.Book.RoomsLeft(M.Desk) == FString("101, 103, 104") && M.Book.Arrival(G::Vern, M.Desk).Contains("Still to investigate: 101, 103, 104."),
             "Next time the desk shows which rooms he has already investigated");
         CHECK(M.Stay(1) && M.Desk.Receipts.Last().Stars == 4 && FReception::Reasons(M.Desk.Receipts.Last()) == FString("Had already investigated that room") &&
             Vern.Rooms == 2 && Vern.Snubbed, "The same room again costs a star and adds nothing to his notes");
@@ -429,7 +429,7 @@ static void RegularChecks()
         Snap.Regulars = M.Book;
         Ok &= Loaded.Read(Snap.Write());
         bool Same = Loaded.Desk.Caller == M.Desk.Caller && Loaded.Desk.Goodwill == M.Desk.Goodwill && Loaded.Regulars.Verdicts == M.Book.Verdicts &&
-            Loaded.Desk.Stays[1].Visitor == G::Visitor(G::Dale) && Loaded.Regulars.News.Num() == 1 && Loaded.Regulars.News[0] == M.Book.Arrival(G::Vern);
+            Loaded.Desk.Stays[1].Visitor == G::Visitor(G::Dale) && Loaded.Regulars.News.Num() == 1 && Loaded.Regulars.News[0] == M.Book.Arrival(G::Vern, M.Desk);
         for (int32 R = 0; R < G::Count; ++R)
         {
             const FRegularMemory& A = M.Book.Memory[R];
@@ -598,7 +598,10 @@ static void RegularChecks()
                     Lines.Memory[R].LastRate = Visits && R == G::Dot ? 130 : 0;
                     Card(Lines.Greeting(R));
                     Lines.Memory[G::Vern].Rooms = uint8(Visits ? 1 : 0);
-                    Notice(Lines.Arrival(R));
+                    // The longest list of rooms Vern can have left is with the wing open.
+                    FReception SixRooms;
+                    SixRooms.Wing = true;
+                    Notice(Lines.Arrival(R, SixRooms));
                     Notice(FString::Printf("%s: \"%s\"", FReception::Profile(G::Visitor(R)).Name, G::Parting(R, Snubbed != 0, Visits + 1)));
                 }
             for (Lines.Verdicts = 1; Lines.Verdicts <= 2; ++Lines.Verdicts) Notice(Lines.PayoffLine(R));

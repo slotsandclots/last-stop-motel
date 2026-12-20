@@ -10,9 +10,9 @@ void AMotelSite::BuildRepairs()
 {
     // A puddle on the floor in front of each room's vanity and a drop hanging from its tap, shown while
     // the tap drips. No collision, so they never block the aim dot or a walk.
-    for(int32 I=0;I<4;++I)
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
-        USceneComponent* Group=Part(NewObject<USceneComponent>(this),{0,460.*I,0});
+        USceneComponent* Group=Part(NewObject<USceneComponent>(this),{0,MotelPlan::RoomY(I),0});
         Box({398,68,1},{46,62,1.2},"6FB7D6",NAME_None,Group,Ball,false)->SetCastShadow(false);
         Box({412,92,1},{18,22,1.2},"6FB7D6",NAME_None,Group,Ball,false)->SetCastShadow(false);
         Box({462,68,108},{3,3,6},"8FD0EA",NAME_None,Group,Ball,false)->SetCastShadow(false);
@@ -36,8 +36,8 @@ void AMotelSite::BuildRepairs()
 
 void AMotelSite::ShowRepairs()
 {
-    for(int32 I=0;I<4;++I)
-        if(DripRigs[I]) DripRigs[I]->SetVisibility(Repairs.IsBroken(Fault::Tap+I),true);
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I)
+        if(DripRigs[I]) DripRigs[I]->SetVisibility(Repairs.IsBroken(FRepairs::TapOf(I)),true);
     if(SignLetters && !Repairs.IsBroken(Fault::Sign)) SignLetters->SetVisibility(true);
     if(SignPanel) SignPanel->SetCollisionEnabled(Repairs.IsBroken(Fault::Sign)?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
     // The machines' OUT OF ORDER cards go back up while they are broken.

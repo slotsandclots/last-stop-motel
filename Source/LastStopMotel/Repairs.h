@@ -10,8 +10,9 @@
 // This header holds only the rules; MotelSite shows the faults and takes the owner's presses.
 namespace Fault
 {
-    // Taps are 0 to 3, one for each room.
-    constexpr int32 Tap = 0, IceMachine = 4, DrinksMachine = 5, Sign = 6, Count = 7;
+    // Taps are 0 to 3, one for each of the first four rooms. The wing's two taps (Rooms 105 and 106) came
+    // later and sit after the sign, so a save from before the wing still means what it meant.
+    constexpr int32 Tap = 0, IceMachine = 4, DrinksMachine = 5, Sign = 6, WingTap = 7, Count = 9;
 }
 
 struct FRepairs
@@ -32,19 +33,28 @@ struct FRepairs
     // A sign nobody can read from the road brings one walk-in fewer, though never fewer than two
     // (FReception::Arrivals).
 
-    static bool IsTap(int32 Thing) { return Thing >= Fault::Tap && Thing < Fault::Tap + 4; }
+    static bool IsTap(int32 Thing) { return TapRoom(Thing) != INDEX_NONE; }
+    // The room a tap is in, or INDEX_NONE for anything that isn't a tap.
+    static int32 TapRoom(int32 Thing)
+    {
+        if (Thing >= Fault::Tap && Thing < Fault::Tap + MotelPlan::FirstRooms) return Thing - Fault::Tap;
+        if (Thing >= Fault::WingTap && Thing < Fault::WingTap + MotelPlan::WingRooms) return MotelPlan::FirstRooms + Thing - Fault::WingTap;
+        return INDEX_NONE;
+    }
+    // The fault that is a room's tap.
+    static int32 TapOf(int32 Room) { return Room < MotelPlan::FirstRooms ? Fault::Tap + Room : Fault::WingTap + Room - MotelPlan::FirstRooms; }
     static bool Known(int32 Thing) { return Thing >= 0 && Thing < Fault::Count; }
     // What the parts cost to mend each thing.
     static int32 Parts(int32 Thing) { return IsTap(Thing) ? 10 : Thing == Fault::Sign ? 15 : 20; }
     static FString Name(int32 Thing)
     {
-        if (IsTap(Thing)) return FString::Printf(TEXT("Room %d's tap"), 101 + Thing);
+        if (IsTap(Thing)) return FString::Printf(TEXT("Room %d's tap"), 101 + TapRoom(Thing));
         return Thing == Fault::IceMachine ? TEXT("the ice machine") : Thing == Fault::DrinksMachine ? TEXT("the drinks machine") : TEXT("the sign");
     }
     // What went wrong, for the morning's notice. Short enough for the notice panel with its cost.
     static FString Broke(int32 Thing)
     {
-        if (IsTap(Thing)) return FString::Printf(TEXT("Room %d's tap is dripping"), 101 + Thing);
+        if (IsTap(Thing)) return FString::Printf(TEXT("Room %d's tap is dripping"), 101 + TapRoom(Thing));
         return Thing == Fault::IceMachine ? TEXT("The ice machine froze up") :
             Thing == Fault::DrinksMachine ? TEXT("The drinks machine ate a coin") : TEXT("The sign is flickering");
     }
@@ -66,9 +76,9 @@ struct FRepairs
     }
 
     // One bit for each broken thing.
-    uint8 Broken = 0;
+    uint16 Broken = 0;
     // Goes with the toolbox so far on each broken thing. Kept in a save, so parts are never paid for twice.
-    uint8 Progress[Fault::Count] = {0, 0, 0, 0, 0, 0, 0};
+    uint8 Progress[Fault::Count] = {};
     // Nights closed since something last broke, not counting nights when nothing more could.
     int32 Calm = 0;
     // Things mended so far, and things that have broken.
@@ -90,13 +100,13 @@ struct FRepairs
     int32 Drips() const
     {
         int32 N = 0;
-        for (int32 I = 0; I < 4; ++I) N += IsBroken(Fault::Tap + I);
+        for (int32 I = 0; I < MotelPlan::MaxRooms; ++I) N += IsBroken(TapOf(I));
         return N;
     }
     // The first broken thing, for the objective line. Machines and the sign come first: they cost the most.
     int32 First() const
     {
-        for (int32 Thing : {Fault::Sign, Fault::DrinksMachine, Fault::IceMachine, 0, 1, 2, 3})
+        for (int32 Thing : {Fault::Sign, Fault::DrinksMachine, Fault::IceMachine, 0, 1, 2, 3, Fault::WingTap, Fault::WingTap + 1})
             if (IsBroken(Thing)) return Thing;
         return INDEX_NONE;
     }
@@ -108,9 +118,11 @@ struct FRepairs
         if (!Seed) Seed = 0x7A9C31u;
         return Range > 0 ? int32(Seed % uint32(Range)) : 0;
     }
-    // Whether a thing is there to break: taps and the sign always, a machine once it is bought.
-    static bool Exists(int32 Thing, const FVending& Machines)
+    // Whether a thing is there to break: the sign always, a tap once its room is open, a machine once it
+    // is bought.
+    static bool Exists(int32 Thing, const FReception& Desk, const FVending& Machines)
     {
+        if (IsTap(Thing)) return Desk.IsOpen(TapRoom(Thing));
         if (Thing == Fault::IceMachine) return Machines.Has(Machine::Ice);
         if (Thing == Fault::DrinksMachine) return Machines.Has(Machine::Vending);
         return Known(Thing);
@@ -124,8 +136,8 @@ struct FRepairs
     // Breaks a thing now. Returns false if it is already broken or isn't there.
     bool Break(int32 Thing, FReception& Desk, FVending& Machines)
     {
-        if (!Exists(Thing, Machines) || IsBroken(Thing)) return false;
-        Broken |= uint8(1 << Thing);
+        if (!Exists(Thing, Desk, Machines) || IsBroken(Thing)) return false;
+        Broken |= uint16(1 << Thing);
         Progress[Thing] = 0;
         Calm = 0;
         ++Breakdowns;
@@ -160,7 +172,7 @@ struct FRepairs
         if (Calm < SureNights && Roll(Odds) != 0) return INDEX_NONE;
         int32 Working[Fault::Count], N = 0;
         for (int32 I = 0; I < Fault::Count; ++I)
-            if (Exists(I, Machines) && !IsBroken(I)) Working[N++] = I;
+            if (Exists(I, Desk, Machines) && !IsBroken(I)) Working[N++] = I;
         if (!N) return INDEX_NONE;
         const int32 Thing = Working[Roll(N)];
         return Break(Thing, Desk, Machines) ? Thing : INDEX_NONE;
@@ -174,7 +186,7 @@ struct FRepairs
         if (!IsBroken(Thing)) return EFix::NotBroken;
         if (Progress[Thing] == 0 && !Desk.Buy(ELedger::Upgrades, Parts(Thing))) return EFix::Short;
         if (++Progress[Thing] < Steps) return EFix::Working;
-        Broken &= uint8(~(1 << Thing));
+        Broken = uint16(Broken & ~(1 << Thing));
         Progress[Thing] = 0;
         ++Mended;
         Tell(Desk, Machines);

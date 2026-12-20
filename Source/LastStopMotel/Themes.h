@@ -47,7 +47,7 @@ struct FRoomThemes
 {
     static constexpr int32 Count = 4;
     // Every room keeps each theme's decor built and hidden: one rig per room and theme.
-    static constexpr int32 Rigs = 4 * Count;
+    static constexpr int32 Rigs = FReception::MaxRooms * Count;
     // The largest tip any theme earns, so a save knows how big a receipt's tip can be.
     static constexpr int32 BestTip = 10;
 
@@ -88,9 +88,10 @@ struct FRoomThemes
     }
 
     // The theme each room wears now, or None for the plain motel look.
-    int32 Rooms[4] = {RoomTheme::None, RoomTheme::None, RoomTheme::None, RoomTheme::None};
+    // The wing's rooms (105 and 106) have a place here too and take themes once the wing is open.
+    int32 Rooms[FReception::MaxRooms] = {RoomTheme::None, RoomTheme::None, RoomTheme::None, RoomTheme::None, RoomTheme::None, RoomTheme::None};
 
-    int32 In(int32 Room) const { return Room >= 0 && Room < 4 ? Rooms[Room] : RoomTheme::None; }
+    int32 In(int32 Room) const { return Room >= 0 && Room < FReception::MaxRooms ? Rooms[Room] : RoomTheme::None; }
     bool Loves(int32 Visitor, int32 Room) const
     {
         const int32 Theme = In(Room);
@@ -99,7 +100,7 @@ struct FRoomThemes
     int32 Themed() const
     {
         int32 N = 0;
-        for (int32 I = 0; I < 4; ++I) N += In(I) != RoomTheme::None;
+        for (int32 I = 0; I < FReception::MaxRooms; ++I) N += In(I) != RoomTheme::None;
         return N;
     }
 
@@ -107,7 +108,7 @@ struct FRoomThemes
     // around a guest, so the theme a guest checked in to is the one they check out of.
     EThemeSale Check(int32 Room, int32 Theme, const FReception& Desk) const
     {
-        if (Room < 0 || Room >= 4 || Theme < 0 || Theme >= Count) return EThemeSale::Unknown;
+        if (!Desk.IsOpen(Room) || Theme < 0 || Theme >= Count) return EThemeSale::Unknown;
         if (In(Room) == Theme) return EThemeSale::Same;
         if (Desk.Stays[Room].Visitor != INDEX_NONE) return EThemeSale::Occupied;
         return EThemeSale::Done;
@@ -126,14 +127,14 @@ struct FRoomThemes
     // The tip the guest staying in a room will add to their bill for its theme, or 0.
     int32 TipDue(const FReception& Desk, int32 Room) const
     {
-        if (Room < 0 || Room >= 4 || Desk.Stays[Room].Visitor == INDEX_NONE || !Loves(Desk.Stays[Room].Visitor, Room)) return 0;
+        if (Room < 0 || Room >= FReception::MaxRooms || Desk.Stays[Room].Visitor == INDEX_NONE || !Loves(Desk.Stays[Room].Visitor, Room)) return 0;
         return Kit(In(Room)).Tip;
     }
     // Everything this morning's bills will bring in: the desk's own figure plus the theme tips.
     int32 Owed(const FReception& Desk) const
     {
         int32 Sum = Desk.Owed();
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < FReception::MaxRooms; ++I)
             if (Desk.Stays[I].Visitor != INDEX_NONE && Desk.Stays[I].Night < Desk.Day) Sum += TipDue(Desk, I);
         return Sum;
     }
@@ -190,11 +191,11 @@ struct FRoomThemes
     // Saved as one whole number per room. Anything a save gets wrong falls back to a plain room.
     template <typename TSave> void Save(TSave& S) const
     {
-        for (int32 I = 0; I < 4; ++I) S.Set(FString::Printf(TEXT("theme.%d.kit"), I), In(I));
+        for (int32 I = 0; I < FReception::MaxRooms; ++I) S.Set(FString::Printf(TEXT("theme.%d.kit"), I), In(I));
     }
     template <typename TSave> void Load(const TSave& S)
     {
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < FReception::MaxRooms; ++I)
         {
             const int32 Theme = S.Get(FString::Printf(TEXT("theme.%d.kit"), I), RoomTheme::None);
             Rooms[I] = Theme >= 0 && Theme < Count ? Theme : RoomTheme::None;

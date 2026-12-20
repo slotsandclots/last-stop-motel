@@ -149,7 +149,7 @@ void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
     CastChecked<APlayerController>(Controller)->GetViewportSize(W,H);
     const double Aspect=H>0?double(W)/H:16./9.;
     const double HalfWidth=FMath::Max(640.,360.*Aspect);
-    View.Location=Site->GetActorTransform().TransformPosition(Work.Eye+FVector(0,460.*Work.Room,0));
+    View.Location=Site->GetActorTransform().TransformPosition(Work.Eye+FVector(0,MotelPlan::RoomY(Work.Room),0));
     View.Rotation=Site->GetActorTransform().TransformRotation(Work.Aim.Quaternion()).Rotator();
     View.FOV=FMath::RadiansToDegrees(2.*FMath::Atan(HalfWidth/Work.Focal));
     View.AspectRatioAxisConstraint=AspectRatio_MaintainXFOV;
@@ -270,7 +270,9 @@ void ACaretaker::Use()
 
 void ACaretaker::Feedback(FString Result)
 {
-    if(!Result.IsEmpty()) Announce(MoveTemp(Result));
+    // A long line gets longer on screen, so it can be read.
+    const float Seconds=Result.Len()>44?4.5f:1.95f;
+    if(!Result.IsEmpty()) Announce(MoveTemp(Result),Seconds);
 }
 
 void ACaretaker::Announce(FString Text,float Seconds)

@@ -6,7 +6,7 @@
 // a potted plant and a brass DELUXE plaque beside the door outside. None of it blocks the aim dot.
 void AMotelSite::BuildRefurb(int32 I)
 {
-    auto* G=Part(NewObject<USceneComponent>(this),{0,460.*I,0});
+    auto* G=Part(NewObject<USceneComponent>(this),{0,MotelPlan::RoomY(I),0});
     Fixtures[I].Refurb=G;
     auto Piece=[&](FVector P,FVector D,const TCHAR* Hex,UStaticMesh* Shape=nullptr)
     {
@@ -39,14 +39,14 @@ void AMotelSite::BuildRefurb(int32 I)
 
 void AMotelSite::ShowRefurbs()
 {
-    for(int32 I=0;I<4;++I)
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I)
         if(Fixtures[I].Refurb) Fixtures[I].Refurb->SetVisibility(Register.IsRefurbished(I),true);
 }
 
 void AMotelSite::RefurbishClick(int32 I)
 {
     auto& S=Supplier;
-    if(I<0 || I>=4) return;
+    if(I<0 || I>=FReception::FirstRooms) return;
     if(Register.IsRefurbished(I))
     {
         S.Note=FString::Printf(TEXT("Room %d is already refurbished."),101+I);

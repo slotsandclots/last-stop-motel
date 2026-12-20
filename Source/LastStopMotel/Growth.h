@@ -41,5 +41,39 @@ struct FMotelGrowth
     }
 };
 
+// Where the guest rooms stand and how many there can be. Rooms 101 to 104 run north from the office in one
+// block. The wing (Rooms 105 and 106) is a second block past the drinks corner. It is there from the first
+// day, boarded up, and the owner pays to open it once the motel has the level and the rating for it.
+namespace MotelPlan
+{
+    constexpr int32 FirstRooms = 4;
+    constexpr int32 WingRooms = 2;
+    constexpr int32 MaxRooms = FirstRooms + WingRooms;
+    // Each room is 4.6 m wide. The drinks corner fills the gap between Room 104 and the wing.
+    constexpr double RoomPitch = 460;
+    constexpr double WingGap = 320;
+    // The south wall of a room, as a distance north of Room 101's (centimetres along the site's Y).
+    constexpr double RoomY(int32 Room) { return Room * RoomPitch + (Room >= FirstRooms ? WingGap : 0); }
+    // The middle of a room's doorway.
+    constexpr double DoorY(int32 Room) { return RoomY(Room) + 100; }
+    // The north end of the building, past the last wing room.
+    constexpr double NorthEnd = MaxRooms * RoomPitch + WingGap;
+    // Which room a point that far north is in, or -1 for the lobby, the drinks corner and beyond the building.
+    constexpr int32 RoomAtY(double Y)
+    {
+        for (int32 Room = 0; Room < MaxRooms; ++Room)
+            if (Y >= RoomY(Room) && Y < RoomY(Room) + RoomPitch) return Room;
+        return -1;
+    }
+    // Opening the wing: the price, and the motel level and rating (in tenths of a star) it needs.
+    constexpr int32 WingPrice = 600;
+    constexpr int32 WingLevel = 3;
+    constexpr int32 WingRating = 40;
+}
+
+static_assert(MotelPlan::RoomAtY(0) == 0 && MotelPlan::RoomAtY(MotelPlan::FirstRooms * MotelPlan::RoomPitch) == -1 &&
+    MotelPlan::RoomAtY(MotelPlan::RoomY(MotelPlan::FirstRooms)) == MotelPlan::FirstRooms && MotelPlan::RoomAtY(MotelPlan::NorthEnd) == -1 &&
+    MotelPlan::WingLevel <= FMotelGrowth::Levels, "The drinks corner lies between Room 104 and the wing, and the wing's level can be reached");
+
 static_assert(FMotelGrowth::LevelAt(0) == 1 && FMotelGrowth::LevelAt(FMotelGrowth::StarsFor(FMotelGrowth::Levels)) == FMotelGrowth::Levels &&
     FMotelGrowth::GuestsAt(FMotelGrowth::Levels) == FMotelGrowth::Guests, "A new motel is level 1 and the top level brings the last guest");

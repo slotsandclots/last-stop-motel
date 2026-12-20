@@ -158,7 +158,7 @@ void AMotelSite::SendGuest(int32 Room)
     Route.Add({-100,Counter.Y,0});
     if(Room>=0)
     {
-        const double Y=100.+460*Room;
+        const double Y=MotelPlan::DoorY(Room);
         Route.Add({-100,Y,0});
         Route.Add({130,Y,0});
     }
@@ -187,7 +187,7 @@ bool AMotelSite::WalkGuest(float Dt)
         Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
         Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*(J?6:20),0,0));
     }
-    if(Destination>=0 && FMath::Abs(Pos.Y-(100.+460*Destination))<95)
+    if(Destination>=0 && FMath::Abs(Pos.Y-MotelPlan::DoorY(Destination))<95)
         Doors[Destination].Open=true;
     if(Pos.Equals(Goal,.1)) Route.RemoveAt(0);
     if(!Walking())

@@ -132,25 +132,38 @@ class Scene:
 # Rough context copied from MotelSite.cpp, Office(), Room() and
 # CleaningStations(). Only for previews.
 # ---------------------------------------------------------------------------
+# Room layout, as MotelPlan in Growth.h: four rooms, the drinks corner, then the wing's two rooms.
+ROOMS, FIRST_ROOMS, PITCH, WING_GAP = 6, 4, 460., 320.
+
+
+def room_y(i):
+    return i * PITCH + (WING_GAP if i >= FIRST_ROOMS else 0)
+
+
+NORTH_END = ROOMS * PITCH + WING_GAP
+# How much further north the lot, fences and building reach than Room 104's end.
+NORTH = NORTH_END - FIRST_ROOMS * PITCH
+
+
 def context(sc):
     B = sc.add
     B((0, 0, -54), (90000, 90000, 80), "C39869")
-    B((-880, 472.5, -14), (2000, 3345, 24), "525660")
+    B((-880, 472.5 + NORTH / 2, -14), (2000, 3345 + NORTH, 24), "525660")
     B((-2200, 0, -12), (630, 50000, 12), "474852")
     for i in range(-20, 21):
         B((-2200, i * 480, -5), (9, 225, 1), "F7C064")
-    for i in range(8):
+    for i in range(12):
         Y = -60 + i * 282
         B((-550, Y, -1), (512, 8, 1), "ECE3CA")
-        if i < 7:
+        if i < 11:
             B((-331, Y + 141, 6), (23, 166, 16), "ECA143")
-    for Y in (-1130, 2090):
+    for Y in (-1130, 2090 + NORTH):
         B((-583, Y, 47), (2370, 18, 100), "91543F")
         B((-583, Y, 104), (2370, 24, 14), "F1C989")
         for i in range(11):
             B((-1755 + i * 235, Y, 55), (27, 27, 120), "704335")
-    B((-1755, 471, 40), (18, 3218, 88), "925941")
-    B((590, 472.5, 49), (20, 3265, 110), "925941")
+    B((-1755, 471 + NORTH / 2, 40), (18, 3218 + NORTH, 88), "925941")
+    B((590, 472.5 + NORTH / 2, 49), (20, 3265 + NORTH, 110), "925941")
     rng = random.Random(1728)
     for i in range(72):
         a = i * 2.39996
@@ -159,7 +172,7 @@ def context(sc):
         B((d * math.cos(a), d * math.sin(a), -h * .19), (rng.uniform(3800, 8400), rng.uniform(3200, 5400), h * 1.95),
           "967F81" if d > 10500 else ("BC7351" if i % 2 else "B97254"), BALL, (0, a * 57, 0))
     for i in range(26):
-        X, Y = rng.uniform(-1660, 500), (-1071 if i % 2 else 2028)
+        X, Y = rng.uniform(-1660, 500), (-1071 if i % 2 else 2028 + NORTH)
         H = rng.uniform(54, 220)
         B((X, Y, H * .38), (42, 48, H), "506E52", TUBE)
         B((X, Y, H * .88), (42, 48, 44), "658455", BALL)
@@ -171,18 +184,18 @@ def context(sc):
     sc.sign("MOTEL", (-286, -493, 337), 72, "FFEEB3", 180)
     B((-264, -493, 227), (33, 226, 56), "164850")
     sc.sign("VACANCY", (-282, -493, 227), 33, "FFDF84", 180)
-    B((160, 500, -8), (774, 2700, 16), "CAB9A5")
-    B((522, 500, 146), (18, 2690, 292), "F0CF9C")
-    B((248, 500, 294), (572, 2730, 24), "E8C28F")
-    B((-124, 500, 269), (208, 2730, 14), "FFF0D0")
-    B((-222, 500, 280), (20, 2730, 45), "1D5557")
-    B((-234, 500, 268), (6, 2730, 8), "F7B451")
-    for Y in (-827, 0, 460, 920, 1380, 1840):
+    B((160, 500 + NORTH / 2, -8), (774, 2700 + NORTH, 16), "CAB9A5")
+    B((522, 500 + NORTH / 2, 146), (18, 2690 + NORTH, 292), "F0CF9C")
+    B((248, 500 + NORTH / 2, 294), (572, 2730 + NORTH, 24), "E8C28F")
+    B((-124, 500 + NORTH / 2, 269), (208, 2730 + NORTH, 14), "FFF0D0")
+    B((-222, 500 + NORTH / 2, 280), (20, 2730 + NORTH, 45), "1D5557")
+    B((-234, 500 + NORTH / 2, 268), (6, 2730 + NORTH, 8), "F7B451")
+    for Y in (-827, 0, 460, 920, 1380, 1840, room_y(4), room_y(5), NORTH_END):
         B((-190, Y, 130), (14, 14, 265), "20565C")
         B((-190, Y, 26), (31, 31, 52), "DD9B63")
         B((257, Y, 145), (531, 14, 290), "F6DBB3")
     office(sc)
-    for i in range(4):
+    for i in range(ROOMS):
         room(sc, i)
     sc.light((0, 0, 900), 0, 0, (0, 0, 0))
 
@@ -255,9 +268,20 @@ def office(sc):
     sc.light((330, -640, 240), 1500, 480, (255, 228, 190))
 
 
+def boards(sc, i):
+    """The planks and card on a closed wing room, as BuildBoards in Wing.cpp."""
+    Y = room_y(i)
+    for pos, size, tilt in (((-21, 100, 184), (4, 148, 17), 5), ((-21, 100, 74), (4, 148, 17), -6),
+                            ((-30, 310, 186), (4, 226, 17), -4), ((-30, 310, 122), (4, 226, 17), 5)):
+        sc.add((pos[0], Y + pos[1], pos[2]), size, "8A5634", CUBE, (0, 0, tilt))
+    sc.add((-10, Y + 100, 116), (1, 64, 42), "F2EBD8")
+    sc.sign("CLOSED WING", (-11, Y + 100, 124), 7, "B23A26", 180)
+    sc.sign("$600 TO OPEN", (-11, Y + 100, 114), 5.5, "2A1E12", 180)
+
+
 def room(sc, i):
     B = sc.add
-    Y = i * 460.
+    Y = room_y(i)
     B((0, Y + 20, 143), (20, 38, 286), "EBBB8B")
     B((0, Y + 308, 143), (20, 294, 286), "EBBB8B")
     B((0, Y + 100, 256), (20, 124, 60), "E6B680")
@@ -330,8 +354,8 @@ def dressing(sc, rooms, grounds):
         sc.light(l["pos"], l["strength"], l["radius"], l["rgb"])
     for t in grounds.signs:
         sc.sign(t["text"], t["pos"], t["height"], t["hex"], t["yaw"])
-    for i in range(4):
-        shift = np.array((0, 460. * i, 0))
+    for i in range(ROOMS):
+        shift = np.array((0, room_y(i), 0))
         for p in rooms.pieces:
             if p["only"] in (-1, i):
                 origin = shift + (np.array((-2, 100, 0)) if p["parent"] == 1 else 0)
@@ -484,6 +508,8 @@ VIEWS = [
     ("lobby-entrance.png", (-560, -300, 175), (-20, -180, 100), False),
     ("guest-car.png", (-1150, 1950, 230), (-520, 1450, 70), False),
     ("guest-car-front.png", (-150, 1250, 190), (-560, 1500, 70), False),
+    ("closed-wing.png", (-620, 2250, 200), (0, 2600, 120), False),
+    ("wing-and-drinks-corner.png", (-900, 1500, 260), (60, 2350, 110), False),
 ]
 
 
@@ -492,6 +518,9 @@ def render_all(rooms, grounds, out_dir, views=None):
     sc = Scene()
     context(sc)
     dressing(sc, rooms, grounds)
+    # The previews show the wing as a new game has it: boarded up.
+    for i in range(FIRST_ROOMS, ROOMS):
+        boards(sc, i)
     for name, eye, target, interior in VIEWS:
         if views and name not in views:
             continue

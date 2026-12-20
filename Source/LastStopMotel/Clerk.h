@@ -108,7 +108,7 @@ struct FDeskClerk
     static bool Suits(const FReception& Desk, const FRoomTurnover* Rooms, int32 Room, const FRegulars* Book = nullptr)
     {
         const int32 Guest = Desk.Customer();
-        if (Room < 0 || Room >= 4 || Guest == INDEX_NONE || Desk.Due() != INDEX_NONE) return false;
+        if (!Desk.IsOpen(Room) || Guest == INDEX_NONE || Desk.Due() != INDEX_NONE) return false;
         if (!Rooms[Room].Available() || Desk.Stays[Room].Visitor != INDEX_NONE || Desk.TooDear(Room)) return false;
         if (Desk.Price(Room) > Hopes(Desk, Guest)) return false;
         if (Book && !Book->Grants(Desk, FRegulars::Waiting(Desk), Room, Desk.Price(Room))) return false;
@@ -120,7 +120,7 @@ struct FDeskClerk
     static int32 BestRoom(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr)
     {
         int32 Best = INDEX_NONE, BestScore = -1;
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
             if (I == Avoid || !Suits(Desk, Rooms, I, Book)) continue;
             const int32 Score = (Desk.Noisy(I) ? 1000 : 0) + Desk.Price(I);
@@ -134,7 +134,7 @@ struct FDeskClerk
     {
         if (Desk.Report) return {};
         if (const int32 Due = Desk.Due(); Due != INDEX_NONE) return {EClerkJob::Bill, Due};
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
             if (Desk.Asking(I, GuestAsk::WakeUp)) return {EClerkJob::WakeUp, I};
         if (Desk.Customer() == INDEX_NONE) return {};
         const int32 Room = BestRoom(Desk, Rooms, Avoid, Book);
@@ -151,7 +151,7 @@ struct FDeskClerk
         // room over her book is a price to lower; Dale and Vern wait for the right room to be made ready.
         const int32 R = Book ? FRegulars::Waiting(Desk) : INDEX_NONE;
         bool Ready = false, Affordable = false, Wrong = false;
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
             if (!Rooms[I].Available() || Desk.Stays[I].Visitor != INDEX_NONE) continue;
             const bool Granted = R == INDEX_NONE || Book->Grants(Desk, R, I, Desk.Price(I));
@@ -169,7 +169,7 @@ struct FDeskClerk
     // While held on Price: whether some ready room's rate could still come down.
     static bool CanLower(const FReception& Desk, const FRoomTurnover* Rooms)
     {
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
             if (Rooms[I].Available() && Desk.Stays[I].Visitor == INDEX_NONE && Desk.Price(I) > Desk.Lowest(I)) return true;
         return false;
     }
@@ -236,7 +236,7 @@ struct FDeskClerk
     }
     static bool Collect(FReception& Desk, int32 Room, FRoomTurnover* Rooms, FRegulars* Book = nullptr)
     {
-        if (Room < 0 || Room >= 4 || !Desk.Collect(Room, Rooms[Room])) return false;
+        if (!Desk.IsOpen(Room) || !Desk.Collect(Room, Rooms[Room])) return false;
         if (Book) Book->Remember(Desk);
         ++Desk.DeskServed;
         return true;
@@ -257,7 +257,7 @@ struct FDeskClerk
     {
         int32 Booked = 0;
         if (!Hired()) return 0;
-        for (int32 I = 0; I < 4; ++I) Booked += Desk.Answer(I, GuestAsk::WakeUp);
+        for (int32 I = 0; I < Desk.Rooms(); ++I) Booked += Desk.Answer(I, GuestAsk::WakeUp);
         return Booked;
     }
 

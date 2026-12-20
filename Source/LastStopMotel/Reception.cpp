@@ -39,7 +39,7 @@ FString AMotelSite::DeskStatus() const
         const int32 I=Register.FirstAsk();
         return FString::Printf(TEXT("Room %d wants %s"),101+I,FReception::AskText(Register.Stays[I].Ask));
     }
-    if(Register.Customer()==INDEX_NONE) return Register.Staying()==4?TEXT("No vacancy"):TEXT("No more guests today");
+    if(Register.Customer()==INDEX_NONE) return Register.Staying()>=Register.Rooms()?TEXT("No vacancy"):TEXT("No more guests today");
     return FString::Printf(TEXT("%s waiting"),FReception::Profile(Register.Customer()).Name);
 }
 
@@ -67,11 +67,12 @@ FString AMotelSite::DeskClick(int32 Button)
         return {};
     }
     const int32 Due=D.Due();
-    if(Button>=FReception::FirstMinus)
+    if(FReception::MinusOf(Button)!=INDEX_NONE || FReception::PlusOf(Button)!=INDEX_NONE)
     {
         if(D.ConfirmMorning) return {};
-        const bool Up=Button>=FReception::FirstPlus;
-        const int32 Room=Button-(Up?FReception::FirstPlus:FReception::FirstMinus);
+        const bool Up=FReception::PlusOf(Button)!=INDEX_NONE;
+        const int32 Room=Up?FReception::PlusOf(Button):FReception::MinusOf(Button);
+        if(!D.IsOpen(Room)) return {};
         if(!D.SetRate(Room,Up?1:-1))
         {
             // A refurbished room's range includes its bonus, so say the prices the desk actually shows.
@@ -101,20 +102,23 @@ FString AMotelSite::DeskClick(int32 Button)
         D.Note.Empty();
         return {};
     }
-    if(Button!=4 && !D.ConfirmMorning && D.Answer(Button,GuestAsk::WakeUp))
+    // A click on a room's row. Rooms 105 and 106 have rows only once the wing is open.
+    const int32 Row=FReception::RowOf(Button);
+    if(Button!=4 && !D.IsOpen(Row)) return {};
+    if(Button!=4 && !D.ConfirmMorning && D.Answer(Row,GuestAsk::WakeUp))
     {
-        D.Note=FString::Printf(TEXT("Wake-up call booked for Room %d."),101+Button);
-        return FString::Printf(TEXT("Wake-up call booked  /  %d"),101+Button);
+        D.Note=FString::Printf(TEXT("Wake-up call booked for Room %d."),101+Row);
+        return FString::Printf(TEXT("Wake-up call booked  /  %d"),101+Row);
     }
     if(Button!=4)
     {
         if(Due!=INDEX_NONE || D.ConfirmMorning) return {};
         D.Selected=INDEX_NONE;
-        if(!Rooms[Button].Available())
+        if(!Rooms[Row].Available())
         {
             // With a regular waiting, a room still to be cleaned says whether it is the one they want.
-            D.Note=Rooms[Button].State()==ERoomState::Occupied?FString(TEXT("That room already has a guest.")):
-                Regulars.DirtyAdvice(D,Button);
+            D.Note=Rooms[Row].State()==ERoomState::Occupied?FString(TEXT("That room already has a guest.")):
+                Regulars.DirtyAdvice(D,Row);
             return {};
         }
         if(D.Customer()==INDEX_NONE)
@@ -124,10 +128,10 @@ FString AMotelSite::DeskClick(int32 Button)
         }
         // A regular has a wish of their own, so the desk says how this room sits with it. Otherwise the
         // desk's advice, with a word about the room's theme when this guest loves it.
-        const FString Wish=Regulars.Advice(D,Button);
-        D.Note=Wish.IsEmpty()?Themes.Advice(D,Button):Wish;
+        const FString Wish=Regulars.Advice(D,Row);
+        D.Note=Wish.IsEmpty()?Themes.Advice(D,Row):Wish;
         // A guest who won't pay the rate isn't offered the room; lower it with - first.
-        if(!D.TooDear(Button)) D.Selected=Button;
+        if(!D.TooDear(Row)) D.Selected=Row;
         return {};
     }
     if(D.ConfirmMorning)
@@ -168,7 +172,7 @@ FString AMotelSite::DeskClick(int32 Button)
 FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
 {
     auto& D=Register;
-    if(Due<0 || Due>=4 || Walking()) return {};
+    if(!Register.IsOpen(Due) || Walking()) return {};
     // The figure at the counter is the guest being dealt with, even if today's walk-ins just changed.
     if(VisibleGuest!=D.Customer()) ShowCustomer();
     // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
@@ -205,7 +209,7 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
 FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
 {
     auto& D=Register;
-    if(I<0 || I>=4 || Walking()) return {};
+    if(!Register.IsOpen(I) || Walking()) return {};
     if(VisibleGuest!=D.Customer()) ShowCustomer();
     // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
     if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I]))) return {};

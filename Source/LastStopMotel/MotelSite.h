@@ -62,6 +62,8 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
     // Curtains, headboard, sconces and the DELUXE plaque, shown once the room is refurbished.
     UPROPERTY() TObjectPtr<USceneComponent> Refurb;
+    // Boards across the door and window of a wing room, shown until the wing is opened.
+    UPROPERTY() TObjectPtr<USceneComponent> Boards;
 };
 
 USTRUCT()
@@ -190,8 +192,8 @@ private:
         float Time = 0;
         bool Open = false;
     };
-    FDoor Doors[4];
-    UPROPERTY() TObjectPtr<USceneComponent> Pivots[4];
+    FDoor Doors[MotelPlan::MaxRooms];
+    UPROPERTY() TObjectPtr<USceneComponent> Pivots[MotelPlan::MaxRooms];
     bool HasKey = false;
     FReception Register;
     // One figure for each walk-in and each regular.
@@ -211,10 +213,10 @@ private:
     // shows for it. The owner's desk clicks and the clerk both come through here.
     FString CollectBill(int32 Room, bool ByClerk);
     FString CheckInGuest(int32 Room, bool ByClerk);
-    FRoomTurnover Rooms[4];
+    FRoomTurnover Rooms[MotelPlan::MaxRooms];
     FSupplyBag Bag;
     FHandWork Hands;
-    FWorkProgress Partial[4];
+    FWorkProgress Partial[MotelPlan::MaxRooms];
     UPROPERTY() TObjectPtr<USceneComponent> Cloth;
     void BeginWork(int32 Index, uint8 Task);
     void UpdateTools(int32 Index);
@@ -223,7 +225,7 @@ private:
     bool TickTrash(float DeltaSeconds);
     void Wipe(FVector2D From,FVector2D To);
     FString FinishWork();
-    UPROPERTY() FRoomFixtures Fixtures[4];
+    UPROPERTY() FRoomFixtures Fixtures[MotelPlan::MaxRooms];
     void Refresh(int32 Index);
     void CleaningStations(int32 Index);
     static void ShowGroup(USceneComponent* Group, bool Visible);
@@ -283,7 +285,7 @@ private:
     int32 OwnerInspections=0;
     int32 SavedDay=0;
     // World time at which each room's guest calls, or 0 when no call is coming.
-    double AskAt[4]={0,0,0,0};
+    double AskAt[MotelPlan::MaxRooms]={};
     FTimerHandle AskTimer;
     int32 Calls=0;
     int32 LastCall=INDEX_NONE;
@@ -319,7 +321,7 @@ private:
     void ShowKeeper(bool Visible);
     FRepairs Repairs;
     // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
-    UPROPERTY() TObjectPtr<USceneComponent> DripRigs[4];
+    UPROPERTY() TObjectPtr<USceneComponent> DripRigs[MotelPlan::MaxRooms];
     // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.
     UPROPERTY() TObjectPtr<UTextRenderComponent> SignLetters;
     // The hidden panel at the sign's service box that takes the aim while the sign is broken.
@@ -364,6 +366,15 @@ private:
     void ShowThemes();
     void ThemeClick(int32 Theme);
     void BuildRefurb(int32 Room);
+    // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
+    void BuildBoards(int32 Room);
+    void ShowWing();
+    FString WingPrompt() const;
+    FString WingClick();
+    // World time until which a second press at a boarded door pays for the wing.
+    double WingConfirmUntil=0;
+    // World time before which a second press is too soon to count.
+    double WingConfirmFrom=0;
     void ShowRefurbs();
     void RefurbishClick(int32 Room);
     void ScheduleDelivery();

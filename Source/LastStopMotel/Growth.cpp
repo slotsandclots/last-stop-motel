@@ -9,8 +9,11 @@ void AMotelSite::NoteLevel()
         KnownLevel=Level;
         return;
     }
+    const int32 Was=KnownLevel;
     KnownLevel=Level;
     LevelNews=FString::Printf(TEXT("Level %d: %s  /  %s now stop by"),Level,FMotelGrowth::Title(Level),FMotelGrowth::Brings(Level));
+    // The level that lets the owner open the closed wing says so.
+    if(Was<MotelPlan::WingLevel && Level>=MotelPlan::WingLevel && !Register.Wing) LevelNews+=TEXT("  /  The closed wing can open");
 }
 
 FString AMotelSite::TakeLevelNews()

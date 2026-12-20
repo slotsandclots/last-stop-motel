@@ -733,7 +733,7 @@ static void RatingChecks()
             Arrows &= R::Button({R::MinusX, Y}) == R::FirstMinus + I && R::Button({R::PlusX, Y}) == R::FirstPlus + I &&
                 R::Button({R::PanelX, Y}) == I && R::Button({R::MinusX - R::ArrowHalf - 2, Y}) == I;
         }
-        CHECK(Arrows && R::PlusX + R::ArrowHalf <= R::PanelX + 258 && R::LastButton == R::FirstPlus + 3,
+        CHECK(Arrows && R::PlusX + R::ArrowHalf <= R::PanelX + 258 && R::PlusOf(R::FirstPlus + 3) == 3,
             "Each room's - and + buttons are where the desk draws them, inside the panel");
     }
     {
@@ -1619,8 +1619,8 @@ static void RepairChecks()
                     while (Fix.IsBroken(I)) { Desk.Books.Cash = 500; Fix.Fix(I, Desk, Machines); }
         }
         CHECK(Broke > 120 && Broke < 240 && Most <= FRepairs::MostBroken && Early == 0 && BackToBack == 0 && LongestCalm <= FRepairs::SureNights &&
-            Kinds == (1 << Fault::Count) - 1,
-            "Something breaks every three or four nights: never early, never two nights running, never more than two at once, and everything takes its turn");
+            Kinds == (1 << Fault::WingTap) - 1,
+            "Something breaks every three or four nights: never early, never two nights running, never more than two at once, and everything takes its turn (the closed wing's taps never do)");
         std::printf("        (%d breakdowns in 600 nights, longest quiet spell %d nights)\n", Broke, LongestCalm);
         // An owner who never mends anything: two things stay broken and nothing more piles up.
         FRepairs Neglect;
@@ -1743,6 +1743,7 @@ int main()
     CloseUpChecks();
     FindsChecks();
     GrowthChecks();
+    WingChecks();
     RegularChecks();
     ThemeChecks();
     RoadReportChecks();

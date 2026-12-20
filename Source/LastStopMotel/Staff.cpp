@@ -11,12 +11,13 @@ namespace
     // Lobby side of the entrance and the walkway in front of the rooms, as the guests use them.
     const FVector LobbyDoor(150,-381,0);
     const FVector Outside(-100,-381,0);
-    double DoorY(int32 Room) { return 100.+460*Room; }
+    double DoorY(int32 Room) { return MotelPlan::DoorY(Room); }
     // Inside a room, between the door and the foot of the bed.
-    FVector WorkSpot(int32 Room) { return {190,460.*Room+170,0}; }
-    FRotator WorkFacing(int32 Room) { return (FVector(368,460.*Room+317,0)-WorkSpot(Room)).Rotation(); }
+    FVector WorkSpot(int32 Room) { return {190,MotelPlan::RoomY(Room)+170,0}; }
+    FRotator WorkFacing(int32 Room) { return (FVector(368,MotelPlan::RoomY(Room)+317,0)-WorkSpot(Room)).Rotation(); }
     // Which room a point lies in, or INDEX_NONE for the lobby and the walkway outside.
-    int32 RoomAt(const FVector& P) { return P.X>-40 && P.Y>=0 ? FMath::Clamp(int32(FMath::FloorToInt(P.Y/460.)),0,3) : INDEX_NONE; }
+    // The housekeeper only ever stands in the lobby, on the walkway or in a room, never in the drinks corner.
+    int32 RoomAt(const FVector& P) { return P.X>-40 ? MotelPlan::RoomAtY(P.Y) : INDEX_NONE; }
     const TCHAR* Doing(uint8 Task)
     {
         return Task==Chore::Trash?TEXT("Clearing trash"):Task==Chore::Bed?TEXT("Changing linens"):
@@ -147,18 +148,19 @@ bool AMotelSite::TickStaff(float Dt)
             if(const APawn* OwnerPawn=PC->GetPawn()) OwnerRoom=InsideRoom(OwnerPawn->GetActorLocation());
     const int32 Readied=Staff.Turned;
     // What each room still needed, so anything the housekeeper turns up goes to the lost and found too.
-    uint8 LeftBefore[4];
-    bool DirtyBefore[4];
-    for(int32 I=0;I<4;++I) { LeftBefore[I]=Rooms[I].Left(); DirtyBefore[I]=Rooms[I].State()==ERoomState::Dirty; }
+    const int32 Open=Register.Rooms();
+    uint8 LeftBefore[MotelPlan::MaxRooms];
+    bool DirtyBefore[MotelPlan::MaxRooms];
+    for(int32 I=0;I<Open;++I) { LeftBefore[I]=Rooms[I].Left(); DirtyBefore[I]=Rooms[I].State()==ERoomState::Dirty; }
     const float WorkRate=FHousekeeper::ChoreSeconds/FMath::Max(.1f,StaffChoreSeconds);
     // A waiting regular's room is the next one the housekeeper starts.
     Staff.Prefer=Regulars.RoomToReady(Register,Rooms);
-    if(Staff.Work(Dt*WorkRate,Rooms,4,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
+    if(Staff.Work(Dt*WorkRate,Rooms,Open,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);
         DisplayStock();
     }
-    for(int32 I=0;I<4;++I)
+    for(int32 I=0;I<Open;++I)
     {
         if(!DirtyBefore[I]) continue;
         const uint8 Finished=uint8(LeftBefore[I]&~Rooms[I].Left());
@@ -185,7 +187,7 @@ bool AMotelSite::TickStaff(float Dt)
             KeeperRig.Arms[J]->SetRelativeRotation(FRotator(-Swing*16,0,0));
         }
         // Open the door of the room being entered or left, as the guests do. Doors passed on the walkway stay shut.
-        for(int32 I=0;I<4;++I)
+        for(int32 I=0;I<Open;++I)
             if((I==KeeperGoal || I==RoomAt(Pos)) && Pos.X>-110 && Pos.X<140 && FMath::Abs(Pos.Y-DoorY(I))<95 &&
                 !Doors[I].Open && Rooms[I].State()!=ERoomState::Occupied)
                 Doors[I].Open=true;

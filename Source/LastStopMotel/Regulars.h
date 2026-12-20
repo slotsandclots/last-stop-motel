@@ -52,7 +52,7 @@ struct FRegulars
     static constexpr float NewsSeconds = 6.f;
 
     FRegularMemory Memory[Count];
-    // Times Vern has investigated all four rooms and given his verdict.
+    // Times Vern has investigated every open room and given his verdict.
     int32 Verdicts = 0;
     // Lines for the HUD, oldest first: who is in the lot this morning and what a regular said on leaving.
     // Not saved. Showing is the line on screen now and Until the time it will have had its full turn.
@@ -85,7 +85,8 @@ struct FRegulars
     // Whether this room at this nightly rate gives the regular their wish.
     bool Grants(const FReception& Desk, int32 R, int32 Room, int32 Rate) const
     {
-        if (R < 0 || R >= Count || Room < 0 || Room >= 4) return true;
+        // Rooms 105 and 106 count like any other once the wing is open: new ground for Vern, not Dale's room.
+        if (R < 0 || R >= Count || !Desk.IsOpen(Room)) return true;
         const FRegularMemory& M = Memory[R];
         switch (Wish(R))
         {
@@ -106,7 +107,7 @@ struct FRegulars
             if (Memory[R].Due > Desk.Day || InHouse(Desk, R)) continue;
             Desk.Caller = Visitor(R);
             Desk.Goodwill = Goodwill(R);
-            News.Add(Arrival(R));
+            News.Add(Arrival(R, Desk));
             return;
         }
     }
@@ -157,8 +158,8 @@ struct FRegulars
         if (Wish(R) == EWish::NewRoom)
         {
             M.Rooms |= uint8(1 << Bill.Room);
-            // His joke pays off every time he has been through all four rooms, then he starts again.
-            Payoff = M.Rooms == 15;
+            // His joke pays off every time he has been through every open room, then he starts again.
+            Payoff = (M.Rooms & AllRooms(Desk)) == AllRooms(Desk);
             if (Payoff)
             {
                 M.Rooms = 0;
@@ -234,11 +235,13 @@ struct FRegulars
         return Missed ? TEXT("Morning, dear. The book has a red page now.") : TEXT("Good morning, dear. The book is ready.");
     }
 
-    // The rooms Vern has yet to investigate, as "103, 104".
-    FString RoomsLeft() const
+    // One bit for each open room: what Vern's notes look like when he has been through them all.
+    static uint8 AllRooms(const FReception& Desk) { return uint8((1 << Desk.Rooms()) - 1); }
+    // The open rooms Vern has yet to investigate, as "103, 104".
+    FString RoomsLeft(const FReception& Desk) const
     {
         FString List;
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
             if ((Memory[Vern].Rooms >> I) & 1) continue;
             if (!List.IsEmpty()) List += TEXT(", ");
@@ -268,7 +271,7 @@ struct FRegulars
     FString Advice(const FReception& Desk, int32 Room) const
     {
         const int32 R = Waiting(Desk);
-        if (R == INDEX_NONE || Room < 0 || Room >= 4 || Desk.TooDear(Room)) return {};
+        if (R == INDEX_NONE || !Desk.IsOpen(Room) || Desk.TooDear(Room)) return {};
         const int32 Over = FMath::Max(0, Desk.Price(Room) - Desk.WillPay(Desk.Caller));
         const bool Loud = FReception::Profile(Desk.Caller).Quiet && Desk.Noisy(Room);
         const bool Granted = Grants(Desk, R, Room, Desk.Price(Room));
@@ -291,7 +294,7 @@ struct FRegulars
     FString DirtyAdvice(const FReception& Desk, int32 Room) const
     {
         const int32 R = Waiting(Desk);
-        if (R == INDEX_NONE || Room < 0 || Room >= 4) return TEXT("Finish cleaning and inspect this room first.");
+        if (R == INDEX_NONE || !Desk.IsOpen(Room)) return TEXT("Finish cleaning and inspect this room first.");
         return FString(TEXT("Clean this room first. ")) + WishLine(Desk, R, Room);
     }
     // With a regular due at the desk today and no ready room that grants their wish, the first room still to
@@ -303,7 +306,7 @@ struct FRegulars
         const int32 R = Of(Desk.Caller);
         if (R == INDEX_NONE || InHouse(Desk, R)) return INDEX_NONE;
         int32 Dirty = INDEX_NONE;
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
             if (!Grants(Desk, R, I, Desk.Price(I))) continue;
             if (Rooms[I].Available()) return INDEX_NONE;
@@ -313,12 +316,12 @@ struct FRegulars
     }
 
     // The morning notice when a regular is back. It says what they want.
-    FString Arrival(int32 R) const
+    FString Arrival(int32 R, const FReception& Desk) const
     {
         if (R == Dale) return TEXT("A truck is idling in the lot. Dale Pruitt is back and wants Room 104.");
         if (R == Dot) return Memory[Dot].LastRate ? FString::Printf(TEXT("Dot Kowalski is at the door, price book open at $%d."), Memory[Dot].LastRate)
             : FString(TEXT("Dot Kowalski is at the door with a little price book."));
-        return Memory[Vern].Rooms ? FString::Printf(TEXT("Vern Whitlow is back with his flashlight. Still to investigate: %s."), *RoomsLeft())
+        return Memory[Vern].Rooms ? FString::Printf(TEXT("Vern is back with his flashlight. Still to investigate: %s."), *RoomsLeft(Desk))
             : FString(TEXT("Vern Whitlow is outside with a flashlight, in daylight. Any room will do."));
     }
     // What a regular says on the way out. Happy lines take turns from visit to visit.
@@ -394,8 +397,9 @@ struct FRegulars
             M.Fond = S.Get(Key(R, TEXT("fond")), 0, MinFond, MaxFond);
             M.Due = S.Get(Key(R, TEXT("due")), FirstDay(R), 1, Big);
             M.LastRate = Wish(R) == EWish::SamePrice ? S.Get(Key(R, TEXT("lastrate")), 0, 0, Big) : 0;
-            // Fifteen would mean every room is done, which is the moment the notes are wiped.
-            M.Rooms = Wish(R) == EWish::NewRoom ? uint8(S.Get(Key(R, TEXT("rooms")), 0, 0, 14)) : uint8(0);
+            // Only open rooms are in his notes, and every room done is the moment the notes are wiped.
+            M.Rooms = Wish(R) == EWish::NewRoom ? uint8(S.Get(Key(R, TEXT("rooms")), 0, 0, 255) & AllRooms(Desk)) : uint8(0);
+            if (M.Rooms == AllRooms(Desk)) M.Rooms = 0;
             M.Snubbed = M.Visits > 0 && S.Get(Key(R, TEXT("snubbed")), 0, 0, 1) != 0;
             // Only a regular who is in a room has a stay in progress.
             M.Seated = InHouse(Desk, R) ? uint8(S.Get(Key(R, TEXT("seated")), 1, 1, 2)) : uint8(0);
@@ -409,7 +413,7 @@ struct FRegulars
             Desk.Caller = Caller;
             Desk.Goodwill = Goodwill(R);
             // Say again who is waiting, since the morning's notice is not part of a save.
-            News.Add(Arrival(R));
+            News.Add(Arrival(R, Desk));
         }
     }
 };

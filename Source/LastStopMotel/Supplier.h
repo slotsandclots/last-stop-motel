@@ -30,6 +30,8 @@ struct FSupplier
     bool ThemesPage = false;
     // The room the Themes page is dressing: 0 for Room 101.
     int32 ThemeRoom = 0;
+    // How many rooms the Themes page offers: four, or six once the wing is open. Set when the computer opens.
+    int32 ThemeRooms = 4;
     int32 Total() const { return Cart[0] * Price(0) + Cart[1] * Price(1) + Cart[2] * Price(2); }
     int32 Boxes() const { return Cart[0] + Cart[1] + Cart[2]; }
 
@@ -55,6 +57,11 @@ struct FSupplier
     static constexpr double PickStep = 160;
     static constexpr double PickHalfWidth = 75;
     static constexpr double PickHalfHeight = 20;
+    // With the wing open the six room buttons sit closer together and a little narrower.
+    static constexpr double WidePickStep = 132;
+    static constexpr double WidePickHalfWidth = 62;
+    static constexpr double PickX(int32 Room, int32 Shown) { return PickLeft + Room * (Shown > 4 ? WidePickStep : PickStep); }
+    static constexpr double PickHalf(int32 Shown) { return Shown > 4 ? WidePickHalfWidth : PickHalfWidth; }
     static constexpr double ThemeTop = -112;
     static constexpr double ThemeStep = 74;
     // Room rows on the Rooms page, closer together than upgrades so all four fit.
@@ -88,6 +95,15 @@ struct FSupplier
     static constexpr int32 ThemesTab = 24;
     static constexpr int32 FirstThemeRoom = 25;
     static constexpr int32 FirstTheme = 29;
+    // The wing's two room buttons came later: 33 and 34 pick Rooms 105 and 106.
+    static constexpr int32 FirstWingThemeRoom = 33;
+    static constexpr int32 PickButton(int32 Room) { return Room < 4 ? FirstThemeRoom + Room : FirstWingThemeRoom + Room - 4; }
+    // The room a Themes page room button picks, or INDEX_NONE for any other button.
+    static constexpr int32 PickOf(int32 Button)
+    {
+        return Button >= FirstThemeRoom && Button < FirstThemeRoom + 4 ? Button - FirstThemeRoom :
+            Button >= FirstWingThemeRoom && Button < FirstWingThemeRoom + 2 ? 4 + Button - FirstWingThemeRoom : INDEX_NONE;
+    }
     // The front desk clerk's Hire button on the Staff page, clear of the Themes page's buttons.
     static constexpr int32 ClerkButton = 40;
     int32 Button(FVector2D Cursor) const
@@ -103,9 +119,9 @@ struct FSupplier
         }
         if (ThemesPage)
         {
-            for (int32 I = 0; I < 4; ++I)
-                if (FMath::Abs(Cursor.X - (PickLeft + I * PickStep)) <= PickHalfWidth && FMath::Abs(Cursor.Y - PickY) <= PickHalfHeight)
-                    return FirstThemeRoom + I;
+            for (int32 I = 0; I < ThemeRooms && I < 6; ++I)
+                if (FMath::Abs(Cursor.X - PickX(I, ThemeRooms)) <= PickHalf(ThemeRooms) && FMath::Abs(Cursor.Y - PickY) <= PickHalfHeight)
+                    return PickButton(I);
             for (int32 I = 0; I < FRoomThemes::Count; ++I)
                 if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (ThemeTop + I * ThemeStep)) <= 26) return FirstTheme + I;
             return INDEX_NONE;

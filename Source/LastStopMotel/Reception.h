@@ -91,7 +91,14 @@ struct FReception
     // count as the motel's old reputation.
     static constexpr int32 ReviewWindow=8;
     static constexpr int32 StartingStars=4;
-    int32 Prices[4]={Rate(0),Rate(1),Rate(2),Rate(3)};
+    // Rooms 105 and 106 are the wing: closed until the owner opens it (OpenWing). Every array below has a
+    // place for them, and Rooms() is how many rooms are open.
+    static constexpr int32 FirstRooms=MotelPlan::FirstRooms;
+    static constexpr int32 MaxRooms=MotelPlan::MaxRooms;
+    bool Wing=false;
+    int32 Rooms() const { return Wing?MaxRooms:FirstRooms; }
+    bool IsOpen(int32 Room) const { return Room>=0 && Room<Rooms(); }
+    int32 Prices[MaxRooms]={Rate(0),Rate(1),Rate(2),Rate(3),Rate(4),Rate(5)};
     // Walk-ins checked in today. The rating decides how many come (Arrivals).
     int32 Walkins=0;
     // A regular who is back today and goes to the front of the walk-ins, or INDEX_NONE. Goodwill is what
@@ -102,10 +109,10 @@ struct FReception
     static constexpr int32 RefurbPrice=90;
     static constexpr int32 RefurbBonus=10;
     uint8 Refurbished=0;
-    bool IsRefurbished(int32 Room) const { return Room>=0 && Room<4 && (Refurbished>>Room)&1; }
+    bool IsRefurbished(int32 Room) const { return Room>=0 && Room<MaxRooms && (Refurbished>>Room)&1; }
     // Tonight's rate for a room: the owner's rate plus the refurbished bonus. Guests already staying
     // keep the rate they checked in at.
-    int32 Price(int32 Room) const { return Room<0 || Room>=4?0:FMath::Max(Prices[Room],Floor())+(IsRefurbished(Room)?RefurbBonus:0); }
+    int32 Price(int32 Room) const { return !IsOpen(Room)?0:FMath::Max(Prices[Room],Floor())+(IsRefurbished(Room)?RefurbBonus:0); }
     // The lowest rate the desk allows right now: enough for one room to pay a night's power, the wages on
     // the books and its own supplies, so a motel selling one cheap room a night never runs down to a till
     // that can't buy what the next room needs. $55 with no staff, $70 with the housekeeper.
@@ -123,7 +130,7 @@ struct FReception
     // this much in the till, so ending a night never takes cash below zero, and the guests
     // staying that night pay more than it at checkout.
     static constexpr int32 NightlyCost=20;
-    FStay Stays[4];
+    FStay Stays[MaxRooms];
     TArray<FReceipt> Receipts;
     int32 Day=1;
     FLedger Books;
@@ -137,7 +144,7 @@ struct FReception
     // One guest at the counter at a time. The room state controls availability.
     int32 Due() const
     {
-        for(int32 I=0;I<4;++I)
+        for(int32 I=0;I<MaxRooms;++I)
             if(Stays[I].Visitor!=INDEX_NONE && Stays[I].Night<Day) return I;
         return INDEX_NONE;
     }
@@ -152,7 +159,7 @@ struct FReception
         const int32 I=Due();
         if(I!=INDEX_NONE) return Stays[I].Visitor;
         // A regular who is back comes before whoever the road report sends.
-        return Staying()==4 || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:Favored(Next);
+        return Staying()>=Rooms() || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:Favored(Next);
     }
     // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews.
     int32 Rating() const
@@ -177,31 +184,53 @@ struct FReception
     // How many walk-ins come in a day at a rating. Never fewer than one, so an empty motel always has
     // someone to sell a room to.
     static constexpr int32 ArrivalsAt(int32 Tenths) { return Tenths>=38?4:Tenths>=30?3:Tenths>=22?2:1; }
+    // With the wing open there are two more rooms to fill, and a well-rated motel fills them: one more
+    // walk-in a day from 3.8 stars and two more from 4.4.
+    static constexpr int32 WingArrivalsAt(int32 Tenths) { return Tenths>=44?2:Tenths>=38?1:0; }
+    // What the rating alone brings today, before the road report has its say.
+    int32 UsualArrivals() const { return ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0); }
+    // Whether the motel has earned the wing: the level and the rating, whatever the cash.
+    bool WingEarned() const { return Level()>=MotelPlan::WingLevel && Rating()>=MotelPlan::WingRating; }
+    // Pays to open Rooms 105 and 106, once, keeping tonight's power, water and wages in the till.
+    // AllRooms is the motel's MaxRooms rooms. The wing has stood empty for years, so its rooms come dirty:
+    // each needs a full turnover and an inspection before its first guest.
+    // What the till can put toward the wing. With nobody staying there is no bill coming in the morning,
+    // so a case of each product stays in the till too: the owner can always clean a room and sell it.
+    int32 WingBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
+    bool OpenWing(FRoomTurnover* AllRooms)
+    {
+        if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>WingBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
+        Wing=true;
+        for(int32 I=FirstRooms;I<MaxRooms;++I) AllRooms[I].Restore(int32(ERoomState::Dirty),Chore::Full);
+        return true;
+    }
     // This morning's road report (RoadReport.h). It depends only on the day, so it needs no place in the save.
     const FRoadReport& Road() const { return FRoadReport::For(Day); }
     // Today's walk-ins: what the rating brings, one more or fewer when the road report says so.
     // The roadside sign is out (Repairs.h): drivers can't read it, so one walk-in fewer finds the motel.
     // A motel already down to two walk-ins or fewer loses none, so a dead sign never halves a slow day.
     bool SignOut=false;
+    // What the road brings before a dead sign has its say.
+    int32 RoadArrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
     int32 Arrivals() const
     {
-        const int32 Usual=Road().Walkins(ArrivalsAt(Rating()),4);
+        const int32 Usual=RoadArrivals();
         return SignOut && Usual>2?Usual-1:Usual;
     }
     // Rooms a guest who wants quiet is happy in: the far end, and any room with blackout curtains.
     int32 QuietRooms() const
     {
         int32 N=0;
-        for(int32 I=0;I<4;++I) N+=!Noisy(I);
+        for(int32 I=0;I<Rooms();++I) N+=!Noisy(I);
         return N;
     }
     // What today's road report means at the desk, in plain words.
-    FString RoadEffect() const { return Road().Effect(ArrivalsAt(Rating()),4); }
+    FString RoadEffect() const { return Road().Effect(UsualArrivals(),Rooms()); }
     // Why nobody else is walking in once today's guests are all in.
     const TCHAR* NoMoreWhy() const
     {
-        if(SignOut && Arrivals()<Road().Walkins(ArrivalsAt(Rating()),4)) return TEXT("The flickering sign kept one away.");
-        return Arrivals()<ArrivalsAt(Rating())?TEXT("Slow roads kept one away."):TEXT("Better reviews bring more.");
+        if(SignOut && Arrivals()<RoadArrivals()) return TEXT("The flickering sign kept one away.");
+        return Arrivals()<UsualArrivals()?TEXT("Slow roads kept one away."):TEXT("Better reviews bring more.");
     }
     // Who walks in next, counting from a guest in the usual order. When the road report favors one kind of
     // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does, except
@@ -218,14 +247,14 @@ struct FReception
         // A quiet room with nobody in it, whoever is in the others: a regular or an easygoing walk-in may
         // have taken one.
         int32 QuietFree=0;
-        for(int32 I=0;I<4;++I) QuietFree+=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
+        for(int32 I=0;I<Rooms();++I) QuietFree+=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
         // On a day the news favors no one, the usual guest comes. The one exception: a regular's wish can
         // put them in a quiet room (Dale's is always 104). While a regular is in one and no quiet room is
         // free, a walk-in who wants quiet waits for another day and the next guest who doesn't mind the
         // office comes instead. With no regular in a quiet room, filling the quiet rooms with easygoing
         // walk-ins is still the owner's lookout.
         bool RegularInQuiet=false;
-        for(int32 I=0;I<4;++I) RegularInQuiet|=!Noisy(I) && Stays[I].Visitor>=Count;
+        for(int32 I=0;I<Rooms();++I) RegularInQuiet|=!Noisy(I) && Stays[I].Visitor>=Count;
         if(News.Crowd==ERoadCrowd::Anyone && (QuietFree>0 || !RegularInQuiet || !Profile(From).Quiet)) return From;
         bool WantQuiet=News.Crowd==ERoadCrowd::Quiet;
         if(WantQuiet)
@@ -262,7 +291,7 @@ struct FReception
     int32 Cheapest() const
     {
         int32 Rate=Lowest(0);
-        for(int32 I=1;I<4;++I) Rate=FMath::Min(Rate,Lowest(I));
+        for(int32 I=1;I<Rooms();++I) Rate=FMath::Min(Rate,Lowest(I));
         return Rate;
     }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
@@ -272,13 +301,13 @@ struct FReception
     {
         const int32 Guest=Customer();
         // Every guest takes a room at its lowest rate, so a poor rating can never leave the desk unable to sell.
-        return Room>=0 && Room<4 && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>FMath::Max(WillPay(Guest)+Stretch,Lowest(Room));
+        return IsOpen(Room) && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>FMath::Max(WillPay(Guest)+Stretch,Lowest(Room));
     }
     // Moves a room's rate by Delta in RateSteps, within MinRate and MaxRate. A guest already staying
     // keeps the rate they agreed to.
     bool SetRate(int32 Room,int32 Delta)
     {
-        if(Room<0 || Room>=4) return false;
+        if(!IsOpen(Room)) return false;
         // A rate below today's lowest counts as the lowest, so the first + is a real $5 step.
         const int32 Was=FMath::Max(Prices[Room],Floor());
         const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),MaxRate);
@@ -290,7 +319,7 @@ struct FReception
     FString Advice(int32 Room) const
     {
         const int32 Guest=Customer();
-        if(Room<0 || Room>=4 || Guest==INDEX_NONE) return {};
+        if(!IsOpen(Room) || Guest==INDEX_NONE) return {};
         const FTraveler& G=Profile(Guest);
         const int32 Over=Price(Room)-WillPay(Guest);
         if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Lower the rate or pick another room."),G.Name,Price(Room));
@@ -300,7 +329,7 @@ struct FReception
         {
             // Only send them looking for a quieter room when one isn't taken.
             bool Spare=false;
-            for(int32 I=0;I<4;++I) Spare|=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
+            for(int32 I=0;I<Rooms();++I) Spare|=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
             return Spare?TEXT("This room hears the office. Try a quieter one."):
                 TEXT("No quiet room is free. This one hears the office: expect to lose 1 star.");
         }
@@ -330,7 +359,7 @@ struct FReception
     }
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {
-        if(I<0 || I>=4 || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
+        if(!IsOpen(I) || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
         if(!Room.Occupy()) return false;
         const int32 Who=Customer();
         Stays[I]={Who,Price(I),Day,WillPay(Who)};
@@ -357,7 +386,7 @@ struct FReception
     }
     bool Collect(int32 I,FRoomTurnover& Room)
     {
-        if(I<0 || I>=4 || Due()!=I) return false;
+        if(I<0 || I>=MaxRooms || Due()!=I) return false;
         const FStay Bill=Stays[I];
         const auto& Guest=Profile(Bill.Visitor);
         if(!Room.Checkout(Guest.Turnover)) return false;
@@ -462,7 +491,7 @@ struct FReception
     // The guest in room I calls the desk. Only once per stay, and only on the night they arrived.
     bool Raise(int32 I)
     {
-        if(I<0 || I>=4) return false;
+        if(I<0 || I>=MaxRooms) return false;
         FStay& S=Stays[I];
         if(S.Visitor==INDEX_NONE || S.Ask==GuestAsk::None || S.AskState!=EAskState::Quiet || S.Night!=Day) return false;
         S.AskState=EAskState::Waiting;
@@ -470,7 +499,7 @@ struct FReception
     }
     bool Asking(int32 I,uint8 Kind) const
     {
-        return I>=0 && I<4 && Stays[I].Visitor!=INDEX_NONE && Stays[I].Ask==Kind && Stays[I].AskState==EAskState::Waiting &&
+        return I>=0 && I<MaxRooms && Stays[I].Visitor!=INDEX_NONE && Stays[I].Ask==Kind && Stays[I].AskState==EAskState::Waiting &&
             Stays[I].Night==Day;
     }
     // Answers count only on the night of the stay; by morning the guest has given up.
@@ -482,14 +511,15 @@ struct FReception
     }
     int32 FirstAsk() const
     {
-        for(int32 I=0;I<4;++I)
+        for(int32 I=0;I<MaxRooms;++I)
             if(Stays[I].Visitor!=INDEX_NONE && Stays[I].AskState==EAskState::Waiting && Stays[I].Night==Day) return I;
         return INDEX_NONE;
     }
     // Pays to refurbish a room once, keeping tonight's power, water and wages in the till.
     bool Refurbish(int32 Room)
     {
-        if(Room<0 || Room>=4 || IsRefurbished(Room) || !Buy(ELedger::Upgrades,RefurbPrice)) return false;
+        // The wing's rooms can't be refurbished yet: the Rooms page has rows for 101 to 104 only.
+        if(Room<0 || Room>=FirstRooms || IsRefurbished(Room) || !Buy(ELedger::Upgrades,RefurbPrice)) return false;
         Refurbished|=uint8(1<<Room);
         return true;
     }
@@ -556,25 +586,53 @@ struct FReception
     // The - and + beside each room's nightly rate. Buttons 6 to 9 lower rooms 101 to 104; 10 to 13 raise them.
     static constexpr int32 FirstMinus=6;
     static constexpr int32 FirstPlus=10;
-    static constexpr int32 LastButton=FirstPlus+3;
+    // The wing's rows came later, so their buttons follow the others: 14 and 15 pick Rooms 105 and 106,
+    // 16 and 17 lower their rates, 18 and 19 raise them.
+    static constexpr int32 FirstWingRow=14;
+    static constexpr int32 FirstWingMinus=16;
+    static constexpr int32 FirstWingPlus=18;
+    static constexpr int32 LastButton=FirstWingPlus+MotelPlan::WingRooms-1;
+    static constexpr int32 RowButton(int32 Room) { return Room<FirstRooms?Room:FirstWingRow+Room-FirstRooms; }
+    static constexpr int32 MinusButton(int32 Room) { return Room<FirstRooms?FirstMinus+Room:FirstWingMinus+Room-FirstRooms; }
+    static constexpr int32 PlusButton(int32 Room) { return Room<FirstRooms?FirstPlus+Room:FirstWingPlus+Room-FirstRooms; }
+    // The room a button belongs to, or INDEX_NONE when it is not that kind of button.
+    static constexpr int32 RowOf(int32 Button)
+    {
+        return Button>=0 && Button<FirstRooms?Button:Button>=FirstWingRow && Button<FirstWingMinus?FirstRooms+Button-FirstWingRow:INDEX_NONE;
+    }
+    static constexpr int32 MinusOf(int32 Button)
+    {
+        return Button>=FirstMinus && Button<FirstPlus?Button-FirstMinus:Button>=FirstWingMinus && Button<FirstWingPlus?FirstRooms+Button-FirstWingMinus:INDEX_NONE;
+    }
+    static constexpr int32 PlusOf(int32 Button)
+    {
+        return Button>=FirstPlus && Button<FirstWingRow?Button-FirstPlus:Button>=FirstWingPlus && Button<=LastButton?FirstRooms+Button-FirstWingPlus:INDEX_NONE;
+    }
     static constexpr double MinusX=PanelX+138;
     static constexpr double PlusX=PanelX+240;
     static constexpr double ArrowHalf=17;
-    static int32 Button(FVector2D Cursor)
+    // With the wing open the six rows sit closer together in the same space as the four.
+    static constexpr double WingRowTop=-116;
+    static constexpr double WingRowStep=39;
+    static constexpr double RowY(int32 Room,int32 Open) { return Open>FirstRooms?WingRowTop+Room*WingRowStep:RowTop+Room*RowStep; }
+    static constexpr double RowHalf(int32 Open) { return Open>FirstRooms?18:25; }
+    static constexpr double ArrowHalfFor(int32 Open) { return Open>FirstRooms?15:ArrowHalf; }
+    // Open is how many room rows the desk shows: FReception::Rooms().
+    static int32 Button(FVector2D Cursor,int32 Open=FirstRooms)
     {
         if(FMath::Abs(Cursor.X-PanelX)>258) return INDEX_NONE;
         if(FMath::Abs(Cursor.Y-AcceptY)<27) return 4;
         if(FMath::Abs(Cursor.Y-MorningY)<23) return 5;
-        for(int32 I=0;I<4;++I)
-            if(FMath::Abs(Cursor.Y-(RowTop+I*RowStep))<25)
+        for(int32 I=0;I<Open && I<MaxRooms;++I)
+            if(FMath::Abs(Cursor.Y-RowY(I,Open))<RowHalf(Open))
             {
-                if(FMath::Abs(Cursor.X-MinusX)<ArrowHalf) return FirstMinus+I;
-                if(FMath::Abs(Cursor.X-PlusX)<ArrowHalf) return FirstPlus+I;
-                return I;
+                if(FMath::Abs(Cursor.X-MinusX)<ArrowHalfFor(Open)) return MinusButton(I);
+                if(FMath::Abs(Cursor.X-PlusX)<ArrowHalfFor(Open)) return PlusButton(I);
+                return RowButton(I);
             }
         return INDEX_NONE;
     }
 };
 
 static_assert(FReception::MinRate%FReception::RateStep==0 && FReception::MaxRate%FReception::RateStep==0 &&
-    FReception::Rate(0)>=FReception::MinRate && FReception::Rate(3)<=FReception::MaxRate,"Usual rates sit on the desk's $5 steps");
+    FReception::Rate(0)>=FReception::MinRate && FReception::Rate(FReception::MaxRooms-1)<=FReception::MaxRate,"Usual rates sit on the desk's $5 steps");
