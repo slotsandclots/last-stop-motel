@@ -110,6 +110,23 @@ Your first guest may ask for towels before you've packed your bag. That's fine: 
 
 An answered call adds an $8 tip to the guest's bill next morning. A call still unanswered when you end the night costs a star at checkout. Guests who haven't called by the end of the night won't call. The DESK line, the reception list and the **Tab** room list all show who is waiting.
 
+## Regulars
+
+Three guests keep coming back. They turn up one at a time: Dale on day 6, Vern on day 8 and Dot on day 10. A regular takes the place of the day's first walk-in, and a notice that morning says who is in the lot and what they want. The guest card at the desk says **REGULAR**, which visit this is and how they feel about the place. Each one has a single wish. Click any room without a guest in it, clean or not, and the line under the room list tells you how it sits with that wish before you check them in.
+
+- **Dale Pruitt, long-haul trucker,** always wants **Room 104**, where he can see his truck from the bed.
+- **Vern Whitlow** is sure the motel is haunted. He wants **a room he hasn't investigated yet**, and once he has started, his morning notice lists the rooms still to do. Once he has been through all four he gives his verdict and starts again.
+- **Dot Kowalski, retired bookkeeper,** writes what she pays in her little book and expects to pay **no more than last time**. A room at the lowest rate the desk allows is always fine by her, and the desk says so.
+
+Regulars remember how you treated them:
+
+- **Wish granted and five stars:** they grow fonder, up to three steps. Each step adds $3 to what they hope to pay.
+- **Wish missed:** one star off, and the review says why, for example *Wanted Room 104*. They become one step less fond (down to two steps below neutral, $3 less each) and bring it up next time. Nothing else changes how fond they are.
+- **How often:** a regular checks in again 6 days after their last check-in, 5 days once they are two steps fond, and 8 days while they are sore. With all three, a regular is at the desk on roughly half the days.
+- A wish can always be granted: clean the room they want, or take the rate down. If you have a housekeeper, the room a regular needs is the next one they start. A regular never stops coming, however the last visit went.
+
+Each regular says something at the counter in the morning and something more on the way out, and their jokes move on from visit to visit. The parting line shows as a notice once you step back from the desk. Grant Dale's or Dot's wish three times, or let Vern finish all four rooms, and the joke pays off. What each regular remembers is kept in your save. A save from before regulars carries on normally. If it is already past day 10, the three arrive on three mornings in a row.
+
 ## When money is tight
 
 While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.

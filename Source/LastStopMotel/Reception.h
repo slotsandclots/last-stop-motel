@@ -23,6 +23,8 @@ struct FTraveler
     uint8 Turnover;
     bool Quiet;
     uint8 Ask;
+    // Regulars only: what their review says when their wish was missed (see Regulars.h).
+    const TCHAR* Gripe=nullptr;
 };
 
 struct FStay
@@ -50,6 +52,8 @@ struct FReceipt
     bool Noisy=false;
     int32 Over=0;
     uint8 Missed=0;
+    // A regular who didn't get their wish, which cost a star (see Regulars.h).
+    bool Snubbed=false;
 };
 
 struct FReception
@@ -57,6 +61,10 @@ struct FReception
     // Every traveler who can ever stop here. The first six come from day one; the rest arrive as the
     // motel's level rises (Growth.h).
     static constexpr int32 Count=FMotelGrowth::Guests;
+    // Regulars sit after the walk-ins in the guest table. They come back by name (see Regulars.h)
+    // and are never part of the walk-in rotation.
+    static constexpr int32 Regulars=3;
+    static constexpr int32 Everyone=Count+Regulars;
     // The counter sits 1 m from Room 101's wall, leaving walkways at both ends.
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
@@ -79,6 +87,10 @@ struct FReception
     int32 Prices[4]={Rate(0),Rate(1),Rate(2),Rate(3)};
     // Walk-ins checked in today. The rating decides how many come (Arrivals).
     int32 Walkins=0;
+    // A regular who is back today and goes to the front of the walk-ins, or INDEX_NONE. Goodwill is what
+    // their memory of earlier stays adds to (or takes off) what they hope to pay. Both are set by Regulars.h.
+    int32 Caller=INDEX_NONE;
+    int32 Goodwill=0;
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
     static constexpr int32 RefurbPrice=90;
     static constexpr int32 RefurbBonus=10;
@@ -130,7 +142,7 @@ struct FReception
     {
         const int32 I=Due();
         if(I!=INDEX_NONE) return Stays[I].Visitor;
-        return Staying()==4 || Walkins>=Arrivals()?INDEX_NONE:Next;
+        return Staying()==4 || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:Next;
     }
     // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews.
     int32 Rating() const
@@ -159,7 +171,7 @@ struct FReception
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
-    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating()); }
+    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0); }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
     static constexpr int32 PriceStars(int32 Over) { return Over<=0?0:(Over+9)/10; }
     // The waiting guest walks away from a room priced more than Stretch over their budget.
@@ -209,15 +221,28 @@ struct FReception
             if(!Text.IsEmpty()) Text+=TEXT(", ");
             Text+=FString::Printf(TEXT("Never got %s"),AskText(Bill.Missed));
         }
+        if(Bill.Snubbed && Bill.Visitor>=0 && Bill.Visitor<Everyone && Profile(Bill.Visitor).Gripe)
+        {
+            if(!Text.IsEmpty()) Text+=TEXT(", ");
+            Text+=Profile(Bill.Visitor).Gripe;
+        }
         return Text;
     }
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {
         if(I<0 || I>=4 || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
         if(!Room.Occupy()) return false;
-        Stays[I]={Next,Price(I),Day,WillPay(Next)};
-        Stays[I].Ask=Profile(Next).Ask;
+        const int32 Guest=Customer();
+        Stays[I]={Guest,Price(I),Day,WillPay(Guest)};
+        Stays[I].Ask=Profile(Guest).Ask;
         ++Walkins;
+        // A regular came by name, so the walk-in rotation stays where it was.
+        if(Guest==Caller)
+        {
+            Caller=INDEX_NONE;
+            Goodwill=0;
+            return true;
+        }
         // The next walk-in comes from the travelers this level brings, and is never someone already staying.
         const int32 Known=Pool();
         for(int32 J=0;J<Known;++J)
