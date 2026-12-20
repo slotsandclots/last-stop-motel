@@ -20,8 +20,9 @@ struct FSupplier
 
     int32 Cart[Products] = {0, 0, 0};
     FString Note;
-    // Which page of the website is showing: supplies, or tools and upgrades.
+    // Which page of the website is showing: supplies, tools and upgrades, or staff.
     bool UpgradesPage = false;
+    bool StaffPage = false;
     int32 Total() const { return Cart[0] * Price(0) + Cart[1] * Price(1) + Cart[2] * Price(2); }
     int32 Boxes() const { return Cart[0] + Cart[1] + Cart[2]; }
 
@@ -34,26 +35,32 @@ struct FSupplier
     static constexpr double OrderY = 178;
     // Page tabs in the website's header bar.
     static constexpr double TabY = -261;
-    static constexpr double SuppliesTabX = -10;
-    static constexpr double UpgradesTabX = 190;
-    static constexpr double TabHalfWidth = 88;
+    static constexpr double SuppliesTabX = -120;
+    static constexpr double UpgradesTabX = 50;
+    static constexpr double StaffTabX = 220;
+    static constexpr double TabHalfWidth = 80;
     // Upgrade rows and their Buy buttons.
     static constexpr double UpgradeTop = -150;
     static constexpr double UpgradeStep = 100;
     static constexpr double BuyX = 410;
-    // Both pages: 7 shows supplies, 8 shows upgrades.
+    // Every page: 7 shows supplies, 8 shows upgrades, 12 shows staff.
     // Supplies page: 0-2 remove one case, 3-5 add one case, 6 place order.
-    // Upgrades page: 9 + n buys upgrade n.
+    // Upgrades page: 9 + n buys upgrade n. Staff page: 13 hires or lets go of the housekeeper.
     static constexpr int32 SuppliesTab = 7;
     static constexpr int32 UpgradesTab = 8;
     static constexpr int32 FirstUpgrade = 9;
+    static constexpr int32 StaffTab = 12;
+    static constexpr int32 StaffButton = 13;
     int32 Button(FVector2D Cursor) const
     {
         if (FMath::Abs(Cursor.Y - TabY) <= 22)
         {
             if (FMath::Abs(Cursor.X - SuppliesTabX) <= TabHalfWidth) return SuppliesTab;
             if (FMath::Abs(Cursor.X - UpgradesTabX) <= TabHalfWidth) return UpgradesTab;
+            if (FMath::Abs(Cursor.X - StaffTabX) <= TabHalfWidth) return StaffTab;
         }
+        if (StaffPage)
+            return FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - UpgradeTop) <= 28 ? StaffButton : INDEX_NONE;
         if (UpgradesPage)
         {
             for (int32 I = 0; I < FToolkit::Count; ++I)

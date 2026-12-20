@@ -301,7 +301,8 @@ void AMotelSite::UpdateTools(int32 I)
     const auto& P=Partial[I];
     const auto& H=Hands;
     const FVector Origin(0,I*460.,0);
-    const uint8 Task=I==H.Room?H.Task:0;
+    // The desk, computer and shelf also use room 0; only a hands-on chore counts as working in a room.
+    const uint8 Task=(I==H.Room && !(H.Task&~Chore::Full))?H.Task:0;
     const bool Idle=Task==0;
     if(Idle || Task==Chore::Sink)
     {

@@ -98,13 +98,19 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
-    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab)
+    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
+        S.StaffPage=Button==FSupplier::StaffTab;
         S.Note.Empty();
         return {};
     }
-    if(Button>=FSupplier::FirstUpgrade)
+    if(Button==FSupplier::StaffButton)
+    {
+        StaffClick();
+        return {};
+    }
+    if(Button>=FSupplier::FirstUpgrade && Button<FSupplier::FirstUpgrade+FToolkit::Count)
     {
         BuyUpgrade(Button-FSupplier::FirstUpgrade);
         return {};
@@ -139,7 +145,9 @@ FString AMotelSite::ShopClick(int32 Button)
     const int32 Cost=S.Total();
     if(!Register.Buy(ELedger::Supplies,Cost))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power and water."),FReception::NightlyCost);
+        S.Note=!Register.Staying()?FString::Printf(TEXT("Not enough cash. You have $%d."),Register.Books.Cash):
+            Register.WagesDue?FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power, water and wages."),FReception::NightlyCost+Register.WagesDue):
+            FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power and water."),FReception::NightlyCost);
         return {};
     }
     FShipment Order;
@@ -148,7 +156,8 @@ FString AMotelSite::ShopClick(int32 Button)
     Order.Arrives=GetWorld()->GetTimeSeconds()+Tools.DeliveryWait(DeliverySeconds);
     const int32 Count=Order.Items.Num();
     Shipments.Add(MoveTemp(Order));
-    S=FSupplier{};
+    // Empty the cart but stay on this page.
+    for(int32& Cases:S.Cart) Cases=0;
     S.Note=FString::Printf(TEXT("Paid $%d. %d %s on the way to the lobby entrance."),Cost,Count,Count==1?TEXT("box"):TEXT("boxes"));
     ScheduleDelivery();
     return {};
