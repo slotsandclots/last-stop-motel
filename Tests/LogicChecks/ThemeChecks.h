@@ -73,7 +73,7 @@ static void ThemeChecks()
         const FThemeKit& K = FRoomThemes::Kit(T);
         Sound &= K.Name && K.Short && K.Pitch && K.Fans && K.Accent && std::strlen(K.Accent) == 6;
         Sound &= K.Price > 0 && K.Tip > 0 && K.Tip < K.Price;
-        // The store page has room for about seventy characters of pitch and twelve on a room button.
+        // Limits that keep the store page's lines inside their rows: the pitch, the room button and the title line.
         Sound &= std::strlen(K.Pitch) <= 76 && std::strlen(K.Short) <= 9 && std::strlen(K.Name) + std::strlen(K.Fans) <= 62;
         TopTip = FMath::Max(TopTip, K.Tip);
     }
@@ -101,8 +101,11 @@ static void ThemeChecks()
         for (char& C : Fans) C = char(std::tolower(static_cast<unsigned char>(C)));
         RowsTellTheTruth &= Fans.find(Kind) != std::string::npos;
     }
-    CHECK(RowsTellTheTruth && FRoomThemes::Favourite(0) == RoomTheme::Flamingo && FRoomThemes::Favourite(4) == RoomTheme::Flamingo,
-        "Every guest's kind of trip is named in the store row of the theme they love");
+    bool EveryoneHasOne = true;
+    for (int32 G = 0; G < FReception::Count; ++G) EveryoneHasOne &= FRoomThemes::Favourite(G) != RoomTheme::None;
+    CHECK(RowsTellTheTruth && EveryoneHasOne && FRoomThemes::Favourite(0) == RoomTheme::Flamingo && FRoomThemes::Favourite(4) == RoomTheme::Flamingo &&
+        FRoomThemes::Favourite(6) == RoomTheme::Flamingo && FRoomThemes::Favourite(7) == RoomTheme::Atomic && FRoomThemes::Favourite(8) == RoomTheme::Parlor,
+        "Every guest has a favourite theme, and their kind of trip is named in its store row");
 
     // Buying.
     {
@@ -189,6 +192,29 @@ static void ThemeChecks()
             "A guest in a themed room they don't love pays the plain bill");
     }
 
+    // A dreadful stay: noise, a missed call and $15 over would be one star. Forgiving the noise makes it two, no higher.
+    {
+        FReception Desk, Twin;
+        FRoomThemes Decor, Plain;
+        FRoomTurnover Doors[4], TwinDoors[4];
+        Desk.Books.Record(1, ELedger::RoomPayment, 500);
+        Decor.Buy(0, RoomTheme::Fishing, Desk);
+        FThemeThanks Thanks;
+        bool Staged = true;
+        for (FReception* D : {&Desk, &Twin})
+        {
+            FRoomTurnover* Rooms = D == &Desk ? Doors : TwinDoors;
+            while (D->Price(0) < 100) D->SetRate(0, 1);
+            // June takes Room 103, then Ben (quiet, hopes for $85, wants a wake-up call) takes Room 101 at $100.
+            Staged &= D->CheckIn(2, Rooms[2]) && D->Customer() == 1 && D->CheckIn(0, Rooms[0]) && D->Raise(0) && D->EndDay();
+        }
+        CHECK(Staged && Plain.Collect(Twin, 0, TwinDoors[0]) && Twin.Receipts.Last().Stars == 1 && Twin.Receipts.Last().Noisy,
+            "In a plain room, noise, a missed call and $15 over leave one star");
+        CHECK(Decor.Collect(Desk, 0, Doors[0], &Thanks) && Thanks.Star && Desk.Receipts.Last().Stars == 2 && !Desk.Receipts.Last().Noisy &&
+            Desk.Receipts.Last().Over == 15 && Desk.Receipts.Last().Missed == GuestAsk::WakeUp && Desk.Receipts.Last().Amount == 100 + 5,
+            "In the room he loves the noise is forgiven: two stars, with the price and the missed call still counted");
+    }
+
     // Price stars are never forgiven; a missed call is; both tips add up.
     {
         FReception Desk;
@@ -224,13 +250,6 @@ static void ThemeChecks()
             Decor.Collect(Desk, 0, Doors[0]) && Decor.Collect(Desk, 2, Doors[2], &Thanks) && Thanks.Theme == RoomTheme::Fishing && Thanks.Star &&
             Desk.Receipts.Last().Stars == 5 && Desk.Receipts.Last().Missed == GuestAsk::None,
             "With no noise to forgive, a loved theme forgives the call nobody answered");
-        // A dreadful stay: noise, a missed call and $16 over. Forgiving the noise lifts it from one star to two, no higher.
-        FReceipt Bad{1, 0, 100, 1, 1};
-        Bad.Noisy = true;
-        Bad.Over = 16;
-        Bad.Missed = GuestAsk::WakeUp;
-        CHECK(FMath::Max(1, 5 - 1 - FReception::PriceStars(Bad.Over) - 1) == 1 && FMath::Max(1, 5 - FReception::PriceStars(Bad.Over) - 1) == 2,
-            "One forgiven star is one star, even from the one-star floor");
 
         // Saving.
         FMotelSnapshot Saved;

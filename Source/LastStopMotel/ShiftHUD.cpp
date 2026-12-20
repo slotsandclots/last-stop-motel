@@ -197,13 +197,11 @@ void AShiftHUD::DrawHUD()
                     FString Info=Site.StatusText(I);
                     if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):
                         D.Asking(I,GuestAsk::WakeUp)?TEXT("Book wake-up"):D.Asking(I,GuestAsk::Towels)?TEXT("Wants towels"):TEXT("In house"));
+                    // A ready room with a theme shows it, so guests can be matched to it. The row has no room for
+                    // more than a word after it: whether the room is quiet (the far end, or refurbished) or hears the office.
+                    else if(R.Available() && Site.RoomThemes().In(I)!=RoomTheme::None)
+                        Info+=FString::Printf(TEXT("   /   %s, %s"),FRoomThemes::Kit(Site.RoomThemes().In(I)).Short,D.Noisy(I)?TEXT("office"):TEXT("quiet"));
                     else if(R.Available()) Info+=D.IsRefurbished(I)?(I<2?TEXT("   /   Deluxe"):TEXT("   /   Deluxe, quiet end")):I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
-                    // A ready room also shows the theme it wears, so guests can be matched to it.
-                    if(V<0 && R.Available() && Site.RoomThemes().In(I)!=RoomTheme::None)
-                    {
-                        Info+=TEXT("   /   ");
-                        Info+=FRoomThemes::Kit(Site.RoomThemes().In(I)).Short;
-                    }
                     const bool Calling=V>=0 && D.Stays[I].AskState==EAskState::Waiting && D.Stays[I].Night==D.Day;
                     Line(Info,L+118,Y-11,20,Calling?Gold:Active||R.Available()?Mint:Muted);
                     // Tonight's rate with - and + either side. A guest already staying pays the rate they
