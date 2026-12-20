@@ -25,6 +25,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Hired=Staff.Hired();
     S.Turned=Staff.Turned;
     S.OwnerInspections=OwnerInspections;
+    S.Finds=Finds;
     // A box in the owner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
@@ -66,6 +67,14 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     HasKey=S.HasKey;
     ShowGroup(Key,!HasKey);
     OwnerInspections=S.OwnerInspections;
+    // Keep the HUD's count of finds shown, so loading doesn't show an old find again.
+    const int32 Shown=Finds.Revealed;
+    Finds=S.Finds;
+    Finds.Revealed=Shown;
+    Finds.LastFound=INDEX_NONE;
+    FindsNote.Empty();
+    FindNews.Empty();
+    ShowFindCase();
     Staff=FHousekeeper{};
     if(S.Hired)
     {

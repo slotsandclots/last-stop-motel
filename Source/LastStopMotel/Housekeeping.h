@@ -11,6 +11,8 @@ namespace Chore
     constexpr uint8 Stockroom = 16;
     constexpr uint8 Reception = 32;
     constexpr uint8 Computer = 64;
+    // The lost and found case in the lobby.
+    constexpr uint8 Finds = 128;
 }
 
 struct FRoomTurnover

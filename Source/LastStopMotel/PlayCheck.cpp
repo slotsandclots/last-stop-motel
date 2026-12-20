@@ -324,6 +324,8 @@ void ACaretaker::RunCheck()
     case 24:
         Use();
         Expect(!R.Needs(Chore::Bed)&&Bag.Sheets==1&&Site->Status(1).Needs(Chore::Bed),TEXT("Sheets used once in correct room"));
+        Expect(Site->LostFound().Revealed==1 && Site->LostFound().Finds[0].State==EFindState::Waiting,
+            TEXT("Changing Room 101's bed turns up what the last guest left under the pillow"));
         Move(162,205,{20,215,144}); break;
     case 25:
         Try("Inspect0"); Expect(!R.Available(),TEXT("Early inspection blocked"));
@@ -1042,6 +1044,29 @@ void ACaretaker::RunCheck()
             D.Books.Closing(D.Day)==D.Books.Cash,TEXT("The machines, their stock and price come back from the save"));
         break;
     }
+    // The lost and found case in the lobby: open it, press a box button, and leave.
+    case 118:
+        LeaveWork();
+        Move(120,-190,{120,-35,72});
+        break;
+    case 119:
+    {
+        Try("Finds");
+        Expect(Site->Work().Task==Chore::Finds,TEXT("Lost and found opens from the lobby case"));
+        const FLostAndFound& Lost=Site->LostFound();
+        Expect(Lost.Finds.Num()>=1 && Lost.Finds[0].State!=EFindState::Hidden,TEXT("The pillow find from Room 101 is out of the room"));
+        const int32 Cash=D.Books.Cash;
+        const FVector2D DisplayAt=FLostAndFound::RowButton(0,false);
+        Transfer(DisplayAt,DisplayAt);
+        Expect(Lost.Box().IsEmpty() || !Site->FindsPanelNote().IsEmpty(),TEXT("A lost and found button answers"));
+        Expect(D.Books.Cash==Cash && D.Books.Closing(D.Day)==D.Books.Cash,TEXT("Displaying a find costs nothing and the books still reconcile"));
+        break;
+    }
+    case 120: Photo("LostAndFound"); break;
+    case 121:
+        LeaveWork();
+        Expect(!Site->Working(),TEXT("Right mouse leaves the lost and found"));
+        break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

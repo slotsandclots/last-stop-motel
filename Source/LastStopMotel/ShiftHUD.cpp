@@ -54,6 +54,23 @@ void AShiftHUD::DrawHUD()
         P->Announce(Site.CallText(),5.f);
     }
     const FLinearColor Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
+    // A new find gets its own card, and the night's calls their notice, once the owner steps back from any close-up.
+    const FLostAndFound& Lost=Site.LostFound();
+    if(!Site.Working())
+    {
+        if(Lost.Revealed!=P->SeenFinds)
+        {
+            if(Lost.Revealed>P->SeenFinds && Lost.Finds.IsValidIndex(Lost.LastFound))
+            {
+                P->RevealFind=Lost.LastFound;
+                P->RevealEnd=GetWorld()->GetTimeSeconds()+5.f;
+            }
+            P->SeenFinds=Lost.Revealed;
+        }
+        const FString News=P->Site->TakeFindNews();
+        if(!News.IsEmpty()) P->Announce(News,6.f);
+    }
+    auto TierTint=[](EFindTier Tier) { return FLinearColor::FromSRGBColor(FColor::FromHex(FLostAndFound::TierColor(Tier))); };
     if(Site.Working())
     {
         const auto& Job=Site.Work();
@@ -134,11 +151,15 @@ void AShiftHUD::DrawHUD()
                 Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-8,Net<0?Gold:Mint,23);
                 Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),20,White);
                 Panel(L+15,CY+44,486,1,Muted);
-                Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),50,Cream,17);
-                Row(TEXT("Bills to collect this morning"),Money(D.Owed()),72,Mint,17);
+                Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),48,Cream,16);
+                Row(TEXT("Bills to collect this morning"),Money(D.Owed()),68,Mint,16);
                 // The rating moves with this morning's reviews; it sets how many walk in and what they'll pay.
                 const FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
-                Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),94,Rated>=38?Mint:Gold,17);
+                Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),88,Rated>=38?Mint:Gold,16);
+                // Tips for things sent back overnight and sales of unclaimed ones, already in the profit above.
+                const int32 Found=B.DayTotal(Closed,ELedger::LostAndFound), Back=Lost.ReturnedOn(Closed);
+                const FString FoundLabel=Back?FString::Printf(TEXT("Lost and found  /  %d sent back"),Back):FString(TEXT("Lost and found tips and sales"));
+                Row(*FoundLabel,Money(Found),108,Found?Mint:Muted,16);
             }
             else
             {
@@ -214,6 +235,94 @@ void AShiftHUD::DrawHUD()
             Ring(Job.Cursor,8,Navy);
             Ring(Job.Cursor,6,White);
             Panel(Point.X-2,Point.Y-2,4,4,Navy);
+            return;
+        }
+        if(Job.Task==Chore::Finds)
+        {
+            // The lost and found box on the left, the display case as a collection board on the right.
+            const int32 Hot=FLostAndFound::Button(Job.Cursor);
+            const float CX=Centre.X, CY=Centre.Y;
+            const FLinearColor Page(.96f,.94f,.89f,.99f), Ink(.1f,.07f,.05f), Soft(.42f,.38f,.33f);
+            const FLinearColor Wood(.42f,.25f,.19f), Tile(.9f,.86f,.78f), Gap(.84f,.81f,.75f), Key(.8f,.76f,.7f), Brand(.06f,.33f,.35f);
+            Panel(CX-560,CY-290,1120,580,Page);
+            Panel(CX-560,CY-290,1120,58,Wood);
+            Line("LOST AND FOUND",CX-535,CY-275,26,White);
+            Line(FString::Printf(TEXT("Collection  %d / %d"),Lost.Collected(),FLostAndFound::Items),CX+440,CY-273,22,Gold,true);
+            Line("IN THE BOX",CX-540,CY-215,17,Wood);
+            Line(FString::Printf(TEXT("Guests have %d nights to call. Then display it or sell it."),FLostAndFound::HoldNights),CX-540,CY-194,15,Soft);
+            const TArray<int32> Box=Lost.Box();
+            for(int32 R=0;R<FLostAndFound::BoxRows;++R)
+            {
+                const float Y=CY+FLostAndFound::BoxTop+R*FLostAndFound::BoxStep;
+                Panel(CX-560,Y-33,570,66,Tile);
+                if(R>=Box.Num())
+                {
+                    if(R==0) Line("Empty. Things turn up while you clean rooms.",CX-540,Y-10,18,Soft);
+                    continue;
+                }
+                const FFind& F=Lost.Finds[Box[R]];
+                const FFindItem& What=FLostAndFound::Item(F.Item);
+                const bool Waiting=F.State==EFindState::Waiting;
+                Panel(CX-560,Y-33,7,66,TierTint(What.Tier));
+                Line(What.Name,CX-542,Y-29,18,Ink);
+                const FString From=F.Guest==INDEX_NONE?FString::Printf(TEXT("Room %d"),101+F.Room):
+                    FString::Printf(TEXT("%s, Room %d"),FReception::Profile(F.Guest).Name,101+F.Room);
+                Line(FString::Printf(TEXT("%s   /   %s"),FLostAndFound::TierName(What.Tier),*From),CX-542,Y-6,15,Soft);
+                Line(Waiting?FString::Printf(TEXT("Waiting for a call   /   night %d of %d"),F.Nights+1,FLostAndFound::HoldNights):
+                    FString(TEXT("Unclaimed   /   yours to keep or sell")),CX-542,Y+13,15,Waiting?Wood:Brand);
+                for(int32 Side=0;Side<2;++Side)
+                {
+                    const FVector2D At=FLostAndFound::RowButton(R,Side==1);
+                    const int32 Id=(Side?FLostAndFound::FirstSell:FLostAndFound::FirstDisplay)+R;
+                    const bool InCase=!Side && Lost.InCase(F.Item)!=INDEX_NONE;
+                    const bool Live=!Waiting && !InCase;
+                    const float HalfW=FLostAndFound::ButtonHalfWidth, HalfH=FLostAndFound::ButtonHalfHeight;
+                    Panel(CX+At.X-HalfW,CY+At.Y-HalfH,2*HalfW,2*HalfH,Live?(Hot==Id?Gold:Brand):Key);
+                    Line(Side?FString::Printf(TEXT("Sell $%d"),What.Value):FString(InCase?TEXT("In case"):TEXT("Display")),
+                        CX+At.X,CY+At.Y-10,17,Live?White:Soft,true);
+                }
+            }
+            if(Box.Num()>FLostAndFound::BoxRows)
+                Line(FString::Printf(TEXT("+%d more in the box"),Box.Num()-FLostAndFound::BoxRows),CX-540,CY+190,16,Soft);
+            Line("DISPLAY CASE",CX+FLostAndFound::BoardLeft,CY-215,17,Wood);
+            Line("One spot for each find. Gaps show what's still out there.",CX+FLostAndFound::BoardLeft,CY-194,15,Soft);
+            for(int32 I=0;I<FLostAndFound::Items;++I)
+            {
+                const FFindItem& What=FLostAndFound::Item(I);
+                const FVector2D C=FLostAndFound::Cell(I);
+                const float Left=CX+C.X-FLostAndFound::CellWidth/2, Top=CY+C.Y-FLostAndFound::CellHeight/2;
+                const bool Have=Lost.InCase(I)!=INDEX_NONE;
+                Panel(Left,Top,FLostAndFound::CellWidth,FLostAndFound::CellHeight,Have?Tile:Gap);
+                Panel(Left,Top,FLostAndFound::CellWidth,5,TierTint(What.Tier));
+                if(!Have)
+                {
+                    Line("?",CX+C.X,Top+16,30,Soft,true);
+                    Line(FLostAndFound::TierName(What.Tier),CX+C.X,Top+62,13,Soft,true);
+                    continue;
+                }
+                // Up to three short lines, so long names fit the spot.
+                TArray<FString> Words;
+                FString(What.Name).ParseIntoArray(Words,TEXT(" "));
+                TArray<FString> Rows;
+                for(const FString& Word:Words)
+                {
+                    if(!Rows.Num() || Rows.Last().Len()+1+Word.Len()>15) Rows.Add(Word);
+                    else Rows.Last()+=TEXT(" ")+Word;
+                }
+                for(int32 J=0;J<Rows.Num() && J<3;++J) Line(Rows[J],CX+C.X,Top+10+J*16,13,Ink,true);
+                const FVector2D SellAt=FLostAndFound::CaseSellButton(I);
+                const int32 Id=FLostAndFound::FirstCaseSell+I;
+                Panel(CX+SellAt.X-FLostAndFound::CaseSellHalfWidth,CY+SellAt.Y-FLostAndFound::CaseSellHalfHeight,
+                    2*FLostAndFound::CaseSellHalfWidth,2*FLostAndFound::CaseSellHalfHeight,Hot==Id?Gold:Brand);
+                Line(FString::Printf(TEXT("Sell $%d"),What.Value),CX+SellAt.X,CY+SellAt.Y-8,14,White,true);
+            }
+            const FString& Note=Site.FindsPanelNote();
+            if(!Note.IsEmpty()) Line(Note,CX-540,CY+214,18,Note.StartsWith(TEXT("Hold"))||Note.StartsWith(TEXT("A "))?Wood:Brand);
+            Line("Right mouse   /   Leave the lost and found",CX,CY+258,17,Soft,true);
+            const FVector2D Point=Centre+Job.Cursor;
+            Ring(Job.Cursor,8,Ink);
+            Ring(Job.Cursor,6,White);
+            Panel(Point.X-2,Point.Y-2,4,4,Ink);
             return;
         }
         if(Job.Task==Chore::Computer)
@@ -644,6 +753,21 @@ void AShiftHUD::DrawHUD()
     {
         Panel(X-222,H-131,444,45,Navy);
         Line(P->Notice,X,H-120,22,Cream,true);
+    }
+    // Something a guest left behind just turned up: a card at the top, coloured by how rare it is.
+    if(P->RevealEnd>GetWorld()->GetTimeSeconds() && Lost.Finds.IsValidIndex(P->RevealFind))
+    {
+        const FFind& F=Lost.Finds[P->RevealFind];
+        const FFindItem& What=FLostAndFound::Item(F.Item);
+        const FLinearColor Tier=TierTint(What.Tier);
+        const float CardX=W/2-196, CardY=24;
+        Panel(CardX,CardY,392,146,Navy);
+        Panel(CardX,CardY,392,6,Tier);
+        Line(FString::Printf(TEXT("FOUND %s   /   ROOM %d"),*FString(FLostAndFound::SpotName(F.Spot)).ToUpper(),101+F.Room),CardX+18,CardY+16,15,Tier);
+        Line(What.Name,CardX+18,CardY+38,24,White);
+        Line(FString::Printf(TEXT("%s   /   worth about $%d"),FLostAndFound::TierName(What.Tier),What.Value),CardX+18,CardY+72,17,Tier);
+        Line(What.Note,CardX+18,CardY+96,15,Cream);
+        Line("Waiting in the lost and found case in the lobby",CardX+18,CardY+120,14,Muted);
     }
     Panel(28,H-109,390,39,Navy);
     Line("DESK",42,H-99,17,Gold);

@@ -5,6 +5,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "Machines.h"
+#include "Finds.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -102,6 +103,8 @@ struct FMotelSnapshot
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
     TArray<int32> ShipSeconds;
+    // Things guests left behind: still in a room, in the lost and found box, on display, sold or returned.
+    FLostAndFound Finds;
 
     FString Write() const
     {
@@ -190,6 +193,23 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("ship"), I, TEXT("item")), ShipItems[I]);
             S.Set(Key(TEXT("ship"), I, TEXT("seconds")), ShipSeconds[I]);
         }
+        // The seed is split in two, because a saved number holds at most nine digits.
+        S.Set(TEXT("findseed.hi"), int32(Finds.Seed >> 16));
+        S.Set(TEXT("findseed.lo"), int32(Finds.Seed & 0xFFFF));
+        S.Set(TEXT("finds"), Finds.Finds.Num());
+        for (int32 I = 0; I < Finds.Finds.Num(); ++I)
+        {
+            const FFind& F = Finds.Finds[I];
+            S.Set(Key(TEXT("find"), I, TEXT("item")), F.Item);
+            S.Set(Key(TEXT("find"), I, TEXT("room")), F.Room);
+            S.Set(Key(TEXT("find"), I, TEXT("guest")), F.Guest);
+            S.Set(Key(TEXT("find"), I, TEXT("receipt")), F.Receipt);
+            S.Set(Key(TEXT("find"), I, TEXT("spot")), int32(F.Spot));
+            S.Set(Key(TEXT("find"), I, TEXT("state")), int32(F.State));
+            S.Set(Key(TEXT("find"), I, TEXT("nights")), F.Nights);
+            S.Set(Key(TEXT("find"), I, TEXT("day")), F.Day);
+            S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
+        }
         return S.ToText();
     }
 
@@ -227,7 +247,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::Machines)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::LostAndFound)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -326,6 +346,31 @@ struct FMotelSnapshot
             ++PerItem[Item];
             Out.ShipItems.Add(Item);
             Out.ShipSeconds.Add(S.Get(Key(TEXT("ship"), I, TEXT("seconds")), 0, 0, 3600));
+        }
+        // Left-behind finds. Something can only still be hidden in a room that is waiting to be cleaned, one per
+        // room, and the display case holds one of each item; anything else is put back in the box.
+        FLostAndFound& L = Out.Finds;
+        const uint32 Seed = (uint32(S.Get(TEXT("findseed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("findseed.lo"), 0, 0, 0xFFFF));
+        if (Seed) L.Seed = Seed;
+        const int32 Found = S.Get(TEXT("finds"), 0, 0, 10000);
+        for (int32 I = 0; I < Found; ++I)
+        {
+            FFind F;
+            F.Item = S.Get(Key(TEXT("find"), I, TEXT("item")), INDEX_NONE);
+            if (F.Item < 0 || F.Item >= FLostAndFound::Items) continue;
+            F.Room = S.Get(Key(TEXT("find"), I, TEXT("room")), 0, 0, 3);
+            F.Guest = S.Get(Key(TEXT("find"), I, TEXT("guest")), INDEX_NONE, INDEX_NONE, FReception::Count - 1);
+            F.Receipt = S.Get(Key(TEXT("find"), I, TEXT("receipt")), INDEX_NONE, INDEX_NONE, D.Receipts.Num() - 1);
+            F.Spot = EFindSpot(S.Get(Key(TEXT("find"), I, TEXT("spot")), int32(EFindSpot::Television), 0, int32(EFindSpot::Television)));
+            F.State = EFindState(S.Get(Key(TEXT("find"), I, TEXT("state")), int32(EFindState::Waiting), 0, int32(EFindState::Returned)));
+            F.Nights = S.Get(Key(TEXT("find"), I, TEXT("nights")), 0, 0, FLostAndFound::HoldNights);
+            F.Day = S.Get(Key(TEXT("find"), I, TEXT("day")), D.Day, 1, D.Day);
+            F.Settled = S.Get(Key(TEXT("find"), I, TEXT("settled")), 0, 0, D.Day);
+            if (F.State == EFindState::Hidden && (Out.Rooms[F.Room].State() != ERoomState::Dirty || L.HiddenIn(F.Room) != INDEX_NONE))
+                F.State = EFindState::Waiting;
+            if (F.State == EFindState::Waiting && F.Nights >= FLostAndFound::HoldNights) F.State = EFindState::Unclaimed;
+            if (F.State == EFindState::Displayed && L.InCase(F.Item) != INDEX_NONE) F.State = EFindState::Unclaimed;
+            L.Finds.Add(F);
         }
         *this = Out;
         return true;

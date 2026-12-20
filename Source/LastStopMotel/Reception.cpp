@@ -116,6 +116,8 @@ FString AMotelSite::DeskClick(int32 Button)
         if(!Vending.CloseNight(D)) return {};
         ShowMachines();
         ClearAsks();
+        // Overnight, guests may call about things they left behind.
+        FindsNight();
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
@@ -126,6 +128,8 @@ FString AMotelSite::DeskClick(int32 Button)
     if(Due!=INDEX_NONE)
     {
         if(!D.Collect(Due,Rooms[Due])) return {};
+        // Some guests leave something behind for whoever turns the room over.
+        Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
         Partial[Due]=FWorkProgress{};
         Fixtures[Due].Lamp->SetVisibility(false);
         Fixtures[Due].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));

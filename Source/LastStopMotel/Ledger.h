@@ -2,7 +2,8 @@
 #include "CoreMinimal.h"
 
 // Machines is what guests spent at the ice and vending machines overnight.
-enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines };
+// LostAndFound: tips from guests whose things went back to them, and sales of things nobody claimed.
+enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines, LostAndFound };
 
 struct FLedgerEntry
 {
