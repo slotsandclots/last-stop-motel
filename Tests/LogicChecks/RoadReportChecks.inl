@@ -162,7 +162,7 @@ static void RoadReportChecks()
             // Maya hopes to pay $70 on an ordinary day, so the news must not make the $70 room cost a star.
             FReception Hired = RoadDesk(RoadDay(Tight), 4);
             FRoomTurnover Doors[4];
-            const bool OnBooks = Hired.Hire(FHousekeeper::Wage);
+            const bool OnBooks = Hired.Employ(Crew::Housekeeper);
             Hired.Next = 2;
             while (Hired.SetRate(0, -1)) {}
             CHECK(OnBooks && Hired.Floor() == 70 && R::Profile(2).Budget == 70 && Hired.WillPay(2) == 70 && Hired.Price(0) == 70 &&
@@ -170,14 +170,14 @@ static void RoadReportChecks()
                 Hired.Receipts.Last().Over == 0 && Hired.Receipts.Last().Stars == 5,
                 "With the housekeeper hired, a gas-price day never drops a budget under the $70 lowest rate: no star is lost");
             FReception Spare = RoadDesk(RoadDay(Tight), 4);
-            CHECK(Spare.Hire(FHousekeeper::Wage) && Spare.WillPay(1) == R::Profile(1).Budget - N::MostPay && Spare.WillPay(0) == R::Profile(0).Budget - N::MostPay,
+            CHECK(Spare.Employ(Crew::Housekeeper) && Spare.WillPay(1) == R::Profile(1).Budget - N::MostPay && Spare.WillPay(0) == R::Profile(0).Budget - N::MostPay,
                 "Guests with room to spare still hope to pay $5 less that day");
             // In between: Ria usually hopes for $75, so the news takes her to the $70 lowest rate and no further.
             CHECK(R::Profile(4).Budget == 75 && Spare.WillPay(4) == 70 && Spare.Cheapest() == 70, "A budget $5 over the lowest rate stops exactly at it");
             // Every room refurbished: the cheapest room is $10 dearer, and the news stops there instead.
             FReception Deluxe = RoadDesk(RoadDay(Tight), 5), DeluxePlain = RoadDesk(1, 5);
             Deluxe.Refurbished = DeluxePlain.Refurbished = 15;
-            const bool Staffed = Deluxe.Hire(FHousekeeper::Wage) && DeluxePlain.Hire(FHousekeeper::Wage);
+            const bool Staffed = Deluxe.Employ(Crew::Housekeeper) && DeluxePlain.Employ(Crew::Housekeeper);
             CHECK(Staffed && Deluxe.Cheapest() == 80 && DeluxePlain.WillPay(2) == 80 && Deluxe.WillPay(2) == 80 && Deluxe.WillPay(1) == DeluxePlain.WillPay(1) - N::MostPay,
                 "With every room refurbished, the news stops at the cheapest room's $80 instead");
             // At every rating, with and without the housekeeper: tight-budget news never costs a star at the
@@ -192,7 +192,7 @@ static void RoadReportChecks()
                             FReception Gas = RoadDesk(RoadDay(Tight), Stars), Plain = RoadDesk(1, Stars);
                             // Mix in some lower reviews to visit the ratings in between.
                             for (int32 I = 0; I < Mixed; ++I) { Gas.Receipts.Add({0, 0, 70, 1, FMath::Max(1, Stars - 1)}); Plain.Receipts.Add({0, 0, 70, 1, FMath::Max(1, Stars - 1)}); }
-                            if (Staff) { Gas.Hire(FHousekeeper::Wage); Plain.Hire(FHousekeeper::Wage); }
+                            if (Staff) { Gas.Employ(Crew::Housekeeper); Plain.Employ(Crew::Housekeeper); }
                             Gas.Refurbished = Plain.Refurbished = uint8(Curtains);
                             Fair &= Gas.Rating() == Plain.Rating() && Gas.Cheapest() == Plain.Cheapest();
                             Fair &= R::PriceStars(Gas.Cheapest() - Gas.WillPay(Guest)) == R::PriceStars(Plain.Cheapest() - Plain.WillPay(Guest));
