@@ -44,6 +44,21 @@ struct FRoomTurnover
         Status = ERoomState::Ready;
         return true;
     }
+    // Chores still to do, as Chore bits. Ready and occupied rooms have none.
+    uint8 Left() const { return Remaining; }
+    // Rebuilds a room from a saved game. A dirty room keeps only real chores; a dirty room with none left
+    // waits for inspection. Unknown states come back dirty with a full turnover, never ready.
+    void Restore(int32 SavedState, int32 SavedLeft)
+    {
+        Remaining = 0;
+        if (SavedState == int32(ERoomState::Ready)) Status = ERoomState::Ready;
+        else if (SavedState == int32(ERoomState::Occupied)) Status = ERoomState::Occupied;
+        else
+        {
+            Status = ERoomState::Dirty;
+            Remaining = SavedState == int32(ERoomState::Dirty) ? uint8(SavedLeft & Chore::Full) : Chore::Full;
+        }
+    }
 private:
     ERoomState Status = ERoomState::Ready;
     uint8 Remaining = 0;

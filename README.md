@@ -38,7 +38,13 @@ The computer's website has a second tab, **Tools + upgrades**. Click it to see t
 
 Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the till for the night's power and water, so the store shows what you can spend. The button turns to **Owned** and you can't be charged twice. The **Supplies** tab takes you back to ordering. Upgrade purchases show as their own line, **Tools and upgrades**, in the day's summary at the desk.
 
-The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms or saving between play sessions.
+## Saving
+
+The motel saves itself every time you close a night at the desk. You can also press **Esc** and then **S** to save at any moment. Next time you start the game, a notice says which day is saved: press **Esc** and then **L** to carry on from there.
+
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades and the housekeeper. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up.
+
+The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
 ## When money is tight
 

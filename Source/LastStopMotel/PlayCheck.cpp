@@ -770,6 +770,42 @@ void ACaretaker::RunCheck()
         LeaveWork();
         break;
     }
+    // Save, change nothing, load, and expect the same motel back; then load over a changed motel.
+    case 98:
+    {
+        Expect(Site->SaveDay()>0,TEXT("Closing a night saved the game"));
+        const int32 Cash=D.Books.Cash, Day=D.Day, Entries=D.Books.Entries.Num();
+        const uint8 Owned=Site->Toolkit().Owned;
+        const bool Hired=Site->Keeper().Hired();
+        ERoomState States[4];
+        for(int32 I=0;I<4;++I) States[I]=Site->Status(I).State();
+        int32 Stock[3];
+        for(int32 I=0;I<3;++I) Stock[I]=Site->Stock().Rack[I]+Site->Stock().Cases[I];
+        Expect(Site->SaveMotel().StartsWith(TEXT("Saved")) && Site->SaveDay()==Day,TEXT("Saving now writes today"));
+        Expect(Site->LoadMotel().StartsWith(TEXT("Loaded")),TEXT("The save loads"));
+        bool Same=D.Books.Cash==Cash && D.Day==Day && D.Books.Entries.Num()==Entries && Site->Toolkit().Owned==Owned &&
+            Site->Keeper().Hired()==Hired && !Site->Working();
+        for(int32 I=0;I<4;++I) Same&=Site->Status(I).State()==States[I];
+        for(int32 I=0;I<3;++I) Same&=Site->Stock().Rack[I]+Site->Stock().Cases[I]==Stock[I];
+        Expect(Same,TEXT("Loading brings back the same motel"));
+        Expect(D.Books.Closing(D.Day)==D.Books.Cash,TEXT("Loaded books still reconcile"));
+        // Change the motel, then load: the change is undone.
+        Move(380,-237,{236,-237,140});
+        break;
+    }
+    case 99:
+    {
+        Try("Computer");
+        Transfer(FVector2D(FSupplier::StaffTabX,FSupplier::TabY),FVector2D(FSupplier::StaffTabX,FSupplier::TabY));
+        const FVector2D Button(FSupplier::BuyX,FSupplier::UpgradeTop);
+        const bool Before=Site->Keeper().Hired();
+        Transfer(Button,Button);
+        Expect(Site->Keeper().Hired()!=Before,TEXT("Staff button changes the housekeeper"));
+        Expect(Site->LoadMotel().StartsWith(TEXT("Loaded")) && Site->Keeper().Hired()==Before && !Site->Working(),
+            TEXT("Loading undoes changes made after the save"));
+        Photo("Loaded");
+        break;
+    }
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

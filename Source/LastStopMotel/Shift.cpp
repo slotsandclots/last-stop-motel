@@ -25,6 +25,7 @@ namespace
 void AMotelSite::BeginPlay()
 {
     Super::BeginPlay();
+    ReadSlot();
     ApplyTools();
     DisplayStock();
     Rooms[0].Occupy();

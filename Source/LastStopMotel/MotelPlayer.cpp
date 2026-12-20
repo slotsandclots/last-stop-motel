@@ -87,6 +87,8 @@ void ACaretaker::BeginPlay()
     Site=Cast<AMotelSite>(UGameplayStatics::GetActorOfClass(this,AMotelSite::StaticClass()));
     if (FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")))
         GetWorldTimerManager().SetTimer(CheckTimer,this,&ACaretaker::RunCheck,0.85f,true,3.f);
+    else if(Site && Site->SaveDay())
+        Announce(FString::Printf(TEXT("Saved game on day %02d  /  Esc, then L to carry on"),Site->SaveDay()),8.f);
 }
 
 void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
@@ -132,6 +134,9 @@ void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
     Controls->BindAction(Primary,ETriggerEvent::Canceled,this,&ACaretaker::ReleaseTool);
     Button(EKeys::Escape,&ACaretaker::PauseDemo,true);
     Button(EKeys::Q,&ACaretaker::QuitDemo,true);
+    // S also walks backwards, but these two only act on the pause screen.
+    Button(EKeys::S,&ACaretaker::SaveDemo,true);
+    Button(EKeys::L,&ACaretaker::LoadDemo,true);
     Subsystem->AddMappingContext(Mapping,0);
 }
 
@@ -185,6 +190,18 @@ void ACaretaker::PauseDemo()
     if(Site) Site->CancelGrip();
     UGameplayStatics::SetGamePaused(this,!Paused);
     Paused=UGameplayStatics::IsGamePaused(this);
+    PauseNote.Empty();
+}
+void ACaretaker::SaveDemo()
+{
+    if(Paused && Site) PauseNote=Site->SaveMotel();
+}
+void ACaretaker::LoadDemo()
+{
+    if(!Paused || !Site) return;
+    PauseNote=Site->LoadMotel();
+    InventoryOpen=false;
+    RefreshCarry();
 }
 void ACaretaker::QuitDemo()
 {

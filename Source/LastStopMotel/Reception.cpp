@@ -81,7 +81,9 @@ FString AMotelSite::DeskClick(int32 Button)
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
-        return {};
+        // Every closed night is saved, so the next session can carry on from this morning.
+        const FString Saved=SaveMotel();
+        return Saved.StartsWith(TEXT("Saved"))?FString(TEXT("Night closed  /  Game saved")):Saved;
     }
     if(Due!=INDEX_NONE)
     {

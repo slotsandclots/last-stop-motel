@@ -38,6 +38,8 @@ public:
     FString Notice;
     float NoticeEnd = 0;
     bool Paused = false;
+    // The result of the last save or load, shown on the pause screen.
+    FString PauseNote;
     bool InventoryOpen = false;
     // Deliveries already announced to the player.
     int32 SeenDeliveries = 0;
@@ -60,6 +62,8 @@ private:
     class UMaterialInstanceDynamic* Tint(FColor Color);
     void PauseDemo();
     void QuitDemo();
+    void SaveDemo();
+    void LoadDemo();
     void RunCheck();
     int32 CheckStep = 0;
     int32 WaitChecks = 0;

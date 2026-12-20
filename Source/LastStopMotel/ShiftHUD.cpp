@@ -30,6 +30,10 @@ void AShiftHUD::DrawHUD()
         Line("LAST STOP MOTEL",W/2,H/2-67,25,Gold,true);
         Line("Shift paused",W/2,H/2-31,41,Cream,true);
         Line("Esc   Resume       /       Q   Quit",W/2,H/2+43,22,White,true);
+        const int32 Saved=P->Site->SaveDay();
+        Line(Saved?FString::Printf(TEXT("S   Save now       /       L   Load day %02d"),Saved):FString(TEXT("S   Save now")),W/2,H/2+81,20,Cream,true);
+        Line("The motel also saves itself each time you close a night.",W/2,H/2+113,17,FLinearColor(.64f,.72f,.72f),true);
+        if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+151,22,FLinearColor(.32f,.93f,.68f),true);
         return;
     }
     const auto& Site=*P->Site;

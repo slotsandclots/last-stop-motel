@@ -1,0 +1,126 @@
+#include "MotelSite.h"
+#include "MotelSave.h"
+#include "SaveState.h"
+#include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+
+namespace
+{
+    // The scripted playtest saves to its own slot so it never replaces the player's game.
+    FString Slot() { return FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))?TEXT("MotelCheck"):TEXT("Motel"); }
+}
+
+FMotelSnapshot AMotelSite::Capture() const
+{
+    FMotelSnapshot S;
+    S.Desk=Register;
+    for(int32 I=0;I<4;++I) S.Rooms[I]=Rooms[I];
+    S.Bag=Bag;
+    S.Stock=Store;
+    S.Tools=Tools;
+    S.HasKey=HasKey;
+    S.Hired=Staff.Hired();
+    S.Turned=Staff.Turned;
+    S.OwnerInspections=OwnerInspections;
+    // A box in the owner's hands is kept where it was picked up from.
+    for(int32 I=0;I<MaxParcels;++I)
+        if(Parcels[I].Item!=INDEX_NONE)
+            S.Boxes.Add({Parcels[I].Item,int32(FMath::RoundToInt(Parcels[I].Spot.X)),int32(FMath::RoundToInt(Parcels[I].Spot.Y)),int32(FMath::RoundToInt(Parcels[I].Yaw))});
+    const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
+    for(const FShipment& Order:Shipments)
+        for(int32 Item:Order.Items)
+        {
+            S.ShipItems.Add(Item);
+            S.ShipSeconds.Add(FMath::Max(0,int32(FMath::CeilToInt(Order.Arrives-Now))));
+        }
+    return S;
+}
+
+void AMotelSite::Apply(const FMotelSnapshot& S)
+{
+    PutAway();
+    Hands=FHandWork{};
+    Register=S.Desk;
+    Register.Report=0;
+    Register.Selected=INDEX_NONE;
+    Register.ConfirmMorning=false;
+    Register.Note.Empty();
+    for(int32 I=0;I<4;++I)
+    {
+        Rooms[I]=S.Rooms[I];
+        Partial[I]=FWorkProgress{};
+        Doors[I].Open=false;
+    }
+    Store=S.Stock;
+    Tools=S.Tools;
+    Bag=S.Bag;
+    ApplyTools();
+    HasKey=S.HasKey;
+    ShowGroup(Key,!HasKey);
+    OwnerInspections=S.OwnerInspections;
+    Staff=FHousekeeper{};
+    if(S.Hired)
+    {
+        Staff.Hire();
+        Staff.Turned=S.Turned;
+    }
+    ShowKeeper(Staff.Hired());
+    HeldParcel=INDEX_NONE;
+    for(FParcel& P:Parcels) P=FParcel{};
+    for(int32 I=0;I<S.Boxes.Num() && I<MaxParcels;++I)
+    {
+        Parcels[I].Item=S.Boxes[I].Item;
+        Parcels[I].Spot=FVector(S.Boxes[I].X,S.Boxes[I].Y,0);
+        Parcels[I].Yaw=S.Boxes[I].Yaw;
+    }
+    Shipments.Reset();
+    const double Now=GetWorld()->GetTimeSeconds();
+    for(int32 I=0;I<S.ShipItems.Num();++I)
+    {
+        FShipment Order;
+        Order.Items.Add(S.ShipItems[I]);
+        Order.Arrives=Now+S.ShipSeconds[I];
+        Shipments.Add(MoveTemp(Order));
+    }
+    Supplier=FSupplier{};
+    // Guests are in their rooms; nobody is out on the path.
+    Route.Reset();
+    Destination=INDEX_NONE;
+    ShowCustomer();
+    ShowParcels();
+    DisplayStock();
+    for(int32 I=0;I<4;++I) Refresh(I);
+    ScheduleDelivery();
+    SetActorTickEnabled(true);
+}
+
+void AMotelSite::ReadSlot()
+{
+    SavedDay=0;
+    if(!UGameplayStatics::DoesSaveGameExist(Slot(),0)) return;
+    if(const auto* Saved=Cast<UMotelSave>(UGameplayStatics::LoadGameFromSlot(Slot(),0))) SavedDay=Saved->Day;
+}
+
+FString AMotelSite::SaveMotel()
+{
+    auto* Saved=Cast<UMotelSave>(UGameplayStatics::CreateSaveGameObject(UMotelSave::StaticClass()));
+    if(!Saved) return TEXT("The game couldn't be saved");
+    Saved->Version=FMotelSnapshot::Version;
+    Saved->Day=Register.Day;
+    Saved->Data=Capture().Write();
+    if(!UGameplayStatics::SaveGameToSlot(Saved,Slot(),0)) return TEXT("The game couldn't be saved");
+    SavedDay=Register.Day;
+    return FString::Printf(TEXT("Saved  /  Day %02d"),Register.Day);
+}
+
+FString AMotelSite::LoadMotel()
+{
+    if(!UGameplayStatics::DoesSaveGameExist(Slot(),0)) return TEXT("No saved game yet");
+    const auto* Saved=Cast<UMotelSave>(UGameplayStatics::LoadGameFromSlot(Slot(),0));
+    FMotelSnapshot S;
+    if(!Saved || !S.Read(Saved->Data)) return TEXT("The saved game couldn't be read, so nothing changed");
+    Apply(S);
+    return FString::Printf(TEXT("Loaded  /  Day %02d"),Register.Day);
+}
