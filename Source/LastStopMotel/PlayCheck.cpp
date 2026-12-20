@@ -715,15 +715,15 @@ void ACaretaker::RunCheck()
         FReception Book;
         FRoomTurnover Test[4];
         Book.Books.Cash=FReception::NightlyCost+FHousekeeper::Wage-1;
-        Expect(!Book.Hire(FHousekeeper::Wage) && !Book.Payroll,TEXT("Hiring needs today's wage in spendable cash"));
+        Expect(!Book.Employ(Crew::Housekeeper) && !Book.Payroll,TEXT("Hiring needs today's wage in spendable cash"));
         Book.Books.Cash=150;
-        Expect(Book.Hire(FHousekeeper::Wage) && Book.Spendable()==150-FReception::NightlyCost-FHousekeeper::Wage,
+        Expect(Book.Employ(Crew::Housekeeper) && Book.Spendable()==150-FReception::NightlyCost-FHousekeeper::Wage,
             TEXT("Today's wage is held back from spending"));
         Book.CheckIn(0,Test[0]);
         Expect(Book.EndDay() && Book.Books.DayTotal(1,ELedger::Wages)==-FHousekeeper::Wage &&
             Book.Books.Cash==150-FReception::NightlyCost-FHousekeeper::Wage,TEXT("Wages are paid once when the night ends"));
-        Book.LetGo();
-        Expect(!Book.Payroll && Book.WagesDue==FHousekeeper::Wage && Book.Hire(FHousekeeper::Wage) &&
+        Book.Dismiss(Crew::Housekeeper);
+        Expect(!Book.Payroll && Book.WagesDue==FHousekeeper::Wage && Book.Employ(Crew::Housekeeper) &&
             Book.Spendable()==Book.Books.Cash-FReception::NightlyCost-FHousekeeper::Wage,TEXT("A day already started is paid only once"));
         FHousekeeper Keeper;
         FSupplyStock Stock;
@@ -739,6 +739,21 @@ void ACaretaker::RunCheck()
         Test[2].Occupy(); Test[2].Checkout(Chore::Trash);
         for(int32 J=0;J<20;++J) Keeper.Work(1.f,Test,4,Stock,2,Chore::Trash,true);
         Expect(Test[2].Needs(Chore::Trash),TEXT("Housekeeper leaves the owner's room alone"));
+        {
+            // The front desk clerk's rules: left alone with four ready rooms, they fill the motel.
+            FReception Front;
+            FRoomTurnover FrontRooms[4];
+            FDeskClerk Helper;
+            Expect(Front.Employ(Crew::Clerk) && Front.WagesDue==FDeskClerk::Wage,TEXT("Hiring a clerk holds their wage back for tonight"));
+            Helper.Hire();
+            int32 Jobs=0;
+            for(int32 J=0;J<40;++J)
+            {
+                const FClerkTask Job=Helper.Work(1.f,Front,FrontRooms,INDEX_NONE,true);
+                if(Job.Job!=EClerkJob::None) Jobs+=FDeskClerk::Do(Job,Front,FrontRooms);
+            }
+            Expect(Jobs==4 && Front.Staying()==4 && Front.DeskServed==4,TEXT("A clerk left alone checks in every guest"));
+        }
         LeaveWork();
         Move(380,-237,{236,-237,140});
         break;

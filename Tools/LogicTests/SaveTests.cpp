@@ -9,7 +9,7 @@ int main(){
   CHECK(D.CheckIn(2,A.Rooms[2]) && D.EndDay() && D.Collect(2,A.Rooms[2]));
   CHECK(D.CheckIn(0,A.Rooms[0]));
   CHECK(A.Tools.Buy(Upgrade::Cart,D)); A.Bag.Capacity=A.Tools.BagCapacity();
-  CHECK(D.Hire(FHousekeeper::Wage)); A.Hired=true; A.Turned=3; A.OwnerInspections=2; A.HasKey=true;
+  CHECK(D.Employ(Crew::Housekeeper)); A.Hired=true; A.Turned=3; A.OwnerInspections=2; A.HasKey=true;
   A.Rooms[2].Complete(Chore::Bed); A.Bag.Sheets=4; A.Bag.Cleaner=1; A.Stock.Rack[1]=0; A.Stock.Cases[2]=0;
   A.Boxes.Add({1,-70,-575,7,-2}); D.CarriedDay=2; D.Carried=3; D.StaffRoomsClosed=2; A.ShipItems.Add(0); A.ShipSeconds.Add(42);
   const FString Text=A.Write();

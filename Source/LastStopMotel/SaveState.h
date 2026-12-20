@@ -4,6 +4,7 @@
 #include "Reception.h"
 #include "Upgrades.h"
 #include "Staff.h"
+#include "Clerk.h"
 #include "Machines.h"
 #include "Finds.h"
 
@@ -99,6 +100,11 @@ struct FMotelSnapshot
     bool Hired = false;
     int32 Turned = 0;
     int32 OwnerInspections = 0;
+    // The front desk clerk is on staff when the desk's books say so. These keep their day going: whether
+    // today is a sleepy one, whether the nap has happened, and where their dice left off.
+    bool ClerkSleepy = false;
+    bool ClerkNapped = false;
+    uint32 ClerkSeed = FDeskClerk{}.Seed;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -119,6 +125,14 @@ struct FMotelSnapshot
         S.Set(TEXT("owedwages"), Desk.OwedWages);
         S.Set(TEXT("staffrooms"), Desk.StaffRooms);
         S.Set(TEXT("staffroomsclosed"), Desk.StaffRoomsClosed);
+        S.Set(TEXT("crew"), Desk.OnBooks);
+        S.Set(TEXT("worked"), Desk.Worked);
+        S.Set(TEXT("deskserved"), Desk.DeskServed);
+        S.Set(TEXT("deskservedclosed"), Desk.DeskServedClosed);
+        S.Set(TEXT("clerk.sleepy"), ClerkSleepy);
+        S.Set(TEXT("clerk.napped"), ClerkNapped);
+        S.Set(TEXT("clerk.seed.hi"), int32(ClerkSeed >> 16));
+        S.Set(TEXT("clerk.seed.lo"), int32(ClerkSeed & 0xFFFF));
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
@@ -227,12 +241,21 @@ struct FMotelSnapshot
         FReception& D = Out.Desk;
         D.Day = S.Get(TEXT("day"), 1, 1, Big);
         D.Next = S.Get(TEXT("next"), 0, 0, FReception::Count - 1);
-        D.Payroll = S.Get(TEXT("payroll"), 0, 0, FHousekeeper::Wage);
-        D.WagesDue = S.Get(TEXT("wagesdue"), 0, 0, FHousekeeper::Wage);
+        // Who is on the books and who is owed for today. Saves from before the clerk only say whether
+        // the housekeeper was hired and what was due. Wages always follow from the two lists.
+        constexpr int32 Everyone = (1 << Crew::Count) - 1;
+        const bool Keeper = S.Get(TEXT("hired"), 0) != 0 && S.Get(TEXT("payroll"), 0) > 0;
+        D.OnBooks = uint8(S.Get(TEXT("crew"), Keeper ? 1 << Crew::Housekeeper : 0, 0, Everyone));
+        if (S.Get(TEXT("hired"), 0) == 0) D.OnBooks &= uint8(~(1 << Crew::Housekeeper));
+        D.Worked = uint8(S.Get(TEXT("worked"), S.Get(TEXT("wagesdue"), 0) > 0 ? 1 << Crew::Housekeeper : 0, 0, Everyone)) | D.OnBooks;
+        D.Payroll = FReception::Wages(D.OnBooks);
+        D.WagesDue = FReception::Wages(D.Worked);
         D.OwedPower = S.Get(TEXT("owedpower"), 0, 0, FReception::NightlyCost);
         D.OwedWages = S.Get(TEXT("owedwages"), 0, 0, FHousekeeper::Wage);
         D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
+        D.DeskServed = S.Get(TEXT("deskserved"), 0, 0, Big);
+        D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
         D.Walkins = S.Get(TEXT("walkins"), 0, 0, 4);
@@ -317,8 +340,11 @@ struct FMotelSnapshot
             Out.Stock.Cases[I] = S.Get(Key(TEXT("carton"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
         }
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
-        Out.Hired = S.Get(TEXT("hired"), 0) != 0 && D.Payroll > 0;
-        if (!Out.Hired) D.Payroll = 0;
+        Out.Hired = D.Employs(Crew::Housekeeper);
+        Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;
+        Out.ClerkNapped = S.Get(TEXT("clerk.napped"), 0) != 0;
+        const uint32 Dice = (uint32(S.Get(TEXT("clerk.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("clerk.seed.lo"), 0, 0, 0xFFFF));
+        if (Dice) Out.ClerkSeed = Dice;
         Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);
         Out.OwnerInspections = S.Get(TEXT("inspections"), 0, 0, Big);
         // Boxes: at most four of each product and two vending cases waiting or on the way, as the store allows.

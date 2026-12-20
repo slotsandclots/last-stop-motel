@@ -106,6 +106,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildParcels();
     BuildGuests();
     BuildKeeper();
+    BuildClerk();
     for(int32 i=0;i<4;++i)
     {
         Room(i);
@@ -412,6 +413,7 @@ void AMotelSite::Tick(float Dt)
     bool Moving=TickTrash(Dt);
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);
+    Moving|=TickClerk(Dt);
     for(int32 i=0;i<4;i++)
     {
         auto& D=Doors[i];

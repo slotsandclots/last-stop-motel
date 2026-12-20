@@ -9,15 +9,15 @@ int main(){
   // Wages
   FReception D; D.Books.Cash=150;
   CHECK(D.Spendable()==130);
-  CHECK(D.Hire(35) && D.Payroll==35 && D.WagesDue==35 && D.Spendable()==95);
-  CHECK(!D.Hire(35));
+  CHECK(D.Employ(Crew::Housekeeper) && D.Payroll==35 && D.WagesDue==35 && D.Spendable()==95);
+  CHECK(!D.Employ(Crew::Housekeeper));
   FRoomTurnover R[4]; CHECK(D.CheckIn(0,R[0]));
   CHECK(D.EndDay() && D.Books.Cash==150-20-35 && D.Books.DayTotal(1,ELedger::Wages)==-35 && D.WagesDue==35);
-  D.LetGo(); CHECK(D.Payroll==0 && D.WagesDue==35);
-  CHECK(D.Hire(35) && D.WagesDue==35); // rehire same day is free
-  D.LetGo();
+  D.Dismiss(Crew::Housekeeper); CHECK(D.Payroll==0 && D.WagesDue==35);
+  CHECK(D.Employ(Crew::Housekeeper) && D.WagesDue==35); // rehire same day is free
+  D.Dismiss(Crew::Housekeeper);
   CHECK(D.Collect(0,R[0]) && D.CheckIn(1,R[1]) && D.EndDay() && D.WagesDue==0 && D.Books.DayTotal(2,ELedger::Wages)==-35);
-  FReception Poor; Poor.Books.Cash=54; CHECK(!Poor.Hire(35) && !Poor.Payroll); Poor.Books.Cash=55; CHECK(Poor.Hire(35) && Poor.Spendable()==0);
+  FReception Poor; Poor.Books.Cash=54; CHECK(!Poor.Employ(Crew::Housekeeper) && !Poor.Payroll); Poor.Books.Cash=55; CHECK(Poor.Employ(Crew::Housekeeper) && Poor.Spendable()==0);
   // Closing always reconciles
   CHECK(D.Books.Closing(2)-D.Books.Opening(2)==D.Books.DayTotal(2,ELedger::RoomPayment)+D.Books.DayTotal(2,ELedger::Operating)+D.Books.DayTotal(2,ELedger::Wages));
   // Housekeeper

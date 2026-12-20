@@ -11,7 +11,7 @@ enum class EStaffState : uint8 { Off, Idle, Walking, Cleaning, Blocked };
 struct FHousekeeper
 {
     // Paid once for every night the housekeeper is on staff, when the owner ends the night.
-    static constexpr int32 Wage = 35;
+    static constexpr int32 Wage = FReception::WageOf(Crew::Housekeeper);
     // Seconds of work per chore and for the final inspection, before MotelSite applies its own pace.
     static constexpr float ChoreSeconds = 10.f;
     static constexpr float InspectSeconds = 4.f;

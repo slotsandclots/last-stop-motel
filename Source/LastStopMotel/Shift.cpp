@@ -117,9 +117,25 @@ FString AMotelSite::Objective(int32 Inside) const
         }
         return TEXT("Clean in any order");
     }
-    if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
+    // A clerk on staff looks after bills, check-ins and wake-up calls, so those only come up here
+    // when the clerk has no room to give the waiting guest.
+    const bool DeskCovered=Clerk.Hired();
+    if(DeskCovered && Clerk.State==EClerkState::Stuck && Register.Customer()!=INDEX_NONE)
+    {
+        const TCHAR* Guest=FReception::Profile(Register.Customer()).Name;
+        if(!Clerk.NoRoom) return FString::Printf(TEXT("%s is waiting  /  Pick their room or lower a rate at the desk"),Guest);
+        // No ready room: the cleaning steps below say what to do.
+    }
+    if(!DeskCovered && Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
     // A guest's call comes before cleaning: it is quick and earns a tip.
-    if(const int32 Call=Register.FirstAsk(); Call!=INDEX_NONE)
+    // The clerk books wake-up calls, which leaves the owner the towel runs.
+    int32 Call=Register.FirstAsk();
+    if(DeskCovered)
+    {
+        Call=INDEX_NONE;
+        for(int32 I=3;I>=0;--I) if(Register.Asking(I,GuestAsk::Towels)) Call=I;
+    }
+    if(Call!=INDEX_NONE)
     {
         if(Register.Stays[Call].Ask==GuestAsk::WakeUp)
             return FString::Printf(TEXT("Book Room %d's wake-up call at the desk"),101+Call);
@@ -128,7 +144,8 @@ FString AMotelSite::Objective(int32 Inside) const
         // No towels anywhere: the restock steps below say what to do.
     }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
-    if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
+        return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
     for(int32 i=0;i<4;++i)
@@ -228,6 +245,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(T=="Desk")
     {
         if(Walking()) return DeskStatus();
+        // Coming to the desk wakes a napping clerk; the next press opens the desk as usual.
+        if(Clerk.Wake()) return TEXT("You tap the bell  /  The clerk jolts awake");
         if(!HasKey)
         {
             HasKey=true;

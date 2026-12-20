@@ -233,9 +233,9 @@ void AMotelSite::StaffClick()
     if(Staff.Hired())
     {
         Staff.LetGo();
-        Register.LetGo();
+        Register.Dismiss(Crew::Housekeeper);
         ShowKeeper(false);
-        S.Note=Register.WagesDue?FString::Printf(TEXT("The housekeeper has gone home. Today's $%d is still paid tonight."),Register.WagesDue):
+        S.Note=(Register.Worked>>Crew::Housekeeper)&1?FString::Printf(TEXT("The housekeeper has gone home. Today's $%d is still paid tonight."),FHousekeeper::Wage):
             FString(TEXT("The housekeeper has gone home."));
         return;
     }
@@ -244,7 +244,7 @@ void AMotelSite::StaffClick()
         S.Note=TEXT("Turn over one room yourself first, so you know the job you're handing over.");
         return;
     }
-    if(!Register.Hire(FHousekeeper::Wage))
+    if(!Register.Employ(Crew::Housekeeper))
     {
         S.Note=FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
             FHousekeeper::Wage,Register.Spendable());

@@ -14,7 +14,7 @@ int main(){
   CHECK(E.Spendable()==0);
   CHECK(E.Collect(0,R[0]) && E.Books.Cash==FReception::Rate(0)-3 && !E.OwedPower && E.Books.Total(ELedger::Operating)==-20);
   // Wages short too.
-  FReception W; FRoomTurnover WR[4]; W.Books.Cash=60; CHECK(W.Hire(35)); CHECK(W.CheckIn(1,WR[1]));
+  FReception W; FRoomTurnover WR[4]; W.Books.Cash=60; CHECK(W.Employ(Crew::Housekeeper)); CHECK(W.CheckIn(1,WR[1]));
   W.Books.Spend(1,ELedger::Supplies,30); // as if spent before the guest arrived
   CHECK(W.EndDay() && W.Books.Cash==0 && W.OwedPower==0 && W.OwedWages==25);
   CHECK(W.Collect(1,WR[1]) && W.Books.Cash==FReception::Rate(1)-25 && W.Books.Total(ELedger::Wages)==-35);

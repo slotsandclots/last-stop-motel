@@ -82,7 +82,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the housekeeper, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -107,11 +107,32 @@ The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout 
 
 ## Hiring a housekeeper
 
-After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
+After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it under *Staff wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
 
 The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
 
 **Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
+
+## Hiring a front desk clerk
+
+Once a housekeeper is on staff, the **Staff** tab offers the next hire: a **front desk clerk** for $45 a night. Today's wage is kept in the till like the housekeeper's, and is paid when you end the night.
+
+The clerk stands behind the counter in a burgundy vest and takes over the desk's routine, so you can leave the lobby:
+
+- **Bills:** each morning, after you click **Start day** on the summary, they check out every guest and collect the bills, one at a time.
+- **Check-ins:** they give each walk-in a room at the rates you set. They never sell a room that would cost a star: nothing over what the guest hopes to pay, and nothing beside the office for a guest who wants quiet. Guests who don't mind the office get Room 101 or 102, which keeps the quiet end free.
+- **Wake-up calls:** they book them a few seconds after the phone rings. Any call still waiting when you end the night is booked too, so a wake-up call never costs a star while a clerk is on staff.
+
+Each job takes them about six seconds. Towel runs, room rates and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you each thing they did. When a guest is waiting and the clerk has no room to give them, the line turns gold: either no room is ready, or every free room would cost a star. Clean a room, lower a rate, or check the guest in yourself. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in.
+
+The clerk has one quirk:
+
+- **Great with guests:** anyone they check in is happy to pay $5 more than they hoped, so the clerk can sell a room priced up to $5 over a guest's budget with no star lost.
+- **Naps on slow days:** about one day in six, after 20 quiet seconds, they nod off at the desk, once. A ringing phone, a bill or a waiting guest wakes them within 12 seconds, and pressing **E** on the desk wakes them at once (press again to open the desk).
+
+If the till can't cover the clerk's whole wage when you end the night, they take what's there and go home, and the summary says so. Nothing more is owed, and you can hire again when you have the cash. The housekeeper's wage is different: it can wait for the morning's first bill, as before. With both on staff the lowest room rate is still $70.
+
+**Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. The day summary's *Staff wages* line shows how many rooms the housekeeper made ready and how many guests the clerk saw to.
 
 ## Ice and drinks machines
 
