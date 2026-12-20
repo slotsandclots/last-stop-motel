@@ -38,7 +38,7 @@ struct FReception
     // The counter sits 1 m from Room 101's wall, leaving walkways at both ends.
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
-    static int32 Rate(int32 Room) { return 65+Room*5; }
+    static constexpr int32 Rate(int32 Room) { return 65+Room*5; }
     // Power and water for the building, charged once when a night ends. Purchases always leave
     // this much in the till, so ending a night never takes cash below zero, and the guests
     // staying that night pay more than it at checkout.
@@ -99,6 +99,7 @@ struct FReception
         // Anything last night's till could not cover comes out of the first bill, which always covers it.
         if(OwedPower) Books.Record(Day,ELedger::Operating,-OwedPower);
         if(OwedWages) Books.Record(Day,ELedger::Wages,-OwedWages);
+        if(OwedPower+OwedWages) { CarriedDay=Day; Carried=OwedPower+OwedWages; }
         OwedPower=OwedWages=0;
         return true;
     }
@@ -121,6 +122,12 @@ struct FReception
     // the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
     int32 OwedWages=0;
+    // The day whose power and wages include Carried dollars left over from the night before.
+    int32 CarriedDay=0;
+    int32 Carried=0;
+    // Rooms the housekeeper made ready today, and on the day that last closed.
+    int32 StaffRooms=0;
+    int32 StaffRoomsClosed=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
@@ -145,6 +152,8 @@ struct FReception
         if(Wages) Books.Record(Day,ELedger::Wages,-Wages);
         OwedWages=WagesDue-Wages;
         WagesDue=Payroll;
+        StaffRoomsClosed=StaffRooms;
+        StaffRooms=0;
         Report=Day++;
         ConfirmMorning=false;
         return true;

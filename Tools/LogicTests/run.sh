@@ -7,6 +7,6 @@ src="$here/../../Source/LastStopMotel"
 out=$(mktemp -d)
 for t in "$here"/*Tests.cpp; do
   name=$(basename "$t" .cpp)
-  g++ -std=c++20 -Wall -I"$here/stub" -I"$src" "$t" -o "$out/$name"
+  g++ -std=c++20 -Wall -Wshadow -I"$here/stub" -I"$src" "$t" -o "$out/$name"
   "$out/$name" | grep -v '^pass'
 done

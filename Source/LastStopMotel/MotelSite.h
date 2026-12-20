@@ -116,6 +116,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
     float StaffChoreSeconds = 10.f;
     const FHousekeeper& Keeper() const { return Staff; }
+    bool CanHire() const { return OwnerInspections>0; }
     // One line on what the housekeeper is doing, for the HUD and the Staff page.
     FString StaffStatus() const;
     // Where the housekeeper figure stands now, in the site's own space.
@@ -196,6 +197,10 @@ private:
     TArray<FVector> KeeperRoute;
     // The room the figure is heading for or standing in; INDEX_NONE is the lobby spot.
     int32 KeeperGoal=INDEX_NONE;
+    // The room the housekeeper is walking out of, so its door can be shut behind them.
+    int32 KeeperExit=INDEX_NONE;
+    // Rooms the owner has inspected by hand. Hiring opens after the first.
+    int32 OwnerInspections=0;
     float KeeperPace=0;
     void BuildKeeper();
     void ShowKeeper(bool Visible);

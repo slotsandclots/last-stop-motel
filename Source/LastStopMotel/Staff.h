@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Housekeeping.h"
+#include "Reception.h"
 
 // The housekeeper hired on the Staff page of the front desk computer. They turn over one dirty room
 // at a time with stock from the lobby shelf (never the owner's bag), then inspect it and mark it ready.
@@ -14,6 +15,8 @@ struct FHousekeeper
     // Seconds of work per chore and for the final inspection, before MotelSite applies its own pace.
     static constexpr float ChoreSeconds = 10.f;
     static constexpr float InspectSeconds = 4.f;
+    // Wages and power the till can't cover at night come out of the next bill, so every room must earn more.
+    static_assert(FReception::NightlyCost + Wage <= FReception::Rate(0), "The cheapest room must cover a night's power and wages");
 
     EStaffState State = EStaffState::Off;
     // The room being turned over or walked to. INDEX_NONE means the housekeeper's spot in the lobby.
@@ -52,40 +55,58 @@ struct FHousekeeper
         if (Stock.Cases[Product] > 0) { --Stock.Cases[Product]; return true; }
         return false;
     }
-    // The first dirty room, leaving out the room the owner is working in.
-    static int32 PickRoom(const FRoomTurnover* Rooms, int32 Count, int32 Avoid)
-    {
-        for (int32 I = 0; I < Count; ++I)
-            if (I != Avoid && Rooms[I].State() == ERoomState::Dirty) return I;
-        return INDEX_NONE;
-    }
-    // Trash first, then bed, vanity and towels. Skip is the chore the owner has in hand in this room.
-    static uint8 NextChore(const FRoomTurnover& Room, uint8 Skip)
+    // A chore in this room that the stock allows, skipping the one in the owner's hands (Skip).
+    // Order: trash, bed, vanity, towels.
+    static uint8 NextChore(const FRoomTurnover& Where, uint8 Skip, const FSupplyStock& Stock)
     {
         for (uint8 C : {Chore::Trash, Chore::Bed, Chore::Sink, Chore::Towels})
-            if (C != Skip && Room.Needs(C)) return C;
+            if (C != Skip && Where.Needs(C) && InStock(Stock, ProductFor(C))) return C;
         return 0;
+    }
+    // The first chore still needed whose product has run out, for telling the owner what to restock.
+    static int32 FirstMissing(const FRoomTurnover& Where, const FSupplyStock& Stock)
+    {
+        for (uint8 C : {Chore::Bed, Chore::Sink, Chore::Towels})
+            if (Where.Needs(C) && !InStock(Stock, ProductFor(C))) return ProductFor(C);
+        return INDEX_NONE;
+    }
+    static bool CanProgress(const FRoomTurnover& Where, const FSupplyStock& Stock)
+    {
+        return Where.CanInspect() || NextChore(Where, 0, Stock) != 0;
+    }
+    // The first dirty room the stock lets the housekeeper work on, else the first dirty room at all.
+    // Avoid is the room the owner is in.
+    static int32 PickRoom(const FRoomTurnover* Rooms, int32 Count, int32 Avoid, const FSupplyStock& Stock)
+    {
+        int32 Fallback = INDEX_NONE;
+        for (int32 I = 0; I < Count; ++I)
+        {
+            if (I == Avoid || Rooms[I].State() != ERoomState::Dirty) continue;
+            if (CanProgress(Rooms[I], Stock)) return I;
+            if (Fallback == INDEX_NONE) Fallback = I;
+        }
+        return Fallback;
     }
 
     // Advances the housekeeper by Dt seconds of work. There says whether the figure is standing at
-    // Room (or at the lobby spot when Room is INDEX_NONE). OwnerRoom and OwnerTask describe the chore
-    // the owner is doing by hand, if any, so the two never finish the same chore.
+    // Room (or at the lobby spot when Room is INDEX_NONE). OwnerRoom is the room the owner is in, and
+    // OwnerTask the chore in their hands, if any, so the two never finish the same chore.
     // Returns true when a room changed, so the caller can refresh it.
     bool Work(float Dt, FRoomTurnover* Rooms, int32 Count, FSupplyStock& Stock, int32 OwnerRoom, uint8 OwnerTask, bool There)
     {
         if (!Hired()) return false;
-        // Let go of a room that the owner has already finished.
-        if (Room != INDEX_NONE && (Room < 0 || Room >= Count || Rooms[Room].State() != ERoomState::Dirty))
+        // Drop a room the owner has finished, or one the owner walked into before the housekeeper got there.
+        if (Room != INDEX_NONE && (Room < 0 || Room >= Count || Rooms[Room].State() != ERoomState::Dirty || (!There && Room == OwnerRoom)))
+            Drop();
+        // Move on from a room that is stuck for stock when another one can be worked on.
+        if (Room != INDEX_NONE && !CanProgress(Rooms[Room], Stock))
         {
-            Room = INDEX_NONE;
-            Task = 0;
-            Clock = 0;
-            Missing = INDEX_NONE;
-            There = false;
+            const int32 Better = PickRoom(Rooms, Count, OwnerRoom, Stock);
+            if (Better != INDEX_NONE && Better != Room && CanProgress(Rooms[Better], Stock)) Drop();
         }
         if (Room == INDEX_NONE)
         {
-            Room = PickRoom(Rooms, Count, OwnerTask ? OwnerRoom : INDEX_NONE);
+            Room = PickRoom(Rooms, Count, OwnerRoom, Stock);
             if (Room == INDEX_NONE)
             {
                 State = EStaffState::Idle;
@@ -99,10 +120,9 @@ struct FHousekeeper
             return false;
         }
         FRoomTurnover& R = Rooms[Room];
+        Missing = INDEX_NONE;
         if (R.CanInspect())
         {
-            // An owner holding a chore here still blocks nothing: the room has none left.
-            Missing = INDEX_NONE;
             State = EStaffState::Cleaning;
             Task = 0;
             Clock += Dt;
@@ -113,37 +133,39 @@ struct FHousekeeper
             Room = INDEX_NONE;
             return true;
         }
-        const uint8 Next = NextChore(R, Room == OwnerRoom ? OwnerTask : 0);
+        const uint8 Skip = Room == OwnerRoom ? OwnerTask : 0;
+        const uint8 Next = NextChore(R, Skip, Stock);
         if (!Next)
         {
-            // The only chore left is in the owner's hands. Wait for them to finish it.
-            State = EStaffState::Cleaning;
             Task = 0;
             Clock = 0;
+            Missing = FirstMissing(R, Stock);
+            // Out of stock for everything left here; otherwise the owner holds the last chore.
+            State = Missing != INDEX_NONE ? EStaffState::Blocked : EStaffState::Cleaning;
             return false;
         }
+        // Progress on a chore restarts if the housekeeper has to switch chores; a chore is short.
         if (Next != Task)
         {
             Task = Next;
             Clock = 0;
         }
-        const int32 Product = ProductFor(Task);
-        if (!InStock(Stock, Product))
-        {
-            State = EStaffState::Blocked;
-            Missing = Product;
-            Clock = 0;
-            return false;
-        }
-        Missing = INDEX_NONE;
         State = EStaffState::Cleaning;
         Clock += Dt;
         if (Clock < ChoreSeconds) return false;
         Clock = 0;
         // The unit is used only when the chore is finished, as it is for the owner.
         if (!R.Complete(Task)) return false;
-        Take(Stock, Product);
+        Take(Stock, ProductFor(Task));
         Task = 0;
         return true;
+    }
+private:
+    void Drop()
+    {
+        Room = INDEX_NONE;
+        Task = 0;
+        Clock = 0;
+        Missing = INDEX_NONE;
     }
 };

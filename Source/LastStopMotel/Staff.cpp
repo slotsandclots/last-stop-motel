@@ -1,5 +1,8 @@
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 namespace
 {
@@ -79,6 +82,7 @@ void AMotelSite::ShowKeeper(bool Visible)
     if(!KeeperRig.Body) return;
     KeeperRoute.Reset();
     KeeperGoal=INDEX_NONE;
+    KeeperExit=INDEX_NONE;
     KeeperPace=0;
     KeeperRig.Body->SetRelativeLocationAndRotation(Home,FRotator(0,120,0));
     for(int32 J=0;J<2;++J)
@@ -98,6 +102,7 @@ void AMotelSite::RouteKeeper(int32 Goal)
 {
     KeeperGoal=Goal;
     KeeperRoute.Reset();
+    KeeperExit=INDEX_NONE;
     const FVector Here=KeeperSpot();
     const int32 From=RoomAt(Here);
     const bool InLobby=From==INDEX_NONE && Here.X>-40;
@@ -105,6 +110,7 @@ void AMotelSite::RouteKeeper(int32 Goal)
     if(From!=INDEX_NONE)
     {
         if(From==Goal) { KeeperRoute.Add(WorkSpot(Goal)); return; }
+        KeeperExit=From;
         KeeperRoute.Add({130,DoorY(From),0});
         KeeperRoute.Add({-100,DoorY(From),0});
     }
@@ -134,12 +140,19 @@ bool AMotelSite::TickStaff(float Dt)
     const bool OwnerChore=Hands.Task && (Hands.Task&~Chore::Full)==0;
     const int32 Before=Staff.Room;
     const bool There=KeeperRoute.IsEmpty() && KeeperGoal==Staff.Room;
-    const float Pace=FHousekeeper::ChoreSeconds/FMath::Max(.1f,StaffChoreSeconds);
-    if(Staff.Work(Dt*Pace,Rooms,4,Store,OwnerChore?Hands.Room:INDEX_NONE,OwnerChore?Hands.Task:0,There))
+    // The room the owner is standing in, or working in up close.
+    int32 OwnerRoom=OwnerChore?Hands.Room:INDEX_NONE;
+    if(OwnerRoom==INDEX_NONE)
+        if(const APlayerController* PC=GetWorld()->GetFirstPlayerController())
+            if(const APawn* OwnerPawn=PC->GetPawn()) OwnerRoom=InsideRoom(OwnerPawn->GetActorLocation());
+    const int32 Readied=Staff.Turned;
+    const float WorkRate=FHousekeeper::ChoreSeconds/FMath::Max(.1f,StaffChoreSeconds);
+    if(Staff.Work(Dt*WorkRate,Rooms,4,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);
         DisplayStock();
     }
+    Register.StaffRooms+=Staff.Turned-Readied;
     if(Staff.Room!=KeeperGoal) RouteKeeper(Staff.Room);
 
     const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
@@ -163,6 +176,12 @@ bool AMotelSite::TickStaff(float Dt)
             if((I==KeeperGoal || I==RoomAt(Pos)) && Pos.X>-110 && Pos.X<140 && FMath::Abs(Pos.Y-DoorY(I))<95 &&
                 !Doors[I].Open && Rooms[I].State()!=ERoomState::Occupied)
                 Doors[I].Open=true;
+        // Shut the door behind them once they are out on the walkway, unless the owner is in that room.
+        if(KeeperExit!=INDEX_NONE && Pos.X<-60)
+        {
+            if(KeeperExit!=OwnerRoom) Doors[KeeperExit].Open=false;
+            KeeperExit=INDEX_NONE;
+        }
         if(Pos.Equals(KeeperRoute[0],.1)) KeeperRoute.RemoveAt(0);
         return true;
     }
@@ -183,7 +202,8 @@ FString AMotelSite::StaffStatus() const
     switch(K.State)
     {
     case EStaffState::Off: return TEXT("Not hired");
-    case EStaffState::Idle: return TEXT("Waiting in the lobby for a room to clean");
+    case EStaffState::Idle:
+        return KeeperRoute.Num()?TEXT("Walking back to the lobby"):TEXT("Waiting in the lobby for a room to clean");
     case EStaffState::Walking:
         return K.Room==INDEX_NONE?FString(TEXT("Walking back to the lobby")):FString::Printf(TEXT("Walking to Room %d"),101+K.Room);
     case EStaffState::Blocked:
@@ -206,6 +226,11 @@ void AMotelSite::StaffClick()
         ShowKeeper(false);
         S.Note=Register.WagesDue?FString::Printf(TEXT("The housekeeper has gone home. Today's $%d is still paid tonight."),Register.WagesDue):
             FString(TEXT("The housekeeper has gone home."));
+        return;
+    }
+    if(!OwnerInspections)
+    {
+        S.Note=TEXT("Turn over one room yourself first, so you know the job you're handing over.");
         return;
     }
     if(!Register.Hire(FHousekeeper::Wage))
