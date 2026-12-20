@@ -69,41 +69,74 @@ void AShiftHUD::DrawHUD()
             Panel(L-21,CY-309,558,5,Gold);
             Line(FString::Printf(TEXT("LAST STOP    /    DAY %02d"),D.Day),L,CY-287,19,Gold);
             Line(FString::Printf(TEXT("Cash  $%d"),D.Books.Cash),L+430,CY-287,19,Mint,true);
-            Line(Morning?TEXT("Finish the night?"):Due>=0?TEXT("Guest checkout"):Guest<0?TEXT("No vacancy"):TEXT("Assign a room"),
-                L,CY-253,34,White);
-            const FString Intro=Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
+            const int32 Closed=D.Report;
+            Line(Closed?*FString::Printf(TEXT("Day %02d closed"),Closed):Morning?TEXT("Finish the night?"):
+                Due>=0?TEXT("Guest checkout"):Guest<0?TEXT("No vacancy"):TEXT("Assign a room"),L,CY-253,34,White);
+            const FString Intro=Closed?TEXT("Guests pay at checkout. Last night's rooms pay this morning."):
+                Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
                 Due>=0?FString::Printf(TEXT("Room %d   /   One night   /   Payment due"),Due+101):
                 Guest<0?TEXT("All four rooms are occupied."):TEXT("One night   /   Click a ready room to confirm the rate.");
-            Line(Intro,L,CY-206,20,Cream);
-            Line("ROOM",L+15,CY-160,16,Muted);
-            Line("STATUS",L+118,CY-160,16,Muted);
-            Line("NIGHTLY",L+424,CY-160,16,Muted);
-            for(int I=0;I<4;++I)
+            Line(Intro,L,CY-206,Closed?18:20,Cream);
+            if(Closed)
             {
-                const auto& R=Site.Status(I);
-                const int V=D.Stays[I].Visitor;
-                const float Y=CY+D.RowTop+I*D.RowStep;
-                const bool Active=I==Due || I==D.Selected;
-                const bool Hover=Hot==I && !Morning && Due<0 && R.Available();
-                Panel(L,Y-25,516,50,Active?FLinearColor(.055f,.22f,.17f):Hover?FLinearColor(.04f,.135f,.15f):Tile);
-                if(Active || Hover) Panel(L,Y-25,5,50,Active?Mint:Gold);
-                Line(FString::FromInt(101+I),L+15,Y-13,23,White);
-                FString Info=Site.StatusText(I);
-                if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):TEXT("In house"));
-                else if(R.Available()) Info+=I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
-                Line(Info,L+118,Y-11,20,Active||R.Available()?Mint:Muted);
-                Line(FString::Printf(TEXT("$%d"),FReception::Rate(I)),L+452,Y-12,22,White,true);
+                // Every figure comes from the ledger entries dated with the day that just ended.
+                const FLedger& B=D.Books;
+                const int32 Rooms=B.DayTotal(Closed,ELedger::RoomPayment), Stock=B.DayTotal(Closed,ELedger::Supplies);
+                const int32 Running=B.DayTotal(Closed,ELedger::Operating), Net=Rooms+Stock+Running;
+                auto Money=[](int32 Amount,bool Signed=true)
+                {
+                    return FString::Printf(TEXT("%s$%d"),Amount<0?TEXT("-"):Signed&&Amount>0?TEXT("+"):TEXT(""),FMath::Abs(Amount));
+                };
+                auto Row=[&](const TCHAR* Label,FString Value,float Y,FLinearColor Tint,float Size=20)
+                {
+                    Line(Label,L+15,CY+Y,Size,Tint);
+                    Line(Value,L+452,CY+Y,Size,Tint,true);
+                };
+                Panel(L,CY-177,516,294,Tile);
+                Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),-165,Muted);
+                Row(TEXT("Room payments"),Money(Rooms),-131,Rooms?Mint:Muted);
+                Row(TEXT("Supplies ordered"),Money(Stock),-97,Stock?Cream:Muted);
+                Row(TEXT("Power and water"),Money(Running),-63,Cream);
+                Panel(L+15,CY-34,486,1,Muted);
+                Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-24,Net<0?Gold:Mint,23);
+                Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),12,White);
+                Panel(L+15,CY+44,486,1,Muted);
+                Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),54,Cream,18);
+                Row(TEXT("Bills to collect this morning"),Money(D.Owed()),82,Mint,18);
             }
-            Line(D.Note.IsEmpty()?(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Only inspected rooms can be sold.")):D.Note,L,CY+101,18,Gold);
-            const bool Enabled=Morning || Due>=0 || D.Selected>=0;
+            else
+            {
+                Line("ROOM",L+15,CY-160,16,Muted);
+                Line("STATUS",L+118,CY-160,16,Muted);
+                Line("NIGHTLY",L+424,CY-160,16,Muted);
+                for(int I=0;I<4;++I)
+                {
+                    const auto& R=Site.Status(I);
+                    const int V=D.Stays[I].Visitor;
+                    const float Y=CY+D.RowTop+I*D.RowStep;
+                    const bool Active=I==Due || I==D.Selected;
+                    const bool Hover=Hot==I && !Morning && Due<0 && R.Available();
+                    Panel(L,Y-25,516,50,Active?FLinearColor(.055f,.22f,.17f):Hover?FLinearColor(.04f,.135f,.15f):Tile);
+                    if(Active || Hover) Panel(L,Y-25,5,50,Active?Mint:Gold);
+                    Line(FString::FromInt(101+I),L+15,Y-13,23,White);
+                    FString Info=Site.StatusText(I);
+                    if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):TEXT("In house"));
+                    else if(R.Available()) Info+=I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
+                    Line(Info,L+118,Y-11,20,Active||R.Available()?Mint:Muted);
+                    Line(FString::Printf(TEXT("$%d"),FReception::Rate(I)),L+452,Y-12,22,White,true);
+                }
+                Line(D.Note.IsEmpty()?(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Only inspected rooms can be sold.")):D.Note,L,CY+101,18,Gold);
+            }
+            const bool Enabled=Closed || Morning || Due>=0 || D.Selected>=0;
             FString Primary=TEXT("Select a ready room");
-            if(Morning) Primary=TEXT("Confirm next morning");
+            if(Closed) Primary=FString::Printf(TEXT("Start day %02d"),D.Day);
+            else if(Morning) Primary=TEXT("Confirm next morning");
             else if(Due>=0) Primary=FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
             else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,FReception::Rate(D.Selected));
             else if(Guest<0) Primary=TEXT("No rooms available");
             Panel(L,CY+D.AcceptY-27,516,54,Enabled?(Hot==4?Cream:Gold):Tile);
             Line(Primary,CX,CY+D.AcceptY-13,23,Enabled?Navy:Muted,true);
-            if(Due<0 && D.Staying())
+            if(!Closed && Due<0 && D.Staying())
             {
                 Panel(L,CY+D.MorningY-23,516,46,Hot==5?FLinearColor(.05f,.2f,.21f):Tile);
                 Line(Morning?TEXT("Cancel"):TEXT("Next morning"),CX,CY+D.MorningY-11,20,Cream,true);
@@ -138,7 +171,7 @@ void AShiftHUD::DrawHUD()
             Panel(CX-540,CY-290,1080,580,Page);
             Panel(CX-540,CY-290,1080,58,Brand);
             Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
-            Line(FString::Printf(TEXT("Your cash   $%d"),Site.Desk().Books.Cash),CX+420,CY-273,22,Gold,true);
+            Line(FString::Printf(TEXT("You can spend   $%d"),Site.Desk().Spendable()),CX+420,CY-273,22,Gold,true);
             Line("Wholesale housekeeping supplies   /   Free delivery to your lobby door in about a minute",CX-515,CY-218,18,Soft);
             Line("PRODUCT",CX-495,CY-178,15,Soft);
             Line("YOUR STOCK",CX-310,CY-178,15,Soft);
@@ -185,7 +218,7 @@ void AShiftHUD::DrawHUD()
             Line("Total",X0+18,CY+88,23,Ink);
             Line(FString::Printf(TEXT("$%d"),Shop.Total()),X0+320,CY+88,23,Ink,true);
             Line("Delivery   Free, about 1 minute",X0+18,CY+120,16,Soft);
-            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Site.Desk().Books.Cash;
+            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Site.Desk().Spendable();
             Panel(CX+FSupplier::OrderX-170,CY+FSupplier::OrderY-30,340,60,CanBuy?(Hot==6?Gold:Brand):Key);
             Line(Shop.Boxes()?FString::Printf(TEXT("Place order   /   $%d"),Shop.Total()):FString(TEXT("Place order")),
                 CX+FSupplier::OrderX,CY+FSupplier::OrderY-14,23,CanBuy?White:Soft,true);

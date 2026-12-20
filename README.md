@@ -15,7 +15,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
    - **Towels and soap** — move each item from the tray to the corresponding spot on the wall shelf.
 4. Face the exit from inside the room and use the clipboard next to the door. The room becomes ready only after it passes inspection.
 5. Return to the desk to sell ready rooms. Guests have price and quiet-room preferences. Rooms 103 and 104 are farther from the office.
-6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
+6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Ending the night costs $20 for power and water. The desk then shows the day's summary: opening cash, room payments, supplies ordered, running costs, the day's profit or loss, closing cash and the bills you are about to collect. Guests pay at checkout, so a night's rooms show up in the next day's summary. Click **Start day** and collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
 7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days during this play session.
 
 ## Inventory
@@ -26,7 +26,7 @@ Press **Tab** while walking to see supply counts, the chores left in each room, 
 
 ## Ordering supplies
 
-Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
+Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. The store always leaves $20 in your cash for the night's power and water, so cash never drops below zero, and the top of the page shows how much you can spend. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms or saving between play sessions.
 

@@ -42,6 +42,14 @@ FString AMotelSite::DeskClick(int32 Button)
 {
     auto& D=Register;
     if(Walking() || Button<0 || Button>5) return {};
+    if(D.Report)
+    {
+        if(Button!=4) return {};
+        D.Report=0;
+        // The same button collects the first bill next, so make that a separate, deliberate click.
+        Hands.Cursor={0,0};
+        return {};
+    }
     const int32 Due=D.Due();
     if(Button==5)
     {
@@ -69,9 +77,7 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(D.ConfirmMorning)
     {
-        if(Due!=INDEX_NONE || !D.Staying()) return {};
-        ++D.Day;
-        D.ConfirmMorning=false;
+        if(!D.EndDay()) return {};
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};

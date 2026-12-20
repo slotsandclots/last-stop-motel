@@ -39,6 +39,10 @@ struct FReception
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
     static int32 Rate(int32 Room) { return 65+Room*5; }
+    // Power and water for the building, charged once when a night ends. Purchases always leave
+    // this much in the till, so ending a night never takes cash below zero, and the guests
+    // staying that night pay more than it at checkout.
+    static constexpr int32 NightlyCost=20;
     FStay Stays[4];
     TArray<FReceipt> Receipts;
     int32 Day=1;
@@ -47,6 +51,8 @@ struct FReception
     int32 Next=0;
     int32 Selected=INDEX_NONE;
     bool ConfirmMorning=false;
+    // The day whose closing summary is on the desk screen, or 0 when none is showing.
+    int32 Report=0;
     FString Note;
     // One guest at the counter at a time. The room state controls availability.
     int32 Due() const
@@ -91,6 +97,34 @@ struct FReception
         Books.Record(Day,ELedger::RoomPayment,Bill.Rate);
         Stays[I]=FStay{};
         return true;
+    }
+    // What the owner can spend right now without touching tonight's power and water money.
+    int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost); }
+    bool Buy(ELedger Kind,int32 Cost)
+    {
+        return Cost<=Spendable() && Books.Spend(Day,Kind,Cost);
+    }
+    bool EndDay()
+    {
+        if(Due()!=INDEX_NONE || !Staying()) return false;
+        Books.Record(Day,ELedger::Operating,-NightlyCost);
+        Report=Day++;
+        ConfirmMorning=false;
+        return true;
+    }
+    // Stays last one night, so the rooms sold on a day are the bills due the next morning.
+    int32 Sold(int32 OnDay) const
+    {
+        int32 N=0;
+        for(const auto& S:Stays) N+=S.Visitor!=INDEX_NONE && S.Night==OnDay;
+        return N;
+    }
+    int32 Owed() const
+    {
+        int32 Sum=0;
+        for(const auto& S:Stays)
+            if(S.Visitor!=INDEX_NONE && S.Night<Day) Sum+=S.Rate;
+        return Sum;
     }
     static constexpr double PanelX=300;
     static constexpr double RowTop=-99;

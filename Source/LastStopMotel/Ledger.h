@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 
-enum class ELedger : uint8 { RoomPayment, Supplies };
+enum class ELedger : uint8 { RoomPayment, Supplies, Operating };
 
 struct FLedgerEntry
 {
@@ -36,4 +36,20 @@ struct FLedger
             if (E.Kind == Kind) Sum += E.Amount;
         return Sum;
     }
+    int32 DayTotal(int32 Day, ELedger Kind) const
+    {
+        int32 Sum = 0;
+        for (const FLedgerEntry& E : Entries)
+            if (E.Day == Day && E.Kind == Kind) Sum += E.Amount;
+        return Sum;
+    }
+    // Both balances are derived from the entries, so the day summary cannot drift from the books.
+    int32 Closing(int32 Day) const
+    {
+        int32 Balance = Cash;
+        for (const FLedgerEntry& E : Entries)
+            if (E.Day > Day) Balance -= E.Amount;
+        return Balance;
+    }
+    int32 Opening(int32 Day) const { return Closing(Day - 1); }
 };
