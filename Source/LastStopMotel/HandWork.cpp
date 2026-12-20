@@ -185,7 +185,7 @@ FString AMotelSite::Grip(bool Pressed)
     }
     if(H.Task==Chore::Computer)
     {
-        const int32 Button=FSupplier::Button(H.Cursor);
+        const int32 Button=Supplier.Button(H.Cursor);
         if(Pressed) H.Grab=Button;
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
         {
@@ -227,7 +227,7 @@ void AMotelSite::Wipe(FVector2D From,FVector2D To)
     {
         if(Cleaned.Contains(J)) continue;
         const FVector P=Marks[J]->GetRelativeLocation();
-        const double Radius=P.Z>105?45.:50.;
+        const double Radius=Tools.WipeRadius(P.Z>105?45.:50.);
         if(DistanceToStroke(Hands.Project(P),From,To)<=Radius) Cleaned.Add(J);
     }
 }

@@ -20,13 +20,23 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Inventory
 
-Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
+Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
 
 **Fill bag** takes only what you need from shelves, then cartons. Click a product to pack one unit or click a bag row to put one back. Click a carton to unpack as much as fits. You can also drag between cartons, shelves and your bag. Each shelf holds four units.
 
 ## Ordering supplies
 
 Supplies cost money. Walk behind the front desk and press **E** on the computer to open the Roadside Supply Co. website. Use **+** and **-** to fill your cart: sheets are $20, cleaner $12 and towels + soap $16, each a case of four. Then click **Place order**. You pay right away. The store always leaves $20 in your cash for the night's power and water, so cash never drops below zero, and the top of the page shows how much you can spend. About a minute later the boxes arrive outside the lobby, to the left of the entrance, and a notice tells you so. Press **E** on a box to pick it up, carry it to the supply shelf and press **E** again to slot it in as that product's carton. A carton must be empty before a new box can go in. **Right-click** puts a box down anywhere outside the guest rooms. You can have up to four boxes of each product waiting or on the way at once.
+
+## Upgrades
+
+The computer's website has a second tab, **Tools + upgrades**. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and lasts for the rest of the play session.
+
+- **Microfiber cloth ($40)** wipes a wider path, so a vanity is clean in about half the strokes. In the close-up you'll see a larger blue cloth and a wider ring around the pointer.
+- **Cleaning cart ($120)** parks beside the supply shelf. Your bag then holds four of each product instead of two, enough for four rooms. **Fill bag** packs up to four.
+- **Express shipping ($60)** brings supply boxes to the lobby entrance in about 20 seconds instead of a minute.
+
+Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the till for the night's power and water, so the store shows what you can spend. The button turns to **Owned** and you can't be charged twice. The **Supplies** tab takes you back to ordering. Upgrade purchases show as their own line, **Tools and upgrades**, in the day's summary at the desk.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms or saving between play sessions.
 

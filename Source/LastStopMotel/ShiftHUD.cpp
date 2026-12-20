@@ -82,7 +82,8 @@ void AShiftHUD::DrawHUD()
                 // Every figure comes from the ledger entries dated with the day that just ended.
                 const FLedger& B=D.Books;
                 const int32 Rooms=B.DayTotal(Closed,ELedger::RoomPayment), Stock=B.DayTotal(Closed,ELedger::Supplies);
-                const int32 Running=B.DayTotal(Closed,ELedger::Operating), Net=Rooms+Stock+Running;
+                const int32 Bought=B.DayTotal(Closed,ELedger::Upgrades);
+                const int32 Running=B.DayTotal(Closed,ELedger::Operating), Net=Rooms+Stock+Bought+Running;
                 auto Money=[](int32 Amount,bool Signed=true)
                 {
                     return FString::Printf(TEXT("%s$%d"),Amount<0?TEXT("-"):Signed&&Amount>0?TEXT("+"):TEXT(""),FMath::Abs(Amount));
@@ -93,13 +94,14 @@ void AShiftHUD::DrawHUD()
                     Line(Value,L+452,CY+Y,Size,Tint,true);
                 };
                 Panel(L,CY-177,516,294,Tile);
-                Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),-165,Muted);
-                Row(TEXT("Room payments"),Money(Rooms),-131,Rooms?Mint:Muted);
-                Row(TEXT("Supplies ordered"),Money(Stock),-97,Stock?Cream:Muted);
-                Row(TEXT("Power and water"),Money(Running),-63,Cream);
-                Panel(L+15,CY-34,486,1,Muted);
-                Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-24,Net<0?Gold:Mint,23);
-                Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),12,White);
+                Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),-167,Muted);
+                Row(TEXT("Room payments"),Money(Rooms),-139,Rooms?Mint:Muted);
+                Row(TEXT("Supplies ordered"),Money(Stock),-111,Stock?Cream:Muted);
+                Row(TEXT("Tools and upgrades"),Money(Bought),-83,Bought?Cream:Muted);
+                Row(TEXT("Power and water"),Money(Running),-55,Cream);
+                Panel(L+15,CY-28,486,1,Muted);
+                Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-20,Net<0?Gold:Mint,23);
+                Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),14,White);
                 Panel(L+15,CY+44,486,1,Muted);
                 Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),54,Cream,18);
                 Row(TEXT("Bills to collect this morning"),Money(D.Owed()),82,Mint,18);
@@ -164,15 +166,58 @@ void AShiftHUD::DrawHUD()
             // Supplier website, drawn over the monitor the camera is looking at.
             const FSupplier& Shop=Site.Shop();
             const FSupplyStock& Stock=Site.Stock();
-            const int32 Hot=FSupplier::Button(Job.Cursor);
+            const int32 Hot=Shop.Button(Job.Cursor);
+            const FToolkit& Tools=Site.Toolkit();
+            // Purchases keep tonight's power and water money in the till.
+            const int32 Cash=Site.Desk().Spendable();
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
             const FLinearColor Brand(.06f,.33f,.35f), RowTint(.87f,.91f,.9f), Key(.78f,.84f,.83f), Warn(.78f,.29f,.12f);
             Panel(CX-540,CY-290,1080,580,Page);
             Panel(CX-540,CY-290,1080,58,Brand);
             Line("ROADSIDE SUPPLY CO.",CX-515,CY-275,26,White);
-            Line(FString::Printf(TEXT("You can spend   $%d"),Site.Desk().Spendable()),CX+420,CY-273,22,Gold,true);
-            Line("Wholesale housekeeping supplies   /   Free delivery to your lobby door in about a minute",CX-515,CY-218,18,Soft);
+            Line(FString::Printf(TEXT("You can spend   $%d"),Cash),CX+420,CY-273,22,Gold,true);
+            // Page tabs. The open page's tab joins the page below it.
+            for(int32 Tab=0;Tab<2;++Tab)
+            {
+                const bool Open=(Tab==1)==Shop.UpgradesPage;
+                const bool Over=Hot==(Tab?FSupplier::UpgradesTab:FSupplier::SuppliesTab);
+                const float TX=CX+(Tab?FSupplier::UpgradesTabX:FSupplier::SuppliesTabX);
+                const float Half=FSupplier::TabHalfWidth;
+                Panel(TX-Half,CY+FSupplier::TabY-22,2*Half,Open?51.f:44.f,Open?Page:Over?FLinearColor(.12f,.45f,.47f):FLinearColor(.035f,.24f,.26f));
+                Line(Tab?TEXT("Tools + upgrades"):TEXT("Supplies"),TX,CY+FSupplier::TabY-11,18,Open?Brand:White,true);
+            }
+            if(Shop.UpgradesPage)
+            {
+                Line("Tools and services for the motel   /   Each one is bought once and works right away",CX-515,CY-218,18,Soft);
+                for(int32 I=0;I<FToolkit::Count;++I)
+                {
+                    const float Y=CY+FSupplier::UpgradeTop+I*FSupplier::UpgradeStep;
+                    const bool Owned=Tools.Has(I);
+                    const bool Afford=FToolkit::Price(I)<=Cash;
+                    const bool Over=Hot==FSupplier::FirstUpgrade+I;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,FLinearColor::FromSRGBColor(FColor::FromHex(FToolkit::Accent(I))));
+                    Line(FToolkit::Title(I),CX-495,Y-37,22,Ink);
+                    Line(FToolkit::Pitch(I),CX-495,Y-7,17,Soft);
+                    Line(FToolkit::Effect(I),CX-495,Y+16,17,Brand);
+                    Line(FString::Printf(TEXT("$%d"),FToolkit::Price(I)),CX+250,Y-13,23,Owned?Soft:Ink,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Owned?FLinearColor(.75f,.92f,.84f):Afford?(Over?Gold:Brand):Key);
+                    Line(Owned?TEXT("Owned"):TEXT("Buy"),CX+FSupplier::BuyX,Y-13,23,Owned?Brand:Afford?White:Soft,true);
+                }
+                if(!Shop.Note.IsEmpty())
+                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                Line("Your tools stay with the motel for the rest of this play session.",CX-515,CY+190,17,Soft);
+                Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+                const FVector2D Point=Centre+Job.Cursor;
+                Ring(Job.Cursor,8,Ink);
+                Ring(Job.Cursor,6,White);
+                Panel(Point.X-2,Point.Y-2,4,4,Ink);
+                return;
+            }
+            const bool Express=Tools.Has(Upgrade::Express);
+            Line(Express?TEXT("Wholesale housekeeping supplies   /   Free express delivery to your lobby door in about 20 seconds"):
+                TEXT("Wholesale housekeeping supplies   /   Free delivery to your lobby door in about a minute"),CX-515,CY-218,18,Soft);
             Line("PRODUCT",CX-495,CY-178,15,Soft);
             Line("YOUR STOCK",CX-310,CY-178,15,Soft);
             Line("PRICE",CX-88,CY-178,15,Soft,true);
@@ -217,8 +262,8 @@ void AShiftHUD::DrawHUD()
             Panel(X0+18,CY+78,324,1,Soft);
             Line("Total",X0+18,CY+88,23,Ink);
             Line(FString::Printf(TEXT("$%d"),Shop.Total()),X0+320,CY+88,23,Ink,true);
-            Line("Delivery   Free, about 1 minute",X0+18,CY+120,16,Soft);
-            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Site.Desk().Spendable();
+            Line(Express?TEXT("Delivery   Free express, about 20 seconds"):TEXT("Delivery   Free, about 1 minute"),X0+18,CY+120,16,Soft);
+            const bool CanBuy=Shop.Boxes()>0 && Shop.Total()<=Cash;
             Panel(CX+FSupplier::OrderX-170,CY+FSupplier::OrderY-30,340,60,CanBuy?(Hot==6?Gold:Brand):Key);
             Line(Shop.Boxes()?FString::Printf(TEXT("Place order   /   $%d"),Shop.Total()):FString(TEXT("Place order")),
                 CX+FSupplier::OrderX,CY+FSupplier::OrderY-14,23,CanBuy?White:Soft,true);
@@ -282,8 +327,9 @@ void AShiftHUD::DrawHUD()
                 Line(FString::Printf(TEXT("Case   %d/4"),Stock.Cases[I]),X,CY+204,18,Stock.Cases[I]?Cream:Gold,true);
                 Panel(CX+330,Y-32,236,64,Picking?FLinearColor(.065f,.24f,.20f):FLinearColor(.025f,.065f,.077f));
                 Line(FSupplyStock::Name(I),CX+346,Y-16,20,White);
-                Line(FString::Printf(TEXT("%d / 2"),Bag.Item(I)),CX+500,Y-16,20,Bag.Item(I)==2?Mint:Gold);
-                for(int N=0;N<2;++N) Panel(CX+346+102*N,Y+14,96,4,Bag.Item(I)>N?Mint:Muted);
+                Line(FString::Printf(TEXT("%d / %d"),Bag.Item(I),Bag.Capacity),CX+500,Y-16,20,Bag.Item(I)==Bag.Capacity?Mint:Gold);
+                const float Slot=(198.f-6*(Bag.Capacity-1))/Bag.Capacity;
+                for(int N=0;N<Bag.Capacity;++N) Panel(CX+346+(Slot+6)*N,Y+14,Slot,4,Bag.Item(I)>N?Mint:Muted);
             }
         }
         for(const auto& G:Job.Guides)
@@ -313,7 +359,7 @@ void AShiftHUD::DrawHUD()
         const auto Pt=Centre+Job.Cursor;
         if(Job.Task==Chore::Sink)
         {
-            Ring(Job.Cursor,43,Job.Holding?Mint:Cream,2);
+            Ring(Job.Cursor,float(Site.Toolkit().WipeRadius(43.)),Job.Holding?Mint:Cream,2);
             for(const auto& Spot:Job.LastMarks) Ring(Spot,10,Gold,4);
         }
         Ring(Job.Cursor,8,Navy);

@@ -98,6 +98,17 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
+    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab)
+    {
+        S.UpgradesPage=Button==FSupplier::UpgradesTab;
+        S.Note.Empty();
+        return {};
+    }
+    if(Button>=FSupplier::FirstUpgrade)
+    {
+        BuyUpgrade(Button-FSupplier::FirstUpgrade);
+        return {};
+    }
     if(Button<0 || Button>6) return {};
     if(Button<3)
     {
@@ -134,7 +145,7 @@ FString AMotelSite::ShopClick(int32 Button)
     FShipment Order;
     for(int32 I=0;I<FSupplier::Products;++I)
         for(int32 N=0;N<S.Cart[I];++N) Order.Items.Add(I);
-    Order.Arrives=GetWorld()->GetTimeSeconds()+DeliverySeconds;
+    Order.Arrives=GetWorld()->GetTimeSeconds()+Tools.DeliveryWait(DeliverySeconds);
     const int32 Count=Order.Items.Num();
     Shipments.Add(MoveTemp(Order));
     S=FSupplier{};

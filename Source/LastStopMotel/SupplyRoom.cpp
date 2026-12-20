@@ -77,8 +77,8 @@ void AMotelSite::OpenStock()
 
 void AMotelSite::StockGuide()
 {
-    Hands.Meter=FString::Printf(TEXT("%d / 6   Packed"),Bag.Sheets+Bag.Cleaner+Bag.Towels);
-    Hands.Fraction=(Bag.Sheets+Bag.Cleaner+Bag.Towels)/6.f;
+    Hands.Meter=FString::Printf(TEXT("%d / %d   Packed"),Bag.Sheets+Bag.Cleaner+Bag.Towels,3*Bag.Capacity);
+    Hands.Fraction=(Bag.Sheets+Bag.Cleaner+Bag.Towels)/(3.f*Bag.Capacity);
     Hands.Hint=Bag.Full()?TEXT("Bag full. Right-click to return to the motel."):
         TEXT("Click Fill bag for all supplies, or click individual items.");
 }
@@ -120,7 +120,7 @@ void AMotelSite::StockGrip(bool Pressed)
             if(Near(FSupplyStock::ShelfPoint(I),77,112))
             {
                 if(Store.Rack[I]==0) H.Hint=TEXT("Empty shelf. Click its carton below.");
-                else if(Bag.Item(I)==FSupplyBag::Capacity) H.Hint=TEXT("You already have two of these.");
+                else if(Bag.Item(I)==Bag.Capacity) H.Hint=FString::Printf(TEXT("Your bag already holds %d of these."),Bag.Capacity);
                 else { H.Grab=I; H.Hint=TEXT("Release over your bag to pack one unit."); }
             }
             else if(Near(FSupplyStock::CasePoint(I),77,94))
@@ -143,7 +143,7 @@ void AMotelSite::StockGrip(bool Pressed)
         const bool Unpack=H.Grab>=3 && H.Grab<6;
         int32 Moved=0;
         if(Pack && (!H.Dragged || Near({448.,0.},128,150)))
-            Moved=FSupplyStock::Transfer(Store.Rack[I],Bag.Item(I),FSupplyBag::Capacity,1);
+            Moved=FSupplyStock::Transfer(Store.Rack[I],Bag.Item(I),Bag.Capacity,1);
         if(!Pack && (!H.Dragged || Near(FSupplyStock::ShelfPoint(I),78,112)))
             Moved=FSupplyStock::Transfer(Unpack?Store.Cases[I]:Bag.Item(I),Store.Rack[I],FSupplyStock::Limit,Unpack?4:1);
         H.Grab=INDEX_NONE;

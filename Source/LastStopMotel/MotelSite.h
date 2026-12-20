@@ -5,6 +5,7 @@
 #include "HandWork.h"
 #include "Reception.h"
 #include "Supplier.h"
+#include "Upgrades.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -91,6 +92,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.5"))
     float DeliverySeconds = 60.f;
     const FSupplier& Shop() const { return Supplier; }
+    const FToolkit& Toolkit() const { return Tools; }
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -173,6 +175,13 @@ private:
     void ShowParcels();
     void OpenComputer();
     FString ShopClick(int32 Button);
+    FToolkit Tools;
+    // Housekeeping cart beside the supply shelf, shown once the cart upgrade is bought.
+    UPROPERTY() TObjectPtr<USceneComponent> CartRig;
+    void BuildCart();
+    void BuyUpgrade(int32 Index);
+    // Brings the world in line with the upgrades owned: bag size, cart and cloth.
+    void ApplyTools();
     void ScheduleDelivery();
     void Deliver();
     FString PickUp(int32 Index);
