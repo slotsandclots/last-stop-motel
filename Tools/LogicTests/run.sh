@@ -5,8 +5,12 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 src="$here/../../Source/LastStopMotel"
 out=$(mktemp -d)
+fail=0
 for t in "$here"/*Tests.cpp; do
   name=$(basename "$t" .cpp)
   g++ -std=c++20 -Wall -Wshadow -I"$here/stub" -I"$src" "$t" -o "$out/$name"
-  "$out/$name" | grep -v '^pass'
+  # A failing suite fails the whole run; passing lines are left out of the output.
+  "$out/$name" > "$out/$name.log" || fail=1
+  grep -v '^pass' "$out/$name.log" || true
 done
+exit $fail
