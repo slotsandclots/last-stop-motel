@@ -141,7 +141,9 @@ void ACaretaker::RunCheck()
         for(int32 I=3;I>=0;--I) Book.CheckIn(I,TestRooms[I]);
         Expect(Book.Staying()==4 && Book.Customer()==INDEX_NONE && !Book.Collect(0,TestRooms[0]),
             TEXT("No vacancy at capacity and no bills before morning"));
-        ++Book.Day;
+        Expect(Book.EndDay() && Book.Day==2 && Book.Report==1 && Book.Sold(1)==4 && Book.Owed()==290 &&
+            Book.Books.Cash==FLedger::StartingCash-FReception::NightlyCost && !Book.EndDay(),
+            TEXT("Ending a day charges running costs once and waits for checkouts"));
         for(int32 I=0;I<4;++I) Book.Collect(I,TestRooms[I]);
         Expect(Book.Staying()==0 && Book.Customer()>=0 && Book.Revenue()==290 &&
             Book.Receipts.Num()==4 && !Book.Collect(0,TestRooms[0]),TEXT("Full house checks out exactly once"));
@@ -159,8 +161,12 @@ void ACaretaker::RunCheck()
         Expect(Clear({100,-560,94},{360,-560,94}) && Clear({360,-560,94},{360,-420,94}),
             TEXT("Walkway behind the counter from the lobby"));
         Expect(!Clear({100,-300,94},{360,-300,94}),TEXT("Counter itself is solid"));
-        Expect(Book.Books.Cash==FLedger::StartingCash+290 && Book.Books.Entries.Num()==4,
+        Expect(Book.Books.Cash==FLedger::StartingCash+290-FReception::NightlyCost && Book.Books.Entries.Num()==5,
             TEXT("Every room payment is one ledger entry"));
+        Expect(Book.Books.Opening(1)==FLedger::StartingCash && Book.Books.Closing(1)==Book.Books.Opening(2) &&
+            Book.Books.Closing(1)==FLedger::StartingCash-FReception::NightlyCost &&
+            Book.Books.DayTotal(1,ELedger::RoomPayment)==0 && Book.Books.DayTotal(2,ELedger::RoomPayment)==290 &&
+            Book.Books.Closing(2)==Book.Books.Cash,TEXT("Day summary reconciles with the ledger"));
         FLedger Till;
         Expect(!Till.Spend(1,ELedger::Supplies,Till.Cash+1) && Till.Entries.IsEmpty() &&
             Till.Spend(1,ELedger::Supplies,40) && Till.Cash==FLedger::StartingCash-40 && Till.Entries.Num()==1,
@@ -371,8 +377,22 @@ void ACaretaker::RunCheck()
         Expect(D.Day==1 && !D.ConfirmMorning,TEXT("Cancel morning without changing stays"));
         ClickDesk(5);ClickDesk(4);
         Expect(D.Day==2 && D.Due()==2 && D.Staying()==2,TEXT("Overnight brings two guests to checkout"));
+        Expect(D.Report==1 && D.Sold(1)==2 && D.Owed()==155 && D.Books.DayTotal(1,ELedger::Operating)==-FReception::NightlyCost &&
+            D.Books.Closing(1)==FLedger::StartingCash-FReception::NightlyCost,TEXT("Day summary shows the night's cost and bills due"));
+        ClickDesk(2);ClickDesk(5);
+        Expect(D.Report==1 && !D.Revenue() && !D.ConfirmMorning,TEXT("Summary stays until the new day is started"));
+        WaitChecks=0;
         break;
-    case 54: Photo("CheckOut");break;
+    case 54:
+        // Photograph the summary, dismiss it on the next pass, then photograph the checkout page.
+        if(D.Report)
+        {
+            if(WaitChecks++) { ClickDesk(4); Expect(!D.Report && !D.Revenue(),TEXT("Starting the day does not collect a bill")); }
+            else Photo("DaySummary");
+            --CheckStep;
+            break;
+        }
+        Photo("CheckOut");break;
     case 55:
         ClickDesk(4);
         Expect(D.Revenue()==75 && D.Receipts.Num()==1 && Site->Status(2).Needs(Chore::Trash),TEXT("First bill collected and full cleaning required"));
@@ -461,13 +481,13 @@ void ACaretaker::RunCheck()
         Try("Computer");
         Expect(Site->Work().Task==Chore::Computer,TEXT("Computer opens from behind the desk"));
         ClickShop(4); ClickShop(4); ClickShop(5); ClickShop(3); ClickShop(0);
-        Expect(Site->Shop().Total()==40 && Site->Shop().Boxes()==3 && D.Books.Cash==FLedger::StartingCash+D.Revenue(),
+        Expect(Site->Shop().Total()==40 && Site->Shop().Boxes()==3 && D.Books.Cash==FLedger::StartingCash+D.Revenue()-FReception::NightlyCost,
             TEXT("Cart shows the total before paying"));
         break;
     case 72: Photo("Computer"); break;
     case 73:
         ClickShop(6);
-        Expect(D.Books.Cash==FLedger::StartingCash+155-40 && D.Books.Entries.Num()==3 &&
+        Expect(D.Books.Cash==FLedger::StartingCash+155-40-FReception::NightlyCost && D.Books.Entries.Num()==4 &&
             D.Books.Total(ELedger::Supplies)==-40 && Site->PendingBoxes()==3 && !Site->Shop().Boxes(),
             TEXT("Order is paid once and shipped"));
         ClickShop(3); ClickShop(4); ClickShop(4); ClickShop(4);
@@ -475,7 +495,7 @@ void ACaretaker::RunCheck()
             TEXT("Each product has its own box limit"));
         ClickShop(1); ClickShop(1); ClickShop(0);
         ClickShop(6);
-        Expect(D.Books.Entries.Num()==3,TEXT("An empty cart cannot be charged"));
+        Expect(D.Books.Entries.Num()==4,TEXT("An empty cart cannot be charged"));
         Photo("Ordered"); break;
     case 74:
         LeaveWork();

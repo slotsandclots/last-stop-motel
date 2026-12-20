@@ -15,7 +15,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
    - **Towels and soap** — move each item from the tray to the corresponding spot on the wall shelf.
 4. Face the exit from inside the room and use the clipboard next to the door. The room becomes ready only after it passes inspection.
 5. Return to the desk to sell ready rooms. Guests have price and quiet-room preferences. Rooms 103 and 104 are farther from the office.
-6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
+6. Choose **Next morning** and confirm when you're ready. Each stay lasts one night. Ending the night costs $20 for power and water. The desk then shows the day's summary: opening cash, room payments, supplies ordered, running costs, the day's profit or loss, closing cash and the bills you are about to collect. Guests pay at checkout, so a night's rooms show up in the next day's summary. Click **Start day** and collect each bill at reception. After a guest walks away, press **E** again for the next guest. Room payments go into your cash, shown at the top of the screen. You start with $150.
 7. A checkout leaves a room dirty. Some travelers leave less mess. Follow the room checklist, inspect, then offer that room to another guest. Cleaning progress and stock carry over between days during this play session.
 
 ## Inventory
