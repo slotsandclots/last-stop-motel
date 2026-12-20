@@ -192,7 +192,7 @@ Potential systems, prioritized by playtest value:
 
 1. Additional guest archetypes and simple guest requests.
 2. More room upgrades and furnishing choices.
-3. A receptionist or maintenance worker.
+3. The next hire on the staff ladder (front desk clerk or handyman; see `blueprint.md` section 9).
 4. Additional motel amenities such as vending or laundry.
 5. Better booking / demand variety.
 6. Local events that temporarily affect demand.
