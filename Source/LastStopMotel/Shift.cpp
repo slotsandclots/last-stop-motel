@@ -15,7 +15,7 @@ namespace
             const FString Name=Tag.ToString();
             if (Name.Len()<2) return;
             const int32 N=Name[Name.Len()-1]-'0';
-            if (N<0 || N>=4) return;
+            if (N<0 || N>=MotelPlan::MaxRooms) return;
             Index=N;
             Action=FName(*Name.LeftChop(1));
         }
@@ -38,7 +38,8 @@ void AMotelSite::BeginPlay()
     Rooms[3].Occupy();
     Register.Stays[3]={5,FReception::Rate(3),1,FReception::Profile(5).Budget};
     ShowCustomer();
-    for(int32 i=0;i<4;++i) Refresh(i);
+    ShowWing();
+    for(int32 i=0;i<MotelPlan::MaxRooms;++i) Refresh(i);
     // Carry on from the last save, so a new session never starts over by accident.
     ContinueSaved();
 }
@@ -71,6 +72,15 @@ void AMotelSite::Refresh(int32 I)
     const auto& R=Rooms[I];
     auto& F=Fixtures[I];
     UpdateTools(I);
+    // A wing room behind its boards shows a grey CLOSED until the wing is opened.
+    if(!Register.IsOpen(I))
+    {
+        F.Sign->SetText(FText::FromString(TEXT("CLOSED")));
+        F.Sign->SetTextRenderColor(FColor(190,186,170));
+        F.Board->SetMaterial(0,Color("5B5F63"));
+        F.Privacy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        return;
+    }
     F.Sign->SetText(FText::FromString(StatusText(I).ToUpper()));
     F.Sign->SetTextRenderColor(R.Available()?FColor(110,248,185):
         R.State()==ERoomState::Occupied?FColor(255,169,141):FColor(255,212,115));
@@ -82,8 +92,8 @@ void AMotelSite::Refresh(int32 I)
 int32 AMotelSite::InsideRoom(FVector Visitor) const
 {
     const FVector P=GetActorTransform().InverseTransformPosition(Visitor);
-    if(P.X<0 || P.X>510 || P.Y<0 || P.Y>=1840) return INDEX_NONE;
-    return FMath::FloorToInt(P.Y/460.);
+    if(P.X<0 || P.X>510) return INDEX_NONE;
+    return MotelPlan::RoomAtY(P.Y);
 }
 
 FString AMotelSite::Objective(int32 Inside) const
@@ -131,7 +141,7 @@ FString AMotelSite::Objective(int32 Inside) const
     if(Done()) return Register.Customer()==INDEX_NONE?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
-    for(int32 i=0;i<4;++i)
+    for(int32 i=0;i<Register.Rooms();++i)
     {
         const auto& R=Rooms[i];
         if(R.State()!=ERoomState::Dirty || i==KeeperRoom) continue;
@@ -158,6 +168,9 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
     }
+    // Nothing else to do: say so once the motel has earned the wing and the till can pay for it.
+    if(!Register.Wing && Register.WingEarned() && Register.Spendable()>=MotelPlan::WingPrice)
+        return TEXT("You can open the closed wing  /  See its doors past the drinks corner");
     return {};
 }
 
@@ -187,6 +200,8 @@ FString AMotelSite::Prompt(FName T) const
     }
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
+    // Everything about a boarded-up wing room is the offer to open the wing.
+    if(!Register.IsOpen(S.Index)) return S.Action=="Door"?WingPrompt():FString();
     const auto& R=Rooms[S.Index];
     if(S.Action=="Door")
     {
@@ -249,6 +264,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const FStation S(T);
     const int32 I=S.Index;
     if(I==INDEX_NONE) return {};
+    if(!Register.IsOpen(I)) return S.Action=="Door"?WingClick():FString();
     auto& R=Rooms[I];
     if(R.State()==ERoomState::Occupied && S.Action=="Door" && Register.Asking(I,GuestAsk::Towels))
     {
@@ -264,7 +280,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     {
         auto& D=Doors[I];
         FVector Local=GetActorTransform().InverseTransformPosition(Visitor);
-        if(D.Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-100.-460*I)<104)
+        if(D.Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-MotelPlan::DoorY(I))<104)
             return TEXT("Step clear of the doorway");
         D.Open=!D.Open;
         SetActorTickEnabled(true);

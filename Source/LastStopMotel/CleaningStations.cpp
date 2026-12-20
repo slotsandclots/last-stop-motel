@@ -3,7 +3,7 @@
 
 void AMotelSite::CleaningStations(int32 Index)
 {
-    const double Y=460.*Index;
+    const double Y=MotelPlan::RoomY(Index);
     FRoomFixtures& Parts=Fixtures[Index];
     auto Id=[Index](const TCHAR* Name){ return FName(*FString::Printf(TEXT("%s%d"),Name,Index)); };
     const FName Bin=Id(TEXT("Trash")), Sink=Id(TEXT("Sink")), Shelf=Id(TEXT("Towels")), Inspect=Id(TEXT("Inspect"));

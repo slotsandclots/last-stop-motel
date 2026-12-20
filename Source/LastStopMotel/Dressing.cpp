@@ -36,9 +36,9 @@ void AMotelSite::Dressing()
     for(int32 I=0;I<MotelDressing::SiteSignsCount;++I)
         Sign(MotelDressing::SiteSigns[I],FVector::ZeroVector);
 
-    for(int32 Room=0;Room<4;++Room)
+    for(int32 Room=0;Room<MotelPlan::MaxRooms;++Room)
     {
-        const FVector Shift(0,460.*Room,0);
+        const FVector Shift(0,MotelPlan::RoomY(Room),0);
         for(int32 I=0;I<MotelDressing::RoomPiecesCount;++I)
         {
             const MotelDressing::FPiece& P=MotelDressing::RoomPieces[I];

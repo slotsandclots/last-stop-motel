@@ -34,7 +34,7 @@ Guests pay and leave their stars at checkout. The notice says why any stars were
 
 The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
 
-- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1. Once today's guests are in, the desk says *No more guests today* and you can close the night.
+- **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1 (up to 6 once the wing is open: see The closed wing). Once today's guests are in, the desk says *No more guests today* and you can close the night.
 - **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
 
 So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
@@ -51,6 +51,18 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
+
+## The closed wing
+
+Past the drinks corner, at the far end of the building, stand Rooms **105** and **106** with boards across their doors and windows. They are the motel's first big purchase.
+
+- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door shows what is still missing.
+- **What it costs:** $600, once. Like other purchases it leaves tonight's power, water and wages in the till.
+- **How to buy it:** press **E** on either boarded door. The first press names the price; press **E** again within a few seconds to pay. When you have earned the wing and can afford it, the objective line points you there.
+- **What you get:** the boards come down and both rooms join the desk, the room list and the housekeeper's rounds. They have stood empty for years, so each needs a full clean and an inspection before its first guest. They are at the quiet end, and their usual rates are $85 and $90.
+- **More guests:** with the wing open, a motel rated 3.8 or better gets one more walk-in a day, and 4.4 or better gets two more, so a well-run motel can fill all six rooms.
+
+The wing's rooms can't be refurbished yet. The open wing, its guests and its rates are kept in your save.
 
 ## Inventory
 
@@ -144,7 +156,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - C++ builds the placeholder scenery and handles movement, interaction, prompts and the shift. The scene uses Unreal shapes and materials. Enhanced Input handles the controls.
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
-- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 

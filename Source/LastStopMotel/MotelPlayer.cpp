@@ -149,7 +149,7 @@ void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
     CastChecked<APlayerController>(Controller)->GetViewportSize(W,H);
     const double Aspect=H>0?double(W)/H:16./9.;
     const double HalfWidth=FMath::Max(640.,360.*Aspect);
-    View.Location=Site->GetActorTransform().TransformPosition(Work.Eye+FVector(0,460.*Work.Room,0));
+    View.Location=Site->GetActorTransform().TransformPosition(Work.Eye+FVector(0,MotelPlan::RoomY(Work.Room),0));
     View.Rotation=Site->GetActorTransform().TransformRotation(Work.Aim.Quaternion()).Rotator();
     View.FOV=FMath::RadiansToDegrees(2.*FMath::Atan(HalfWidth/Work.Focal));
     View.AspectRatioAxisConstraint=AspectRatio_MaintainXFOV;

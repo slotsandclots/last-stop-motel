@@ -16,7 +16,7 @@ FMotelSnapshot AMotelSite::Capture() const
 {
     FMotelSnapshot S;
     S.Desk=Register;
-    for(int32 I=0;I<4;++I) S.Rooms[I]=Rooms[I];
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I) S.Rooms[I]=Rooms[I];
     S.Bag=Bag;
     S.Stock=Store;
     S.Tools=Tools;
@@ -50,7 +50,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Register.Selected=INDEX_NONE;
     Register.ConfirmMorning=false;
     Register.Note.Empty();
-    for(int32 I=0;I<4;++I)
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
         Rooms[I]=S.Rooms[I];
         Partial[I]=FWorkProgress{};
@@ -105,14 +105,16 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Supplier=FSupplier{};
     // Guests who have not called yet may still call tonight.
     ClearAsks();
-    for(int32 I=0;I<4;++I) QueueAsk(I);
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I) QueueAsk(I);
     // Guests are in their rooms; nobody is out on the path.
     Route.Reset();
     Destination=INDEX_NONE;
     ShowCustomer();
     ShowParcels();
     DisplayStock();
-    for(int32 I=0;I<4;++I) Refresh(I);
+    WingConfirmUntil=0;
+    ShowWing();
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);
 }

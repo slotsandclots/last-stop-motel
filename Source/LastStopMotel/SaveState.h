@@ -90,7 +90,7 @@ struct FMotelSnapshot
         int32 X = 0, Y = 0, Yaw = 0, Z = 0;
     };
     FReception Desk;
-    FRoomTurnover Rooms[4];
+    FRoomTurnover Rooms[FReception::MaxRooms];
     FSupplyBag Bag;
     FSupplyStock Stock;
     FToolkit Tools;
@@ -122,6 +122,7 @@ struct FMotelSnapshot
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
+        S.Set(TEXT("wing"), Desk.Wing);
         S.Set(TEXT("ledger"), Desk.Books.Entries.Num());
         for (int32 I = 0; I < Desk.Books.Entries.Num(); ++I)
         {
@@ -144,7 +145,8 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("over")), R.Over);
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
         }
-        for (int32 I = 0; I < 4; ++I)
+        // A closed wing has nothing to keep, so its rooms are written only once it is open.
+        for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
             S.Set(Key(TEXT("room"), I, TEXT("state")), int32(Rooms[I].State()));
             S.Set(Key(TEXT("room"), I, TEXT("left")), Rooms[I].Left());
@@ -235,9 +237,11 @@ struct FMotelSnapshot
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
-        D.Walkins = S.Get(TEXT("walkins"), 0, 0, 4);
+        // Older saves have no wing: it stays closed.
+        D.Wing = S.Get(TEXT("wing"), 0) != 0;
+        D.Walkins = S.Get(TEXT("walkins"), 0, 0, D.Rooms());
         // Rates stay on the desk's $5 steps between the lowest and highest rate.
-        for (int32 I = 0; I < 4; ++I)
+        for (int32 I = 0; I < FReception::MaxRooms; ++I)
         {
             const int32 Price = S.Get(Key(TEXT("price"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, FReception::MaxRate);
             D.Prices[I] = FReception::MinRate + (Price - FReception::MinRate) / FReception::RateStep * FReception::RateStep;
@@ -256,7 +260,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Paid; ++I)
         {
             FReceipt Bill{S.Get(Key(TEXT("receipt"), I, TEXT("visitor")), 0, 0, FReception::Count - 1),
-                S.Get(Key(TEXT("receipt"), I, TEXT("room")), 0, 0, 3),
+                S.Get(Key(TEXT("receipt"), I, TEXT("room")), 0, 0, FReception::MaxRooms - 1),
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
                 S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
@@ -266,7 +270,8 @@ struct FMotelSnapshot
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
             D.Receipts.Add(Bill);
         }
-        for (int32 I = 0; I < 4; ++I)
+        // Only open rooms are read: while the wing is closed its rooms stay as new and nobody stays in them.
+        for (int32 I = 0; I < D.Rooms(); ++I)
         {
             Out.Rooms[I].Restore(S.Get(Key(TEXT("room"), I, TEXT("state")), int32(ERoomState::Dirty)),
                 S.Get(Key(TEXT("room"), I, TEXT("left")), Chore::Full));
@@ -300,7 +305,7 @@ struct FMotelSnapshot
             D.Next = (D.Next + 1) % Known;
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
-        D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, 15));
+        D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, (1 << FReception::FirstRooms) - 1));
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;
         V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));
@@ -308,9 +313,9 @@ struct FMotelSnapshot
         V.ItemPrice = S.Get(TEXT("vending.price"), FVending::StartPrice, FVending::LowestPrice, FVending::HighestPrice);
         V.Last.Night = S.Get(TEXT("vending.night"), 0, 0, D.Day);
         V.Last.Items = S.Get(TEXT("vending.items"), 0, 0, FVending::Capacity);
-        V.Last.IceBags = S.Get(TEXT("vending.ice"), 0, 0, 4);
-        V.Last.Takings = S.Get(TEXT("vending.takings"), 0, 0, FVending::Capacity * FVending::HighestPrice + 4 * FVending::IcePrice);
-        V.Last.Passed = S.Get(TEXT("vending.passed"), 0, 0, 4);
+        V.Last.IceBags = S.Get(TEXT("vending.ice"), 0, 0, FReception::MaxRooms);
+        V.Last.Takings = S.Get(TEXT("vending.takings"), 0, 0, FVending::Capacity * FVending::HighestPrice + FReception::MaxRooms * FVending::IcePrice);
+        V.Last.Passed = S.Get(TEXT("vending.passed"), 0, 0, FReception::MaxRooms);
         V.Last.PassedGuest = V.Last.Passed ? S.Get(TEXT("vending.passedguest"), 0, 0, FReception::Count - 1) : INDEX_NONE;
         V.Last.Missed = S.Get(TEXT("vending.missed"), 0, 0, FVending::Capacity);
         for (int32 I = 0; I < 3; ++I)
@@ -361,7 +366,7 @@ struct FMotelSnapshot
             FFind F;
             F.Item = S.Get(Key(TEXT("find"), I, TEXT("item")), INDEX_NONE);
             if (F.Item < 0 || F.Item >= FLostAndFound::Items) continue;
-            F.Room = S.Get(Key(TEXT("find"), I, TEXT("room")), 0, 0, 3);
+            F.Room = S.Get(Key(TEXT("find"), I, TEXT("room")), 0, 0, FReception::MaxRooms - 1);
             F.Guest = S.Get(Key(TEXT("find"), I, TEXT("guest")), INDEX_NONE, INDEX_NONE, FReception::Count - 1);
             F.Receipt = S.Get(Key(TEXT("find"), I, TEXT("receipt")), INDEX_NONE, INDEX_NONE, D.Receipts.Num() - 1);
             F.Spot = EFindSpot(S.Get(Key(TEXT("find"), I, TEXT("spot")), int32(EFindSpot::Television), 0, int32(EFindSpot::Television)));

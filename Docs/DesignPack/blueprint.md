@@ -167,6 +167,8 @@ Open questions, not yet decided:
 
 **Motel levels (built as a first answer, not yet decided):** the game now has motel levels as milestones. Every star in every review counts toward the level and the count never drops. Each level brings a new kind of guest, and later levels are meant to open the bigger purchases (new rooms and facilities). Levels do not replace the star rating: fame and the ending are still the rating. The level thresholds (60, 200 and 450 stars) are placeholder tuning and come far too fast for a 20-hour climb.
 
+**The closed wing (built as the first big purchase):** Rooms 105 and 106 stand boarded up past the drinks corner from the first day. They open for $600 once the motel is level 3 with a 4.0 rating, which takes the motel from four rooms to six and brings up to two more walk-ins a day. The price and both requirements are placeholder tuning.
+
 ### Content for the climb to 5 stars
 
 The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.

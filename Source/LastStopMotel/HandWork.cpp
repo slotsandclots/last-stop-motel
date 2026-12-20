@@ -153,7 +153,7 @@ void AMotelSite::Toss(int32 Item)
 {
     auto& H=Hands;
     const auto& F=Fixtures[H.Room];
-    H.TossFrom[Item]=(Item==0?F.Can:F.Carton)->GetRelativeLocation()-FVector(0,H.Room*460.,0);
+    H.TossFrom[Item]=(Item==0?F.Can:F.Carton)->GetRelativeLocation()-FVector(0,MotelPlan::RoomY(H.Room),0);
     H.Flight[Item]=0;
     Partial[H.Room].Collected|=1<<Item;
     H.Grab=INDEX_NONE;
@@ -179,7 +179,7 @@ FString AMotelSite::Grip(bool Pressed)
     if(Pressed) { H.Down=H.Cursor; H.Dragged=false; }
     if(H.Task==Chore::Reception)
     {
-        const int32 Button=FReception::Button(H.Cursor);
+        const int32 Button=FReception::Button(H.Cursor,Register.Rooms());
         if(Pressed) H.Grab=Button;
         else if(H.Grab!=INDEX_NONE && Button==H.Grab) return DeskClick(Button);
         return {};
@@ -312,7 +312,7 @@ void AMotelSite::UpdateTools(int32 I)
     const auto& R=Rooms[I];
     const auto& P=Partial[I];
     const auto& H=Hands;
-    const FVector Origin(0,I*460.,0);
+    const FVector Origin(0,MotelPlan::RoomY(I),0);
     // The desk, computer and shelf also use room 0; only a hands-on chore counts as working in a room.
     const uint8 Task=(I==H.Room && !(H.Task&~Chore::Full))?H.Task:0;
     const bool Idle=Task==0;

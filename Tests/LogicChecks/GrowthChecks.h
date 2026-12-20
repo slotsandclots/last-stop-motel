@@ -137,3 +137,157 @@ static void GrowthChecks()
     CHECK(Fixed.Read(Young.Write()) && Fixed.Desk.Level() == 1 && Fixed.Desk.Next < G::FirstGuests,
         "A damaged save can't bring a guest before their level");
 }
+
+// A motel that has earned the wing: enough five-star reviews for the wing's level, and Cash in the till.
+static FReception EarnedWing(int32 Cash)
+{
+    FReception Desk;
+    for (int32 I = 0; I * 5 < FMotelGrowth::StarsFor(MotelPlan::WingLevel); ++I) Desk.Receipts.Add(FReceipt{I % 6, I % 4, 70, 1, 5});
+    Desk.Books.Record(1, ELedger::RoomPayment, Cash - Desk.Books.Cash);
+    return Desk;
+}
+
+// The closed wing: Rooms 105 and 106, opened once for a price when the motel has the level and the rating.
+static void WingChecks()
+{
+    Section("The closed wing (Rooms 105 and 106)");
+    using R = FReception;
+    namespace P = MotelPlan;
+    CHECK(P::MaxRooms == 6 && R::MaxRooms == 6 && P::RoomY(0) == 0 && P::RoomY(3) == 3 * P::RoomPitch && P::RoomY(4) == 4 * P::RoomPitch + P::WingGap &&
+        P::RoomY(5) == P::RoomY(4) + P::RoomPitch && P::DoorY(2) == P::RoomY(2) + 100,
+        "Rooms 101 to 104 stand in a row and the wing's two rooms stand past a gap for the drinks corner");
+    bool Mapped = true;
+    for (int32 I = 0; I < P::MaxRooms; ++I)
+        Mapped &= P::RoomAtY(P::RoomY(I)) == I && P::RoomAtY(P::DoorY(I)) == I && P::RoomAtY(P::RoomY(I) + P::RoomPitch - 1) == I;
+    CHECK(Mapped && P::RoomAtY(-1) == INDEX_NONE && P::RoomAtY(P::RoomY(3) + P::RoomPitch + P::WingGap / 2) == INDEX_NONE && P::RoomAtY(P::NorthEnd + 1) == INDEX_NONE,
+        "Every spot in a room maps to that room, and the lobby and the drinks corner map to none");
+    CHECK(R::Rate(4) == 85 && R::Rate(5) == 90 && R::Rate(5) <= R::MaxRate, "Rooms 105 and 106 usually cost $85 and $90");
+
+    // Closed: the wing's rooms can't be sold, priced or picked, and nothing about the desk changes.
+    FReception New;
+    FRoomTurnover NewRooms[R::MaxRooms];
+    CHECK(!New.Wing && New.Rooms() == 4 && !New.IsOpen(4) && New.Price(4) == 0 && !New.SetRate(4, 1) && !New.CheckIn(4, NewRooms[4]) &&
+        New.Advice(4).IsEmpty() && !New.TooDear(4), "While the wing is closed, Rooms 105 and 106 can't be sold or priced");
+    bool NoWingButtons = true;
+    for (double Y = -200; Y <= 260; Y += 1)
+        for (double X : {R::PanelX - 200, R::MinusX, R::PlusX})
+            NoWingButtons &= R::Button({X, Y}) < R::FirstWingRow && R::Button({X, Y}, 4) == R::Button({X, Y});
+    CHECK(NoWingButtons, "While the wing is closed, the desk has no buttons for its rooms");
+
+    // Earning it: the level, the rating and the cash are each needed, and a refusal costs nothing.
+    FReception Poor = EarnedWing(P::WingPrice + R::NightlyCost - 1);
+    FReception Low;
+    Low.Books.Record(1, ELedger::RoomPayment, 5000);
+    FReception Rough = EarnedWing(5000);
+    for (int32 I = 0; I < R::ReviewWindow; ++I) Rough.Receipts.Add(FReceipt{0, 0, 70, 1, 3});
+    FRoomTurnover Spare[R::MaxRooms];
+    const int32 PoorCash = Poor.Books.Cash, LowCash = Low.Books.Cash, RoughCash = Rough.Books.Cash;
+    CHECK(Poor.WingEarned() && !Poor.OpenWing(Spare) && Poor.Books.Cash == PoorCash && !Poor.Wing,
+        "The wing can't be opened without its price on top of tonight's power and water");
+    CHECK(Low.Level() < P::WingLevel && !Low.WingEarned() && !Low.OpenWing(Spare) && Low.Books.Cash == LowCash,
+        "Money alone can't open the wing: the motel needs the level");
+    CHECK(Rough.Level() >= P::WingLevel && Rough.Rating() < P::WingRating && !Rough.OpenWing(Spare) && Rough.Books.Cash == RoughCash,
+        "A motel with the level but a poor rating can't open the wing either");
+    CHECK(Spare[4].Available() && Spare[5].Available() && !Poor.OpenWing(nullptr), "A refused opening leaves the wing's rooms untouched");
+
+    // Opening it.
+    FReception Desk = EarnedWing(P::WingPrice + R::NightlyCost);
+    FRoomTurnover Rooms[R::MaxRooms];
+    const int32 Entries = Desk.Books.Entries.Num();
+    const bool Opened = Desk.OpenWing(Rooms);
+    CHECK(Opened && Desk.Wing && Desk.Rooms() == 6 && Desk.Books.Cash == R::NightlyCost && Desk.Books.Entries.Num() == Entries + 1 &&
+        Desk.Books.Entries.Last().Kind == ELedger::Upgrades && Desk.Books.Entries.Last().Amount == -P::WingPrice && !Desk.OpenWing(Rooms) &&
+        Desk.Books.Cash == R::NightlyCost, "Opening the wing is paid once, as an upgrade, and leaves tonight's power and water in the till");
+    CHECK(Rooms[4].State() == ERoomState::Dirty && Rooms[5].State() == ERoomState::Dirty && Rooms[4].Left() == Chore::Full && Rooms[5].Left() == Chore::Full &&
+        Rooms[0].Available() && !Desk.CheckIn(4, Rooms[4]), "The wing's rooms open dusty: each needs a full clean and an inspection before a guest");
+    CleanAndInspect(Rooms[4]);
+    CleanAndInspect(Rooms[5]);
+    CHECK(Desk.Price(4) == 85 && Desk.Price(5) == 90 && !Desk.Noisy(4) && !Desk.Noisy(5) && !Desk.Refurbish(4) && Desk.SetRate(5, 1) && Desk.Price(5) == 95 &&
+        Desk.SetRate(5, -1), "The wing's rooms are quiet, take their own rates and can't be refurbished yet");
+
+    // More rooms bring more walk-ins, if the rating earns them.
+    CHECK(R::WingArrivalsAt(50) == 2 && R::WingArrivalsAt(44) == 2 && R::WingArrivalsAt(43) == 1 && R::WingArrivalsAt(38) == 1 && R::WingArrivalsAt(37) == 0 &&
+        Desk.Rating() == 50 && Desk.Arrivals() == 6 && New.Arrivals() == 4, "With the wing open, a motel rated 4.4 or better gets six walk-ins a day, and 3.8 gets five");
+    bool Distinct = true;
+    int32 In = 0;
+    for (int32 I = 0; I < R::MaxRooms; ++I) In += Desk.CheckIn(I, Rooms[I]);
+    for (int32 I = 0; I < R::MaxRooms; ++I)
+        for (int32 J = I + 1; J < R::MaxRooms; ++J) Distinct &= Desk.Stays[I].Visitor != Desk.Stays[J].Visitor;
+    CHECK(In == 6 && Desk.Staying() == 6 && Distinct && Desk.Customer() == INDEX_NONE && Desk.Sold(Desk.Day) == 6,
+        "All six rooms can be sold on one day to six different guests, and then there is no vacancy");
+
+    // The desk's six rows.
+    bool Rows = true;
+    for (int32 I = 0; I < R::MaxRooms; ++I)
+    {
+        const double Y = R::RowY(I, 6);
+        Rows &= R::Button({R::PanelX, Y}, 6) == R::RowButton(I) && R::Button({R::MinusX, Y}, 6) == R::MinusButton(I) && R::Button({R::PlusX, Y}, 6) == R::PlusButton(I) &&
+            R::RowOf(R::RowButton(I)) == I && R::MinusOf(R::MinusButton(I)) == I && R::PlusOf(R::PlusButton(I)) == I &&
+            R::MinusOf(R::RowButton(I)) == INDEX_NONE && R::PlusOf(R::MinusButton(I)) == INDEX_NONE && R::RowOf(R::PlusButton(I)) == INDEX_NONE &&
+            R::RowButton(I) != 4 && R::RowButton(I) != 5 && R::PlusButton(I) <= R::LastButton;
+        if (I) Rows &= R::RowY(I, 6) - R::RowY(I - 1, 6) >= 2 * R::RowHalf(6);
+    }
+    CHECK(Rows && R::RowOf(4) == INDEX_NONE && R::RowOf(5) == INDEX_NONE && R::Button({R::PanelX, R::AcceptY}, 6) == 4 && R::Button({R::PanelX, R::MorningY}, 6) == 5 &&
+        R::RowY(5, 6) + R::RowHalf(6) < 101 && R::RowY(0, 6) - R::RowHalf(6) > -144 && R::RowY(2, 4) == R::RowTop + 2 * R::RowStep && R::RowHalf(4) == 25,
+        "With the wing open the desk draws six rows that don't overlap, each with its own - and +, between the headings and the hint line");
+
+    // Saves.
+    FMotelSnapshot Before;
+    Before.Desk = Desk;
+    Before.Desk.Prices[5] = 100;
+    for (int32 I = 0; I < R::MaxRooms; ++I) Before.Rooms[I] = Rooms[I];
+    FMotelSnapshot After;
+    CHECK(After.Read(Before.Write()) && After.Desk.Wing && After.Desk.Rooms() == 6 && After.Desk.Stays[5].Visitor == Desk.Stays[5].Visitor &&
+        After.Desk.Stays[4].Rate == 85 && After.Desk.Prices[5] == 100 && After.Rooms[4].State() == ERoomState::Occupied && After.Desk.Walkins == 6 &&
+        After.Write() == Before.Write(), "An open wing, its guests, its rates and the day's six walk-ins survive a save");
+    FMotelSnapshot Old;
+    CHECK(Old.Read(TEXT("version=1\nday=3\nstay.4.visitor=2\nstay.4.night=3\nroom.5.state=2\nroom.5.left=15\nwalkins=6\n")) && !Old.Desk.Wing &&
+        Old.Desk.Stays[4].Visitor == INDEX_NONE && Old.Rooms[4].Available() && Old.Rooms[5].Available() && Old.Desk.Walkins == 4 && Old.Desk.Staying() == 0,
+        "A save without the wing loads with it closed, its rooms empty, whatever else the save says");
+
+    // The housekeeper turns the wing's rooms over like any other.
+    FReception Fresh = EarnedWing(5000);
+    FRoomTurnover Six[R::MaxRooms];
+    Fresh.OpenWing(Six);
+    FSupplyStock Shelf;
+    for (int32 I = 0; I < 3; ++I) Shelf.Rack[I] = Shelf.Cases[I] = FSupplyStock::Limit;
+    FHousekeeper Keeper;
+    Keeper.Hire();
+    CHECK(FHousekeeper::PickRoom(Six, Fresh.Rooms(), INDEX_NONE, Shelf) == 4 && FHousekeeper::PickRoom(Six, 4, INDEX_NONE, Shelf) == INDEX_NONE,
+        "The housekeeper heads for the wing once it is open, and never before");
+    for (int32 Step = 0; Step < 400 && !(Six[4].Available() && Six[5].Available()); ++Step)
+        Keeper.Work(1.f, Six, Fresh.Rooms(), Shelf, INDEX_NONE, 0, true);
+    CHECK(Six[4].Available() && Six[5].Available() && Keeper.Turned == 2, "The housekeeper gives both wing rooms their first clean");
+
+    // Sixty days with the wing open: the books still balance and nobody is double booked.
+    FReception Run = EarnedWing(P::WingPrice + R::NightlyCost);
+    FRoomTurnover Beds[R::MaxRooms];
+    Run.OpenWing(Beds);
+    bool NeverNegative = true, NoDouble = true, AlwaysEnds = true;
+    int32 CheckIns = 0, FullHouses = 0;
+    const int32 Reviews = Run.Receipts.Num(), Start = Run.Day;
+    for (int32 Day = 0; Day < 60; ++Day)
+    {
+        while (Run.Due() != INDEX_NONE)
+        {
+            const int32 I = Run.Due();
+            if (!Run.Collect(I, Beds[I])) break;
+        }
+        for (FRoomTurnover& Room : Beds)
+            if (Room.State() == ERoomState::Dirty) CleanAndInspect(Room);
+        for (int32 I = R::MaxRooms - 1; I >= 0; --I)
+            if (Run.CheckIn(I, Beds[I])) ++CheckIns;
+        for (int32 I = 0; I < R::MaxRooms; ++I)
+            for (int32 J = I + 1; J < R::MaxRooms; ++J)
+                NoDouble &= Run.Stays[I].Visitor == INDEX_NONE || Run.Stays[I].Visitor != Run.Stays[J].Visitor;
+        FullHouses += Run.Staying() == 6;
+        AlwaysEnds &= Run.EndDay();
+        NeverNegative &= Run.Books.Cash >= 0;
+    }
+    int32 Sum = FLedger::StartingCash;
+    for (const FLedgerEntry& E : Run.Books.Entries) Sum += E.Amount;
+    std::printf("        (60 days with the wing: %d check-ins, %d full houses, $%d in the till)\n", CheckIns, FullHouses, Run.Books.Cash);
+    CHECK(AlwaysEnds && Run.Day == Start + 60 && NeverNegative && NoDouble && Sum == Run.Books.Cash && Run.Receipts.Num() - Reviews + Run.Staying() == CheckIns,
+        "Sixty days with six rooms: every night ends, cash matches the ledger and every guest pays once");
+    CHECK(FullHouses > 30 && CheckIns > 300, "A well-run motel with the wing open fills all six rooms on most days");
+}

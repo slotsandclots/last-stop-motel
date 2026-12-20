@@ -106,10 +106,11 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildParcels();
     BuildGuests();
     BuildKeeper();
-    for(int32 i=0;i<4;++i)
+    for(int32 i=0;i<MotelPlan::MaxRooms;++i)
     {
         Room(i);
         BuildRefurb(i);
+        if(i>=MotelPlan::FirstRooms) BuildBoards(i);
     }
     Dressing();
     BuildMachines();
@@ -119,27 +120,29 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
 void AMotelSite::Grounds()
 {
     Box({0,0,-54},{90000,90000,80},"C39869");
-    Box({-880,472.5,-14},{2000,3345,24},"525660");
+    // The lot, its fences and the building reach North past the wing: 1240 cm further than Room 104's end.
+    const double North=MotelPlan::NorthEnd-MotelPlan::FirstRooms*MotelPlan::RoomPitch;
+    Box({-880,472.5+North/2,-14},{2000,3345+North,24},"525660");
     Box({-2200,0,-12},{630,50000,12},"474852");
     for (int i=-20;i<=20;++i)
         Box({-2200,i*480.,-5},{9,225,1},"F7C064",NAME_None,nullptr,nullptr,false);
     // Wheel stops, stall markings and a low fence keep the demo within the property.
-    for (int i=0;i<8;i++)
+    for (int i=0;i<12;i++)
     {
         double Y=-60+i*282;
         Box({-550,Y,-1},{512,8,1},"ECE3CA",NAME_None,nullptr,nullptr,false);
-        if(i<7) Box({-331,Y+141,6},{23,166,16},"ECA143");
+        if(i<11) Box({-331,Y+141,6},{23,166,16},"ECA143");
     }
     // The south fence sits beyond the widened office.
-    for (double Y : {-1130.,2090.})
+    for (double Y : {-1130.,2090.+North})
     {
         Box({-583,Y,47},{2370,18,100},"91543F");
         Box({-583,Y,104},{2370,24,14},"F1C989");
         for(int i=0;i<=10;i++) Box({-1755+i*235.,Y,55},{27,27,120},"704335");
     }
-    Box({-1755,471,40},{18,3218,88},"925941");
-    Box({-1755,471,88},{25,3218,10},"E1B67E");
-    Box({590,472.5,49},{20,3265,110},"925941");
+    Box({-1755,471+North/2,40},{18,3218+North,88},"925941");
+    Box({-1755,471+North/2,88},{25,3218+North,10},"E1B67E");
+    Box({590,472.5+North/2,49},{20,3265+North,110},"925941");
     // Layered desert ridgelines.
     FRandomStream R(1728);
     for(int i=0;i<72;++i)
@@ -173,7 +176,7 @@ void AMotelSite::Grounds()
     }
     for(int i=0;i<26;i++)
     {
-        double X=R.FRandRange(-1660,500), Y=i%2?-1071.:2028.;
+        double X=R.FRandRange(-1660,500), Y=i%2?-1071.:2028.+North;
         double H=R.FRandRange(54,220);
         if(i%3==0)
         {
@@ -198,20 +201,22 @@ void AMotelSite::Grounds()
         for(int i=0;i<7;i++)
             Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball);
     Label("VACANCY",{-282,-493,227},33,"FFDF84");
-    // Building slab, back wall, roof and canopy run from the office end wall to Room 104.
-    Box({160,500,-8},{774,2700,16},"CAB9A5");
-    Box({522,500,146},{18,2690,292},"F0CF9C");
-    Box({248,500,294},{572,2730,24},"E8C28F");
-    Box({-124,500,269},{208,2730,14},"FFF0D0");
-    Box({-222,500,280},{20,2730,45},"1D5557");
-    Box({-234,500,268},{6,2730,8},"F7B451");
-    for(double Y : {-827.,0.,460.,920.,1380.,1840.})
+    // Building slab, back wall, roof and canopy run from the office end wall, over the drinks corner,
+    // to the far end of the wing.
+    Box({160,500+North/2,-8},{774,2700+North,16},"CAB9A5");
+    Box({522,500+North/2,146},{18,2690+North,292},"F0CF9C");
+    Box({248,500+North/2,294},{572,2730+North,24},"E8C28F");
+    Box({-124,500+North/2,269},{208,2730+North,14},"FFF0D0");
+    Box({-222,500+North/2,280},{20,2730+North,45},"1D5557");
+    Box({-234,500+North/2,268},{6,2730+North,8},"F7B451");
+    // A post and a cross wall at each room's edge; the wing's three stand past the drinks corner.
+    for(double Y : {-827.,0.,460.,920.,1380.,1840.,MotelPlan::RoomY(4),MotelPlan::RoomY(5),MotelPlan::NorthEnd})
     {
         Box({-190,Y,130},{14,14,265},"20565C");
         Box({-190,Y,26},{31,31,52},"DD9B63");
         Box({257,Y,145},{531,14,290},"F6DBB3");
     }
-    for(int i=-1;i<10;i++)
+    for(int i=-1;i<15;i++)
         Box({-114,-440+i*238.,0.3},{220,1.4,0.5},"847D76",NAME_None,nullptr,nullptr,false);
 }
 
@@ -315,7 +320,7 @@ void AMotelSite::Office()
 
 void AMotelSite::Room(int32 Index)
 {
-    const double Y=Index*460.;
+    const double Y=MotelPlan::RoomY(Index);
     FRoomFixtures& Parts=Fixtures[Index];
     FName DoorId(*FString::Printf(TEXT("Door%d"),Index));
     FString Number=FString::FromInt(101+Index);
@@ -412,13 +417,13 @@ void AMotelSite::Tick(float Dt)
     bool Moving=TickTrash(Dt);
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);
-    for(int32 i=0;i<4;i++)
+    for(int32 i=0;i<MotelPlan::MaxRooms;i++)
     {
         auto& D=Doors[i];
         float Goal=D.Open?1.f:0.f;
         D.Time=FMath::FInterpConstantTo(D.Time,Goal,Dt,1.f/FMath::Max(.1f,DoorSeconds));
         float Alpha=FMath::SmoothStep(0.f,1.f,D.Time);
-        Pivots[i]->SetRelativeLocation({-2,100.+460*i+125*Alpha,0});
+        Pivots[i]->SetRelativeLocation({-2,MotelPlan::DoorY(i)+125*Alpha,0});
         Moving |= D.Time!=Goal;
     }
     SetActorTickEnabled(Moving);

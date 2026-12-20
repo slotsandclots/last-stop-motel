@@ -730,7 +730,7 @@ static void RatingChecks()
             Arrows &= R::Button({R::MinusX, Y}) == R::FirstMinus + I && R::Button({R::PlusX, Y}) == R::FirstPlus + I &&
                 R::Button({R::PanelX, Y}) == I && R::Button({R::MinusX - R::ArrowHalf - 2, Y}) == I;
         }
-        CHECK(Arrows && R::PlusX + R::ArrowHalf <= R::PanelX + 258 && R::LastButton == R::FirstPlus + 3,
+        CHECK(Arrows && R::PlusX + R::ArrowHalf <= R::PanelX + 258 && R::PlusOf(R::FirstPlus + 3) == 3,
             "Each room's - and + buttons are where the desk draws them, inside the panel");
     }
     {
@@ -1021,6 +1021,7 @@ int main()
     CloseUpChecks();
     FindsChecks();
     GrowthChecks();
+    WingChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

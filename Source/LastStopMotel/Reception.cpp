@@ -34,7 +34,7 @@ FString AMotelSite::DeskStatus() const
         const int32 I=Register.FirstAsk();
         return FString::Printf(TEXT("Room %d wants %s"),101+I,FReception::AskText(Register.Stays[I].Ask));
     }
-    if(Register.Customer()==INDEX_NONE) return Register.Staying()==4?TEXT("No vacancy"):TEXT("No more guests today");
+    if(Register.Customer()==INDEX_NONE) return Register.Staying()>=Register.Rooms()?TEXT("No vacancy"):TEXT("No more guests today");
     return FString::Printf(TEXT("%s waiting"),FReception::Profile(Register.Customer()).Name);
 }
 
@@ -62,11 +62,12 @@ FString AMotelSite::DeskClick(int32 Button)
         return {};
     }
     const int32 Due=D.Due();
-    if(Button>=FReception::FirstMinus)
+    if(FReception::MinusOf(Button)!=INDEX_NONE || FReception::PlusOf(Button)!=INDEX_NONE)
     {
         if(D.ConfirmMorning) return {};
-        const bool Up=Button>=FReception::FirstPlus;
-        const int32 Room=Button-(Up?FReception::FirstPlus:FReception::FirstMinus);
+        const bool Up=FReception::PlusOf(Button)!=INDEX_NONE;
+        const int32 Room=Up?FReception::PlusOf(Button):FReception::MinusOf(Button);
+        if(!D.IsOpen(Room)) return {};
         if(!D.SetRate(Room,Up?1:-1))
         {
             // A refurbished room's range includes its bonus, so say the prices the desk actually shows.
@@ -91,18 +92,21 @@ FString AMotelSite::DeskClick(int32 Button)
         D.Note.Empty();
         return {};
     }
-    if(Button!=4 && !D.ConfirmMorning && D.Answer(Button,GuestAsk::WakeUp))
+    // A click on a room's row. Rooms 105 and 106 have rows only once the wing is open.
+    const int32 Row=FReception::RowOf(Button);
+    if(Button!=4 && !D.IsOpen(Row)) return {};
+    if(Button!=4 && !D.ConfirmMorning && D.Answer(Row,GuestAsk::WakeUp))
     {
-        D.Note=FString::Printf(TEXT("Wake-up call booked for Room %d."),101+Button);
-        return FString::Printf(TEXT("Wake-up call booked  /  %d"),101+Button);
+        D.Note=FString::Printf(TEXT("Wake-up call booked for Room %d."),101+Row);
+        return FString::Printf(TEXT("Wake-up call booked  /  %d"),101+Row);
     }
     if(Button!=4)
     {
         if(Due!=INDEX_NONE || D.ConfirmMorning) return {};
         D.Selected=INDEX_NONE;
-        if(!Rooms[Button].Available())
+        if(!Rooms[Row].Available())
         {
-            D.Note=Rooms[Button].State()==ERoomState::Occupied?TEXT("That room already has a guest."):
+            D.Note=Rooms[Row].State()==ERoomState::Occupied?TEXT("That room already has a guest."):
                 TEXT("Finish cleaning and inspect this room first.");
             return {};
         }
@@ -111,9 +115,9 @@ FString AMotelSite::DeskClick(int32 Button)
             D.Note=TEXT("No more guests today. Better reviews bring more.");
             return {};
         }
-        D.Note=D.Advice(Button);
+        D.Note=D.Advice(Row);
         // A guest who won't pay the rate isn't offered the room; lower it with - first.
-        if(!D.TooDear(Button)) D.Selected=Button;
+        if(!D.TooDear(Row)) D.Selected=Row;
         return {};
     }
     if(D.ConfirmMorning)

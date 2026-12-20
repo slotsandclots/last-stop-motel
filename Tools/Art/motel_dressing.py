@@ -357,8 +357,8 @@ def site():
             s.box((cx, cy, -1.8), (length, 1.6, 0.4), "40424B", rot=(0, yaw, 0))
             x, y = x + math.cos(a) * length, y + math.sin(a) * length
             yaw += rng.uniform(-40, 40)
-    for (x, y, w, d) in ((-1500, -1080, 520, 90), (-900, -1095, 380, 60), (-1300, 2040, 600, 100),
-                         (-600, 2060, 300, 60), (-1830, 500, 80, 900)):
+    for (x, y, w, d) in ((-1500, -1080, 520, 90), (-900, -1095, 380, 60), (-1300, 3280, 600, 100),
+                         (-600, 3300, 300, 60), (-1830, 500, 80, 900)):
         s.tube((x, y, -1.7), (w, d, 0.5), "B39674")
         s.tube((x + w * 0.1, y, -1.6), (w * 0.6, d * 0.55, 0.5), "C2A37E")
 
@@ -391,8 +391,8 @@ def site():
     s.box((car_x - 50, car_y, 150), (110, 80, 22), "7C4A33")
     s.box((car_x - 50, car_y, 161.5), (110, 3, 1), "D9A13B")
 
-    # Tumbleweeds caught on the fences.
-    for (x, y, size) in ((-1640, -1100, 55), (-420, 2062, 45), (480, -1102, 38)):
+    # Tumbleweeds caught on the fences. The north fence stands past the wing (Rooms 105 and 106).
+    for (x, y, size) in ((-1640, -1100, 55), (-420, 3302, 45), (480, -1102, 38)):
         for dx, dy, dz, k in ((0, 0, 0, 1), (size * 0.25, 4, size * 0.1, 0.75), (-size * 0.2, -6, size * 0.15, 0.7)):
             s.ball((x + dx, y + dy, size * 0.45 + dz), (size * k, size * k * 0.9, size * k * 0.85), "A7895D")
     return s
@@ -505,7 +505,7 @@ def main():
     rooms, grounds = guest_rooms(), site()
     with open(args.header, "w", newline="\n") as f:
         f.write(header(rooms, grounds))
-    print("Wrote %s: %d room pieces (x4 rooms), %d site pieces, %d lights, %d signs" % (
+    print("Wrote %s: %d room pieces (x6 rooms), %d site pieces, %d lights, %d signs" % (
         os.path.relpath(args.header, ROOT), len(rooms.pieces), len(grounds.pieces),
         len(rooms.lights) + len(grounds.lights), len(rooms.signs) + len(grounds.signs)))
     if args.preview:

@@ -117,7 +117,7 @@ struct FLostAndFound
     // Returns the new find's index, or INDEX_NONE when the guest left nothing.
     int32 Leave(int32 Room, int32 Guest, int32 Receipt, int32 Day, uint8 Turnover)
     {
-        if (Room < 0 || Room >= 4 || HiddenIn(Room) != INDEX_NONE) return INDEX_NONE;
+        if (Room < 0 || Room >= FReception::MaxRooms || HiddenIn(Room) != INDEX_NONE) return INDEX_NONE;
         if (Roll(100) >= LeaveChance) return INDEX_NONE;
         const int32 TierRoll = Roll(100);
         int32 Item;
