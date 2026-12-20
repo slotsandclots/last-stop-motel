@@ -155,7 +155,7 @@ The player's long-term goal is to make this one motel famous.
 
 **The ending (decided for now):** reaching a 5-star rating is the end of the game. It is a big moment with a celebration that marks the achievement.
 
-**The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment.
+**The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment. The full climb from a new game to 5 stars should take about 20 hours of play, in line with TCG Card Shop Simulator and waterpark management sims.
 
 Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total) can be bought within the first few days. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
 
@@ -169,7 +169,10 @@ Open questions, not yet decided:
 
 The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.
 
-1. **Strange VIP guests.** Guests who only arrive once the star rating is high, such as a touring polka band, alien hunters or a retired stuntman. Each has odd requests and tips big.
+1. **Strange VIP guests.** Notable guests who only arrive once the star rating is high enough. They have odd requests and tip big. They must make sense for a roadside motel: they come because the place is charming and odd, or because nobody would look for them there, never for luxury. Their fame grows with the motel's reputation:
+   - **3 stars, locally famous:** a regional radio DJ, the county fair pie champion, a minor league mascot (in costume).
+   - **4 stars, quirky famous:** a one-hit-wonder band on a comeback tour, a travel vlogger, a ghost-hunting TV crew.
+   - **Near 5 stars, actually famous:** a real celebrity hiding from photographers, who picked the motel because it is the last place anyone would look.
 2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up money, earn higher rates and give the motel its look.
 3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is on its way to fame.
 4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
