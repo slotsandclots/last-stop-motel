@@ -338,6 +338,64 @@ static void RegularChecks()
         CHECK(Ok, "With Dale in Room 104 on a quiet-guests day, only one quiet guest is sent, so nobody is left without a quiet room");
     }
 
+    // On an ordinary day too: with Dale in Room 104 and a quiet guest in 103, the next quiet walk-in waits
+    // for another day and a guest who doesn't mind the office comes instead.
+    {
+        int32 PlainDay = 0;
+        for (int32 Day = 6; Day <= 200 && !PlainDay; ++Day)
+            if (FRoadReport::For(Day).Ordinary()) PlainDay = Day;
+        FReception Desk;
+        FRoomTurnover Doors[4];
+        Desk.Day = PlainDay;
+        Desk.Caller = G::Visitor(G::Dale);
+        Desk.Next = 1;
+        bool Ok = PlainDay > 0 && Desk.Arrivals() == 4 && Desk.CheckIn(3, Doors[3]);
+        // Ben wants quiet and takes Room 103, the last quiet room. Maya doesn't mind Room 101.
+        Ok &= Desk.Customer() == 1 && FReception::Profile(1).Quiet && Desk.CheckIn(2, Doors[2]);
+        Ok &= Desk.Customer() == 2 && !FReception::Profile(2).Quiet && Desk.CheckIn(0, Doors[0]);
+        // Cal, who wants quiet, is next in the usual order, but no quiet room is left.
+        const int32 Skipped = Desk.Next;
+        Ok &= Skipped == 3 && FReception::Profile(Skipped).Quiet;
+        const int32 Instead = Desk.Customer();
+        Ok &= Instead != INDEX_NONE && Instead != Skipped && !FReception::Profile(Instead).Quiet && Desk.Advice(1) == FString("This room matches the request.");
+        // Cal keeps his place and is first in line once a quiet room is free again.
+        Ok = Ok && Desk.CheckIn(1, Doors[1]) && Desk.Next == Skipped && Desk.EndDay();
+        while (Desk.Due() != INDEX_NONE)
+        {
+            const int32 I = Desk.Due();
+            if (!Desk.Collect(I, Doors[I])) break;
+        }
+        Ok &= Desk.Receipts.Num() == 4;
+        bool Stars = true;
+        for (const FReceipt& Bill : Desk.Receipts) Stars &= !Bill.Noisy;
+        // The next ordinary morning (the news may send someone else first on other days).
+        while (!Desk.Road().Ordinary()) ++Desk.Day;
+        Ok &= Stars && Desk.Next == Skipped && Desk.Customer() == Skipped;
+        CHECK(Ok, "With the quiet rooms taken on an ordinary day, a quiet walk-in waits for another day, an easygoing guest comes instead, and nobody loses a star to noise");
+
+        // With a quiet room free, or blackout curtains by the office, the usual order is untouched.
+        FReception Free;
+        Free.Day = PlainDay;
+        Free.Next = 3;
+        FRoomTurnover Door;
+        bool Usual = Free.Customer() == 3 && Free.CheckIn(3, Door) && Free.Stays[3].Visitor == 3;
+        FReception Curtains = Desk;
+        Usual &= Curtains.Customer() == Skipped;
+        for (int32 I = 0; I < 4; ++I) Curtains.Stays[I] = FStay{};
+        Curtains.Stays[2].Visitor = 0;
+        Curtains.Stays[3].Visitor = G::Visitor(G::Dale);
+        Curtains.Stays[2].Night = Curtains.Stays[3].Night = Curtains.Day;
+        Usual &= Curtains.Customer() != Skipped;
+        Curtains.Refurbished = 1;
+        Usual &= Curtains.Customer() == Skipped;
+        // (June in 103 was the owner's choice, but with Dale in 104 the quiet guest was spared all the same.)
+        // Quiet rooms the owner gave to easygoing walk-ins are the owner's lookout: the quiet guest still comes.
+        Curtains.Refurbished = 0;
+        Curtains.Stays[3].Visitor = 2;
+        Usual &= Curtains.Customer() == Skipped && Curtains.Advice(1).Contains("hears the office");
+        CHECK(Usual, "A quiet walk-in keeps their turn when a quiet room is free, a room by the office has curtains, or no regular took the quiet room");
+    }
+
     // One regular a day, never one who is still in a room.
     {
         FMotel M;
