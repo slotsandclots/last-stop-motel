@@ -163,7 +163,9 @@ struct FReception
     // How many walk-ins come in a day at a rating. Never fewer than one, so an empty motel always has
     // someone to sell a room to.
     static constexpr int32 ArrivalsAt(int32 Tenths) { return Tenths>=38?4:Tenths>=30?3:Tenths>=22?2:1; }
-    int32 Arrivals() const { return ArrivalsAt(Rating()); }
+    // The roadside sign is out (Repairs.h): drivers can't read it, so one walk-in fewer finds the motel.
+    bool SignOut=false;
+    int32 Arrivals() const { return FMath::Max(1,ArrivalsAt(Rating())-int32(SignOut)); }
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }

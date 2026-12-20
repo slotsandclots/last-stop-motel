@@ -85,6 +85,10 @@ struct FVending
     }
 
     uint8 Owned = 0;
+    // Machines that are owned but out of order tonight, one bit each (Repairs.h keeps this up to date).
+    // A machine that is down sells nothing until it is mended.
+    uint8 Down = 0;
+    bool Runs(int32 I) const { return Has(I) && !((Down >> I) & 1); }
     int32 Stock = 0;
     int32 ItemPrice = StartPrice;
     FNightSales Last;
@@ -132,8 +136,8 @@ struct FVending
         {
             if (Stay.Visitor == INDEX_NONE) continue;
             const FSnackHabit& H = Habit(Stay.Visitor);
-            if (H.Ice && Has(Machine::Ice)) ++Night.IceBags;
-            if (!Has(Machine::Vending)) continue;
+            if (H.Ice && Runs(Machine::Ice)) ++Night.IceBags;
+            if (!Runs(Machine::Vending)) continue;
             if (ItemPrice > H.MostPrice)
             {
                 if (!Night.Passed++) Night.PassedGuest = Stay.Visitor;

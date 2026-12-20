@@ -172,6 +172,10 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(M)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
     }
+    // Something broken that can be reached now. A tap in a guest's room waits until they check out.
+    for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3})
+        if(Repairs.IsBroken(Thing) && !(FRepairs::IsTap(Thing) && Rooms[Thing].State()==ERoomState::Occupied))
+            return FString::Printf(TEXT("Mend %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
     if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     if(Vending.Has(Machine::Vending) && !Vending.Stock)
     {
@@ -201,6 +205,8 @@ FString AMotelSite::Prompt(FName T) const
     if(T=="Computer") return TEXT("Order supplies online");
     if(T=="Desk") return Clerk.State==EClerkState::Napping?TEXT("Wake the clerk"):Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
     if(T=="Shelf") return TEXT("Manage supplies");
+    // The roadside sign only asks for attention while its letters flicker.
+    if(T=="Sign") return Repairs.Prompt(Fault::Sign);
     if(T=="Finds")
     {
         const int32 InBox=Finds.Box().Num();
@@ -221,6 +227,8 @@ FString AMotelSite::Prompt(FName T) const
     if(S.Action=="Lamp") return Fixtures[S.Index].Lamp->IsVisible()?TEXT("Turn off lamp"):TEXT("Turn on lamp");
     if(S.Action=="Inspect") return R.CanInspect()?TEXT("Mark room ready"):TEXT("Inspect room");
     if(S.Action=="Bed" && R.Needs(Chore::Bed)) return TEXT("Change linens");
+    // A dripping tap is mended before the vanity is scrubbed.
+    if(S.Action=="Sink" && Repairs.IsBroken(Fault::Tap+S.Index)) return Repairs.Prompt(Fault::Tap+S.Index);
     if(S.Action=="Sink" && R.Needs(Chore::Sink)) return TEXT("Scrub sink and mirror");
     if(S.Action=="Trash" && R.Needs(Chore::Trash)) return TEXT("Pick up litter");
     if(S.Action=="Towels" && R.Needs(Chore::Towels)) return TEXT("Restock towels and soap");
@@ -269,6 +277,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         OpenFinds();
         return {};
     }
+    if(T=="Sign") return Mend(Fault::Sign);
     const FStation S(T);
     const int32 I=S.Index;
     if(I==INDEX_NONE) return {};
@@ -325,6 +334,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return FString::Printf(TEXT("Room %d is ready for a guest"),101+I);
     }
 
+    if(S.Action=="Sink" && Repairs.IsBroken(Fault::Tap+I)) return Mend(Fault::Tap+I);
     uint8 Task=0;
     if(S.Action=="Bed") Task=Chore::Bed;
     if(S.Action=="Sink") Task=Chore::Sink;

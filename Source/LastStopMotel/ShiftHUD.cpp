@@ -72,6 +72,9 @@ void AShiftHUD::DrawHUD()
         // What the clerk just did at the desk while the owner was elsewhere. One notice a frame, so
         // neither replaces the other.
         else if(const FString DeskNews=P->Site->TakeDeskNews(); !DeskNews.IsEmpty()) P->Announce(DeskNews,5.f);
+        // What broke overnight waits for the notice before it to finish, so the owner always reads it.
+        else if(const FString RepairNews=P->NoticeEnd<=GetWorld()->GetTimeSeconds()?P->Site->TakeRepairNews():FString(); !RepairNews.IsEmpty())
+            P->Announce(RepairNews,7.f);
         // A new motel level waits its turn, so it never replaces a notice that is still showing.
         else if(P->NoticeEnd<=GetWorld()->GetTimeSeconds() && P->LevelNotice.IsEmpty())
         {

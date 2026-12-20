@@ -5,6 +5,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "Clerk.h"
+#include "Repairs.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Themes.h"
@@ -108,6 +109,8 @@ struct FMotelSnapshot
     int32 ClerkDays = 0;
     int32 ClerkSlot = 0;
     uint32 ClerkSeed = FDeskClerk{}.Seed;
+    // What is broken around the motel, and where the breakdown dice left off.
+    FRepairs Repairs;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -197,6 +200,11 @@ struct FMotelSnapshot
         S.Set(TEXT("vending.passed"), Vending.Last.Passed);
         S.Set(TEXT("vending.passedguest"), Vending.Last.PassedGuest);
         S.Set(TEXT("vending.missed"), Vending.Last.Missed);
+        S.Set(TEXT("repairs.broken"), Repairs.Broken);
+        S.Set(TEXT("repairs.calm"), Repairs.Calm);
+        S.Set(TEXT("repairs.mended"), Repairs.Mended);
+        S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
+        S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -355,6 +363,17 @@ struct FMotelSnapshot
             Out.Stock.Rack[I] = S.Get(Key(TEXT("shelf"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
             Out.Stock.Cases[I] = S.Get(Key(TEXT("carton"), I, TEXT("units")), 0, 0, FSupplyStock::Limit);
         }
+        // Only things that are there can be broken, and never more than the rules allow at once. The
+        // machines and the desk are told, so a broken machine sells nothing straight after loading.
+        FRepairs& Fix = Out.Repairs;
+        const int32 SavedBroken = S.Get(TEXT("repairs.broken"), 0, 0, (1 << Fault::Count) - 1);
+        for (int32 I = 0; I < Fault::Count; ++I)
+            if (((SavedBroken >> I) & 1) && FRepairs::Exists(I, V) && Fix.Count() < FRepairs::MostBroken) Fix.Broken |= uint8(1 << I);
+        Fix.Calm = S.Get(TEXT("repairs.calm"), 0, 0, Big);
+        Fix.Mended = S.Get(TEXT("repairs.mended"), 0, 0, Big);
+        const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
+        if (FixDice) Fix.Seed = FixDice;
+        Fix.Tell(D, V);
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
         Out.Hired = D.Employs(Crew::Housekeeper);
         Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;

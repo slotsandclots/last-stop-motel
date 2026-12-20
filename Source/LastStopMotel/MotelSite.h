@@ -8,6 +8,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "Clerk.h"
+#include "Repairs.h"
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
@@ -158,6 +159,10 @@ public:
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
     FString TakeDeskNews();
+    // Things around the motel that are broken and waiting to be mended (Repairs.h).
+    const FRepairs& Faults() const { return Repairs; }
+    // What broke overnight, given once, then empty.
+    FString TakeRepairNews();
     // Things guests left behind, the lost and found box and the display case.
     const FLostAndFound& LostFound() const { return Finds; }
     // The last line from the lost and found panel.
@@ -300,6 +305,21 @@ private:
     // Ages the lost and found box by the night that just closed and writes the news.
     void FindsNight();
     void ShowKeeper(bool Visible);
+    FRepairs Repairs;
+    // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
+    UPROPERTY() TObjectPtr<USceneComponent> DripRigs[4];
+    // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.
+    UPROPERTY() TObjectPtr<UTextRenderComponent> SignLetters;
+    float SignClock=0;
+    FString RepairNews;
+    void BuildRepairs();
+    // Brings the world in line with what is broken: drips, the machines' cards and the sign.
+    void ShowRepairs();
+    bool TickSign(float DeltaSeconds);
+    // One go with the toolbox at a broken thing. Returns the line to show the owner.
+    FString Mend(int32 Thing);
+    // After a night closes: now and then something new gives out.
+    void RepairsNight();
     FDeskClerk Clerk;
     UPROPERTY() FTravelerRig ClerkRig;
     // The clerk's head nods forward for a nap, under a small "z z z".

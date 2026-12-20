@@ -29,6 +29,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkSleepy=Clerk.Sleepy;
     S.ClerkNapped=Clerk.Napped;
     S.ClerkSeed=Clerk.Seed;
+    S.Repairs=Repairs;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
     S.Finds=Finds;
@@ -103,6 +104,10 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     if(Register.Employs(Crew::Clerk)) Clerk.Hire();
     ClerkNaps=Clerk.Naps;
     DeskNews.Empty();
+    Repairs=S.Repairs;
+    RepairNews.Empty();
+    SignClock=0;
+    ShowRepairs();
     ShowClerk(Clerk.Hired());
     HeldParcel=INDEX_NONE;
     for(FParcel& P:Parcels) P=FParcel{};

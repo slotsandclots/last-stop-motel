@@ -17,6 +17,7 @@
 #include "Finds.h"
 #include "SaveState.h"
 #include "Clerk.h"
+#include "Repairs.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
 #include "GuestProfiles.inl"
@@ -1413,6 +1414,191 @@ static void ClerkChecks()
     }
 }
 
+static void RepairChecks()
+{
+    using R = FReception;
+    Section("Breakdowns and repairs");
+    {
+        FReception Desk;
+        FVending Machines;
+        FRepairs Fix;
+        CHECK(Fix.Count() == 0 && Fix.First() == INDEX_NONE && Fix.Fix(0, Desk, Machines) == FRepairs::EFix::NotBroken && Desk.Books.Cash == 150,
+            "A new motel has nothing broken, and mending a working tap does nothing and costs nothing");
+        CHECK(!Fix.Break(Fault::IceMachine, Desk, Machines) && !Fix.Break(Fault::DrinksMachine, Desk, Machines) && !Fix.Break(9, Desk, Machines) && !Fix.Break(-1, Desk, Machines),
+            "A machine that hasn't been bought can't break, and unknown things are refused");
+        CHECK(Fix.Break(1, Desk, Machines) && Fix.IsBroken(1) && !Fix.Break(1, Desk, Machines) && Fix.Count() == 1 && Fix.Drips() == 1 && Fix.Breakdowns == 1,
+            "The tap in Room 102 starts to drip, once");
+        CHECK(Fix.Prompt(1) == FString(TEXT("Mend the tap in Room 102  /  $10 in parts")) && Fix.Prompt(0).IsEmpty(), "Aiming at it shows what the parts cost");
+        // A dripping tap costs $5 of water a night, on the night's own power and water line.
+        FRoomTurnover Rooms[4];
+        Desk.CheckIn(0, Rooms[0]);
+        CHECK(Fix.PayDrips(Desk) == 5 && Desk.EndDay() && Desk.Books.DayTotal(1, ELedger::Operating) == -R::NightlyCost - 5 && Desk.Books.Cash == 150 - 25,
+            "A dripping tap adds $5 to the night's power and water");
+        CHECK(Fix.Fix(1, Desk, Machines) == FRepairs::EFix::Working && Desk.Books.Cash == 125 - 10 && Desk.Books.DayTotal(2, ELedger::Upgrades) == -10 && Fix.IsBroken(1),
+            "The first go with the toolbox buys the parts");
+        CHECK(Fix.Prompt(1) == FString(TEXT("Keep mending the tap in Room 102  /  2 of 3")) && Fix.Fix(1, Desk, Machines) == FRepairs::EFix::Working &&
+            Desk.Books.Cash == 115 && Fix.Fix(1, Desk, Machines) == FRepairs::EFix::Mended && !Fix.IsBroken(1) && Fix.Mended == 1 && Desk.Books.Cash == 115,
+            "Two more goes mend it, and the parts are paid for only once");
+        CHECK(Fix.PayDrips(Desk) == 0, "A mended tap wastes no water");
+        // Not enough cash for parts: nothing happens, and tonight's power stays in the till.
+        FReception Poor;
+        FRepairs Stuck;
+        Poor.Books.Cash = R::NightlyCost + 9;
+        Stuck.Break(0, Poor, Machines);
+        CHECK(Stuck.Fix(0, Poor, Machines) == FRepairs::EFix::Short && Stuck.NextStep(0) == 0 && Poor.Books.Cash == 29 && Stuck.IsBroken(0),
+            "Without $10 to spare the tap stays broken and nothing is charged");
+        Poor.Books.Cash = 3;
+        CHECK(Stuck.PayDrips(Poor) == 3 && Poor.Books.Cash == 0, "A short till pays what it holds for the wasted water and never goes below zero");
+    }
+    {
+        // What each fault costs while it is left.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        FVending Machines;
+        FRepairs Fix;
+        Desk.Books.Cash = 400;
+        Machines.Buy(Machine::Ice, Desk);
+        Machines.Buy(Machine::Vending, Desk);
+        Machines.Load();
+        Desk.CheckIn(0, Rooms[0]);
+        CHECK(Fix.Break(Fault::IceMachine, Desk, Machines) && Fix.Break(Fault::DrinksMachine, Desk, Machines) && Machines.Down == 3 &&
+            !Machines.Runs(Machine::Ice) && !Machines.Runs(Machine::Vending) && Machines.Has(Machine::Ice),
+            "Bought machines can break, and the machines are told");
+        const FNightSales Dead = Machines.Sell(Desk);
+        CHECK(Dead.Takings == 0 && Dead.Items == 0 && Dead.IceBags == 0 && Machines.Stock == 12 && Desk.Books.Total(ELedger::Machines) == 0,
+            "Broken machines sell nothing and keep their stock");
+        for (int32 Go = 0; Go < FRepairs::Steps; ++Go) Fix.Fix(Fault::IceMachine, Desk, Machines);
+        for (int32 Go = 0; Go < FRepairs::Steps; ++Go) Fix.Fix(Fault::DrinksMachine, Desk, Machines);
+        const FNightSales Alive = Machines.Sell(Desk);
+        CHECK(Machines.Down == 0 && Alive.IceBags == 1 && Alive.Items == 2 && Desk.Books.Total(ELedger::Upgrades) == -140 - 40,
+            "Mended for $20 of parts each, they sell to June again");
+        FReception Road;
+        FVending None;
+        FRepairs Letters;
+        const int32 Usual = Road.Arrivals();
+        CHECK(Usual == 4 && Letters.Break(Fault::Sign, Road, None) && Road.SignOut && Road.Arrivals() == 3 && FRepairs::Parts(Fault::Sign) == 15,
+            "A flickering sign brings one walk-in fewer");
+        for (int32 I = 0; I < R::ReviewWindow; ++I) Road.Receipts.Add({0, 0, 65, 1, 1});
+        CHECK(Road.Arrivals() == 1, "Even with a dead sign and a one-star rating, one guest still finds the motel");
+        Road.Books.Cash = 100;
+        for (int32 Go = 0; Go < FRepairs::Steps; ++Go) Letters.Fix(Fault::Sign, Road, None);
+        CHECK(!Road.SignOut && Letters.Count() == 0, "Mending the sign brings the traffic back");
+    }
+    {
+        // How often things break: nothing in the first days, never more than two at once, about one every three or four nights.
+        FReception Desk;
+        FVending Machines;
+        FRepairs Fix;
+        Machines.Owned = 3;
+        int32 Broke = 0, Most = 0, LongestCalm = 0, Calm = 0, Early = 0, BackToBack = 0, Last = -10, Kinds = 0;
+        for (int32 Night = 0; Night < 600; ++Night)
+        {
+            ++Desk.Day;
+            const int32 Thing = Fix.Night(Desk, Machines);
+            if (Thing != INDEX_NONE)
+            {
+                ++Broke;
+                Kinds |= 1 << Thing;
+                Early += Desk.Day < FRepairs::FirstDay;
+                BackToBack += Night - Last <= FRepairs::QuietNights;
+                Last = Night;
+                Calm = 0;
+            }
+            else ++Calm;
+            LongestCalm = FMath::Max(LongestCalm, Calm);
+            Most = FMath::Max(Most, Fix.Count());
+            // The owner mends everything every third night.
+            if (Night % 3 == 2)
+                for (int32 I = 0; I < Fault::Count; ++I)
+                    while (Fix.IsBroken(I)) { Desk.Books.Cash = 500; Fix.Fix(I, Desk, Machines); }
+        }
+        CHECK(Broke > 120 && Broke < 240 && Most <= FRepairs::MostBroken && Early == 0 && BackToBack == 0 && LongestCalm <= FRepairs::SureNights &&
+            Kinds == (1 << Fault::Count) - 1,
+            "Something breaks every three or four nights: never early, never two nights running, never more than two at once, and everything takes its turn");
+        std::printf("        (%d breakdowns in 600 nights, longest quiet spell %d nights)\n", Broke, LongestCalm);
+        // An owner who never mends anything: two things stay broken and nothing more piles up.
+        FRepairs Neglect;
+        FReception Lazy;
+        Lazy.Day = 10;
+        for (int32 Night = 0; Night < 100; ++Night) Neglect.Night(Lazy, Machines);
+        CHECK(Neglect.Count() == FRepairs::MostBroken && Neglect.Breakdowns == FRepairs::MostBroken, "Left alone, breakdowns stop at two");
+    }
+    {
+        // Neglect is never a dead end: 200 nights of an owner who mends nothing still sells rooms and never goes below zero.
+        unsigned Seed = 97531;
+        auto Roll = [&](int32 N) { Seed = Seed * 1103515245u + 12345u; return int32((Seed >> 16) % unsigned(N)); };
+        int32 Stuck = 0, Negative = 0, Nights = 0;
+        for (int32 Run = 0; Run < 80; ++Run)
+        {
+            FReception Desk;
+            FRoomTurnover Rooms[4];
+            FVending Machines;
+            FRepairs Fix;
+            Fix.Seed += Run * 7919u;
+            int32 Units[3] = {Roll(5), Roll(5), Roll(5)};
+            if (Run % 2) Desk.Employ(Crew::Housekeeper);
+            for (int32 Night = 0; Night < 200; ++Night)
+            {
+                while (Desk.Due() != INDEX_NONE) { const int32 I = Desk.Due(); Desk.Collect(I, Rooms[I]); }
+                Negative += Desk.Books.Cash < 0;
+                if (Run % 4 >= 2) for (int32 I = 0; I < 4; ++I) while (Desk.SetRate(I, -1)) {}
+                for (FRoomTurnover& Room : Rooms)
+                {
+                    if (Room.State() != ERoomState::Dirty) continue;
+                    for (int32 P = 0; P < 3; ++P)
+                        if (!Units[P] && Desk.Buy(ELedger::Supplies, FSupplier::Price(P))) Units[P] += 4;
+                    if (Units[0] && Units[1] && Units[2])
+                    {
+                        for (int32 P = 0; P < 3; ++P) --Units[P];
+                        CleanAndInspect(Room);
+                    }
+                }
+                for (int32 Tries = 0; Tries < 40 && Desk.Customer() != INDEX_NONE; ++Tries)
+                {
+                    int32 Pick = INDEX_NONE;
+                    for (int32 I = 0; I < 4; ++I)
+                        if (Rooms[I].Available() && !Desk.TooDear(I)) Pick = I;
+                    if (Pick != INDEX_NONE) { Desk.CheckIn(Pick, Rooms[Pick]); continue; }
+                    bool Lowered = false;
+                    for (int32 I = 0; I < 4; ++I) if (Rooms[I].Available()) Lowered |= Desk.SetRate(I, -1);
+                    if (!Lowered) break;
+                }
+                if (!Desk.Staying()) { ++Stuck; break; }
+                Fix.PayDrips(Desk);
+                Machines.CloseNight(Desk);
+                Fix.Night(Desk, Machines);
+                Negative += Desk.Books.Cash < 0;
+                ++Nights;
+            }
+        }
+        CHECK(Stuck == 0 && Negative == 0 && Nights == 80 * 200, "An owner who never mends anything still never gets stuck or goes below zero");
+        std::printf("        (%d nights played, %d stuck, %d below zero)\n", Nights, Stuck, Negative);
+    }
+    {
+        // Saving keeps what is broken and where the dice left off; a half-done repair starts again.
+        FMotelSnapshot Before;
+        Before.Vending.Owned = 1 << Machine::Ice;
+        Before.Repairs.Break(2, Before.Desk, Before.Vending);
+        Before.Repairs.Break(Fault::IceMachine, Before.Desk, Before.Vending);
+        Before.Desk.Books.Cash = 100;
+        Before.Repairs.Fix(2, Before.Desk, Before.Vending);
+        Before.Repairs.Calm = 3;
+        Before.Repairs.Mended = 4;
+        Before.Repairs.Seed = 0x12345678u;
+        FMotelSnapshot After;
+        CHECK(After.Read(Before.Write()) && After.Repairs.IsBroken(2) && After.Repairs.IsBroken(Fault::IceMachine) && After.Repairs.Count() == 2 &&
+            After.Repairs.NextStep(2) == 0 && After.Repairs.Calm == 3 && After.Repairs.Mended == 4 && After.Repairs.Seed == 0x12345678u &&
+            After.Vending.Down == 1 && !After.Desk.SignOut,
+            "A save keeps what is broken, and the machines know straight after loading");
+        const FString Old = TEXT("version=1\nday=4\n");
+        CHECK(After.Read(Old) && After.Repairs.Count() == 0 && After.Vending.Down == 0 && !After.Desk.SignOut, "An older save loads with nothing broken");
+        const FString Damaged = TEXT("version=1\nday=4\nrepairs.broken=127\n");
+        CHECK(After.Read(Damaged) && After.Repairs.Count() == FRepairs::MostBroken && !After.Repairs.IsBroken(Fault::IceMachine) &&
+            !After.Repairs.IsBroken(Fault::DrinksMachine) && After.Vending.Down == 0,
+            "A damaged save can't break a machine that was never bought, or more than two things");
+    }
+}
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -1432,6 +1618,7 @@ int main()
     ThemeChecks();
     CrewChecks();
     ClerkChecks();
+    RepairChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

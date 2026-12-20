@@ -122,11 +122,15 @@ FString AMotelSite::DeskClick(int32 Button)
         if(D.Due()!=INDEX_NONE || !D.Staying()) return {};
         // Closing time: a clerk on staff books any wake-up call still waiting before the lights go out.
         const int32 Booked=Clerk.CloseUp(D);
+        // A dripping tap runs up the water bill overnight.
+        Repairs.PayDrips(D);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
         if(!Vending.CloseNight(D)) return {};
         // Anyone the till couldn't pay tonight has gone home.
         SendHome(D.WalkedOut);
         Clerk.NewDay();
+        // Now and then something around the motel gives out overnight.
+        RepairsNight();
         ShowMachines();
         ClearAsks();
         // Overnight, guests may call about things they left behind.
