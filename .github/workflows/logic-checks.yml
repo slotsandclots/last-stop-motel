@@ -1,0 +1,30 @@
+# Runs the game's logic checks (money, rooms, guests, supplies, upgrades) on GitHub's Linux machines
+# for every pull request and every change to main. Unreal isn't needed: see Tests/LogicChecks/run.sh.
+# The full in-game playtest still runs on the PC with "Play Demo.cmd" -check.
+name: Logic checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: logic-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  logic:
+    name: Game logic checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The art and level files are stored with Git LFS and aren't needed here.
+          lfs: false
+      - name: Build and run the logic checks
+        run: bash Tests/LogicChecks/run.sh

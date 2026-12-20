@@ -14,3 +14,5 @@
 *.md  text
 *.py  text
 *.cmd text eol=crlf
+*.sh  text eol=lf
+*.yml text
