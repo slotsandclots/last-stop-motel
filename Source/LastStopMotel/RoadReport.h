@@ -98,7 +98,7 @@ struct FRoadReport
         if(Crowd==ERoadCrowd::Quiet) Say(TEXT("Quiet guests come first."));
         else if(Crowd==ERoadCrowd::Easygoing) Say(TEXT("Easygoing guests come first."));
         if(Pay>0) Say(*FString::Printf(TEXT("Budgets are $%d higher."),Pay));
-        else if(Pay<0) Say(*FString::Printf(TEXT("Budgets are $%d lower."),-Pay));
+        else if(Pay<0) Say(*FString::Printf(TEXT("Budgets are up to $%d lower."),-Pay));
         if(Text.IsEmpty()) Text=Guests>0?TEXT("Busy roads, but you already get a guest for every room."):
             Guests<0?TEXT("Slow roads, but one guest always gets through."):TEXT("An ordinary day.");
         return Text;
