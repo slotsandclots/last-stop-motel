@@ -215,7 +215,8 @@ struct FReception
         return Arrivals()<UsualArrivals()?TEXT("Slow roads kept one away."):TEXT("Better reviews bring more.");
     }
     // Who walks in next, counting from a guest in the usual order. When the road report favors one kind of
-    // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does. Next
+    // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does, except
+    // that a guest who wants quiet waits a day when a regular has left no quiet room free. Next
     // itself keeps the usual order, so yesterday's news never chooses today's guests.
     //
     // The news never sends more quiet guests in a day than the motel has quiet rooms, and never one
@@ -225,16 +226,23 @@ struct FReception
     int32 Favored(int32 From) const
     {
         const FRoadReport& News=Road();
-        if(News.Crowd==ERoadCrowd::Anyone) return From;
+        // A quiet room with nobody in it, whoever is in the others: a regular or an easygoing walk-in may
+        // have taken one.
+        int32 QuietFree=0;
+        for(int32 I=0;I<Rooms();++I) QuietFree+=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
+        // On a day the news favors no one, the usual guest comes. The one exception: a regular's wish can
+        // put them in a quiet room (Dale's is always 104). While a regular is in one and no quiet room is
+        // free, a walk-in who wants quiet waits for another day and the next guest who doesn't mind the
+        // office comes instead. With no regular in a quiet room, filling the quiet rooms with easygoing
+        // walk-ins is still the owner's lookout.
+        bool RegularInQuiet=false;
+        for(int32 I=0;I<Rooms();++I) RegularInQuiet|=!Noisy(I) && Stays[I].Visitor>=Count;
+        if(News.Crowd==ERoadCrowd::Anyone && (QuietFree>0 || !RegularInQuiet || !Profile(From).Quiet)) return From;
         bool WantQuiet=News.Crowd==ERoadCrowd::Quiet;
         if(WantQuiet)
         {
             int32 QuietToday=0;
             for(const auto& S:Stays) QuietToday+=S.Visitor!=INDEX_NONE && S.Night==Day && Profile(S.Visitor).Quiet;
-            // And a quiet guest comes only while a quiet room has nobody in it, whoever is in the others: a
-            // regular or an easygoing walk-in may have taken one.
-            int32 QuietFree=0;
-            for(int32 I=0;I<Rooms();++I) QuietFree+=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
             WantQuiet=QuietToday<QuietRooms() && QuietFree>0;
         }
         // Only the travelers this motel level brings can come.

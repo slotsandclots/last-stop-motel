@@ -58,5 +58,7 @@ void AMotelSite::RefurbishClick(int32 I)
         return;
     }
     ShowRefurbs();
+    // Curtains in 101 or 102 make a quiet room, which can change who is next at the counter.
+    if(!Walking()) ShowCustomer();
     S.Note=FString::Printf(TEXT("Paid $%d. Room %d is deluxe now: $%d a night from the next check-in."),FReception::RefurbPrice,101+I,Register.Price(I));
 }
