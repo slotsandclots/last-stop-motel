@@ -72,7 +72,7 @@ def flamingo():
         s.box((x - 0.2, y, 180), (1.2, 2, 26), pale)                   # legs
 
     # Three plastic lawn flamingos pinned to the wall beside the bed.
-    for bx, bz, big in ((300, 176, 1.0), (350, 200, 0.8), (396, 172, 0.9)):
+    for bx, bz, big in ((300, 176, 1.0), (350, 200, 0.8), (384, 172, 0.9)):
         s.ball((bx, SIDE, bz), (30 * big, 2, 18 * big), pink)
         s.box((bx + 11 * big, SIDE, bz + 16 * big), (4 * big, 2, 24 * big), pink)
         s.ball((bx + 13 * big, SIDE, bz + 30 * big), (10 * big, 2, 8 * big), pink)
@@ -86,9 +86,9 @@ def flamingo():
     s.ball((436, SIDE - 0.6, 208), (9, 1.6, 9), "8A5A2B")
 
     # Round pink rug inside the door.
-    s.tube((175, 215, 2.9), (116, 116, 0.5), "F48FB1")
-    s.tube((175, 215, 3.1), (86, 86, 0.5), "FCE4EC")
-    s.tube((175, 215, 3.3), (46, 46, 0.5), "F48FB1")
+    s.tube((183, 215, 2.9), (116, 116, 0.5), "F48FB1")
+    s.tube((183, 215, 3.1), (86, 86, 0.5), "FCE4EC")
+    s.tube((183, 215, 3.3), (46, 46, 0.5), "F48FB1")
     # An inflatable flamingo ring on the luggage rack.
     s.tube((215, 430, 53), (46, 46, 12), pink)
     s.tube((215, 430, 59.4), (24, 24, 0.6), "FCE4EC")
@@ -130,19 +130,19 @@ def fishing():
         s.box((bx, SIDE, 203), (0.8, 0.8, 6), "C9A15B")
 
     # Plaid cabin rug inside the door.
-    s.box((175, 215, 2.9), (124, 96, 0.5), "8B2E2E")
+    s.box((183, 215, 2.9), (124, 96, 0.5), "8B2E2E")
     for dx in (-36, 0, 36):
-        s.box((175 + dx, 215, 3.1), (9, 96, 0.5), "2F4F3A")
+        s.box((183 + dx, 215, 3.1), (9, 96, 0.5), "2F4F3A")
     for dy in (-27, 0, 27):
-        s.box((175, 215 + dy, 3.3), (124, 7, 0.5), "E3C9A0")
+        s.box((183, 215 + dy, 3.3), (124, 7, 0.5), "E3C9A0")
     # Tackle box on the luggage rack, a bucket hat on the chair.
     s.box((215, 430, 57), (46, 26, 20), pine)
     s.box((215, 430, 68.5), (48, 28, 3), "55705C")
     s.box((215, 430, 72), (18, 4, 4), "C9A15B")
     s.box((215, 416.6, 60), (8, 1, 6), "C9A15B")
-    s.tube((65, 426, 49.5), (26, 26, 2.4), "A89F7A")
-    s.tube((65, 426, 54.5), (16, 16, 8), "A89F7A")
-    s.tube((65, 426, 52), (16.6, 16.6, 2), pine)
+    s.tube((65, 426, 51.5), (26, 26, 2.4), "A89F7A")
+    s.tube((65, 426, 56.5), (16, 16, 8), "A89F7A")
+    s.tube((65, 426, 54), (16.6, 16.6, 2), pine)
     # Red and white bobbers strung above the TV.
     s.box((FRONT, 320, GARLAND + 7), (0.8, 150, 0.8), "E3C9A0")
     for i in range(7):
@@ -186,7 +186,7 @@ def parlor():
     # Braided oval rug inside the door.
     for size, colour, z in (((136, 98), "9C7BB8", 2.9), ((106, 74), "E9D7E8", 3.1),
                             ((76, 50), "C48B9F", 3.3), ((44, 26), cream, 3.5)):
-        s.tube((175, 215, z), (size[0], size[1], 0.5), colour)
+        s.tube((183, 215, z), (size[0], size[1], 0.5), colour)
     # Knitting basket on the luggage rack, a quilted cushion on the chair.
     s.tube((215, 430, 55), (36, 36, 18), "B98A5A")
     s.tube((215, 430, 64.4), (38, 38, 2), "8A5A2B")
@@ -194,10 +194,10 @@ def parlor():
         s.ball((215 + dx, 430 + dy, 68), (13, 13, 13), colour)
     s.box((219, 428, 78), (0.8, 0.8, 22), "C9D1D3", rot=(0, 0, 18))    # knitting needles
     s.box((211, 428, 78), (0.8, 0.8, 22), "C9D1D3", rot=(0, 0, -18))
-    s.box((65, 424, 52), (36, 34, 8), "C48B9F")
+    s.box((65, 425, 53), (40, 38, 8), "C48B9F")
     for dx in (-9, 9):
         for dy in (-8, 8):
-            s.box((65 + dx, 424 + dy, 56.2), (15, 13, 0.6), "9C7BB8" if (dx > 0) == (dy > 0) else cream)
+            s.box((65 + dx, 425 + dy, 57.2), (15, 13, 0.6), "9C7BB8" if (dx > 0) == (dy > 0) else cream)
     # Doilies strung above the TV.
     s.box((FRONT, 320, GARLAND + 7), (0.8, 150, 0.8), "E9D7E8")
     for i in range(6):
@@ -233,9 +233,9 @@ def atomic():
             s.box((sx, SIDE, sz), (size, 1.6, 2), "C9A15B", rot=(pitch, 0, 0))
         s.ball((sx, SIDE - 0.4, sz), (size * 0.3, 2.2, size * 0.3), colour)
     # Boomerang rug inside the door: two arms and a dot.
-    s.tube((172, 190, 2.9), (128, 46, 0.5), orange, rot=(0, 24, 0))
-    s.tube((172, 240, 2.9), (128, 46, 0.5), orange, rot=(0, -24, 0))
-    s.tube((212, 215, 3.2), (34, 34, 0.5), mustard)
+    s.tube((184, 190, 2.9), (128, 46, 0.5), orange, rot=(0, 24, 0))
+    s.tube((184, 240, 2.9), (128, 46, 0.5), orange, rot=(0, -24, 0))
+    s.tube((224, 215, 3.2), (34, 34, 0.5), mustard)
     # Lava lamp on the end of the dresser, clear of the ashtray.
     s.tube((30, 381, 80), (11, 11, 6), "C9A15B")
     s.tube((30, 381, 92), (8, 8, 18), "B455C9")

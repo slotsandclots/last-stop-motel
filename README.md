@@ -29,6 +29,7 @@ The guest at the counter shows what they hope to pay. When you click a room, the
 - **More than $20 over:** they won't take it. Lower the rate or pick another room.
 - **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
 - **A guest call nobody answered:** one star off (see Guest calls).
+- **A room whose theme the guest loves:** a tip, and one star for noise or an unanswered call is forgiven (see Room themes).
 
 Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
 
@@ -122,14 +123,14 @@ The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout 
 
 The computer's **Themes** tab sells four decor kits. Click a room along the top of the page, then **Decorate** beside a theme. The room gets new art over the bed, decorations on the wall beside it, a rug inside the door, a few props and a small plaque by the door outside.
 
-- **Flamingo Paradise ($60)**: road trippers love it.
-- **Gone Fishin' ($60)**: field engineers and sales reps love it.
-- **Grandma's Parlor ($50)**: weekend travelers love it.
-- **Atomic Age ($80)**: photographers love it.
+- **Flamingo Paradise ($90)**: road trippers love it.
+- **Gone Fishin' ($90)**: field engineers and sales reps love it.
+- **Grandma's Parlor ($70)**: weekend travelers love it.
+- **Atomic Age ($120)**: photographers love it.
 
-A guest who stays in a room whose theme they love adds a tip to their bill ($6 for the Parlor, $8 for Flamingo and Fishin', $12 for Atomic) and forgives one star they would have taken off, for example for office noise or a rate over their budget. When you click that room for them at the desk, the line under the room list says so. The checkout notice says when a theme earned a tip or won a star back.
+A guest who stays in a room whose theme they love adds a tip to their bill: $5 for Flamingo and Fishin', $6 for the Parlor and $10 for Atomic. They also forgive one star they would have taken off for office noise or, if there was no noise, for a call nobody answered. A star lost to a rate over their budget is never forgiven. A ready room's row at the desk shows its theme, and when you click a room for a guest who loves it, the line under the room list says so. The Collect button and the morning's bills include the tip, and the checkout notice says when a theme earned one or won a star back, for example *Fishing fan: +$5, star back*.
 
-A room wears one theme at a time. Buying another replaces it at the full price, and you can't redecorate a room while a guest is staying in it. Themes work in refurbished rooms too. Like other upgrades, they keep the night's power, water and wages in the till, show under **Tools and upgrades** in the day's summary and are kept in your save.
+A room wears one theme at a time. Buying another replaces it at the full price, and you can't redecorate a room while a guest is staying in it. Themes work in refurbished rooms too. Like other upgrades, they keep the night's power, water and wages in the till, show under **Upgrades and rooms** in the day's summary and are kept in your save.
 
 ## Hiring a housekeeper
 

@@ -5,14 +5,17 @@
 #include "Themes.h"
 #include "ThemeData.h"
 #include <cmath>
+#include <cctype>
 #include <cstring>
+#include <string>
 
 // Plays Days days at the usual rates, offering each walk-in the room whose theme they love when it is
 // free. With Decorate set, buys each kit in Plan for its room as soon as it can be afforded.
 // Returns false if cash ever went negative or a day's rows stopped adding up.
 static bool ThemedDays(FReception& Motel, FRoomThemes& Decor, int32 Days, bool Decorate, int32& Thanked, int32& Forgiven)
 {
-    static const int32 Plan[4] = {RoomTheme::Parlor, RoomTheme::Flamingo, RoomTheme::Fishing, RoomTheme::Atomic};
+    // The fishing room is by the office, so its quiet fans have noise to forgive.
+    static const int32 Plan[4] = {RoomTheme::Fishing, RoomTheme::Flamingo, RoomTheme::Parlor, RoomTheme::Atomic};
     FRoomTurnover Doors[4];
     bool Honest = true;
     for (int32 Day = 0; Day < Days; ++Day)
@@ -21,14 +24,23 @@ static bool ThemedDays(FReception& Motel, FRoomThemes& Decor, int32 Days, bool D
         {
             const int32 Room = Motel.Due();
             FThemeThanks Thanks;
+            const int32 Rate = Motel.Stays[Room].Rate, Promised = Decor.TipDue(Motel, Room);
+            const int32 Today = Motel.Books.DayTotal(Motel.Day, ELedger::RoomPayment), Told = Decor.Owed(Motel);
             if (!Decor.Collect(Motel, Room, Doors[Room], &Thanks)) return false;
+            // The bill and its theme tip land on the day they are collected, and match what the desk promised.
+            Honest &= Motel.Books.DayTotal(Motel.Day, ELedger::RoomPayment) - Today == Rate + Thanks.Tip && Thanks.Tip == Promised &&
+                Told - Decor.Owed(Motel) == Rate + Thanks.Tip;
             Thanked += Thanks.Theme != RoomTheme::None;
             Forgiven += Thanks.Star;
             CleanAndInspect(Doors[Room]);
         }
         if (Decorate)
             for (int32 I = 0; I < 4; ++I)
-                if (Decor.In(I) == RoomTheme::None) Decor.Buy(I, Plan[I], Motel);
+                if (Decor.In(I) == RoomTheme::None)
+                {
+                    Decor.Buy(I, Plan[I], Motel);
+                    Honest &= Motel.Books.Cash >= FReception::NightlyCost;
+                }
         while (Motel.Customer() != INDEX_NONE)
         {
             const int32 Guest = Motel.Customer();
@@ -54,7 +66,7 @@ static void ThemeChecks()
     Section("Room themes");
 
     // The catalogue.
-    bool Sound = FRoomThemes::Count == 4 && FRoomThemes::Rigs == 16;
+    bool Sound = true;
     int32 TopTip = 0;
     for (int32 T = 0; T < FRoomThemes::Count; ++T)
     {
@@ -79,8 +91,18 @@ static void ThemeChecks()
     CHECK(EveryThemeLoved && EveryTasteReal, "Every theme is loved by at least one guest, and every guest's favourite is a real theme");
     CHECK(FRoomThemes::Favourite(-1) == RoomTheme::None && FRoomThemes::Favourite(6) == RoomTheme::None &&
         FRoomThemes::Favourite(1000) == RoomTheme::None, "A guest the themes don't know has no favourite");
-    CHECK(FRoomThemes::Favourite(0) == FRoomThemes::Favourite(4) && FString(FReception::Profile(0).Kind) == FString(FReception::Profile(4).Kind) &&
-        FRoomThemes::Favourite(0) == RoomTheme::Flamingo, "Both road trippers love the flamingo room, as its store row says");
+    // Each guest's kind of trip, as the desk shows it, appears in the store row of the theme they love.
+    bool RowsTellTheTruth = true;
+    for (int32 G = 0; G < FReception::Count; ++G)
+    {
+        if (FRoomThemes::Favourite(G) == RoomTheme::None) continue;
+        std::string Kind = FReception::Profile(G).Kind, Fans = FRoomThemes::Kit(FRoomThemes::Favourite(G)).Fans;
+        for (char& C : Kind) C = char(std::tolower(static_cast<unsigned char>(C)));
+        for (char& C : Fans) C = char(std::tolower(static_cast<unsigned char>(C)));
+        RowsTellTheTruth &= Fans.find(Kind) != std::string::npos;
+    }
+    CHECK(RowsTellTheTruth && FRoomThemes::Favourite(0) == RoomTheme::Flamingo && FRoomThemes::Favourite(4) == RoomTheme::Flamingo,
+        "Every guest's kind of trip is named in the store row of the theme they love");
 
     // Buying.
     {
@@ -92,23 +114,25 @@ static void ThemeChecks()
         CHECK(Decor.Buy(-1, 0, Desk) == EThemeSale::Unknown && Decor.Buy(4, 0, Desk) == EThemeSale::Unknown &&
             Decor.Buy(0, -1, Desk) == EThemeSale::Unknown && Decor.Buy(0, FRoomThemes::Count, Desk) == EThemeSale::Unknown &&
             Desk.Books.Cash == 150 && Desk.Books.Entries.IsEmpty(), "A room or theme that doesn't exist is refused and costs nothing");
-        CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Flamingo && Desk.Books.Cash == 90 &&
-            Desk.Books.Total(ELedger::Upgrades) == -60 && Desk.Books.Entries.Num() == 1, "A theme is paid for once, as an upgrade, and goes up in its room");
-        CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Same && Desk.Books.Cash == 90, "Buying the theme a room already wears charges nothing");
-        // $90 in the till, $20 kept for power: $70 to spend.
-        CHECK(Decor.Buy(2, RoomTheme::Atomic, Desk) == EThemeSale::Short && Decor.In(2) == RoomTheme::None && Desk.Books.Cash == 90,
-            "A theme that costs more than can be spent is refused and nothing changes");
-        CHECK(Decor.Buy(2, RoomTheme::Parlor, Desk) == EThemeSale::Done && Desk.Books.Cash == 40 && Decor.Themed() == 2 &&
-            Decor.Buy(3, RoomTheme::Parlor, Desk) == EThemeSale::Short && Desk.Books.Cash >= FReception::NightlyCost,
+        // $150 in the till, $20 kept for power: $130 to spend.
+        CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Flamingo && Desk.Books.Cash == 60 &&
+            Desk.Books.Total(ELedger::Upgrades) == -90 && Desk.Books.Entries.Num() == 1, "A theme is paid for once, as an upgrade, and goes up in its room");
+        CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Same && Desk.Books.Cash == 60, "Buying the theme a room already wears charges nothing");
+        // $60 left, $40 of it to spend: Grandma's Parlor is $70.
+        CHECK(Decor.Buy(2, RoomTheme::Parlor, Desk) == EThemeSale::Short && Decor.In(2) == RoomTheme::None && Desk.Books.Cash == 60 &&
+            Desk.Books.Entries.Num() == 1, "A theme that costs more than can be spent is refused and nothing changes");
+        Desk.Books.Record(Desk.Day, ELedger::RoomPayment, 30);
+        // $90 in the till covers the Parlor's $70 with exactly the $20 for power left.
+        CHECK(Decor.Buy(2, RoomTheme::Parlor, Desk) == EThemeSale::Done && Desk.Books.Cash == FReception::NightlyCost && Decor.Themed() == 2,
             "Themes leave tonight's power and water money in the till");
-        Desk.Books.Record(Desk.Day, ELedger::RoomPayment, 200);
-        CHECK(Decor.Buy(1, RoomTheme::Fishing, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Fishing && Desk.Books.Cash == 180 &&
-            Decor.Themed() == 2, "A new theme replaces the room's old one at its full price");
+        Desk.Books.Record(Desk.Day, ELedger::RoomPayment, 125);
+        // With a housekeeper hired, today's $35 wage is kept back too: $145 less $20 and $35 is $90, not $120.
+        CHECK(Desk.Hire(35) && Decor.Buy(3, RoomTheme::Atomic, Desk) == EThemeSale::Short && Desk.Books.Cash == 145 &&
+            Decor.Buy(1, RoomTheme::Fishing, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Fishing && Desk.Books.Cash == 55 &&
+            Decor.Themed() == 2, "Themes keep the housekeeper's wage back too, and a new theme replaces the old one at full price");
         CHECK(Desk.CheckIn(0, Doors[0]) && Decor.Buy(0, RoomTheme::Flamingo, Desk) == EThemeSale::Occupied &&
-            Decor.Check(0, RoomTheme::Flamingo, Desk) == EThemeSale::Occupied && Decor.In(0) == RoomTheme::None && Desk.Books.Cash == 180,
+            Decor.Check(0, RoomTheme::Flamingo, Desk) == EThemeSale::Occupied && Decor.In(0) == RoomTheme::None && Desk.Books.Cash == 55,
             "A room is not redecorated around a guest");
-        CHECK(Decor.Check(3, RoomTheme::Atomic, Desk) == EThemeSale::Done && Decor.In(3) == RoomTheme::None && Desk.Books.Cash == 180,
-            "Checking whether a theme could go up changes nothing");
     }
 
     // Checkout.
@@ -126,31 +150,34 @@ static void ThemeChecks()
             "The desk says so when the waiting guest loves a room's theme, and says nothing new about other rooms");
         CHECK(Desk.CheckIn(2, Doors[2]), "June checks in to the flamingo room");
         // Ben (field engineer, quiet) is put in the fishing room next to the office.
-        CHECK(Decor.Advice(Desk, 0).Contains(TEXT("hears the office")) && Decor.Advice(Desk, 0).Contains(TEXT("wins a star back")),
-            "The desk says a loved theme wins back a star the room would lose");
+        CHECK(Decor.Advice(Desk, 0) == FString(TEXT("Hears the office, but they love the theme. No star lost.")),
+            "The desk says a loved theme makes up for the office noise");
         CHECK(Desk.CheckIn(0, Doors[0]), "Ben checks in to the fishing room");
         // Maya (weekend traveler) takes plain Room 102; Cal (photographer, quiet) takes plain Room 104.
         CHECK(Decor.Advice(Desk, 1) == Desk.Advice(1) && Desk.CheckIn(1, Doors[1]) && Desk.CheckIn(3, Doors[3]), "Two more guests take the plain rooms");
-        CHECK(Desk.EndDay(), "The night ends");
+        CHECK(Desk.EndDay() && Decor.TipDue(Desk, 0) == 5 && Decor.TipDue(Desk, 1) == 0 && Decor.TipDue(Desk, 2) == 5 && Decor.TipDue(Desk, 3) == 0 &&
+            Desk.Owed() == 65 + 70 + 75 + 80 && Decor.Owed(Desk) == Desk.Owed() + 10,
+            "The morning's bills to collect include the theme tips, so the summary and the Collect button tell the truth");
         FThemeThanks Thanks;
         // Bills are collected in room order: Ben (101), Maya (102), June (103), Cal (104).
-        CHECK(Decor.Collect(Desk, 0, Doors[0], &Thanks) && Thanks.Theme == RoomTheme::Fishing && Thanks.Tip == 8 && Thanks.Star &&
-            Desk.Receipts.Last().Stars == 5 && Desk.Receipts.Last().Noisy && Desk.Receipts.Last().Amount == 65 + 8 && Desk.Receipts.Last().Tip == 8,
-            "A quiet guest who loves the theme forgives the office noise and tips");
-        CHECK(FRoomThemes::ThanksText(Thanks) == FString(TEXT("Loved the Fishing room: $8 tip and a star back")), "The checkout notice says what the theme did");
+        CHECK(Decor.Collect(Desk, 0, Doors[0], &Thanks) && Thanks.Theme == RoomTheme::Fishing && Thanks.Tip == 5 && Thanks.Star &&
+            Desk.Receipts.Last().Stars == 5 && !Desk.Receipts.Last().Noisy && Desk.Receipts.Last().Amount == 65 + 5 && Desk.Receipts.Last().Tip == 5 &&
+            FReception::Reasons(Desk.Receipts.Last()).IsEmpty() && Decor.Owed(Desk) == 70 + 75 + 80 + 5,
+            "A quiet guest who loves the theme forgives the office noise and tips, and the review no longer complains about noise");
+        CHECK(FRoomThemes::ThanksText(Thanks) == FString(TEXT("Fishing fan: +$5, star back")), "The checkout notice says what the theme did");
         CHECK(Decor.Collect(Desk, 1, Doors[1], &Thanks) && Thanks.Theme == RoomTheme::None && !Thanks.Tip && !Thanks.Star &&
             Desk.Receipts.Last().Amount == 70 && Desk.Receipts.Last().Stars == 5 && FRoomThemes::ThanksText(Thanks).IsEmpty(),
             "A plain room earns no theme tip");
-        CHECK(Decor.Collect(Desk, 2, Doors[2], &Thanks) && Thanks.Theme == RoomTheme::Flamingo && Thanks.Tip == 8 && !Thanks.Star &&
-            Desk.Receipts.Last().Stars == 5 && Desk.Receipts.Last().Amount == 75 + 8,
+        CHECK(Decor.Collect(Desk, 2, Doors[2], &Thanks) && Thanks.Theme == RoomTheme::Flamingo && Thanks.Tip == 5 && !Thanks.Star &&
+            Desk.Receipts.Last().Stars == 5 && Desk.Receipts.Last().Amount == 75 + 5,
             "A happy guest who loves the theme tips, and five stars stay five");
-        CHECK(FRoomThemes::ThanksText(Thanks) == FString(TEXT("Loved the Flamingo room: $8 tip")), "With no star to win back the notice only mentions the tip");
+        CHECK(FRoomThemes::ThanksText(Thanks) == FString(TEXT("Flamingo fan: +$5")), "With no star to win back the notice only mentions the tip");
         CHECK(!Decor.Collect(Desk, 2, Doors[2], &Thanks) && Thanks.Theme == RoomTheme::None, "A bill can't be collected twice, so neither can its thanks");
         CHECK(Decor.Collect(Desk, 3, Doors[3]) && Desk.Receipts.Last().Amount == 80, "Collecting without asking about thanks works too");
         int32 Billed = 0;
         for (const FReceipt& R : Desk.Receipts) Billed += R.Amount;
-        CHECK(Desk.Books.Total(ELedger::RoomPayment) - Before == Billed && Billed == 65 + 70 + 75 + 80 + 16,
-            "Theme tips are part of the bills, and the ledger's room payments match the receipts");
+        CHECK(Desk.Books.Total(ELedger::RoomPayment) - Before == Billed && Billed == 65 + 70 + 75 + 80 + 10 && Desk.Books.DayTotal(Desk.Day, ELedger::RoomPayment) == Billed,
+            "Theme tips are part of the bills, land on the day they are collected, and the ledger matches the receipts");
         CHECK(Desk.Rating() == 45, "Four five-star stays lift a new motel from 4.0 to 4.5");
 
         // A guest in a room whose theme they don't love gets nothing extra.
@@ -162,7 +189,7 @@ static void ThemeChecks()
             "A guest in a themed room they don't love pays the plain bill");
     }
 
-    // An answered call and a loved theme both tip, and a lost star for price is forgiven once.
+    // Price stars are never forgiven; a missed call is; both tips add up.
     {
         FReception Desk;
         FRoomThemes Decor;
@@ -173,26 +200,51 @@ static void ThemeChecks()
         while (Desk.Price(3) < 100) Desk.SetRate(3, 1);
         CHECK(Desk.TooDear(3) && Decor.Advice(Desk, 3) == Desk.Advice(3), "A loved theme doesn't make a guest take a room they won't pay for");
         Desk.SetRate(3, -1);
-        CHECK(!Desk.TooDear(3) && Decor.Advice(Desk, 3).Contains(TEXT("Expect to lose 2 stars")) && Decor.Advice(Desk, 3).Contains(TEXT("wins a star back")),
-            "Over budget in a loved room, the desk gives both the stars lost and the one won back");
+        CHECK(!Desk.TooDear(3) && Decor.Advice(Desk, 3) == Desk.Advice(3) && Decor.Advice(Desk, 3).Contains(TEXT("Expect to lose 2 stars")),
+            "Over budget in a loved room, the desk promises no star back");
         FThemeThanks Thanks;
         CHECK(Desk.CheckIn(3, Doors[3]) && Desk.Raise(3) && Desk.Answer(3, GuestAsk::Towels) && Desk.EndDay() &&
-            Decor.Collect(Desk, 3, Doors[3], &Thanks) && Thanks.Star && Desk.Receipts.Last().Stars == 4 &&
-            Desk.Receipts.Last().Tip == FReception::ThankYouTip + 8 && Desk.Receipts.Last().Amount == 95 + FReception::ThankYouTip + 8,
-            "A loved theme wins back one star, not all of them, and its tip adds to the thank-you for an answered call");
+            Decor.Owed(Desk) == 95 + FReception::ThankYouTip + 5 && Decor.Collect(Desk, 3, Doors[3], &Thanks) && !Thanks.Star && Thanks.Tip == 5 &&
+            Desk.Receipts.Last().Stars == 3 && Desk.Receipts.Last().Over == 16 &&
+            Desk.Receipts.Last().Tip == FReception::ThankYouTip + 5 && Desk.Receipts.Last().Amount == 95 + FReception::ThankYouTip + 5,
+            "A theme never forgives a star lost to the price, and its tip adds to the thank-you for an answered call");
+
+        // Ben (quiet, wants a wake-up call) in the fishing room by the office, call ignored: noise is forgiven first.
+        Decor.Buy(0, RoomTheme::Fishing, Desk);
+        CleanAndInspect(Doors[3]);
+        CHECK(Desk.Customer() == 1 && Desk.CheckIn(0, Doors[0]) && Desk.Raise(0) && Desk.EndDay() &&
+            Decor.Collect(Desk, 0, Doors[0], &Thanks) && Thanks.Star && Desk.Receipts.Last().Stars == 4 && !Desk.Receipts.Last().Noisy &&
+            Desk.Receipts.Last().Missed == GuestAsk::WakeUp, "With noise and a missed call, the theme forgives the noise and the call still costs its star");
+        // Sam (quiet, wants a wake-up call) in the fishing room after it moves to the quiet end: the missed call is forgiven.
+        Decor.Buy(2, RoomTheme::Fishing, Desk);
+        CHECK(Desk.Customer() == 2 && Desk.CheckIn(1, Doors[1]) && Desk.Customer() == 3 && Desk.CheckIn(3, Doors[3]) && Desk.EndDay() &&
+            Decor.Collect(Desk, 1, Doors[1]) && Decor.Collect(Desk, 3, Doors[3]), "Two guests come and go");
+        CleanAndInspect(Doors[0]);
+        CHECK(Desk.Customer() == 4 && Desk.CheckIn(0, Doors[0]) && Desk.Customer() == 5 && Desk.CheckIn(2, Doors[2]) && Desk.Raise(2) && Desk.EndDay() &&
+            Decor.Collect(Desk, 0, Doors[0]) && Decor.Collect(Desk, 2, Doors[2], &Thanks) && Thanks.Theme == RoomTheme::Fishing && Thanks.Star &&
+            Desk.Receipts.Last().Stars == 5 && Desk.Receipts.Last().Missed == GuestAsk::None,
+            "With no noise to forgive, a loved theme forgives the call nobody answered");
+        // A dreadful stay: noise, a missed call and $16 over. Forgiving the noise lifts it from one star to two, no higher.
+        FReceipt Bad{1, 0, 100, 1, 1};
+        Bad.Noisy = true;
+        Bad.Over = 16;
+        Bad.Missed = GuestAsk::WakeUp;
+        CHECK(FMath::Max(1, 5 - 1 - FReception::PriceStars(Bad.Over) - 1) == 1 && FMath::Max(1, 5 - FReception::PriceStars(Bad.Over) - 1) == 2,
+            "One forgiven star is one star, even from the one-star floor");
 
         // Saving.
         FMotelSnapshot Saved;
         Saved.Desk = Desk;
         Saved.Themes = Decor;
-        Saved.Themes.Buy(0, RoomTheme::Atomic, Saved.Desk);
+        Saved.Desk.Books.Record(Saved.Desk.Day, ELedger::RoomPayment, 200);
+        Saved.Themes.Buy(1, RoomTheme::Atomic, Saved.Desk);
         const FString Text = Saved.Write();
         FMotelSnapshot Loaded;
-        CHECK(Loaded.Read(Text) && Loaded.Themes.In(0) == RoomTheme::Atomic && Loaded.Themes.In(1) == RoomTheme::None &&
-            Loaded.Themes.In(3) == RoomTheme::Flamingo && Loaded.Desk.Books.Cash == Saved.Desk.Books.Cash,
+        CHECK(Loaded.Read(Text) && Loaded.Themes.In(1) == RoomTheme::Atomic && Loaded.Themes.In(0) == RoomTheme::Fishing &&
+            Loaded.Themes.In(2) == RoomTheme::Fishing && Loaded.Themes.In(3) == RoomTheme::Flamingo && Loaded.Desk.Books.Cash == Saved.Desk.Books.Cash,
             "Each room's theme and the money paid for it survive a save");
-        CHECK(Loaded.Desk.Receipts.Num() == 1 && Loaded.Desk.Receipts.Last().Tip == FReception::ThankYouTip + 8 &&
-            Loaded.Desk.Receipts.Last().Amount == 95 + FReception::ThankYouTip + 8 && Loaded.Desk.Receipts.Last().Stars == 4,
+        CHECK(Loaded.Desk.Receipts.Num() == Desk.Receipts.Num() && Loaded.Desk.Receipts[0].Tip == FReception::ThankYouTip + 5 &&
+            Loaded.Desk.Receipts[0].Amount == 95 + FReception::ThankYouTip + 5 && Loaded.Desk.Receipts[0].Stars == 3,
             "A receipt with both tips loads as it was saved");
         FMotelSnapshot Old;
         CHECK(Old.Read(TEXT("version=1\nday=3\n")) && Old.Themes.Themed() == 0, "A save from before themes loads with plain rooms");
@@ -250,9 +302,11 @@ static void ThemeChecks()
         const bool PlainHonest = ThemedDays(Plain, None, 60, false, Unused, Unused);
         const bool FancyHonest = ThemedDays(Fancy, Decor, 60, true, Thanked, Forgiven);
         CHECK(PlainHonest && FancyHonest, "Over sixty days with themes, cash never drops below zero and every day's rows add up");
-        CHECK(Unused == 0 && Decor.Themed() == 4 && Thanked >= 40, "A motel that matches guests to themed rooms is thanked most days");
+        CHECK(Unused == 0 && Decor.Themed() == 4 && Thanked >= 150 && Forgiven >= 10,
+            "A motel that matches guests to themed rooms is thanked at most checkouts and wins stars back from noise");
         const int32 Spent = -Fancy.Books.Total(ELedger::Upgrades);
-        CHECK(Spent == 250 && Fancy.Books.Cash > Plain.Books.Cash, "All four themes cost $250 and earn it back within sixty days");
+        const int32 Gain = Fancy.Books.Cash - Plain.Books.Cash;
+        CHECK(Spent == 370 && Gain > 0 && Gain < 3 * Spent, "All four themes cost $370, earn it back within sixty days, and stay a modest extra");
         std::printf("        (60 days: plain $%d, themed $%d after $%d of themes; %d thanks, %d stars won back)\n",
             Plain.Books.Cash, Fancy.Books.Cash, Spent, Thanked, Forgiven);
     }

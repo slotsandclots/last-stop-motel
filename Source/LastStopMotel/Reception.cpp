@@ -78,7 +78,7 @@ FString AMotelSite::DeskClick(int32 Button)
         // A guest already in the room keeps the rate they agreed to; the new one is for the next sale.
         if(D.Stays[Room].Visitor!=INDEX_NONE)
             D.Note=FString::Printf(TEXT("Room %d's guest keeps $%d. The new rate starts with the next guest."),101+Room,D.Stays[Room].Rate);
-        else if(Room==D.Selected) D.Note=D.Advice(Room);
+        else if(Room==D.Selected) D.Note=Themes.Advice(D,Room);
         else D.Note.Empty();
         if(D.Selected==Room && D.TooDear(Room)) D.Selected=INDEX_NONE;
         return FString::Printf(TEXT("Room %d  /  $%d a night"),101+Room,D.Price(Room));
@@ -136,7 +136,7 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(Due!=INDEX_NONE)
     {
-        // A guest who loved the room's theme adds a tip to the bill and forgives one lost star.
+        // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
         FThemeThanks Thanks;
         if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
         // Some guests leave something behind for whoever turns the room over.

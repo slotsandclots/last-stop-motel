@@ -7,7 +7,8 @@
 // Room themes: decor kits sold on the Themes page of the desk computer. A kit restyles one guest room
 // with wall art, a rug, a few props and a small plaque by the door. A room wears one theme at a time;
 // buying another replaces it. Every theme has guests who love it: when one of them stays in the room
-// they leave a tip with the bill and forgive one star they would have taken off.
+// they leave a tip with the bill and forgive one star they would have taken off for office noise or
+// a call nobody answered. A star lost to the price is never forgiven, so a theme is no licence to overcharge.
 // These are the small, early makeovers. The big themed suites planned for the climb to five stars
 // (Docs/DesignPack/blueprint.md) come later and can build on this.
 // This header holds only the rules; Themes.cpp builds the decor from ThemeData.h.
@@ -36,7 +37,7 @@ struct FThemeThanks
 {
     int32 Theme = RoomTheme::None;
     int32 Tip = 0;
-    // A star they would have taken off was forgiven.
+    // A star they would have taken off, for noise or an unanswered call, was forgiven.
     bool Star = false;
 };
 
@@ -48,19 +49,19 @@ struct FRoomThemes
     // Every room keeps each theme's decor built and hidden: one rig per room and theme.
     static constexpr int32 Rigs = 4 * Count;
     // The largest tip any theme earns, so a save knows how big a receipt's tip can be.
-    static constexpr int32 BestTip = 12;
+    static constexpr int32 BestTip = 10;
 
     static const FThemeKit& Kit(int32 Theme)
     {
         static const FThemeKit Kits[Count] = {
             {TEXT("Flamingo Paradise"), TEXT("Flamingo"), TEXT("A pink rug, a paper palm and far more flamingos than anyone asked for."),
-                TEXT("Road trippers love it"), TEXT("E8739A"), 60, 8},
+                TEXT("Road trippers love it"), TEXT("E8739A"), 90, 5},
             {TEXT("Gone Fishin'"), TEXT("Fishing"), TEXT("Plaid, a rod on the wall and a trophy trout that seems to be judging you."),
-                TEXT("Field engineers and sales reps love it"), TEXT("3F6B4A"), 60, 8},
+                TEXT("Field engineers and sales reps love it"), TEXT("3F6B4A"), 90, 5},
             {TEXT("Grandma's Parlor"), TEXT("Parlor"), TEXT("Doilies, a braided rug and a portrait of a cat called Mr. Biscuit."),
-                TEXT("Weekend travelers love it"), TEXT("9C7BB8"), 50, 6},
+                TEXT("Weekend travelers love it"), TEXT("9C7BB8"), 70, 6},
             {TEXT("Atomic Age"), TEXT("Atomic"), TEXT("A starburst clock, a lava lamp and a rug shaped like a boomerang."),
-                TEXT("Photographers love it"), TEXT("2FA39B"), 80, 12},
+                TEXT("Photographers love it"), TEXT("2FA39B"), 120, 10},
         };
         return Kits[FMath::Clamp(Theme, 0, Count - 1)];
     }
@@ -70,6 +71,7 @@ struct FRoomThemes
     static int32 Favourite(int32 Visitor)
     {
         static constexpr int32 Known = 6;
+        static_assert(Known <= FReception::Count, "The taste table lists guests in the order of FReception::Profile");
         static constexpr int32 Tastes[Known] = {
             RoomTheme::Flamingo,  // June Ellis, road trip
             RoomTheme::Fishing,   // Ben Ortiz, field engineer
@@ -117,8 +119,25 @@ struct FRoomThemes
         return EThemeSale::Done;
     }
 
+    // The tip the guest staying in a room will add to their bill for its theme, or 0.
+    int32 TipDue(const FReception& Desk, int32 Room) const
+    {
+        if (Room < 0 || Room >= 4 || Desk.Stays[Room].Visitor == INDEX_NONE || !Loves(Desk.Stays[Room].Visitor, Room)) return 0;
+        return Kit(In(Room)).Tip;
+    }
+    // Everything this morning's bills will bring in: the desk's own figure plus the theme tips.
+    int32 Owed(const FReception& Desk) const
+    {
+        int32 Sum = Desk.Owed();
+        for (int32 I = 0; I < 4; ++I)
+            if (Desk.Stays[I].Visitor != INDEX_NONE && Desk.Stays[I].Night < Desk.Day) Sum += TipDue(Desk, I);
+        return Sum;
+    }
+
     // Collects a room's bill at the desk. A guest who loved the room's theme adds its tip to the bill and
-    // forgives one lost star. Use this in place of FReception::Collect so the thanks happen exactly once.
+    // forgives one star lost to office noise or, failing that, to a call nobody answered. The forgiven
+    // reason comes off the receipt, so the review never lists a complaint next to a star it didn't cost.
+    // Use this in place of FReception::Collect so the thanks happen exactly once.
     bool Collect(FReception& Desk, int32 Room, FRoomTurnover& Turnover, FThemeThanks* Thanks = nullptr) const
     {
         if (Thanks) *Thanks = FThemeThanks{};
@@ -132,9 +151,12 @@ struct FRoomThemes
         Bill.Tip += Glad.Tip;
         // The bill was recorded on the desk's current day, and so is the tip.
         Desk.Books.Record(Desk.Day, ELedger::RoomPayment, Glad.Tip);
-        if (Bill.Stars < 5)
+        if (Bill.Noisy || Bill.Missed != GuestAsk::None)
         {
-            ++Bill.Stars;
+            if (Bill.Noisy) Bill.Noisy = false;
+            else Bill.Missed = GuestAsk::None;
+            // Counted again from the reasons left, so a stay already at one star only rises if it earned it.
+            Bill.Stars = FMath::Max(1, 5 - int32(Bill.Noisy) - FReception::PriceStars(Bill.Over) - int32(Bill.Missed != GuestAsk::None));
             Glad.Star = true;
         }
         if (Thanks) *Thanks = Glad;
@@ -149,16 +171,16 @@ struct FRoomThemes
         const int32 Guest = Desk.Customer();
         if (Base.IsEmpty() || Guest == INDEX_NONE || Desk.Due() != INDEX_NONE || !Loves(Guest, Room) || Desk.TooDear(Room)) return Base;
         const FTraveler& G = FReception::Profile(Guest);
-        const bool Losing = Desk.Price(Room) > Desk.WillPay(Guest) || (G.Quiet && Desk.Noisy(Room));
-        if (Losing) return Base + TEXT(" They love the theme, which wins a star back.");
+        // The price comes first, and a theme never forgives it.
+        if (Desk.Price(Room) > Desk.WillPay(Guest)) return Base;
+        if (G.Quiet && Desk.Noisy(Room)) return TEXT("Hears the office, but they love the theme. No star lost.");
         return FString::Printf(TEXT("%s will love the %s room. Expect a tip."), G.Name, Kit(In(Room)).Short);
     }
     // After the checkout notice: what the theme did, or an empty string.
     static FString ThanksText(const FThemeThanks& Thanks)
     {
         if (Thanks.Theme == RoomTheme::None) return {};
-        return FString::Printf(TEXT("Loved the %s room: $%d tip%s"), Kit(Thanks.Theme).Short, Thanks.Tip,
-            Thanks.Star ? TEXT(" and a star back") : TEXT(""));
+        return FString::Printf(TEXT("%s fan: +$%d%s"), Kit(Thanks.Theme).Short, Thanks.Tip, Thanks.Star ? TEXT(", star back") : TEXT(""));
     }
 
     // Saved as one whole number per room. Anything a save gets wrong falls back to a plain room.

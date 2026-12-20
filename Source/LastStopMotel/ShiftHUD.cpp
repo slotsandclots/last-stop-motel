@@ -170,7 +170,7 @@ void AShiftHUD::DrawHUD()
                 Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),20,White);
                 Panel(L+15,CY+44,486,1,Muted);
                 Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of 4"),D.Sold(Closed)),48,Cream,16);
-                Row(TEXT("Bills to collect this morning"),Money(D.Owed()),68,Mint,16);
+                Row(TEXT("Bills to collect this morning"),Money(Site.RoomThemes().Owed(D)),68,Mint,16);
                 // The rating moves with this morning's reviews; it sets how many walk in and what they'll pay.
                 const FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
                 Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),88,Rated>=38?Mint:Gold,16);
@@ -198,6 +198,12 @@ void AShiftHUD::DrawHUD()
                     if(V>=0) Info=FString::Printf(TEXT("%s   /   %s"),FReception::Profile(V).Name,D.Stays[I].Night<D.Day?TEXT("Due"):
                         D.Asking(I,GuestAsk::WakeUp)?TEXT("Book wake-up"):D.Asking(I,GuestAsk::Towels)?TEXT("Wants towels"):TEXT("In house"));
                     else if(R.Available()) Info+=D.IsRefurbished(I)?(I<2?TEXT("   /   Deluxe"):TEXT("   /   Deluxe, quiet end")):I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
+                    // A ready room also shows the theme it wears, so guests can be matched to it.
+                    if(V<0 && R.Available() && Site.RoomThemes().In(I)!=RoomTheme::None)
+                    {
+                        Info+=TEXT("   /   ");
+                        Info+=FRoomThemes::Kit(Site.RoomThemes().In(I)).Short;
+                    }
                     const bool Calling=V>=0 && D.Stays[I].AskState==EAskState::Waiting && D.Stays[I].Night==D.Day;
                     Line(Info,L+118,Y-11,20,Calling?Gold:Active||R.Available()?Mint:Muted);
                     // Tonight's rate with - and + either side. A guest already staying pays the rate they
@@ -223,9 +229,13 @@ void AShiftHUD::DrawHUD()
             FString Primary=TEXT("Select a ready room");
             if(Closed) Primary=FString::Printf(TEXT("Start day %02d"),D.Day);
             else if(Morning) Primary=TEXT("Confirm next morning");
-            else if(Due>=0) Primary=D.Stays[Due].AskState==EAskState::Answered?
-                FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+FReception::ThankYouTip):
-                FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
+            else if(Due>=0)
+            {
+                // The bill with any thank-you for an answered call and any tip for a theme the guest loves.
+                const int32 Tips=(D.Stays[Due].AskState==EAskState::Answered?FReception::ThankYouTip:0)+Site.RoomThemes().TipDue(D,Due);
+                Primary=Tips?FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+Tips):
+                    FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
+            }
             else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,D.Price(D.Selected));
             else if(Guest<0) Primary=D.Staying()==4?TEXT("No rooms available"):TEXT("No more guests today");
             Panel(L,CY+D.AcceptY-27,516,54,Enabled?(Hot==4?Cream:Gold):Tile);
@@ -416,7 +426,7 @@ void AShiftHUD::DrawHUD()
                     Line(Shop.Note,CX-515,CY+158,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
                 else if(Guest)
                     Line(FString::Printf(TEXT("Room %d has a guest. Redecorate after they check out."),101+Room),CX-515,CY+158,18,Soft);
-                Line("One theme per room; a new one replaces the old. A guest who loves it tips and forgives one lost star.",CX-515,CY+190,17,Soft);
+                Line("One theme per room; a new one replaces the old. Fans tip, and forgive office noise or a missed call.",CX-515,CY+190,17,Soft);
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
                 Ring(Job.Cursor,8,Ink);

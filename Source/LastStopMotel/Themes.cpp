@@ -47,11 +47,13 @@ void AMotelSite::ThemeClick(int32 T)
     const int32 Room=S.ThemeRoom;
     if(T<0 || T>=FRoomThemes::Count || Room<0 || Room>=4) return;
     const FThemeKit& Kit=FRoomThemes::Kit(T);
+    const int32 Old=Themes.In(Room);
     switch(Themes.Buy(Room,T,Register))
     {
     case EThemeSale::Done:
         ShowThemes();
-        S.Note=FString::Printf(TEXT("Paid $%d. Room %d is %s now. %s."),Kit.Price,101+Room,Kit.Name,Kit.Fans);
+        S.Note=Old==RoomTheme::None?FString::Printf(TEXT("Paid $%d. Room %d is %s now. %s."),Kit.Price,101+Room,Kit.Name,Kit.Fans):
+            FString::Printf(TEXT("Paid $%d. Room %d: %s replaces %s."),Kit.Price,101+Room,Kit.Name,FRoomThemes::Kit(Old).Name);
         break;
     case EThemeSale::Same:
         S.Note=FString::Printf(TEXT("Room %d is already %s."),101+Room,Kit.Name);
