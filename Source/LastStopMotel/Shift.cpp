@@ -30,6 +30,9 @@ void AMotelSite::BeginPlay()
     DisplayStock();
     Rooms[0].Occupy();
     Rooms[0].Checkout(Chore::Full);
+    // The last guest in 101 left something under the pillow, so the first bed change shows how finds work.
+    Finds=FLostAndFound{};
+    Finds.Finds.Add({6,0,INDEX_NONE,INDEX_NONE,EFindSpot::Pillow,EFindState::Hidden,0,1,0});
     Rooms[1].Occupy();
     Rooms[1].Checkout(Chore::Light);
     Rooms[3].Occupy();
@@ -158,6 +161,11 @@ FString AMotelSite::Prompt(FName T) const
     if(T=="Computer") return TEXT("Order supplies online");
     if(T=="Desk") return Register.Due()!=INDEX_NONE?TEXT("Handle checkout"):TEXT("Use reception desk");
     if(T=="Shelf") return TEXT("Manage supplies");
+    if(T=="Finds")
+    {
+        const int32 InBox=Finds.Box().Num();
+        return InBox?FString::Printf(TEXT("Lost and found  /  %d in the box"),InBox):FString(TEXT("Lost and found"));
+    }
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
     const auto& R=Rooms[S.Index];
@@ -211,6 +219,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         OpenStock();
         return {};
     }
+    if(T=="Finds")
+    {
+        OpenFinds();
+        return {};
+    }
     const FStation S(T);
     const int32 I=S.Index;
     if(I==INDEX_NONE) return {};
@@ -240,6 +253,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     {
         if(R.Available()) return TEXT("Ready for a guest");
         if(!R.Inspect()) return TEXT("Complete the remaining chores first");
+        RevealFind(I,0);
         ++OwnerInspections;
         Refresh(I);
         return FString::Printf(TEXT("Room %d is ready for a guest"),101+I);

@@ -146,11 +146,22 @@ bool AMotelSite::TickStaff(float Dt)
         if(const APlayerController* PC=GetWorld()->GetFirstPlayerController())
             if(const APawn* OwnerPawn=PC->GetPawn()) OwnerRoom=InsideRoom(OwnerPawn->GetActorLocation());
     const int32 Readied=Staff.Turned;
+    // What each room still needed, so anything the housekeeper turns up goes to the lost and found too.
+    uint8 LeftBefore[4];
+    bool DirtyBefore[4];
+    for(int32 I=0;I<4;++I) { LeftBefore[I]=Rooms[I].Left(); DirtyBefore[I]=Rooms[I].State()==ERoomState::Dirty; }
     const float WorkRate=FHousekeeper::ChoreSeconds/FMath::Max(.1f,StaffChoreSeconds);
     if(Staff.Work(Dt*WorkRate,Rooms,4,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);
         DisplayStock();
+    }
+    for(int32 I=0;I<4;++I)
+    {
+        if(!DirtyBefore[I]) continue;
+        const uint8 Finished=uint8(LeftBefore[I]&~Rooms[I].Left());
+        for(uint8 Job:{Chore::Trash,Chore::Bed}) if(Finished&Job) RevealFind(I,Job);
+        if(Rooms[I].Available()) RevealFind(I,0);
     }
     Register.StaffRooms+=Staff.Turned-Readied;
     if(Staff.Room!=KeeperGoal) RouteKeeper(Staff.Room);

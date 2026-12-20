@@ -13,6 +13,8 @@
 #include "Upgrades.h"
 #include "Supplier.h"
 #include "HandWork.h"
+#include "Finds.h"
+#include "SaveState.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
 #include "GuestProfiles.inl"
@@ -304,6 +306,252 @@ static void CloseUpChecks()
     CHECK(Work.OverFill() && !Work.OverBin(), "The Fill bag button is hit where it is drawn");
 }
 
+// A room checked out by one guest, with a find hidden where the test says. Returns the find's index.
+static int32 Plant(FLostAndFound& Lost, int32 Room, int32 Item, EFindSpot Spot, int32 Guest = 0, int32 Receipt = INDEX_NONE)
+{
+    FFind F;
+    F.Item = Item;
+    F.Room = Room;
+    F.Guest = Guest;
+    F.Receipt = Receipt;
+    F.Spot = Spot;
+    F.Day = 1;
+    Lost.Finds.Add(F);
+    return Lost.Finds.Num() - 1;
+}
+
+static void FindsChecks()
+{
+    Section("Left-behind finds");
+    bool Grouped = true, Priced = true, Named = true;
+    for (int32 I = 0; I < FLostAndFound::Items; ++I)
+    {
+        const FFindItem& What = FLostAndFound::Item(I);
+        const EFindTier Expected = I < 4 ? EFindTier::Common : I < 8 ? EFindTier::Uncommon : I < 11 ? EFindTier::Rare : EFindTier::OneOfAKind;
+        Grouped &= What.Tier == Expected;
+        Priced &= What.Value > 0 && What.Tip > 0 && What.Shape <= 2;
+        for (int32 J = 0; J < I; ++J) Named &= FString(What.Name) != FString(FLostAndFound::Item(J).Name);
+    }
+    CHECK(Grouped, "Twelve finds: four common, four uncommon, three rare and one of a kind, in that order");
+    CHECK(Priced && Named, "Every find has its own name, a sale value and a tip");
+    CHECK(FLostAndFound::Item(11).Value > FLostAndFound::Item(8).Value && FLostAndFound::Item(8).Value > FLostAndFound::Item(4).Value &&
+        FLostAndFound::Item(4).Value > FLostAndFound::Item(0).Value, "Rarer finds are worth more");
+
+    // Thousands of checkouts: about 40% leave something, rarer tiers turn up less often, never in a spot the
+    // turnover won't reach, and never two hidden in one room.
+    FLostAndFound Lost;
+    int32 Left = 0, Tiers[4] = {0, 0, 0, 0};
+    bool Reachable = true, OnePerRoom = true;
+    const int32 Checkouts = 20000;
+    for (int32 N = 0; N < Checkouts; ++N)
+    {
+        const int32 Room = N % 4;
+        const uint8 Turnover = N % 3 ? Chore::Full : Chore::Light;
+        const int32 I = Lost.Leave(Room, N % FReception::Count, INDEX_NONE, 1, Turnover);
+        if (I == INDEX_NONE) continue;
+        ++Left;
+        const FFind& F = Lost.Finds[I];
+        ++Tiers[int32(FLostAndFound::Item(F.Item).Tier)];
+        Reachable &= Turnover == Chore::Full || F.Spot != EFindSpot::Bin;
+        OnePerRoom &= Lost.Leave(Room, 0, INDEX_NONE, 1, Chore::Full) == INDEX_NONE;
+        Lost.Discover(Room, 0);
+    }
+    const double Share = double(Left) / Checkouts;
+    CHECK(Share > .37 && Share < .43, "About 40% of checkouts leave something behind");
+    CHECK(Tiers[0] > Tiers[1] && Tiers[1] > Tiers[2] && Tiers[2] > Tiers[3] && Tiers[3] > 0, "Common finds are most frequent, one of a kind the rarest");
+    CHECK(Reachable, "A find is never hidden in a bin the guest left clean");
+    CHECK(OnePerRoom, "A room hides at most one find at a time");
+
+    FLostAndFound Same, Again;
+    bool Repeatable = true;
+    for (int32 N = 0; N < 200; ++N)
+    {
+        const int32 A = Same.Leave(N % 4, 1, INDEX_NONE, 1, Chore::Full), B = Again.Leave(N % 4, 1, INDEX_NONE, 1, Chore::Full);
+        Repeatable &= A == B && (A == INDEX_NONE || (Same.Finds[A].Item == Again.Finds[B].Item && Same.Finds[A].Spot == Again.Finds[B].Spot));
+        Same.Discover(N % 4, 0);
+        Again.Discover(N % 4, 0);
+    }
+    CHECK(Repeatable, "The same seed leaves the same finds, so a loaded game carries on the same way");
+
+    // Finding: each spot is reached by its own job, and the inspection catches whatever is left.
+    FLostAndFound Box;
+    const int32 Pillow = Plant(Box, 0, 4, EFindSpot::Pillow);
+    CHECK(Box.Discover(0, Chore::Trash) == INDEX_NONE && Box.Discover(0, Chore::Sink) == INDEX_NONE &&
+        Box.Finds[Pillow].State == EFindState::Hidden, "Clearing the bin or the vanity doesn't turn up something under the pillow");
+    CHECK(Box.Discover(0, Chore::Bed) == Pillow && Box.Finds[Pillow].State == EFindState::Waiting && Box.Revealed == 1 &&
+        Box.LastFound == Pillow, "Changing the bed finds it and puts it in the lost and found box");
+    const int32 Bin = Plant(Box, 1, 0, EFindSpot::Bin);
+    CHECK(Box.Discover(1, Chore::Trash) == Bin, "Clearing the bin finds what was in it");
+    const int32 Television = Plant(Box, 2, 1, EFindSpot::Television);
+    CHECK(Box.Discover(2, Chore::Bed) == INDEX_NONE && Box.Discover(2, 0) == Television && Box.Revealed == 3,
+        "The final inspection finds what was behind the TV");
+    CHECK(Box.Discover(2, 0) == INDEX_NONE && Box.Revealed == 3, "Nothing is found twice");
+
+    // Nights: a waiting find goes back with a tip and a star, or after three nights becomes the motel's.
+    FReception Desk;
+    FRoomTurnover Rooms[4];
+    Desk.CheckIn(0, Rooms[0]);
+    Desk.EndDay();
+    Desk.Collect(0, Rooms[0]);
+    const int32 StarsBefore = Desk.Receipts[0].Stars;
+    FLostAndFound Calls;
+    bool Settled = true, TipsBooked = true, StarsCapped = true;
+    int32 Returned = 0, Kept = 0, TipTotal = 0;
+    for (int32 N = 0; N < 400; ++N) Plant(Calls, N % 4, N % FLostAndFound::Items, EFindSpot::Television, 0, 0);
+    for (int32 N = 0; N < 400; ++N) Calls.Discover(N % 4, 0), Calls.Finds[N].State = EFindState::Waiting;
+    for (int32 Night = 1; Night <= FLostAndFound::HoldNights; ++Night)
+    {
+        const int32 CashBefore = Desk.Books.Cash;
+        int32 Tips = 0;
+        for (const auto& Call : Calls.Night(Desk, Desk.Day)) Tips += Call.Tip;
+        TipsBooked &= Desk.Books.Cash == CashBefore + Tips && Desk.Books.DayTotal(Desk.Day, ELedger::LostAndFound) >= Tips;
+        TipTotal += Tips;
+        StarsCapped &= Desk.Receipts[0].Stars <= 5;
+    }
+    for (const FFind& F : Calls.Finds)
+    {
+        Settled &= F.State == EFindState::Returned || F.State == EFindState::Unclaimed;
+        Returned += F.State == EFindState::Returned;
+        Kept += F.State == EFindState::Unclaimed;
+    }
+    CHECK(Settled, "After three nights every find has gone back to its guest or is the motel's to keep");
+    CHECK(Returned > 120 && Kept > 120, "Some guests call back and some never do");
+    CHECK(TipsBooked && TipTotal > 0, "Tips are paid into the till and booked as lost and found");
+    CHECK(StarsCapped && Desk.Receipts[0].Stars == FMath::Min(5, StarsBefore + Returned), "A call back adds a star to that stay, never above five");
+    CHECK(Desk.Books.Closing(Desk.Day) == Desk.Books.Cash, "The books still reconcile after tips");
+
+    // Keeping and selling.
+    FReception Shop;
+    FLostAndFound Case;
+    const int32 Waiting = Plant(Case, 0, 8, EFindSpot::Television);
+    Case.Discover(0, 0);
+    CHECK(!Case.Display(Waiting, 1) && Case.Sell(Waiting, Shop) == 0 && Shop.Books.Entries.IsEmpty(),
+        "A find can't be kept or sold while its guest may still call");
+    Case.Finds[Waiting].State = EFindState::Unclaimed;
+    CHECK(Case.Display(Waiting, 1) && Case.InCase(8) == Waiting && Case.Collected() == 1, "An unclaimed find goes in the display case");
+    const int32 Twin = Plant(Case, 1, 8, EFindSpot::Television);
+    Case.Finds[Twin].State = EFindState::Unclaimed;
+    CHECK(!Case.Display(Twin, 1) && Case.Collected() == 1, "The case holds one of each find");
+    const int32 Cash = Shop.Books.Cash;
+    CHECK(Case.Sell(Twin, Shop) == FLostAndFound::Item(8).Value && Shop.Books.Cash == Cash + FLostAndFound::Item(8).Value &&
+        Shop.Books.Total(ELedger::LostAndFound) == FLostAndFound::Item(8).Value, "Selling a spare pays its value into the till");
+    CHECK(Case.Sell(Twin, Shop) == 0 && Shop.Books.Cash == Cash + FLostAndFound::Item(8).Value, "A find is sold only once");
+    CHECK(Case.Sell(Waiting, Shop) > 0 && Case.InCase(8) == INDEX_NONE && Case.Collected() == 0, "Selling from the case leaves a gap on the board");
+
+    // The panel: every button is where it is drawn, and none overlap.
+    bool Hits = true;
+    TSet<int32> Seen;
+    for (int32 R = 0; R < FLostAndFound::BoxRows; ++R)
+    {
+        Hits &= FLostAndFound::Button(FLostAndFound::RowButton(R, false)) == FLostAndFound::FirstDisplay + R;
+        Hits &= FLostAndFound::Button(FLostAndFound::RowButton(R, true)) == FLostAndFound::FirstSell + R;
+        Seen.Add(FLostAndFound::FirstDisplay + R);
+        Seen.Add(FLostAndFound::FirstSell + R);
+    }
+    for (int32 I = 0; I < FLostAndFound::Items; ++I)
+    {
+        Hits &= FLostAndFound::Button(FLostAndFound::CaseSellButton(I)) == FLostAndFound::FirstCaseSell + I;
+        Seen.Add(FLostAndFound::FirstCaseSell + I);
+    }
+    CHECK(Hits && Seen.Num() == 2 * FLostAndFound::BoxRows + FLostAndFound::Items, "Each lost and found button is hit where it is drawn");
+    CHECK(FLostAndFound::Button({27, FLostAndFound::BoxTop + FLostAndFound::ButtonDrop}) == INDEX_NONE &&
+        FLostAndFound::Button({-450, FLostAndFound::BoxTop}) == INDEX_NONE,
+        "Clicking a find's name or the gap between the halves does nothing");
+    bool Inside = FLostAndFound::RowButton(0, true).X + FLostAndFound::ButtonHalfWidth < FLostAndFound::BoardLeft;
+    for (int32 I = 0; I < FLostAndFound::Items; ++I)
+    {
+        const FVector2D C = FLostAndFound::Cell(I);
+        Inside &= C.X + FLostAndFound::CellWidth / 2 <= 560 && C.Y - FLostAndFound::CellHeight / 2 >= -190 && C.Y + FLostAndFound::CellHeight / 2 <= 200;
+    }
+    CHECK(Inside, "The box and the board stay inside the panel without touching");
+
+    FReception Front;
+    FLostAndFound Panel;
+    const int32 First = Plant(Panel, 0, 5, EFindSpot::Television);
+    Panel.Discover(0, 0);
+    CHECK(Panel.Click(FLostAndFound::FirstDisplay, Front).StartsWith("Hold") && Panel.Finds[First].State == EFindState::Waiting,
+        "The panel says to hold a find its guest may still call about");
+    Panel.Finds[First].State = EFindState::Unclaimed;
+    CHECK(Panel.Click(FLostAndFound::FirstDisplay, Front).Contains("on display") && Panel.InCase(5) == First, "Display puts the box's first find in the case");
+    CHECK(Panel.Click(FLostAndFound::FirstCaseSell + 5, Front).StartsWith("Sold") && Front.Books.Total(ELedger::LostAndFound) == FLostAndFound::Item(5).Value,
+        "Sell under a spot on the board sells that find");
+    CHECK(Panel.Click(FLostAndFound::FirstCaseSell + 5, Front).IsEmpty() && Panel.Click(FLostAndFound::FirstSell + 3, Front).IsEmpty(),
+        "Buttons for empty spots and rows do nothing");
+
+    // Saving keeps every find and the seed; a damaged save can't hide two things in a clean room.
+    FMotelSnapshot Snap;
+    Snap.Desk = Desk;
+    Snap.Rooms[3].Occupy();
+    Snap.Rooms[3].Checkout(Chore::Full);
+    Plant(Snap.Finds, 3, 2, EFindSpot::Pillow, 1, 0);
+    const int32 Shown = Plant(Snap.Finds, 1, 9, EFindSpot::Bin);
+    Snap.Finds.Finds[Shown].State = EFindState::Displayed;
+    Snap.Finds.Finds.Add(Calls.Finds[0]);
+    Snap.Finds.Roll(100);
+    Snap.Desk.Books.Record(Snap.Desk.Day, ELedger::LostAndFound, 7);
+    FMotelSnapshot Loaded;
+    CHECK(Loaded.Read(Snap.Write()) && Loaded.Finds.Finds.Num() == 3 && Loaded.Finds.Seed == Snap.Finds.Seed,
+        "A save keeps every find and where the dice left off");
+    bool Kept3 = true;
+    for (int32 I = 0; I < 3; ++I)
+    {
+        const FFind& A = Snap.Finds.Finds[I];
+        const FFind& B = Loaded.Finds.Finds[I];
+        Kept3 &= A.Item == B.Item && A.Room == B.Room && A.Guest == B.Guest && A.Spot == B.Spot && A.State == B.State && A.Nights == B.Nights;
+    }
+    CHECK(Kept3 && Loaded.Finds.HiddenIn(3) == 0 && Loaded.Finds.InCase(9) == 1, "Hidden, displayed and settled finds load as they were");
+    CHECK(Loaded.Desk.Books.Total(ELedger::LostAndFound) == Snap.Desk.Books.Total(ELedger::LostAndFound) &&
+        Loaded.Desk.Books.Cash == Snap.Desk.Books.Cash, "Lost and found money survives a save");
+    FSaveText Bad = FSaveText::Parse(Snap.Write());
+    Bad.Set("finds", 5);
+    Bad.Set("find.3.item", 9);
+    Bad.Set("find.3.state", int32(EFindState::Displayed));
+    Bad.Set("find.4.item", 2);
+    Bad.Set("find.4.room", 0);
+    Bad.Set("find.4.state", int32(EFindState::Hidden));
+    FMotelSnapshot Fixed;
+    CHECK(Fixed.Read(Bad.ToText()) && Fixed.Finds.Finds.Num() == 5 && Fixed.Finds.Finds[3].State == EFindState::Unclaimed &&
+        Fixed.Finds.Finds[4].State == EFindState::Waiting, "A damaged save can't put two of one find in the case or hide one in a clean room");
+
+    // Sixty days with finds: cash stays honest and the board never shows more than there is.
+    FReception Motel;
+    FRoomTurnover Doors[4];
+    FLostAndFound Days;
+    bool Honest = true, AddsUp = true, Bounded = true;
+    int32 Turned = 0, Sold = 0;
+    for (int32 Day = 1; Day <= 60; ++Day)
+    {
+        while (Motel.Due() != INDEX_NONE)
+        {
+            const int32 I = Motel.Due();
+            if (!Motel.Collect(I, Doors[I])) break;
+            Days.Leave(I, Motel.Receipts.Last().Visitor, Motel.Receipts.Num() - 1, Motel.Day, Doors[I].Left());
+        }
+        for (int32 I = 0; I < 4; ++I)
+        {
+            if (Doors[I].State() != ERoomState::Dirty) continue;
+            for (uint8 Task : {Chore::Trash, Chore::Bed, Chore::Sink, Chore::Towels})
+                if (Doors[I].Needs(Task) && Doors[I].Complete(Task)) Turned += Days.Discover(I, Task) != INDEX_NONE;
+            Doors[I].Inspect();
+            Turned += Days.Discover(I, 0) != INDEX_NONE;
+        }
+        // Keep the first of each find, sell the rest.
+        const TArray<int32> InBox = Days.Box();
+        for (int32 I : InBox)
+            if (Days.Finds[I].State == EFindState::Unclaimed && !Days.Display(I, Motel.Day)) Sold += Days.Sell(I, Motel) > 0;
+        for (int32 I = 0; I < 4; ++I) Motel.CheckIn(I, Doors[I]);
+        if (!Motel.EndDay()) { Honest = false; break; }
+        Days.Night(Motel, Motel.Report);
+        Honest &= Motel.Books.Cash >= 0 && Motel.Books.Closing(Motel.Day) == Motel.Books.Cash;
+        Bounded &= Days.Collected() <= FLostAndFound::Items;
+    }
+    for (int32 D = 1; D < Motel.Day; ++D)
+        AddsUp &= Motel.Books.Closing(D) - Motel.Books.Opening(D) == Motel.Books.DayTotal(D, ELedger::RoomPayment) +
+            Motel.Books.DayTotal(D, ELedger::Operating) + Motel.Books.DayTotal(D, ELedger::LostAndFound);
+    CHECK(Turned > 30 && Sold > 0 && Days.Collected() > 3, "Sixty days turn up dozens of finds, some kept and some sold");
+    CHECK(Honest && AddsUp && Bounded, "With finds, cash never drops below zero and every day's rows still add up");
+}
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -316,6 +564,7 @@ int main()
     UpgradeChecks();
     StoreChecks();
     CloseUpChecks();
+    FindsChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

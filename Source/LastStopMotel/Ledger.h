@@ -1,7 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
 
-enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages };
+// LostAndFound: tips from guests whose things went back to them, and sales of things nobody claimed.
+enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, LostAndFound };
 
 struct FLedgerEntry
 {

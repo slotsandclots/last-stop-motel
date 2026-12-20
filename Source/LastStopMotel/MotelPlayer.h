@@ -43,6 +43,10 @@ public:
     bool InventoryOpen = false;
     // Deliveries already announced to the player.
     int32 SeenDeliveries = 0;
+    // Left-behind finds already shown, and the card for the newest one: which find and until when.
+    int32 SeenFinds = 0;
+    int32 RevealFind = INDEX_NONE;
+    float RevealEnd = 0;
     void Announce(FString Text, float Seconds = 1.95f);
     void RefreshCarry();
 private:

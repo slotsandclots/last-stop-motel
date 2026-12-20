@@ -8,6 +8,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "SaveState.h"
+#include "Finds.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -130,6 +131,12 @@ public:
     FString StaffStatus() const;
     // Where the housekeeper figure stands now, in the site's own space.
     FVector KeeperSpot() const;
+    // Things guests left behind, the lost and found box and the display case.
+    const FLostAndFound& LostFound() const { return Finds; }
+    // The last line from the lost and found panel.
+    const FString& FindsPanelNote() const { return FindsNote; }
+    // News from the night's calls about left-behind things, given once, then empty.
+    FString TakeFindNews();
 
 private:
     struct FDoor
@@ -218,6 +225,19 @@ private:
     FString Welcome;
     float KeeperPace=0;
     void BuildKeeper();
+    FLostAndFound Finds;
+    FString FindsNote;
+    FString FindNews;
+    static constexpr int32 CaseSpots=FLostAndFound::Items;
+    UPROPERTY() TObjectPtr<USceneComponent> CaseItems[CaseSpots];
+    void BuildFindCase();
+    void ShowFindCase();
+    void OpenFinds();
+    FString FindsClick(int32 Button);
+    // A chore was finished in a room, or Task 0: the room passed inspection. Turns up anything hidden there.
+    void RevealFind(int32 Room, uint8 Task);
+    // Ages the lost and found box by the night that just closed and writes the news.
+    void FindsNight();
     void ShowKeeper(bool Visible);
     void RouteKeeper(int32 Goal);
     bool TickStaff(float DeltaSeconds);

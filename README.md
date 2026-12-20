@@ -38,6 +38,20 @@ The computer's website has a second tab, **Tools + upgrades**. Click it to see t
 
 Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the till for the night's power and water, so the store shows what you can spend. The button turns to **Owned** and you can't be charged twice. The **Supplies** tab takes you back to ordering. Upgrade purchases show as their own line, **Tools and upgrades**, in the day's summary at the desk.
 
+## Lost and found
+
+Guests sometimes leave something behind. When a guest checks out, there's about a 2 in 5 chance that one item is hidden in their room: **under the pillow**, **in the waste bin** or **behind the TV**. You turn it up by changing the bed, clearing the bin, or at the final inspection by the door. The housekeeper turns things up the same way. A card at the top of the screen shows what you found and how rare it is. The last guest in Room 101 left something under the pillow, so your first bed change shows you how it works.
+
+There are 12 things to find in four kinds, from common (a coffee can of loose change, a paperback) to uncommon (a brass harmonica, a wind-up tin rocket), rare (an engraved pocket watch, an unreleased demo tape) and one of a kind.
+
+Everything you find goes into the **lost and found case** in the lobby, against the wall to the right of the entrance as you walk in. Press **E** on it to open it.
+
+- **In the box:** for three nights, the guest may call back for it. When they do, you send it back, they tip you and their stay gets one more star. A notice tells you who called when you step away from the desk.
+- **Unclaimed:** after three nights nobody has called, so it's yours. Click **Display** to put it in the case, or **Sell** for the price shown.
+- **Display case:** the case has one spot for each of the 12 things, so the board on the right shows which ones you still haven't found. Items on display also show on the case's shelves in the lobby. **Sell** under a spot sells that item and leaves a gap. If you already have one on display, a second one can only be sold.
+
+Tips and sales go into your cash. The day summary shows them as **Lost and found**, under the bills to collect, and they're counted in the day's profit. Finds are kept in your save.
+
 ## Saving
 
 The motel saves itself every time you close a night at the desk. When you start the game again it carries on from that save, and a notice says which day it is.

@@ -53,7 +53,7 @@ void AMotelSite::PutAway()
 {
     if(!Working()) return;
     const int32 I=Hands.Room;
-    const bool AtDesk=Hands.Task==Chore::Reception || Hands.Task==Chore::Computer;
+    const bool AtDesk=Hands.Task==Chore::Reception || Hands.Task==Chore::Computer || Hands.Task==Chore::Finds;
     const bool Stockroom=Hands.Task==Chore::Stockroom;
     Hands=FHandWork{};
     if(AtDesk) return;
@@ -76,6 +76,7 @@ FString AMotelSite::FinishWork()
         case Chore::Towels: --Bag.Towels; Message=TEXT("Fresh towels and soap set out"); break;
         case Chore::Sink: --Bag.Cleaner; Message=TEXT("Sink and mirror cleaned"); break;
         }
+        RevealFind(I,Task);
     }
     PutAway();
     Refresh(I);
@@ -143,7 +144,7 @@ void AMotelSite::CancelGrip()
     if(!Working()) return;
     Hands.Grab=INDEX_NONE;
     Hands.Holding=false;
-    if(Hands.Task==Chore::Reception || Hands.Task==Chore::Computer) return;
+    if(Hands.Task==Chore::Reception || Hands.Task==Chore::Computer || Hands.Task==Chore::Finds) return;
     if(Hands.Task==Chore::Stockroom) DisplayStock();
     else UpdateTools(Hands.Room);
 }
@@ -194,6 +195,17 @@ FString AMotelSite::Grip(bool Pressed)
         }
         return {};
     }
+    if(H.Task==Chore::Finds)
+    {
+        const int32 Button=FLostAndFound::Button(H.Cursor);
+        if(Pressed) H.Grab=Button;
+        else if(H.Grab!=INDEX_NONE && Button==H.Grab)
+        {
+            H.Grab=INDEX_NONE;
+            return FindsClick(Button);
+        }
+        return {};
+    }
     if(H.Task==Chore::Stockroom) { StockGrip(Pressed); return {}; }
     if(!Pressed && H.Task==Chore::Trash && H.Grab!=INDEX_NONE && !H.Dragged)
     {
@@ -241,7 +253,7 @@ FString AMotelSite::MoveTool(FVector2D Delta)
     H.Cursor.Y=FMath::Clamp(H.Cursor.Y+Delta.Y,-337.,337.);
     if((Previous-H.Cursor).IsNearlyZero()) return {};
     if(H.Holding && (H.Down-H.Cursor).Size()>12.) H.Dragged=true;
-    if(H.Task==Chore::Reception || H.Task==Chore::Computer) return {};
+    if(H.Task==Chore::Reception || H.Task==Chore::Computer || H.Task==Chore::Finds) return {};
     if(H.Task==Chore::Stockroom)
     {
         if(H.Grab!=INDEX_NONE) DisplayStock();
