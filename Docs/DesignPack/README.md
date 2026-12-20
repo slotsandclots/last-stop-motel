@@ -20,7 +20,7 @@ Give the agent these files together and ask it to read them before changing the 
 - **Setting:** A modern-day fictional American highway town
 - **Tone:** Cozy and comedic, with absurd touches sprinkled in
 - **Core fantasy:** Start as an owner-operator doing every job personally; earn money, improve the motel, hire staff, and turn this one motel into a famous one.
-- **Long-term goal:** One famous motel. The game stays with a single property; there is no second motel and no chain.
+- **Long-term goal:** One famous motel, measured mainly by its star rating. Reaching 5 stars is the ending for now. The game stays with a single property; there is no second motel and no chain.
 - **Primary design priority:** Make the hands-on gameplay loop enjoyable before expanding simulation depth or world size.
 
 ## Source-of-truth rules

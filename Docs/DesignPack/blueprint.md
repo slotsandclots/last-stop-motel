@@ -70,7 +70,7 @@ Renovations should be visible in the world. Better furniture, lighting, fixtures
 
 - **Camera:** First-person.
 - **Mode:** Single-player, offline-first.
-- **Session structure:** Open-ended business days with a clear daily summary and the ability to advance to the next day.
+- **Session structure:** Business days with a clear daily summary and the ability to advance to the next day. The run builds toward one ending: the motel reaching a 5-star rating.
 - **Setting:** Modern-day, fictional American highway town. The initial playable area is the motel property, with a small amount of nearby context visible beyond it.
 - **Tone:** Cozy and comedic, with absurd touches sprinkled in. The motel is a warm, low-stress place to work, and the humor comes from guests, their odd requests and the strange things that happen around an everyday roadside motel. The absurd moments are seasoning on top of an understandable business game: the systems stay readable, and the game is not a horror game.
 - **Art direction:** Readable, appealing, moderately stylized realism is acceptable. Prioritize a coherent, achievable visual style over expensive photorealism.
@@ -143,8 +143,8 @@ These are broad experience stages, not a mandatory linear campaign. Exact room c
 
 ### Stage 5 — A famous motel
 
-- The motel has become famous: a destination in its own right that travelers seek out.
-- The player can continue improving the property and optimizing the operation.
+- The motel reaches 5 stars and has become famous: a destination in its own right that travelers seek out.
+- Reaching 5 stars is the game's ending for now (see the long-term goal below).
 - Growth happens within this one motel (new rooms, wings and amenities). There is no second property and no chain; managing several motels was ruled out as too much scope.
 
 ### Long-term goal: one famous motel
@@ -153,24 +153,30 @@ The player's long-term goal is to make this one motel famous.
 
 **How fame is measured (decided):** fame comes primarily from the motel's star rating climbing. Guest reviews add up to the motel's star rating, and a rising rating is the main sign that the motel is becoming famous.
 
+**The ending (decided for now):** reaching a 5-star rating is the end of the game. It is a big moment with a celebration that marks the achievement.
+
+**The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment.
+
+Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total) can be bought within the first few days. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
+
 Open questions, not yet decided:
 
 - Whether anything besides the star rating adds to fame, and how much.
-- What happens at the top rating: whether reaching it ends the game, unlocks a final goal, or simply continues as an open-ended game.
-- What milestones mark the path from struggling motel to famous motel, and what each one unlocks.
+- Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like.
+- What milestones mark the path from struggling motel to 5 stars, and what each one unlocks.
 
-### High-end content: once the motel is famous
+### Content for the climb to 5 stars
 
-A famous motel needs more to buy, chase and protect. These six features are the planned late-game content. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Exact unlock ratings, prices and balance are tuning work for later.
+The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.
 
 1. **Strange VIP guests.** Guests who only arrive once the star rating is high, such as a touring polka band, alien hunters or a retired stuntman. Each has odd requests and tips big.
-2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up late-game money, earn higher rates and give the motel its look.
-3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is famous.
+2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up money, earn higher rates and give the motel its look.
+3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is on its way to fame.
 4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
-5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so a famous motel's rating stays at risk and is worth protecting.
+5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so the rating stays at risk on the way up and the top stars are worth protecting.
 6. **A guest hall of fame.** Signed photos of famous guests hung beside the lost and found case, a collection for the player to fill in.
 
-These are direction for the late game, not part of the first playable version; build them only after the core loop, staff and star rating work.
+These are direction for the later game, not part of the first playable version; build them only after the core loop, staff and star rating work.
 
 ## 7. The motel and surrounding world
 
