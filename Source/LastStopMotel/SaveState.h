@@ -104,6 +104,8 @@ struct FMotelSnapshot
     // today is a sleepy one, whether the nap has happened, and where their dice left off.
     bool ClerkSleepy = false;
     bool ClerkNapped = false;
+    int32 ClerkDays = 0;
+    int32 ClerkSlot = 0;
     uint32 ClerkSeed = FDeskClerk{}.Seed;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
@@ -127,10 +129,13 @@ struct FMotelSnapshot
         S.Set(TEXT("staffroomsclosed"), Desk.StaffRoomsClosed);
         S.Set(TEXT("crew"), Desk.OnBooks);
         S.Set(TEXT("worked"), Desk.Worked);
+        S.Set(TEXT("backpay"), Desk.BackPay);
         S.Set(TEXT("deskserved"), Desk.DeskServed);
         S.Set(TEXT("deskservedclosed"), Desk.DeskServedClosed);
         S.Set(TEXT("clerk.sleepy"), ClerkSleepy);
         S.Set(TEXT("clerk.napped"), ClerkNapped);
+        S.Set(TEXT("clerk.days"), ClerkDays);
+        S.Set(TEXT("clerk.slot"), ClerkSlot);
         S.Set(TEXT("clerk.seed.hi"), int32(ClerkSeed >> 16));
         S.Set(TEXT("clerk.seed.lo"), int32(ClerkSeed & 0xFFFF));
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
@@ -254,6 +259,7 @@ struct FMotelSnapshot
         D.OwedWages = S.Get(TEXT("owedwages"), 0, 0, FHousekeeper::Wage);
         D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
+        D.BackPay = S.Get(TEXT("backpay"), 0, 0, Big);
         D.DeskServed = S.Get(TEXT("deskserved"), 0, 0, Big);
         D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
@@ -300,7 +306,8 @@ struct FMotelSnapshot
             {
                 // A guest keeps their room, whatever state the save gave it.
                 D.Stays[I] = {Visitor, FReception::Rate(I), S.Get(Key(TEXT("stay"), I, TEXT("night")), D.Day, 1, D.Day)};
-                D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), 0, Big);
+                // A bill is never less than the lowest rate, so it always covers what the till was short.
+                D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, Big);
                 D.Stays[I].Budget = S.Get(Key(TEXT("stay"), I, TEXT("budget")), 0, 0, Big);
                 // Older saves have no requests: those guests simply won't call.
                 D.Stays[I].Ask = uint8(S.Get(Key(TEXT("stay"), I, TEXT("ask")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
@@ -343,6 +350,8 @@ struct FMotelSnapshot
         Out.Hired = D.Employs(Crew::Housekeeper);
         Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;
         Out.ClerkNapped = S.Get(TEXT("clerk.napped"), 0) != 0;
+        Out.ClerkDays = S.Get(TEXT("clerk.days"), 0, 0, Big);
+        Out.ClerkSlot = S.Get(TEXT("clerk.slot"), 0, 0, FDeskClerk::NapOdds - 1);
         const uint32 Dice = (uint32(S.Get(TEXT("clerk.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("clerk.seed.lo"), 0, 0, 0xFFFF));
         if (Dice) Out.ClerkSeed = Dice;
         Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);

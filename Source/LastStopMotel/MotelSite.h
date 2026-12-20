@@ -148,8 +148,9 @@ public:
     // Seconds the clerk takes over each bill, check-in or wake-up call.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
     float ClerkServeSeconds = 6.f;
-    // The clerk opens once a housekeeper is on staff, the rung below on the staff ladder.
-    bool CanHireClerk() const { return Staff.Hired() || Clerk.Hired(); }
+    // The clerk opens once a housekeeper is on staff, the rung below on the staff ladder. A clerk let
+    // go earlier today can always come back, since their day is already being paid for.
+    bool CanHireClerk() const { return Staff.Hired() || Clerk.Hired() || ((Register.Worked>>Crew::Clerk)&1)!=0; }
     // One line on what the clerk is doing, for the HUD and the Staff page.
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
@@ -299,7 +300,7 @@ private:
     void BuildClerk();
     void ShowClerk(bool Visible);
     // The room the owner is standing in or in the doorway of, which the clerk never sells from under them.
-    int32 OwnerRoom() const;
+    int32 OwnerDoorway() const;
     bool TickClerk(float DeltaSeconds);
     void ClerkClick();
     // Staff the till couldn't pay when the night closed leave the building.

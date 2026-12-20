@@ -270,7 +270,14 @@ struct FReception
     {
         if(Job<0 || Job>=Crew::Count || Employs(Job)) return false;
         const bool PaidToday=(Worked>>Job)&1;
-        if(!PaidToday && WageOf(Job)>Spendable()) return false;
+        // Anyone who went home short is paid what they are still owed before they come back.
+        const int32 Back=Job==Crew::Housekeeper?0:BackPay;
+        if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
+        if(Back)
+        {
+            Books.Record(Day,ELedger::Wages,-Back);
+            BackPay=0;
+        }
         OnBooks|=uint8(1<<Job);
         Worked|=uint8(1<<Job);
         Payroll=Wages(OnBooks);
@@ -287,6 +294,9 @@ struct FReception
     // bit per job. Only the housekeeper's wage can wait for the morning's first bill, which the lowest
     // room rate always covers (see Floor); nobody further up the ladder works on credit.
     uint8 WalkedOut=0;
+    // What the clerk was left short when they went home. It never comes out of the till by itself, so it
+    // can't starve the motel of supplies, but it is paid in full before the clerk can be hired again.
+    int32 BackPay=0;
     // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
     // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
@@ -364,13 +374,15 @@ struct FReception
         if(Wages) Books.Record(Day,ELedger::Wages,-Wages);
         OwedWages=KeeperDue-Wages;
         // Everyone further up the ladder is paid from what is left. Someone the till can't pay in full
-        // takes what there is and goes home; nothing more is owed to them.
+        // takes what there is and goes home, and the rest is back pay (see Employ). A clerk the owner let
+        // go earlier today is owed the same way.
         WalkedOut=0;
         for(int32 J=Crew::Housekeeper+1;J<Crew::Count;++J)
         {
             if(!((Worked>>J)&1)) continue;
             const int32 Paid=FMath::Min(WageOf(J),Books.Cash);
             if(Paid) Books.Record(Day,ELedger::Wages,-Paid);
+            BackPay+=WageOf(J)-Paid;
             if(Paid<WageOf(J) && Employs(J))
             {
                 Dismiss(J);

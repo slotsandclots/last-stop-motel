@@ -112,8 +112,9 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(D.ConfirmMorning)
     {
+        if(D.Due()!=INDEX_NONE || !D.Staying()) return {};
         // Closing time: a clerk on staff books any wake-up call still waiting before the lights go out.
-        Clerk.CloseUp(D);
+        const int32 Booked=Clerk.CloseUp(D);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
         if(!Vending.CloseNight(D)) return {};
         // Anyone the till couldn't pay tonight has gone home.
@@ -128,7 +129,9 @@ FString AMotelSite::DeskClick(int32 Button)
         Hands.Cursor={0,0};
         // Every closed night is saved, so the next session can carry on from this morning.
         const FString Saved=SaveMotel();
-        return Saved.StartsWith(TEXT("Saved"))?FString(TEXT("Night closed  /  Game saved")):Saved;
+        if(!Saved.StartsWith(TEXT("Saved"))) return Saved;
+        return Booked?FString::Printf(TEXT("Night closed  /  Clerk booked %d wake-up %s  /  Game saved"),Booked,Booked==1?TEXT("call"):TEXT("calls")):
+            FString(TEXT("Night closed  /  Game saved"));
     }
     if(Due!=INDEX_NONE) return CollectBill(Due,false);
     return CheckInGuest(D.Selected,false);

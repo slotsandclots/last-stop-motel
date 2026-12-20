@@ -9,16 +9,16 @@ namespace
 {
     // The clerk stands on the staff side of the counter, facing the guest who waits across it,
     // clear of the computer and of the spot the owner works the desk from.
-    const FVector Post(332,-300+FReception::DeskShift,0);
-    const FRotator Facing(0,180,0);
+    const FVector ClerkPost(332,-300+FReception::DeskShift,0);
+    const FRotator ClerkFacing(0,180,0);
 }
 
 void AMotelSite::BuildClerk()
 {
     const FString Skin=TEXT("D9A37C"), Hair=TEXT("5A3B2A"), Vest=TEXT("8E2F3A"), Shirt=TEXT("F4E9D2"), Trousers=TEXT("2B2F3A");
-    auto* Body=Part(NewObject<USceneComponent>(this),Post);
+    auto* Body=Part(NewObject<USceneComponent>(this),ClerkPost);
     ClerkRig.Body=Body;
-    Body->SetRelativeRotation(Facing);
+    Body->SetRelativeRotation(ClerkFacing);
     auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
     {
         return Box(P,D,Tint,NAME_None,Parent?Parent:Body,Ball,false);
@@ -70,7 +70,7 @@ void AMotelSite::ShowClerk(bool Visible)
 {
     if(!ClerkRig.Body) return;
     ClerkPace=0;
-    ClerkRig.Body->SetRelativeLocationAndRotation(Post,Facing);
+    ClerkRig.Body->SetRelativeLocationAndRotation(ClerkPost,ClerkFacing);
     for(int32 J=0;J<2;++J)
     {
         ClerkRig.Arms[J]->SetRelativeRotation(FRotator::ZeroRotator);
@@ -81,7 +81,7 @@ void AMotelSite::ShowClerk(bool Visible)
     ClerkSnore->SetVisibility(false);
 }
 
-int32 AMotelSite::OwnerRoom() const
+int32 AMotelSite::OwnerDoorway() const
 {
     const UWorld* World=GetWorld();
     const APlayerController* PC=World?World->GetFirstPlayerController():nullptr;
@@ -98,7 +98,7 @@ bool AMotelSite::TickClerk(float Dt)
     if(!Clerk.Hired() || !ClerkRig.Body) return false;
     // The desk can't be worked while a guest is still walking away from it or the owner is using it.
     const bool Free=!Walking() && Hands.Task!=Chore::Reception;
-    const int32 Avoid=OwnerRoom();
+    const int32 Avoid=OwnerDoorway();
     const float Rate=FDeskClerk::ServeSeconds/FMath::Max(.1f,ClerkServeSeconds);
     const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free);
     if(Task.Job!=EClerkJob::None && Free)
@@ -113,15 +113,30 @@ bool AMotelSite::TickClerk(float Dt)
         }
         else if(VisibleGuest!=INDEX_NONE)
         {
-            const FString Did=Task.Job==EClerkJob::Bill?CollectBill(Task.Room,true):CheckInGuest(Task.Room,true);
-            if(!Did.IsEmpty()) Line=FString::Printf(TEXT("Clerk  /  %s"),*Did);
+            // Short notices: the reasons behind a review are in the Tab panel and the day's summary.
+            if(Task.Job==EClerkJob::Bill)
+            {
+                if(!CollectBill(Task.Room,true).IsEmpty())
+                {
+                    const FReceipt& Bill=Register.Receipts.Last();
+                    Line=FString::Printf(TEXT("Clerk  /  %d paid $%d  /  %d of 5 stars"),101+Task.Room,Bill.Amount,Bill.Stars);
+                }
+            }
+            else if(!CheckInGuest(Task.Room,true).IsEmpty())
+            {
+                const FStay& Stay=Register.Stays[Task.Room];
+                // Over what they walked in hoping to pay: the clerk's charm at work.
+                const bool Charmed=Stay.Rate>Stay.Budget-FDeskClerk::Charm;
+                Line=FString::Printf(TEXT("Clerk  /  %s to Room %d%s"),FReception::Profile(Stay.Visitor).Name,101+Task.Room,
+                    Charmed?TEXT("  /  charmed"):TEXT(""));
+            }
         }
         if(!Line.IsEmpty()) DeskNews=Line;
     }
     if(Clerk.Naps!=ClerkNaps)
     {
         ClerkNaps=Clerk.Naps;
-        DeskNews=TEXT("The clerk has nodded off at the desk  /  Use the desk to wake them");
+        DeskNews=TEXT("The clerk has nodded off at the desk");
     }
     // Head down and snoring through a nap; a small busy sway of the arms while serving.
     const bool Napping=Clerk.State==EClerkState::Napping;
@@ -139,8 +154,8 @@ bool AMotelSite::TickClerk(float Dt)
 FString AMotelSite::ClerkStatus() const
 {
     if(Clerk.Hired() && Hands.Task==Chore::Reception && Clerk.State!=EClerkState::Napping)
-        return TEXT("Standing by while you work the desk");
-    return Clerk.Status(Register,Rooms,OwnerRoom());
+        return TEXT("Standing by while you use the desk");
+    return Clerk.Status(Register,Rooms,OwnerDoorway());
 }
 
 FString AMotelSite::TakeDeskNews()
@@ -181,15 +196,25 @@ void AMotelSite::ClerkClick()
         S.Note=TEXT("Hire a housekeeper first. The desk is the next job to hand over after the rooms.");
         return;
     }
+    const int32 Back=Register.BackPay;
     if(!Register.Employ(Crew::Clerk))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
-            FDeskClerk::Wage,Register.Spendable());
+        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d."),
+                Back,FDeskClerk::Wage,Register.Spendable()):
+            FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
+                FDeskClerk::Wage,Register.Spendable());
         return;
+    }
+    // A new clerk's dice start from the day and the till they walked in on, so no two motels nap alike.
+    if(!Clerk.Days)
+    {
+        Clerk.Seed^=uint32(Register.Day)*2654435761u^uint32(Register.Books.Cash)*40503u;
+        if(!Clerk.Seed) Clerk.Seed=FDeskClerk{}.Seed;
     }
     Clerk.Hire();
     ClerkNaps=Clerk.Naps;
     ShowClerk(true);
     SetActorTickEnabled(true);
-    S.Note=FString::Printf(TEXT("Hired. $%d is paid each time you end the night. They take over the front desk now."),FDeskClerk::Wage);
+    S.Note=Back?FString::Printf(TEXT("Hired, with $%d back pay settled. $%d is paid each time you end the night."),Back,FDeskClerk::Wage):
+        FString::Printf(TEXT("Hired. $%d is paid each time you end the night. They take over the front desk now."),FDeskClerk::Wage);
 }

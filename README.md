@@ -117,22 +117,28 @@ The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is 
 
 Once a housekeeper is on staff, the **Staff** tab offers the next hire: a **front desk clerk** for $45 a night. Today's wage is kept in the till like the housekeeper's, and is paid when you end the night.
 
-The clerk stands behind the counter in a burgundy vest and takes over the desk's routine, so you can leave the lobby:
+The clerk stands behind the counter in a burgundy vest and takes over the desk's routine whenever you are away from the desk, so you can leave the lobby:
 
-- **Bills:** each morning, after you click **Start day** on the summary, they check out every guest and collect the bills, one at a time.
-- **Check-ins:** they give each walk-in a room at the rates you set. They never sell a room that would cost a star: nothing over what the guest hopes to pay, and nothing beside the office for a guest who wants quiet. Guests who don't mind the office get Room 101 or 102, which keeps the quiet end free.
+- **Bills:** each morning, once you have clicked **Start day** on the summary and stepped away (right mouse), they check out every guest and collect the bills, one at a time.
+- **Check-ins:** they give each walk-in a room at the rates you set. They never sell a room that would cost a star for its price or for office noise. Guests who don't mind the office get Room 101 or 102, which keeps the quiet end free.
 - **Wake-up calls:** they book them a few seconds after the phone rings. Any call still waiting when you end the night is booked too, so a wake-up call never costs a star while a clerk is on staff.
 
-Each job takes them about six seconds. Towel runs, room rates and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you each thing they did. When a guest is waiting and the clerk has no room to give them, the line turns gold: either no room is ready, or every free room would cost a star. Clean a room, lower a rate, or check the guest in yourself. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in.
+Each job takes them about six seconds. Towel runs, room rates and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you about each bill, check-in and call. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in. If a guest arrives at a room while you're still inside, press **E** on the door to let yourself out.
+
+When a guest is waiting and the clerk has no room for them, the CLERK line says why:
+
+- **Waiting for a room:** nothing is ready yet. Clean a room and the clerk carries on.
+- **Needs a quiet room** (gold): only rooms beside the office are ready and this guest wants quiet. Get Room 103 or 104 ready, or check them in yourself.
+- **Needs you at the desk** (gold): every ready room costs more than the guest will pay without minding. Lower a rate, or check them in yourself and accept the lost star.
 
 The clerk has one quirk:
 
-- **Great with guests:** anyone they check in is happy to pay $5 more than they hoped, so the clerk can sell a room priced up to $5 over a guest's budget with no star lost.
-- **Naps on slow days:** about one day in six, after 20 quiet seconds, they nod off at the desk, once. A ringing phone, a bill or a waiting guest wakes them within 12 seconds, and pressing **E** on the desk wakes them at once (press again to open the desk).
+- **Great with guests:** anyone they check in doesn't mind paying up to $5 more than they hoped, so the clerk can sell a room priced up to $5 over a guest's budget with no star lost. The notice says *charmed* when that happens.
+- **Naps on slow days:** one day in every six (never their first two), after 20 quiet seconds, they nod off at the desk, once. A ringing phone, a bill or a waiting guest wakes them within 12 seconds, and pressing **E** on the desk wakes them at once (press again to open the desk).
 
-If the till can't cover the clerk's whole wage when you end the night, they take what's there and go home, and the summary says so. Nothing more is owed, and you can hire again when you have the cash. The housekeeper's wage is different: it can wait for the morning's first bill, as before. With both on staff the lowest room rate is still $70.
+If the till can't cover the clerk's whole wage when you end the night, they take what's there and go home, and the summary says so. What they were left short is back pay: it never comes out of the till by itself, but it is due, with that day's wage, before they'll come back. The same goes for a clerk you let go on a day the till then can't pay for. The housekeeper's wage is different: it can wait for the morning's first bill, as before. With both on staff the lowest room rate is still $70.
 
-**Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. The day summary's *Staff wages* line shows how many rooms the housekeeper made ready and how many guests the clerk saw to.
+**Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. The day summary's *Staff wages* line shows how many rooms the housekeeper made ready and how many guests the clerk checked in or out.
 
 ## Ice and drinks machines
 

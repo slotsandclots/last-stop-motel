@@ -28,6 +28,8 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkSleepy=Clerk.Sleepy;
     S.ClerkNapped=Clerk.Napped;
     S.ClerkSeed=Clerk.Seed;
+    S.ClerkDays=Clerk.Days;
+    S.ClerkSlot=Clerk.Slot;
     S.Finds=Finds;
     // A box in the owner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
@@ -88,12 +90,11 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     // The clerk is back behind the counter, awake, with the rest of their day as it was saved.
     Clerk=FDeskClerk{};
     Clerk.Seed=S.ClerkSeed;
-    if(Register.Employs(Crew::Clerk))
-    {
-        Clerk.Hire();
-        Clerk.Sleepy=S.ClerkSleepy;
-        Clerk.Napped=S.ClerkNapped;
-    }
+    Clerk.Days=S.ClerkDays;
+    Clerk.Slot=S.ClerkSlot;
+    Clerk.Sleepy=S.ClerkSleepy;
+    Clerk.Napped=S.ClerkNapped;
+    if(Register.Employs(Crew::Clerk)) Clerk.Hire();
     ClerkNaps=Clerk.Naps;
     DeskNews.Empty();
     ShowClerk(Clerk.Hired());
