@@ -112,10 +112,23 @@ FString AMotelSite::Objective(int32 Inside) const
     }
     if(Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
     if(Done()) return Register.Staying()==4?TEXT("Advance to morning at the desk"):TEXT("Check in a guest at reception");
+    // The housekeeper's room is theirs, unless they need the owner to restock the shelf.
+    int32 KeeperRoom=INDEX_NONE;
+    if(Staff.Hired() && Staff.Room!=INDEX_NONE)
+    {
+        if(Staff.State==EStaffState::Blocked && Staff.Missing!=INDEX_NONE)
+        {
+            const FString What=FString(FSupplyStock::Name(Staff.Missing)).ToLower();
+            if(BoxesOf(Staff.Missing,false)) return FString::Printf(TEXT("Shelve the %s box for the housekeeper"),*What);
+            if(BoxesOf(Staff.Missing)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
+            return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
+        }
+        KeeperRoom=Staff.Room;
+    }
     for(int32 i=0;i<4;++i)
     {
         const auto& R=Rooms[i];
-        if(R.State()!=ERoomState::Dirty) continue;
+        if(R.State()!=ERoomState::Dirty || i==KeeperRoom) continue;
         if(Bag.ShortFor(R))
         {
             const FString Step=Restock(R);
@@ -123,6 +136,7 @@ FString AMotelSite::Objective(int32 Inside) const
         }
         return FString::Printf(TEXT("%s Room %d"),R.CanInspect()?TEXT("Inspect"):TEXT("Clean"),101+i);
     }
+    if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     return {};
 }
 

@@ -40,6 +40,14 @@ Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the t
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms or saving between play sessions.
 
+## Hiring a housekeeper
+
+Once the motel earns a little, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so you can't spend it by accident.
+
+The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If the shelf runs out of a product they stop and the objective line tells you what to order or shelve. They leave the room you're working in alone and never finish the chore in your hands, so you can still clean by hand.
+
+**Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
+
 ## Project notes
 
 The starting folder was empty. The supplied ZIP contained five planning documents. This project uses the installed Unreal Engine 5.9.0 build 61469031. No third-party assets are required.

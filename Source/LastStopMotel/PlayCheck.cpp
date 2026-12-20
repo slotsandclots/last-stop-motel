@@ -187,6 +187,7 @@ void ACaretaker::RunCheck()
         }
         // Keep the unattended check short; players wait about a minute.
         Site->DeliverySeconds=2.f;
+        Site->StaffChoreSeconds=.5f;
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -625,7 +626,7 @@ void ACaretaker::RunCheck()
         const FLedger& B=D.Books;
         Expect(Day>0 && B.DayTotal(Day,ELedger::Upgrades)==-(FToolkit::Price(Upgrade::Cloth)+FToolkit::Price(Upgrade::Cart)+FToolkit::Price(Upgrade::Express)) &&
             B.Closing(Day)-B.Opening(Day)==B.DayTotal(Day,ELedger::RoomPayment)+B.DayTotal(Day,ELedger::Supplies)+
-            B.DayTotal(Day,ELedger::Upgrades)+B.DayTotal(Day,ELedger::Operating),
+            B.DayTotal(Day,ELedger::Upgrades)+B.DayTotal(Day,ELedger::Operating)+B.DayTotal(Day,ELedger::Wages),
             TEXT("Day summary counts upgrade purchases and still adds up"));
         break;
     }
@@ -677,6 +678,82 @@ void ACaretaker::RunCheck()
         Expect(!Site->Status(2).Needs(Chore::Sink) && Bag.Cleaner==FToolkit::CartCapacity-1,
             TEXT("Microfiber cloth cleans a vanity in five passes"));
         break;
+    // Hire the housekeeper on the computer's Staff page and let them turn over the dirty rooms.
+    case 95:
+    {
+        FReception Book;
+        FRoomTurnover Test[4];
+        Book.Books.Cash=FReception::NightlyCost+FHousekeeper::Wage-1;
+        Expect(!Book.Hire(FHousekeeper::Wage) && !Book.Payroll,TEXT("Hiring needs today's wage in spendable cash"));
+        Book.Books.Cash=150;
+        Expect(Book.Hire(FHousekeeper::Wage) && Book.Spendable()==150-FReception::NightlyCost-FHousekeeper::Wage,
+            TEXT("Today's wage is held back from spending"));
+        Book.CheckIn(0,Test[0]);
+        Expect(Book.EndDay() && Book.Books.DayTotal(1,ELedger::Wages)==-FHousekeeper::Wage &&
+            Book.Books.Cash==150-FReception::NightlyCost-FHousekeeper::Wage,TEXT("Wages are paid once when the night ends"));
+        Book.LetGo();
+        Expect(!Book.Payroll && Book.WagesDue==FHousekeeper::Wage && Book.Hire(FHousekeeper::Wage) &&
+            Book.Spendable()==Book.Books.Cash-FReception::NightlyCost-FHousekeeper::Wage,TEXT("A day already started is paid only once"));
+        FHousekeeper Keeper;
+        FSupplyStock Stock;
+        Stock.Rack[1]=0; Stock.Cases[1]=0;
+        Test[1].Occupy(); Test[1].Checkout(Chore::Sink);
+        Keeper.Hire();
+        for(int32 J=0;J<40;++J) Keeper.Work(1.f,Test,4,Stock,INDEX_NONE,0,J>0);
+        Expect(Keeper.State==EStaffState::Blocked && Keeper.Missing==1 && Test[1].Needs(Chore::Sink) && !Test[1].Available(),
+            TEXT("Housekeeper never finishes a chore without its supply"));
+        Stock.Cases[1]=1;
+        for(int32 J=0;J<20;++J) Keeper.Work(1.f,Test,4,Stock,INDEX_NONE,0,true);
+        Expect(Test[1].Available() && Keeper.Turned==1 && !Stock.Cases[1],TEXT("Housekeeper cleans, uses one unit and marks the room ready"));
+        Test[2].Occupy(); Test[2].Checkout(Chore::Trash);
+        for(int32 J=0;J<20;++J) Keeper.Work(1.f,Test,4,Stock,2,Chore::Trash,true);
+        Expect(Test[2].Needs(Chore::Trash),TEXT("Housekeeper leaves the owner's room alone"));
+        LeaveWork();
+        Move(380,-237,{236,-237,140});
+        break;
+    }
+    case 96:
+    {
+        static int32 DirtyAtHire=0;
+        if(WaitChecks==0)
+        {
+            Try("Computer");
+            Transfer(FVector2D(FSupplier::StaffTabX,FSupplier::TabY),FVector2D(FSupplier::StaffTabX,FSupplier::TabY));
+            Expect(Site->Shop().StaffPage && !Site->Shop().UpgradesPage,TEXT("Staff tab opens its page"));
+            const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num();
+            Expect(D.Spendable()>=FHousekeeper::Wage,TEXT("The shift earns enough to hire help"));
+            DirtyAtHire=0;
+            for(int32 I=0;I<4;++I) DirtyAtHire+=Site->Status(I).State()==ERoomState::Dirty;
+            const FVector2D Hire(FSupplier::BuyX,FSupplier::UpgradeTop);
+            Transfer(Hire,Hire);
+            Expect(Site->Keeper().Hired() && D.Payroll==FHousekeeper::Wage && D.Books.Cash==Cash && D.Books.Entries.Num()==Entries &&
+                Site->Shop().Note.StartsWith(TEXT("Hired")),TEXT("Hiring puts the wage on the books without paying yet"));
+            ++WaitChecks; --CheckStep;
+            break;
+        }
+        if(WaitChecks==1) { Photo("StaffPage"); LeaveWork(); Move(140,-560,{300,-680,90}); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==2) { Photo("Housekeeper"); ++WaitChecks; --CheckStep; break; }
+        const auto& K=Site->Keeper();
+        if(!Site->Done() && K.State!=EStaffState::Blocked && ++WaitChecks<90) { --CheckStep; break; }
+        Expect(!DirtyAtHire || K.Turned>0 || K.State==EStaffState::Blocked,TEXT("Housekeeper turns over a dirty room or says what is missing"));
+        Expect(Site->Supplies().Cleaner==FToolkit::CartCapacity-1,TEXT("Housekeeper never takes from the owner's bag"));
+        UE_LOG(LogTemp,Display,TEXT("MOTEL housekeeper: %s, %d rooms ready"),*Site->StaffStatus(),K.Turned);
+        WaitChecks=0;
+        Move(380,-237,{236,-237,140});
+        break;
+    }
+    case 97:
+    {
+        Try("Computer");
+        Transfer(FVector2D(FSupplier::StaffTabX,FSupplier::TabY),FVector2D(FSupplier::StaffTabX,FSupplier::TabY));
+        const FVector2D Button(FSupplier::BuyX,FSupplier::UpgradeTop);
+        Transfer(Button,Button);
+        Expect(!Site->Keeper().Hired() && !D.Payroll && D.WagesDue==FHousekeeper::Wage,TEXT("Letting go still pays for today"));
+        Transfer(Button,Button);
+        Expect(Site->Keeper().Hired() && D.WagesDue==FHousekeeper::Wage,TEXT("Hiring again the same day costs nothing more"));
+        LeaveWork();
+        break;
+    }
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

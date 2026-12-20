@@ -98,8 +98,23 @@ struct FReception
         Stays[I]=FStay{};
         return true;
     }
-    // What the owner can spend right now without touching tonight's power and water money.
-    int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost); }
+    // Daily wage of the staff on the books now, and the wages already owed for today. Letting someone
+    // go stops tomorrow's wage, but a day that has started is still paid when the night ends.
+    int32 Payroll=0;
+    int32 WagesDue=0;
+    // Puts a daily wage on the books. Today's wage is held back from spending like the power and
+    // water, so hiring needs that much spendable cash unless today is already paid for.
+    bool Hire(int32 Wage)
+    {
+        if(Wage<=0 || Payroll) return false;
+        if(Wage>WagesDue && Wage-WagesDue>Spendable()) return false;
+        Payroll=Wage;
+        WagesDue=FMath::Max(WagesDue,Wage);
+        return true;
+    }
+    void LetGo() { Payroll=0; }
+    // What the owner can spend right now without touching tonight's power, water and wages.
+    int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue); }
     bool Buy(ELedger Kind,int32 Cost)
     {
         return Cost<=Spendable() && Books.Spend(Day,Kind,Cost);
@@ -108,6 +123,8 @@ struct FReception
     {
         if(Due()!=INDEX_NONE || !Staying()) return false;
         Books.Record(Day,ELedger::Operating,-NightlyCost);
+        if(WagesDue) Books.Record(Day,ELedger::Wages,-WagesDue);
+        WagesDue=Payroll;
         Report=Day++;
         ConfirmMorning=false;
         return true;
