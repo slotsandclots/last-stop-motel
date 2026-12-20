@@ -23,6 +23,7 @@ using uint32 = uint32_t;
 using uint64 = uint64_t;
 using TCHAR = char;
 #define TEXT(x) x
+#define UE_ARRAY_COUNT(Array) (sizeof(Array) / sizeof((Array)[0]))
 #ifndef INDEX_NONE
 #define INDEX_NONE (-1)
 #endif
