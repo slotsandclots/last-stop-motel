@@ -249,7 +249,10 @@ static void RoadReportChecks()
                 Desk.Next = Start;
                 int32 Expect = Start;
                 while (!R::Profile(Expect).Quiet) Expect = (Expect + 1) % R::Count;
+                const int32 Hopes = Desk.WillPay(Expect);
                 Order &= Desk.Customer() == Expect && Desk.CheckIn(0, Doors[0]) && Desk.Stays[0].Visitor == Expect;
+                // The stay records the budget and the request of the guest who came, not of the one whose turn it was.
+                Order &= Desk.Stays[0].Budget == Hopes && Desk.Stays[0].Ask == R::Profile(Expect).Ask;
                 Order &= Desk.Next == (Expect == Start ? (Start + 1) % R::Count : Start);
             }
             CHECK(Order, "The favored guest nearest the front comes first, and everyone else keeps their place in line");
