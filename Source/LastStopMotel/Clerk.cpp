@@ -90,7 +90,10 @@ int32 AMotelSite::OwnerDoorway() const
     // Wider than InsideRoom: it takes in the doorway, so a door never shuts on the owner.
     const FVector P=GetActorTransform().InverseTransformPosition(OwnerPawn->GetActorLocation());
     if(P.X<-60 || P.X>510 || P.Y<0 || P.Y>=1840) return INDEX_NONE;
-    return FMath::Clamp(int32(FMath::FloorToInt(P.Y/460.)),0,3);
+    const int32 Near=FMath::Clamp(int32(FMath::FloorToInt(P.Y/460.)),0,3);
+    // Outside the wall only the door opening counts, not the walkway along the rooms.
+    if(P.X<0 && FMath::Abs(P.Y-100.-460*Near)>=104) return INDEX_NONE;
+    return Near;
 }
 
 bool AMotelSite::TickClerk(float Dt)

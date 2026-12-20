@@ -370,9 +370,9 @@ struct FReception
         Books.Record(Day,ELedger::Operating,-Power);
         OwedPower=NightlyCost-Power;
         const int32 KeeperDue=(Worked>>Crew::Housekeeper)&1?WageOf(Crew::Housekeeper):0;
-        const int32 Wages=FMath::Min(KeeperDue,Books.Cash);
-        if(Wages) Books.Record(Day,ELedger::Wages,-Wages);
-        OwedWages=KeeperDue-Wages;
+        const int32 KeeperPaid=FMath::Min(KeeperDue,Books.Cash);
+        if(KeeperPaid) Books.Record(Day,ELedger::Wages,-KeeperPaid);
+        OwedWages=KeeperDue-KeeperPaid;
         // Everyone further up the ladder is paid from what is left. Someone the till can't pay in full
         // takes what there is and goes home, and the rest is back pay (see Employ). A clerk the owner let
         // go earlier today is owed the same way.

@@ -289,6 +289,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(Doors[I].Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-100.-460*I)<104)
             return TEXT("Step clear of the doorway");
         Doors[I].Open=!Doors[I].Open;
+        // The guest's privacy screen in the doorway stands aside while their door is open.
+        Fixtures[I].Privacy->SetCollisionEnabled(Doors[I].Open?ECollisionEnabled::NoCollision:ECollisionEnabled::QueryOnly);
         SetActorTickEnabled(true);
         return Doors[I].Open?TEXT("Excuse me  /  Just leaving"):FString::Printf(TEXT("Room %d  /  Occupied"),101+I);
     }
