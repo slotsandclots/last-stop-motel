@@ -191,8 +191,9 @@ struct FReception
     // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does. Next
     // itself keeps the usual order, so yesterday's news never chooses today's guests.
     //
-    // The news never sends more quiet guests in a day than the motel has quiet rooms: once those are
-    // spoken for, the rest of the day's walk-ins are guests who don't mind the office. So a quiet-guest day
+    // The news never sends more quiet guests in a day than the motel has quiet rooms, and never one
+    // unless a quiet room is still free: once those are spoken for, by anyone, the rest of the day's
+    // walk-ins are guests who don't mind the office. So a quiet-guest day
     // costs no stars, and blackout curtains in 101 or 102 let one more quiet guest come.
     int32 Favored(int32 From) const
     {
@@ -203,7 +204,11 @@ struct FReception
         {
             int32 QuietToday=0;
             for(const auto& S:Stays) QuietToday+=S.Visitor!=INDEX_NONE && S.Night==Day && Profile(S.Visitor).Quiet;
-            WantQuiet=QuietToday<QuietRooms();
+            // And a quiet guest comes only while a quiet room has nobody in it, whoever is in the others: a
+            // regular or an easygoing walk-in may have taken one.
+            int32 QuietFree=0;
+            for(int32 I=0;I<4;++I) QuietFree+=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
+            WantQuiet=QuietToday<QuietRooms() && QuietFree>0;
         }
         // Only the travelers this motel level brings can come.
         const int32 Known=Pool();

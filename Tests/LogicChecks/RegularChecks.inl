@@ -321,6 +321,23 @@ static void RegularChecks()
             "On any road report day a regular comes before the guest the news sends, hopes to pay with both the news and their fondness counted, and leaves the walk-in order alone");
     }
 
+    // On a quiet-guests day, a regular in a quiet room leaves one fewer for the quiet guests the news sends.
+    {
+        int32 QuietDay = 0;
+        for (int32 Day = 1; Day <= 200 && !QuietDay; ++Day)
+            if (FRoadReport::For(Day).Crowd == ERoadCrowd::Quiet) QuietDay = Day;
+        FReception Desk;
+        FRoomTurnover Doors[4];
+        Desk.Day = QuietDay;
+        Desk.Caller = G::Visitor(G::Dale);
+        bool Ok = QuietDay > 0 && Desk.CheckIn(3, Doors[3]) && Desk.Arrivals() >= 3;
+        // One quiet room (103) is left, so one quiet guest comes, and after that nobody who needs quiet.
+        Ok &= Desk.Customer() != INDEX_NONE && FReception::Profile(Desk.Customer()).Quiet && Desk.CheckIn(2, Doors[2]);
+        Ok &= Desk.Customer() != INDEX_NONE && !FReception::Profile(Desk.Customer()).Quiet && Desk.CheckIn(0, Doors[0]) &&
+            !FReception::Profile(Desk.Stays[0].Visitor).Quiet;
+        CHECK(Ok, "With Dale in Room 104 on a quiet-guests day, only one quiet guest is sent, so nobody is left without a quiet room");
+    }
+
     // One regular a day, never one who is still in a room.
     {
         FMotel M;
