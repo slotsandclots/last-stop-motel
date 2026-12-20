@@ -79,7 +79,7 @@ FString AMotelSite::DeskClick(int32 Button)
         // A guest already in the room keeps the rate they agreed to; the new one is for the next sale.
         if(D.Stays[Room].Visitor!=INDEX_NONE)
             D.Note=FString::Printf(TEXT("Room %d's guest keeps $%d. The new rate starts with the next guest."),101+Room,D.Stays[Room].Rate);
-        else if(Room==D.Selected) D.Note=D.Advice(Room);
+        else if(Room==D.Selected) D.Note=Themes.Advice(D,Room);
         else D.Note.Empty();
         if(D.Selected==Room && D.TooDear(Room)) D.Selected=INDEX_NONE;
         return FString::Printf(TEXT("Room %d  /  $%d a night"),101+Room,D.Price(Room));
@@ -115,7 +115,8 @@ FString AMotelSite::DeskClick(int32 Button)
             D.Note=TEXT("No more guests today. Better reviews bring more.");
             return {};
         }
-        D.Note=D.Advice(Row);
+        // The desk's advice, with a word about the room's theme when this guest loves it.
+        D.Note=Themes.Advice(D,Row);
         // A guest who won't pay the rate isn't offered the room; lower it with - first.
         if(!D.TooDear(Row)) D.Selected=Row;
         return {};
@@ -139,7 +140,9 @@ FString AMotelSite::DeskClick(int32 Button)
     }
     if(Due!=INDEX_NONE)
     {
-        if(!D.Collect(Due,Rooms[Due])) return {};
+        // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
+        FThemeThanks Thanks;
+        if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
         // Some guests leave something behind for whoever turns the room over.
         Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
         // Every review's stars count toward the motel's level.
@@ -155,7 +158,13 @@ FString AMotelSite::DeskClick(int32 Button)
         const FString Why=FReception::Reasons(Bill);
         const FString Paid=Bill.Tip?FString::Printf(TEXT("%d paid $%d with a $%d tip   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Tip,Bill.Stars):
             FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Stars);
-        return Why.IsEmpty()?Paid:Paid+TEXT("   /   ")+Why;
+        FString Notice=Why.IsEmpty()?Paid:Paid+TEXT("   /   ")+Why;
+        if(Thanks.Theme!=RoomTheme::None)
+        {
+            Notice+=TEXT("   /   ");
+            Notice+=FRoomThemes::ThanksText(Thanks);
+        }
+        return Notice;
     }
     const int32 I=D.Selected;
     if(I==INDEX_NONE || !D.CheckIn(I,Rooms[I])) return {};

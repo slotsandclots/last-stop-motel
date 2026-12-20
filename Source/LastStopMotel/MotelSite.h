@@ -10,6 +10,7 @@
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Themes.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -103,6 +104,8 @@ public:
     const FToolkit& Toolkit() const { return Tools; }
     // The ice and vending machines in the drinks corner past Room 104.
     const FVending& Machines() const { return Vending; }
+    // The decor theme each room wears, bought on the Themes page of the desk computer.
+    const FRoomThemes& RoomThemes() const { return Themes; }
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -285,6 +288,13 @@ private:
     void RouteKeeper(int32 Goal);
     bool TickStaff(float DeltaSeconds);
     void StaffClick();
+    FRoomThemes Themes;
+    // Each room's hidden decor for every theme: room * FRoomThemes::Count + theme.
+    UPROPERTY() TObjectPtr<USceneComponent> ThemeRigs[FRoomThemes::Rigs];
+    void BuildThemes(int32 Room);
+    // Shows the decor of the theme each room wears and hides the rest.
+    void ShowThemes();
+    void ThemeClick(int32 Theme);
     void BuildRefurb(int32 Room);
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);

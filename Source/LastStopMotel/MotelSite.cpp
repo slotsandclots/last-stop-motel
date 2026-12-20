@@ -110,7 +110,9 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     {
         Room(i);
         BuildRefurb(i);
-        if(i>=MotelPlan::FirstRooms) BuildBoards(i);
+        // Decor themes are for Rooms 101 to 104 so far (Themes.h has four rooms); the wing gets its boards.
+        if(i<MotelPlan::FirstRooms) BuildThemes(i);
+        else BuildBoards(i);
     }
     Dressing();
     BuildMachines();
