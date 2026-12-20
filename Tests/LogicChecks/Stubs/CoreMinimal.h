@@ -41,6 +41,7 @@ public:
     void Empty() { Data.clear(); }
     void Reset() { Data.clear(); }
     void RemoveAt(int32 I) { Data.erase(Data.begin() + I); }
+    void Insert(const T& Item, int32 I) { Data.insert(Data.begin() + I, Item); }
     bool Contains(const T& Item) const { return std::find(Data.begin(), Data.end(), Item) != Data.end(); }
     T& Last() { return Data.back(); }
     const T& Last() const { return Data.back(); }

@@ -15,6 +15,7 @@
 #include "HandWork.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Regulars.h"
 #include "SaveState.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
@@ -1005,6 +1006,8 @@ static void FindsChecks()
 #include "RoadReportChecks.inl"
 // Motel levels and the guests each one brings (Growth.h).
 #include "GrowthChecks.h"
+// Regulars have their own file, so their checks stay out of the way of everyone else's.
+#include "RegularChecks.inl"
 // Room themes have their own file, so their checks stay together.
 #include "ThemeChecks.h"
 
@@ -1024,6 +1027,7 @@ int main()
     CloseUpChecks();
     FindsChecks();
     GrowthChecks();
+    RegularChecks();
     ThemeChecks();
     RoadReportChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
