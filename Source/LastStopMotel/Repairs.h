@@ -74,6 +74,10 @@ struct FRepairs
     // Things mended so far, and things that have broken.
     int32 Mended = 0;
     int32 Breakdowns = 0;
+    // The last night a drip was charged for and what it cost, so that day's summary can say why the
+    // water cost more.
+    int32 DripDay = 0;
+    int32 DripBill = 0;
     uint32 Seed = 0x7A9C31u;
 
     bool IsBroken(int32 Thing) const { return Known(Thing) && (Broken >> Thing) & 1; }
@@ -133,10 +137,15 @@ struct FRepairs
     // ever comes out of spendable cash, never out of the money kept back for tonight's power, water and
     // wages, so a drip can't leave the till short for them or for the morning's supplies. A till with
     // nothing to spare is let off. Call it before the desk ends the day. Returns what was paid.
-    int32 PayDrips(FReception& Desk) const
+    int32 PayDrips(FReception& Desk)
     {
         const int32 Bill = FMath::Min(Drips() * DripCost, Desk.Spendable());
-        if (Bill > 0) Desk.Books.Record(Desk.Day, ELedger::Operating, -Bill);
+        if (Bill > 0)
+        {
+            Desk.Books.Record(Desk.Day, ELedger::Operating, -Bill);
+            DripDay = Desk.Day;
+            DripBill = Bill;
+        }
         return Bill;
     }
     // A night has closed (the desk's day has already moved on). Now and then something gives out.

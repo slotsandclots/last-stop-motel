@@ -184,7 +184,8 @@ void AShiftHUD::DrawHUD()
                 if(D.DeskServedClosed) WageLabel+=FString::Printf(TEXT("  /  %d at the desk"),D.DeskServedClosed);
                 Row(*WageLabel,Money(Paid),-59,Paid?Cream:Muted,19);
                 // A dripping tap is why the water cost more than usual.
-                Row(Site.Faults().Drips()?TEXT("Power and water  /  a tap is dripping"):TEXT("Power and water"),Money(Running),-37,Cream,19);
+                const bool Dripped=Site.Faults().DripDay==Closed && Site.Faults().DripBill>0;
+                Row(Dripped?TEXT("Power and water  /  a tap is dripping"):TEXT("Power and water"),Money(Running),-37,Cream,19);
                 Panel(L+15,CY-15,486,1,Muted);
                 Row(Net<0?TEXT("Day's loss"):TEXT("Day's profit"),Money(Net),-8,Net<0?Gold:Mint,23);
                 Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),20,White);

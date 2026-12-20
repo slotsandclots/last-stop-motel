@@ -24,7 +24,8 @@ void AMotelSite::BuildRepairs()
     Box({-278,-414,112},{10,26,60},"8A9498",NAME_None,nullptr,nullptr,false);
     Box({-283.6,-414,124},{1,16,12},"F3C23A",NAME_None,nullptr,nullptr,false)->SetCastShadow(false);
     // A hidden panel in front of it takes the aim. It only answers the aim dot, and only while the sign
-    // is broken, so the owner can walk under the sign and put boxes down there as before.
+    // is broken, so the owner can always walk past it. A box can't be put down right against the
+    // service box until the sign is mended.
     SignPanel=Box({-286,-414,112},{8,60,90},"164850","Sign");
     SignPanel->SetVisibility(false);
     SignPanel->SetCastShadow(false);

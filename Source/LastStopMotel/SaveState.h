@@ -204,6 +204,9 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Fault::Count; ++I) S.Set(Key(TEXT("repair"), I, TEXT("progress")), Repairs.Progress[I]);
         S.Set(TEXT("repairs.calm"), Repairs.Calm);
         S.Set(TEXT("repairs.mended"), Repairs.Mended);
+        S.Set(TEXT("repairs.breakdowns"), Repairs.Breakdowns);
+        S.Set(TEXT("repairs.dripday"), Repairs.DripDay);
+        S.Set(TEXT("repairs.dripbill"), Repairs.DripBill);
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
         S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
         S.Set(TEXT("haskey"), HasKey);
@@ -375,6 +378,9 @@ struct FMotelSnapshot
             Fix.Progress[I] = Fix.IsBroken(I) ? uint8(S.Get(Key(TEXT("repair"), I, TEXT("progress")), 0, 0, FRepairs::Steps - 1)) : 0;
         Fix.Calm = S.Get(TEXT("repairs.calm"), 0, 0, Big);
         Fix.Mended = S.Get(TEXT("repairs.mended"), 0, 0, Big);
+        Fix.Breakdowns = S.Get(TEXT("repairs.breakdowns"), 0, 0, Big);
+        Fix.DripDay = S.Get(TEXT("repairs.dripday"), 0, 0, D.Day);
+        Fix.DripBill = S.Get(TEXT("repairs.dripbill"), 0, 0, 4 * FRepairs::DripCost);
         const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
         if (FixDice) Fix.Seed = FixDice;
         Fix.Tell(D, V);

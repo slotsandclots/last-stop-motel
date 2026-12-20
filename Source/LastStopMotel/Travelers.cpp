@@ -142,8 +142,7 @@ void AMotelSite::ShowCustomer()
 
 void AMotelSite::SendGuest(int32 Room)
 {
-    // The figure at the counter is always the guest the desk is dealing with.
-    if(VisibleGuest==INDEX_NONE) ShowCustomer();
+    // Nobody at the counter to send: the callers show the guest before they get here.
     if(VisibleGuest==INDEX_NONE) return;
     Destination=Room;
     Pace=0;

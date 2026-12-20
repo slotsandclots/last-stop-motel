@@ -1433,7 +1433,7 @@ static void RepairChecks()
         // A dripping tap costs $5 of water a night, on the night's own power and water line.
         FRoomTurnover Rooms[4];
         Desk.CheckIn(0, Rooms[0]);
-        CHECK(Fix.PayDrips(Desk) == 5 && Desk.EndDay() && Desk.Books.DayTotal(1, ELedger::Operating) == -R::NightlyCost - 5 && Desk.Books.Cash == 150 - 25,
+        CHECK(Fix.PayDrips(Desk) == 5 && Fix.DripDay == 1 && Fix.DripBill == 5 && Desk.EndDay() && Desk.Books.DayTotal(1, ELedger::Operating) == -R::NightlyCost - 5 && Desk.Books.Cash == 150 - 25,
             "A dripping tap adds $5 to the night's power and water");
         CHECK(Fix.Fix(1, Desk, Machines) == FRepairs::EFix::Working && Desk.Books.Cash == 125 - 10 && Desk.Books.DayTotal(2, ELedger::Upgrades) == -10 && Fix.IsBroken(1),
             "The first go with the toolbox buys the parts");
@@ -1627,7 +1627,7 @@ static void RepairChecks()
         FMotelSnapshot After;
         CHECK(After.Read(Before.Write()) && After.Repairs.IsBroken(2) && After.Repairs.IsBroken(Fault::IceMachine) && After.Repairs.Count() == 2 &&
             After.Repairs.NextStep(2) == 1 && After.Repairs.Calm == 3 && After.Repairs.Mended == 4 && After.Repairs.Seed == 0x12345678u &&
-            After.Vending.Down == 1 && !After.Desk.SignOut,
+            After.Vending.Down == 1 && !After.Desk.SignOut && After.Repairs.Breakdowns == 2,
             "A save keeps what is broken and how far each repair has got, and the machines know straight after loading");
         CHECK(After.Repairs.Fix(2, After.Desk, After.Vending) == FRepairs::EFix::Working && After.Repairs.Fix(2, After.Desk, After.Vending) == FRepairs::EFix::Mended &&
             After.Desk.Books.Total(ELedger::Upgrades) == -10, "A repair carried through a save and load is not charged for its parts twice");
