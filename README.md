@@ -63,7 +63,7 @@ Past the drinks corner, at the far end of the building, stand Rooms **105** and 
 - **What you get:** the boards come down and both rooms join the desk, the room list and the housekeeper's rounds. They have stood empty for years, so each needs a full clean and an inspection before its first guest. They are at the quiet end, and their usual rates are $85 and $90.
 - **More guests:** with the wing open, a motel rated 3.8 or better gets one more walk-in a day, and 4.4 or better gets two more, so a well-run motel can fill all six rooms.
 
-The wing's rooms can't be refurbished yet. The open wing, its guests and its rates are kept in your save.
+The wing's rooms can't be refurbished yet, and the Rooms page says so once the wing is open. They can take a room theme: the Themes page offers all six rooms then. The open wing, its guests and its rates are kept in your save.
 
 ## Inventory
 

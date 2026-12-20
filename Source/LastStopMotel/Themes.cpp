@@ -12,7 +12,7 @@ void AMotelSite::BuildThemes(int32 I)
 {
     for(int32 T=0;T<FRoomThemes::Count;++T)
     {
-        auto* G=Part(NewObject<USceneComponent>(this),{0,460.*I,0});
+        auto* G=Part(NewObject<USceneComponent>(this),{0,MotelPlan::RoomY(I),0});
         ThemeRigs[I*FRoomThemes::Count+T]=G;
         for(int32 K=MotelThemes::PieceStart[T];K<MotelThemes::PieceStart[T+1];++K)
         {
@@ -35,7 +35,7 @@ void AMotelSite::BuildThemes(int32 I)
 
 void AMotelSite::ShowThemes()
 {
-    for(int32 I=0;I<4;++I)
+    for(int32 I=0;I<MotelPlan::MaxRooms;++I)
         for(int32 T=0;T<FRoomThemes::Count;++T)
             if(USceneComponent* G=ThemeRigs[I*FRoomThemes::Count+T]) G->SetVisibility(Themes.In(I)==T,true);
 }
@@ -45,7 +45,7 @@ void AMotelSite::ThemeClick(int32 T)
 {
     auto& S=Supplier;
     const int32 Room=S.ThemeRoom;
-    if(T<0 || T>=FRoomThemes::Count || Room<0 || Room>=4) return;
+    if(T<0 || T>=FRoomThemes::Count || !Register.IsOpen(Room)) return;
     const FThemeKit& Kit=FRoomThemes::Kit(T);
     const int32 Old=Themes.In(Room);
     switch(Themes.Buy(Room,T,Register))

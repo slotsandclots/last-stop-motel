@@ -394,18 +394,21 @@ void AShiftHUD::DrawHUD()
                 // Pick a room along the top, then a decor kit for it from the rows below.
                 const FReception& Desk=Site.Desk();
                 const FRoomThemes& Decor=Site.RoomThemes();
-                const int32 Room=FMath::Clamp(Shop.ThemeRoom,0,3);
+                // Four room buttons, or six a little narrower once the wing is open.
+                const int32 Offered=FMath::Clamp(Shop.ThemeRooms,FReception::FirstRooms,FReception::MaxRooms);
+                const int32 Room=FMath::Clamp(Shop.ThemeRoom,0,Offered-1);
+                const float PickW=FSupplier::PickHalf(Offered);
                 Line("Restyle room",CX-515,CY+FSupplier::PickY-10,19,Soft);
-                for(int32 I=0;I<4;++I)
+                for(int32 I=0;I<Offered;++I)
                 {
-                    const float BX=CX+FSupplier::PickLeft+I*FSupplier::PickStep;
+                    const float BX=CX+FSupplier::PickX(I,Offered);
                     const bool Picked=I==Room;
-                    const bool Over=Hot==FSupplier::FirstThemeRoom+I;
+                    const bool Over=Hot==FSupplier::PickButton(I);
                     const int32 Wears=Decor.In(I);
-                    Panel(BX-FSupplier::PickHalfWidth,CY+FSupplier::PickY-FSupplier::PickHalfHeight,2*FSupplier::PickHalfWidth,2*FSupplier::PickHalfHeight,
+                    Panel(BX-PickW,CY+FSupplier::PickY-FSupplier::PickHalfHeight,2*PickW,2*FSupplier::PickHalfHeight,
                         Picked?Brand:Over?Gold:Key);
                     Line(FString::Printf(TEXT("%d  %s"),101+I,Wears==RoomTheme::None?TEXT("Plain"):FRoomThemes::Kit(Wears).Short),
-                        BX,CY+FSupplier::PickY-9,17,Picked?White:Ink,true);
+                        BX,CY+FSupplier::PickY-(Offered>4?8:9),Offered>4?15:17,Picked?White:Ink,true);
                 }
                 const bool Guest=Desk.Stays[Room].Visitor!=INDEX_NONE;
                 for(int32 I=0;I<FRoomThemes::Count;++I)
@@ -457,6 +460,8 @@ void AShiftHUD::DrawHUD()
                 if(!Shop.Note.IsEmpty())
                     Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
                 Line("Guests already staying keep the rate they checked in at.",CX-515,CY+190,17,Soft);
+                // Said only once the wing is open, when the owner might look for its rooms here.
+                if(Desk.Wing) Line("Rooms 105 and 106 can't be refurbished yet. They can take a theme.",CX-515,CY+213,17,Soft);
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
                 Ring(Job.Cursor,8,Ink);

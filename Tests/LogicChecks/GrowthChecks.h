@@ -278,6 +278,45 @@ static void WingChecks()
     CHECK(Called && Thirst >= 6 && Paid && Left && Lost.HiddenIn(5) != INDEX_NONE && Lost.Leave(6, 0, 0, 1, Chore::Full) == INDEX_NONE,
         "A guest in Room 106 can call the desk, tip, pay at checkout and leave something behind");
 
+    // Room themes follow the wing: nothing can go up behind the boards, and anything can once it is open.
+    {
+        FReception Shut = EarnedWing(5000), Wide = EarnedWing(5000);
+        FRoomTurnover WideRooms[R::MaxRooms];
+        FRoomThemes Plain, Decor;
+        Wide.OpenWing(WideRooms);
+        CleanAndInspect(WideRooms[4]);
+        const int32 ShutCash = Shut.Books.Cash, WideCash = Wide.Books.Cash;
+        CHECK(Plain.Buy(4, RoomTheme::Flamingo, Shut) == EThemeSale::Unknown && Shut.Books.Cash == ShutCash && Plain.In(4) == RoomTheme::None &&
+            Decor.Buy(4, RoomTheme::Flamingo, Wide) == EThemeSale::Done && Decor.In(4) == RoomTheme::Flamingo && Decor.Themed() == 1 &&
+            Wide.Books.Cash == WideCash - FRoomThemes::Kit(RoomTheme::Flamingo).Price && Decor.Buy(6, RoomTheme::Flamingo, Wide) == EThemeSale::Unknown,
+            "A theme can't go up in a boarded room, and can in Room 105 once the wing is open");
+        // June Ellis, the first walk-in, loves flamingos.
+        const bool Fan = Wide.Customer() == 0 && Decor.Loves(0, 4) && Wide.CheckIn(4, WideRooms[4]) && Decor.Buy(4, RoomTheme::Atomic, Wide) == EThemeSale::Occupied;
+        Wide.EndDay();
+        const int32 Tip = FRoomThemes::Kit(RoomTheme::Flamingo).Tip;
+        FThemeThanks Thanks;
+        const bool Told = Decor.TipDue(Wide, 4) == Tip && Decor.Owed(Wide) == Wide.Owed() + Tip;
+        CHECK(Fan && Told && Decor.Collect(Wide, 4, WideRooms[4], &Thanks) && Thanks.Tip == Tip && Wide.Receipts.Last().Room == 4 && Wide.Receipts.Last().Tip == Tip,
+            "A guest who loves Room 105's theme tips for it, and the morning's bills say so beforehand");
+        FMotelSnapshot Kept, Back;
+        Kept.Desk = Wide;
+        Kept.Themes = Decor;
+        for (int32 I = 0; I < R::MaxRooms; ++I) Kept.Rooms[I] = WideRooms[I];
+        CHECK(Back.Read(Kept.Write()) && Back.Themes.In(4) == RoomTheme::Flamingo && Back.Themes.In(5) == RoomTheme::None, "A theme in the wing survives a save");
+        FSupplier Shop;
+        Shop.ThemesPage = true;
+        bool Four = true, Six = true;
+        for (int32 I = 0; I < 4; ++I) Four &= Shop.Button({FSupplier::PickX(I, 4), FSupplier::PickY}) == FSupplier::FirstThemeRoom + I && FSupplier::PickX(I, 4) == FSupplier::PickLeft + I * FSupplier::PickStep;
+        for (double X = -540; X <= 540; X += 1) Four &= Shop.Button({X, FSupplier::PickY}) < FSupplier::FirstWingThemeRoom;
+        Shop.ThemeRooms = 6;
+        for (int32 I = 0; I < 6; ++I)
+            Six &= Shop.Button({FSupplier::PickX(I, 6), FSupplier::PickY}) == FSupplier::PickButton(I) && FSupplier::PickOf(FSupplier::PickButton(I)) == I &&
+                (FSupplier::PickButton(I) < FSupplier::FirstTheme || FSupplier::PickButton(I) >= FSupplier::FirstTheme + FRoomThemes::Count);
+        CHECK(Four && Six && FSupplier::WidePickStep >= 2 * FSupplier::WidePickHalfWidth && FSupplier::PickX(5, 6) + FSupplier::PickHalf(6) < 430 &&
+            FSupplier::PickOf(FSupplier::FirstTheme) == INDEX_NONE && FSupplier::PickOf(FSupplier::ThemesTab) == INDEX_NONE,
+            "The Themes page offers four rooms, or six that fit the page once the wing is open, each with its own button");
+    }
+
     // The housekeeper turns the wing's rooms over like any other.
     FReception Fresh = EarnedWing(5000);
     FRoomTurnover Six[R::MaxRooms];
