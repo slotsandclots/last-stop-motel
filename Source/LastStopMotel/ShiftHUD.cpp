@@ -117,8 +117,8 @@ void AShiftHUD::DrawHUD()
                 Radio.Ordinary()?FString::Printf(TEXT("Guest %d of %d today   /   Click a ready room to offer it."),D.Walkins+1,D.Arrivals()):
                 FString::Printf(TEXT("Guest %d of %d today   /   Road report: %s"),D.Walkins+1,D.Arrivals(),Radio.Title);
             Line(Intro,L,CY-206,Closed?18:20,Cream);
-            // On a day the road report changes, its effect stays in view while rooms are handed out.
-            if(!Closed && !Morning && !Radio.Ordinary()) Line(D.RoadEffect(),L,CY-182,15,Gold);
+            // On a day the road report changes, its effect stays in view while a guest is waiting for a room.
+            if(!Closed && !Morning && Due<0 && Guest>=0 && !Radio.Ordinary()) Line(D.RoadEffect(),L,CY-182,15,Gold);
             if(Closed)
             {
                 // Every figure comes from the ledger entries dated with the day that just ended.

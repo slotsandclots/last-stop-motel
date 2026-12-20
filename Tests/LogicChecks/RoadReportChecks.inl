@@ -45,10 +45,30 @@ static void RoadReportChecks()
                 const int32 Effect = S.Effect(Usual, 4).Len();
                 Fits &= Effect > 0 && Effect <= 64;
             }
+            // The desk's own line can add a note about quiet rooms.
+            for (int32 Stars = 1; Stars <= 5; ++Stars)
+            {
+                const int32 AtDesk = RoadDesk(RoadDay(I), Stars).RoadEffect().Len();
+                Fits &= AtDesk > 0 && AtDesk <= 72;
+            }
         }
         CHECK(Small && Slow == 1 && Guests >= 0 && Pay >= 0 && Pay <= N::MostPay && Ordinary >= 2 && Changes >= 6,
             "Ten stories: only one costs a guest, busy days outnumber it, budgets don't drift down, and some days are ordinary");
         CHECK(Fits && Indexed, "Every title, headline and effect line is short enough for the desk screen");
+        // The stories the README names do what it says.
+        auto Is = [](const TCHAR* Title, int32 Guests, ERoadCrowd Crowd, int32 Pay)
+        {
+            for (int32 I = 0; I < N::Count; ++I)
+                if (FString(N::Story(I).Title) == FString(Title))
+                    return N::Story(I).Guests == Guests && N::Story(I).Crowd == Crowd && N::Story(I).Pay == Pay;
+            return false;
+        };
+        CHECK(Is(TEXT("Interstate detour"), 1, ERoadCrowd::Anyone, 0) && Is(TEXT("Long weekend"), 1, ERoadCrowd::Easygoing, 0) &&
+            Is(TEXT("Cows on the highway"), -1, ERoadCrowd::Anyone, N::MostPay) && Is(TEXT("Stapler Expo"), 0, ERoadCrowd::Quiet, N::MostPay) &&
+            Is(TEXT("Rare bird sighting"), 0, ERoadCrowd::Quiet, 0) && Is(TEXT("Rubber duck spill"), 0, ERoadCrowd::Easygoing, 0) &&
+            Is(TEXT("Gas prices up"), 0, ERoadCrowd::Anyone, -N::MostPay) && Is(TEXT("Clear roads"), 0, ERoadCrowd::Anyone, 0) &&
+            Is(TEXT("Slow news day"), 0, ERoadCrowd::Anyone, 0) && Is(TEXT("Free pancake day"), 0, ERoadCrowd::Anyone, 0),
+            "Each story does what the README says: detour and long weekend add a guest, cows cost one, and so on");
         CHECK(N::MostPay < R::Stretch && N::Story(-1).Ordinary() && N::Story(N::Count).Ordinary() && N::Story(0).Ordinary(),
             "A report moves budgets by less than a guest's $20 stretch, and an unknown story is an ordinary day");
     }
@@ -57,11 +77,14 @@ static void RoadReportChecks()
         bool Opening = true;
         for (int32 Day = -5; Day <= N::OrdinaryDays; ++Day) Opening &= N::IndexFor(Day) == 0 && N::For(Day).Ordinary();
         CHECK(Opening && N::OrdinaryDays == 3, "The first three mornings are ordinary, so the first shifts play by the usual rules");
-        bool Dealt = true, NoRepeat = true, Same = true, Varied = false;
-        int32 FirstDeck[N::Count];
+        bool Dealt = true, NoRepeat = true, Same = true;
+        int32 Reshuffled = 0;
+        TSet<int64> Orders;
+        int32 LastDeck[N::Count] = {};
         for (int32 Deck = 0; Deck < 400; ++Deck)
         {
             int32 Seen = 0;
+            bool Differs = false;
             for (int32 Card = 0; Card < N::Count; ++Card)
             {
                 const int32 Day = N::OrdinaryDays + 1 + Deck * N::Count + Card;
@@ -70,14 +93,19 @@ static void RoadReportChecks()
                 Seen |= 1 << Story;
                 NoRepeat &= Story != N::IndexFor(Day - 1);
                 Same &= Story == N::IndexFor(Day);
-                if (Deck == 0) FirstDeck[Card] = Story;
-                else Varied |= Story != FirstDeck[Card];
+                Differs |= Deck > 0 && Story != LastDeck[Card];
+                LastDeck[Card] = Story;
             }
+            Reshuffled += Differs;
+            // Remember each stretch's order as one number, to count how many different orders come up.
+            int64 Order = 0;
+            for (int32 Card = 0; Card < N::Count; ++Card) Order = Order * N::Count + LastDeck[Card];
+            Orders.Add(Order);
             Dealt &= Seen == (1 << N::Count) - 1;
         }
         CHECK(Dealt && Same, "Every ten days each story runs exactly once, and a day's news never changes");
         CHECK(NoRepeat, "No story runs two mornings in a row, even from one ten-day stretch to the next");
-        CHECK(Varied, "Later ten-day stretches run the stories in a different order");
+        CHECK(Reshuffled == 399 && Orders.Num() >= 390, "Every ten-day stretch runs the stories in a different order, with no short cycle");
         const int32 Far = N::IndexFor(1000000), Farthest = N::IndexFor(2147483647);
         CHECK(Far >= 0 && Far < N::Count && Farthest >= 0 && Farthest < N::Count, "The report still works on day one million and beyond");
     }
@@ -97,12 +125,12 @@ static void RoadReportChecks()
         CHECK(Top.Arrivals() == 3 && Mid.Rating() == 30 && Mid.Arrivals() == 2 && Low.Arrivals() == 1,
             "A slow road takes one guest away, but never the last one");
         CHECK(Top.RoadEffect().Contains(TEXT("One guest fewer")) && !Low.RoadEffect().Contains(TEXT("fewer")) && !Low.RoadEffect().IsEmpty() &&
-            FString(Top.NoMoreWhy()).Contains(TEXT("road report")) && FString(Low.NoMoreWhy()).Contains(TEXT("reviews")),
+            FString(Top.NoMoreWhy()).Contains(TEXT("Slow roads")) && FString(Low.NoMoreWhy()).Contains(TEXT("reviews")),
             "The desk says a guest was lost to the road only when one really was");
         const FReception Full = RoadDesk(BusyDay, 5), Room = RoadDesk(BusyDay, 3), Poor = RoadDesk(BusyDay, 1);
         CHECK(Full.Arrivals() == 4 && Room.Arrivals() == 4 && Poor.Arrivals() == 2,
             "A busy road brings one more guest, up to the motel's four rooms");
-        CHECK(Full.RoadEffect().Contains(TEXT("already as full")) && Room.RoadEffect().Contains(TEXT("One more guest")) &&
+        CHECK(Full.RoadEffect().Contains(TEXT("a guest for every room")) && Room.RoadEffect().Contains(TEXT("One more guest")) &&
             FString(Room.NoMoreWhy()).Contains(TEXT("reviews")),
             "The desk promises an extra guest only when there is a room for one");
         const FReception Usual = RoadDesk(PlainDay, 3);
@@ -168,7 +196,8 @@ static void RoadReportChecks()
                 Desk.Next = Start;
                 Ok &= Desk.CheckIn(0, Rooms[0]) && Desk.EndDay();
                 const int32 Stayed = Desk.Stays[0].Visitor;
-                Ok &= Desk.Next != Stayed;
+                for (const FStay& Stay : Desk.Stays) Ok &= Stay.Visitor == INDEX_NONE || Stay.Visitor != Desk.Next;
+                (void)Stayed;
                 Ok &= Desk.Collect(0, Rooms[0]);
                 CleanAndInspect(Rooms[0]);
                 const int32 Favored = WantQuiet ? QuietGuests : R::Count - QuietGuests;
@@ -185,10 +214,76 @@ static void RoadReportChecks()
                     while (Desk.TooDear(I)) Desk.SetRate(I, -1);
                     Ok &= Desk.CheckIn(I, Rooms[I]);
                 }
-                Ok &= Came >= FMath::Min(Favored - 1, Desk.Walkins);
+                Ok &= Came >= FMath::Min(Favored, Desk.Walkins);
             }
             return Ok;
         };
+        const FReception QuietDay = RoadDesk(RoadDay(QuietStory), 5), EasyDay = RoadDesk(RoadDay(EasyStory), 5);
+        CHECK(QuietDay.RoadEffect().Contains(TEXT("Quiet guests come first")) && !QuietDay.RoadEffect().Contains(TEXT("Easygoing")) &&
+            EasyDay.RoadEffect().Contains(TEXT("Easygoing guests come first")) && !EasyDay.RoadEffect().Contains(TEXT("Quiet")),
+            "The desk names the crowd the news really sends");
+        {
+            // Three quiet guests for two quiet rooms: the desk warns, and stops warning once a room has curtains.
+            FReception Warned = RoadDesk(RoadDay(QuietStory), 5), Few = RoadDesk(RoadDay(QuietStory), 2);
+            const bool Says = Warned.QuietRooms() == 2 && Warned.RoadEffect().Contains(TEXT("Only 2 rooms are quiet."));
+            Warned.Books.Cash = 500;
+            const bool Bought = Warned.Refurbish(0);
+            CHECK(Says && Bought && Warned.QuietRooms() == 3 && !Warned.RoadEffect().Contains(TEXT("Only")) &&
+                Few.Arrivals() == 1 && !Few.RoadEffect().Contains(TEXT("Only")) && !EasyDay.RoadEffect().Contains(TEXT("Only")),
+                "On a quiet-guest day the desk warns when there are more quiet guests than quiet rooms, and only then");
+            // The third quiet guest: the desk no longer says to try a quieter room when none is free.
+            FReception Desk = RoadDesk(RoadDay(QuietStory), 5);
+            FRoomTurnover Doors[4];
+            const bool First = R::Profile(Desk.Customer()).Quiet && Desk.Advice(0).Contains(TEXT("Try a quieter one"));
+            const bool Two = Desk.CheckIn(3, Doors[3]) && Desk.CheckIn(2, Doors[2]);
+            CHECK(First && Two && R::Profile(Desk.Customer()).Quiet && Desk.Advice(0).Contains(TEXT("No quiet room is free")) &&
+                Desk.Advice(0).Contains(TEXT("lose 1 star")), "With both quiet rooms taken, the desk says a noisy room will cost a star");
+        }
+        {
+            // Which favored guest comes: the next one in the usual order, and the usual order is left alone.
+            bool Order = true;
+            for (int32 Start = 0; Start < R::Count; ++Start)
+            {
+                FReception Desk = RoadDesk(RoadDay(QuietStory), 5);
+                FRoomTurnover Doors[4];
+                Desk.Next = Start;
+                int32 Expect = Start;
+                while (!R::Profile(Expect).Quiet) Expect = (Expect + 1) % R::Count;
+                Order &= Desk.Customer() == Expect && Desk.CheckIn(0, Doors[0]) && Desk.Stays[0].Visitor == Expect;
+                Order &= Desk.Next == (Expect == Start ? (Start + 1) % R::Count : Start);
+            }
+            CHECK(Order, "The favored guest nearest the front comes first, and everyone else keeps their place in line");
+        }
+        {
+            // Two quiet-guest days running, with a full house on the first: the second still starts with quiet guests.
+            int32 Pair = INDEX_NONE;
+            for (int32 Day = N::OrdinaryDays + 1; Day < 4000 && Pair < 0; ++Day)
+                if (N::For(Day).Crowd == ERoadCrowd::Quiet && N::For(Day + 1).Crowd == ERoadCrowd::Quiet) Pair = Day;
+            FReception Desk = RoadDesk(Pair, 5);
+            FRoomTurnover Doors[4];
+            bool Ok = Pair > 0;
+            for (int32 I = 0; I < 4; ++I) Ok &= Desk.CheckIn(3 - I, Doors[3 - I]);
+            Ok &= Desk.EndDay();
+            for (int32 I = 0; I < 4; ++I) { Ok &= Desk.Collect(I, Doors[I]); CleanAndInspect(Doors[I]); }
+            for (int32 I = 0; I < QuietGuests; ++I)
+            {
+                Ok &= Desk.Customer() != INDEX_NONE && R::Profile(Desk.Customer()).Quiet;
+                Ok &= Desk.CheckIn(3 - I, Doors[3 - I]);
+            }
+            CHECK(Ok, "On a second quiet-guest day in a row, last night's quiet guests are back at the front of the line");
+        }
+        {
+            // Yesterday's news doesn't choose today's guests: after a crowd day, an ordinary day runs in the usual order.
+            int32 Then = INDEX_NONE;
+            for (int32 Day = N::OrdinaryDays + 1; Day < 4000 && Then < 0; ++Day)
+                if (N::For(Day).Crowd == ERoadCrowd::Quiet && N::For(Day + 1).Crowd == ERoadCrowd::Anyone) Then = Day;
+            FReception Desk = RoadDesk(Then, 1);
+            FRoomTurnover Doors[4];
+            Desk.Next = 0;
+            const bool One = Then > 0 && Desk.Arrivals() == 1 && Desk.CheckIn(0, Doors[0]) && Desk.Stays[0].Visitor == 1 && Desk.EndDay() &&
+                Desk.Collect(0, Doors[0]);
+            CHECK(One && Desk.Customer() == 0, "The morning after a crowd day, the guest whose turn it was walks in");
+        }
         CHECK(FrontOfLine(QuietStory, true), "When the news favors guests who want quiet, they come to the desk first");
         CHECK(FrontOfLine(EasyStory, false), "When the news favors easygoing road trippers, they come to the desk first");
         // An ordinary day keeps the usual order.
@@ -219,17 +314,23 @@ static void RoadReportChecks()
             Kept &= B.Read(A.Write()) && B.Desk.Next == D.Next && B.Desk.Arrivals() == D.Arrivals() &&
                 B.Desk.Road().Index() == D.Road().Index() && B.Write() == A.Write();
         }
-        CHECK(NotInHouse, "Each morning's first walk-in is someone who didn't stay last night");
+        CHECK(NotInHouse, "The guest whose turn is next is never someone still in their room");
         CHECK(Kept, "Eighty saved mornings load with the same news, the same guest count and the same guest next in line");
         FMotelSnapshot Old;
-        CHECK(Old.Read(TEXT("version=1\nday=9\nnext=2\n")) && Old.Desk.Road().Index() == N::IndexFor(9) && Old.Desk.Next == 2,
-            "A save from before the road report loads and simply gets the news for its day");
+        int32 QuietIndex = INDEX_NONE;
+        for (int32 I = 0; I < N::Count; ++I)
+            if (N::Story(I).Crowd == ERoadCrowd::Quiet) QuietIndex = I;
+        const int32 CrowdDay = RoadDay(QuietIndex);
+        const bool Loaded = Old.Read(FString::Printf(TEXT("version=1\nday=%d\nnext=2\n"), CrowdDay));
+        CHECK(Loaded && Old.Desk.Road().Index() == N::IndexFor(CrowdDay) && Old.Desk.Next == 2 && Old.Desk.Road().Crowd == ERoadCrowd::Quiet &&
+            !R::Profile(2).Quiet && R::Profile(Old.Desk.Customer()).Quiet,
+            "A save from before the road report loads, gets the news for its day, and its first walk-in already follows it");
     }
     {
         // Two hundred days of fair play: the news changes the days without breaking the business.
         FReception Desk;
         FRoomTurnover Rooms[4];
-        int32 Guests = 0, Quietest = 4, Busiest = 0, EmptyHanded = 0, TooMany = 0, Noise = 0, Negative = 0;
+        int32 Guests = 0, Quietest = 4, Busiest = 0, EmptyHanded = 0, TooMany = 0, Noise = 0, Negative = 0, OutOfTurn = 0;
         const int32 Days = N::OrdinaryDays + 20 * N::Count;
         for (int32 Day = 1; Day <= Days; ++Day)
         {
@@ -238,10 +339,13 @@ static void RoadReportChecks()
                 if (Room.State() == ERoomState::Dirty) CleanAndInspect(Room);
             EmptyHanded += Desk.Customer() == INDEX_NONE;
             int32 Today = 0;
+            const N& News = Desk.Road();
             for (int32 Tries = 0; Tries < 40 && Desk.Customer() != INDEX_NONE; ++Tries)
             {
                 // Quiet guests get the quiet end while it lasts; everyone else the office end.
                 const bool WantsQuiet = R::Profile(Desk.Customer()).Quiet;
+                // On a crowd day the first three walk-ins are all of the favored kind.
+                if (News.Crowd != ERoadCrowd::Anyone && Today < 3) OutOfTurn += !News.Favors(WantsQuiet);
                 int32 Pick = INDEX_NONE;
                 for (int32 I = 0; I < 4; ++I)
                 {
@@ -264,6 +368,7 @@ static void RoadReportChecks()
         }
         CHECK(!EmptyHanded && !TooMany && !Negative && Desk.Day == Days + 1,
             "Every morning for 203 days someone walks in, no more than the report allows, and cash never drops below zero");
+        CHECK(!OutOfTurn, "On every crowd day in those 203 days, the favored guests really do come first");
         CHECK(Quietest >= 1 && Busiest == 4 && Guests < Days * 4 && Guests >= Days * 3,
             "Slow days thin the crowd a little; most days are still full for a well-run motel");
         std::printf("        (%d days: %d guests, %d to %d a day, %d noise complaints, rating %d.%d, room payments $%d)\n", Days, Guests,

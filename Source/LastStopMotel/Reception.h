@@ -128,7 +128,7 @@ struct FReception
     {
         const int32 I=Due();
         if(I!=INDEX_NONE) return Stays[I].Visitor;
-        return Staying()==4 || Walkins>=Arrivals()?INDEX_NONE:Next;
+        return Staying()==4 || Walkins>=Arrivals()?INDEX_NONE:Favored(Next);
     }
     // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews.
     int32 Rating() const
@@ -146,15 +146,35 @@ struct FReception
     const FRoadReport& Road() const { return FRoadReport::For(Day); }
     // Today's walk-ins: what the rating brings, one more or fewer when the road report says so.
     int32 Arrivals() const { return Road().Walkins(ArrivalsAt(Rating()),4); }
-    // What today's road report means at the desk, in plain words.
-    FString RoadEffect() const { return Road().Effect(ArrivalsAt(Rating()),4); }
+    // Rooms a guest who wants quiet is happy in: the far end, and any room with blackout curtains.
+    int32 QuietRooms() const
+    {
+        int32 N=0;
+        for(int32 I=0;I<4;++I) N+=!Noisy(I);
+        return N;
+    }
+    // What today's road report means at the desk, in plain words. When the news sends more quiet guests
+    // than there are quiet rooms, it says so, because one of them will mind the noise.
+    FString RoadEffect() const
+    {
+        const FRoadReport& News=Road();
+        FString Text=News.Effect(ArrivalsAt(Rating()),4);
+        if(News.Crowd!=ERoadCrowd::Quiet) return Text;
+        int32 Wanting=0;
+        for(int32 Guest=0;Guest<Count;++Guest) Wanting+=Profile(Guest).Quiet;
+        const int32 Rooms=QuietRooms();
+        if(FMath::Min(Wanting,Arrivals())>Rooms)
+            Text+=FString::Printf(TEXT(" Only %d %s quiet."),Rooms,Rooms==1?TEXT("room is"):TEXT("rooms are"));
+        return Text;
+    }
     // Why nobody else is walking in once today's guests are all in.
     const TCHAR* NoMoreWhy() const
     {
-        return Arrivals()<ArrivalsAt(Rating())?TEXT("The road report kept one away."):TEXT("Better reviews bring more.");
+        return Arrivals()<ArrivalsAt(Rating())?TEXT("Slow roads kept one away."):TEXT("Better reviews bring more.");
     }
-    // The next walk-in, counting from a guest in the usual order. When the road report favors one kind of
-    // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does.
+    // Who walks in next, counting from a guest in the usual order. When the road report favors one kind of
+    // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does. Next
+    // itself keeps the usual order, so yesterday's news never chooses today's guests.
     int32 Favored(int32 From) const
     {
         const FRoadReport& News=Road();
@@ -204,7 +224,14 @@ struct FReception
         if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Lower the rate or pick another room."),G.Name,Price(Room));
         if(Over>0) return FString::Printf(TEXT("$%d over what they hoped. Expect to lose %d %s."),Over,PriceStars(Over),
             PriceStars(Over)==1?TEXT("star"):TEXT("stars"));
-        if(G.Quiet && Noisy(Room)) return TEXT("This room hears the office. Try a quieter one.");
+        if(G.Quiet && Noisy(Room))
+        {
+            // Only send them looking for a quieter room when one isn't taken.
+            bool Spare=false;
+            for(int32 I=0;I<4;++I) Spare|=!Noisy(I) && Stays[I].Visitor==INDEX_NONE;
+            return Spare?TEXT("This room hears the office. Try a quieter one."):
+                TEXT("No quiet room is free. This one hears the office: expect to lose 1 star.");
+        }
         return TEXT("This room matches the request.");
     }
     // The reasons a guest gave for the stars they took off, or an empty string for five stars.
@@ -228,17 +255,19 @@ struct FReception
     {
         if(I<0 || I>=4 || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
         if(!Room.Occupy()) return false;
-        Stays[I]={Next,Price(I),Day,WillPay(Next)};
-        Stays[I].Ask=Profile(Next).Ask;
+        const int32 Who=Customer();
+        Stays[I]={Who,Price(I),Day,WillPay(Who)};
+        Stays[I].Ask=Profile(Who).Ask;
         ++Walkins;
+        // The usual order moves on past anyone now staying. A guest the road report sent ahead of their
+        // turn leaves it alone, unless they were next anyway.
         for(int32 J=0;J<Count;++J)
         {
-            Next=(Next+1)%Count;
             bool InHouse=false;
             for(const auto& S:Stays) InHouse|=S.Visitor==Next;
             if(!InHouse) break;
+            Next=(Next+1)%Count;
         }
-        Next=Favored(Next);
         return true;
     }
     bool Collect(int32 I,FRoomTurnover& Room)
@@ -360,9 +389,6 @@ struct FReception
         Report=Day++;
         Walkins=0;
         ConfirmMorning=false;
-        // The new day's road report may send one kind of guest to the front of the line. Last night's
-        // guests are still in their rooms, so they are passed over, as the next walk-in always is.
-        Next=Favored(Next);
         return true;
     }
     // Stays last one night, so the rooms sold on a day are the bills due the next morning.

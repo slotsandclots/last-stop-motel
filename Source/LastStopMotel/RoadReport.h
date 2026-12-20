@@ -36,7 +36,7 @@ struct FRoadReport
     // The most a report moves a guest's budget either way. Always less than the desk's $20 stretch.
     static constexpr int32 MostPay=5;
 
-    static const FRoadReport& Story(int32 Index)
+    static const FRoadReport& Story(int32 Which)
     {
         // Three ordinary days, one slow one, two busy ones, and four that change who comes first or what
         // they pay. Only one story in ten costs a guest, because a full motel has no room to gain one.
@@ -44,15 +44,15 @@ struct FRoadReport
             {TEXT("Clear roads"),TEXT("Nothing to report. The highway is, once again, a highway."),0,ERoadCrowd::Anyone,0},
             {TEXT("Slow news day"),TEXT("Top story: a tumbleweed crossed Main Street. It looked both ways."),0,ERoadCrowd::Anyone,0},
             {TEXT("Rubber duck spill"),TEXT("4,000 rubber ducks spilled at the off-ramp. Families are stopping."),0,ERoadCrowd::Easygoing,0},
-            {TEXT("Cows on the highway"),TEXT("Cows are standing on the highway. Whoever gets past wants a bed."),-1,ERoadCrowd::Anyone,MostPay},
+            {TEXT("Cows on the highway"),TEXT("Cows are standing on the highway. Whoever gets past pays gladly."),-1,ERoadCrowd::Anyone,MostPay},
             {TEXT("Interstate detour"),TEXT("The interstate is closed, and the detour runs right past your sign."),1,ERoadCrowd::Anyone,0},
-            {TEXT("Long weekend"),TEXT("It's a long weekend. Half the state has packed a cooler and left."),1,ERoadCrowd::Easygoing,0},
+            {TEXT("Long weekend"),TEXT("Long weekend. Half the state has packed a cooler and hit the road."),1,ERoadCrowd::Easygoing,0},
             {TEXT("Stapler Expo"),TEXT("The Regional Stapler Expo is in town. Expense accounts are open."),0,ERoadCrowd::Quiet,MostPay},
             {TEXT("Rare bird sighting"),TEXT("A rare warbler was seen behind the gas station. Whisper, please."),0,ERoadCrowd::Quiet,0},
             {TEXT("Gas prices up"),TEXT("Gas prices jumped overnight. Drivers are counting their quarters."),0,ERoadCrowd::Anyone,-MostPay},
             {TEXT("Free pancake day"),TEXT("The diner up the road is giving away pancakes. No effect on traffic."),0,ERoadCrowd::Anyone,0}
         };
-        return Stories[Index>=0 && Index<Count?Index:0];
+        return Stories[Which>=0 && Which<Count?Which:0];
     }
 
     // Which story runs on a day. After the ordinary first days, the stories are dealt like a deck of cards:
@@ -100,11 +100,11 @@ struct FRoadReport
         };
         if(Today>Usual) Say(TEXT("One more guest than usual."));
         else if(Today<Usual) Say(TEXT("One guest fewer than usual."));
-        if(Crowd==ERoadCrowd::Quiet) Say(TEXT("Guests wanting quiet come first."));
-        else if(Crowd==ERoadCrowd::Easygoing) Say(TEXT("Easygoing road trippers come first."));
+        if(Crowd==ERoadCrowd::Quiet) Say(TEXT("Quiet guests come first."));
+        else if(Crowd==ERoadCrowd::Easygoing) Say(TEXT("Easygoing guests come first."));
         if(Pay>0) Say(*FString::Printf(TEXT("Budgets are $%d higher."),Pay));
         else if(Pay<0) Say(*FString::Printf(TEXT("Budgets are $%d lower."),-Pay));
-        if(Text.IsEmpty()) Text=Guests>0?TEXT("Busy roads, but the motel is already as full as it gets."):
+        if(Text.IsEmpty()) Text=Guests>0?TEXT("Busy roads, but you already get a guest for every room."):
             Guests<0?TEXT("Slow roads, but one guest always gets through."):TEXT("An ordinary day.");
         return Text;
     }
