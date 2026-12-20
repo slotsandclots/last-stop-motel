@@ -10,6 +10,7 @@
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
+#include "Regulars.h"
 #include "Themes.h"
 #include "MotelSite.generated.h"
 
@@ -157,6 +158,14 @@ public:
     FString TakeLevelNews();
     // One line on the motel's level and what the next one needs, for the Tab panel.
     FString LevelStatus() const;
+    // Regulars and what they remember of earlier stays.
+    const FRegulars& Guestbook() const { return Regulars; }
+    // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
+    // on screen, else empty. See FRegulars::NextNews.
+    FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
+    {
+        return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working());
+    }
 
 private:
     struct FDoor
@@ -169,7 +178,9 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> Pivots[MotelPlan::MaxRooms];
     bool HasKey = false;
     FReception Register;
-    UPROPERTY() FTravelerRig Figures[FReception::Count];
+    // One figure for each walk-in and each regular.
+    static constexpr int32 GuestFigures=FReception::Everyone;
+    UPROPERTY() FTravelerRig Figures[GuestFigures];
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;
@@ -268,6 +279,7 @@ private:
     float KeeperPace=0;
     void BuildKeeper();
     FLostAndFound Finds;
+    FRegulars Regulars;
     FString FindsNote;
     FString FindNews;
     // The level the owner has been told about, and the news waiting to be shown when it rises.

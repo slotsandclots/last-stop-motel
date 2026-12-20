@@ -77,8 +77,8 @@ struct FVending
 
     static const FSnackHabit& Habit(int32 Visitor)
     {
-        static_assert(FReception::Count == 9, "Give every guest a habit at the machines");
-        static const FSnackHabit Habits[FReception::Count] = {
+        static_assert(FReception::Everyone == 12, "Give every guest a habit at the machines");
+        static const FSnackHabit Habits[FReception::Everyone] = {
             {2, 3, true},   // June Ellis, road trip
             {2, 4, false},  // Ben Ortiz, field engineer
             {1, 2, true},   // Maya Reed, weekend traveler on a budget
@@ -88,8 +88,11 @@ struct FVending
             {1, 3, false},  // Opal Finch, birdwatcher with her own thermos
             {3, 3, true},   // Gus Novak, touring accordionist
             {2, 5, false},  // Lena Marsh, antique picker
+            {2, 3, false},  // Dale Pruitt, regular: coffee in a can for the road
+            {1, 2, true},   // Vern Whitlow, regular: ice for the cold spots
+            {1, 1, false},  // Dot Kowalski, regular: a soda was a dollar last time
         };
-        return Habits[FMath::Clamp(Visitor, 0, FReception::Count - 1)];
+        return Habits[FMath::Clamp(Visitor, 0, FReception::Everyone - 1)];
     }
 
     uint8 Owned = 0;
