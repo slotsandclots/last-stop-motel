@@ -88,6 +88,8 @@ public:
     int32 Len() const { return int32(Data.size()); }
     bool IsEmpty() const { return Data.empty(); }
     void Empty() { Data.clear(); }
+    TCHAR operator[](int32 Index) const { return Data[size_t(Index)]; }
+    void AppendChar(TCHAR Character) { Data += Character; }
     bool StartsWith(const FString& Prefix) const { return Data.rfind(Prefix.Data, 0) == 0; }
     bool Contains(const FString& Part) const { return Data.find(Part.Data) != std::string::npos; }
     FString& operator+=(const FString& More) { Data += More.Data; return *this; }
