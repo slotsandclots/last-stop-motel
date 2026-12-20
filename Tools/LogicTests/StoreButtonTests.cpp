@@ -1,6 +1,6 @@
 #include "Supplier.h"
 #include <cstdio>
-const FTraveler& FReception::Profile(int32 I){ static FTraveler G[6]={}; return G[I]; }
+const FTraveler& FReception::Profile(int32 I){ static FTraveler G[FReception::Count]={}; return G[I]; }
 int main(){ FSupplier S; int f=0;
  f+=S.Button({FSupplier::StaffTabX,FSupplier::TabY})!=FSupplier::StaffTab;
  f+=S.Button({FSupplier::UpgradesTabX,FSupplier::TabY})!=FSupplier::UpgradesTab;

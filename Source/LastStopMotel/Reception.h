@@ -141,14 +141,15 @@ struct FReception
         Sum+=(ReviewWindow-(Receipts.Num()-First))*StartingStars;
         return (Sum*10+ReviewWindow/2)/ReviewWindow;
     }
-    // Every star guests have ever left: the motel's fame. It only grows, and it sets the motel's level.
-    int32 Fame() const
+    // Every star guests have ever left. It only grows, and it sets the motel's level (Growth.h). It is
+    // counted from the receipts, so they must all be kept; the motel's fame is still its Rating().
+    int32 LifetimeStars() const
     {
         int32 Sum=0;
         for(const FReceipt& Bill:Receipts) Sum+=Bill.Stars;
         return Sum;
     }
-    int32 Level() const { return FMotelGrowth::LevelAt(Fame()); }
+    int32 Level() const { return FMotelGrowth::LevelAt(LifetimeStars()); }
     // How many different travelers stop here now. Each level adds one to the first six.
     int32 Pool() const { return FMotelGrowth::GuestsAt(Level()); }
     // How many walk-ins come in a day at a rating. Never fewer than one, so an empty motel always has

@@ -4,7 +4,8 @@
 #pragma once
 
 // Runs the motel until Guests have checked out, selling up to four rooms a day at Markup dollars over the
-// usual rates. Tracks whether anyone arrived before their level and whether the level ever dropped.
+// usual rates (a guest who refuses that gets the room at its lowest rate). Tracks whether anyone arrived
+// before their level, how soon each newcomer came, and the most quiet guests on one day.
 struct FGrowthRun
 {
     FReception Desk;
@@ -12,10 +13,14 @@ struct FGrowthRun
     bool NobodyEarly = true, NeverDrops = true, NoDouble = true;
     bool Seen[FReception::Count] = {};
     int32 SeenAtLevel[FReception::Count] = {};
+    // Check-ins between the motel reaching a level and that level's guest first arriving, at most.
+    int32 LongestWait = 0;
+    // The most guests wanting quiet who walked in on one day.
+    int32 MostQuiet = 0;
     void Play(int32 Guests, int32 Markup = 0)
     {
         for (int32 I = 0; I < 4; ++I) Desk.Prices[I] = FReception::Rate(I) + Markup;
-        int32 Level = Desk.Level();
+        int32 Level = Desk.Level(), SinceLevel = 0;
         for (int32 Day = 0; Day < 4000 && Desk.Receipts.Num() < Guests; ++Day)
         {
             while (Desk.Due() != INDEX_NONE)
@@ -23,8 +28,10 @@ struct FGrowthRun
                 const int32 I = Desk.Due();
                 if (!Desk.Collect(I, Rooms[I])) break;
                 NeverDrops &= Desk.Level() >= Level;
+                if (Desk.Level() != Level) SinceLevel = 0;
                 Level = Desk.Level();
             }
+            int32 Quiet = 0;
             for (FRoomTurnover& Room : Rooms)
                 if (Room.State() == ERoomState::Dirty) CleanAndInspect(Room);
             for (int32 I = 0; I < 4; ++I)
@@ -36,9 +43,17 @@ struct FGrowthRun
                 if (!Desk.CheckIn(I, Rooms[I])) continue;
                 Desk.Prices[I] = FReception::Rate(I) + Markup;
                 NobodyEarly &= Guest < Desk.Pool() && FMotelGrowth::LevelOf(Guest) <= Desk.Level();
-                if (!Seen[Guest]) { Seen[Guest] = true; SeenAtLevel[Guest] = Desk.Level(); }
+                ++SinceLevel;
+                Quiet += FReception::Profile(Guest).Quiet;
+                if (!Seen[Guest])
+                {
+                    Seen[Guest] = true;
+                    SeenAtLevel[Guest] = Desk.Level();
+                    if (Guest >= FMotelGrowth::FirstGuests) LongestWait = FMath::Max(LongestWait, SinceLevel);
+                }
                 for (int32 J = 0; J < 4; ++J) NoDouble &= J == I || Desk.Stays[J].Visitor != Guest;
             }
+            MostQuiet = FMath::Max(MostQuiet, Quiet);
             if (!Desk.EndDay()) break;
         }
     }
@@ -68,7 +83,7 @@ static void GrowthChecks()
     CHECK(PaysMore, "Each guest a level brings hopes to pay more than the guests before them, within what a room can charge");
 
     FReception New;
-    CHECK(New.Fame() == 0 && New.Level() == 1 && New.Pool() == G::FirstGuests, "A new motel is level 1 with six travelers and no stars yet");
+    CHECK(New.LifetimeStars() == 0 && New.Level() == 1 && New.Pool() == G::FirstGuests, "A new motel is level 1 with six travelers and no stars yet");
 
     // A well-run motel: usual rates, every room cleaned, up to four guests a day.
     FGrowthRun Good;
@@ -81,7 +96,12 @@ static void GrowthChecks()
     }
     CHECK(Good.Desk.Level() == G::Levels && Good.NeverDrops, "A well-run motel climbs to the top level and never loses one");
     CHECK(Good.NobodyEarly, "Nobody stops at the motel before the level that brings them");
-    CHECK(AllCame && OnTime, "Every new guest turns up as soon as the motel reaches their level");
+    CHECK(AllCame && OnTime && Good.LongestWait <= FReception::Count,
+        "Every new guest turns up within one round of the desk after the motel reaches their level");
+    int32 QuietRooms = 0;
+    for (int32 I = 0; I < 4; ++I) QuietRooms += !Good.Desk.Noisy(I);
+    CHECK(Good.MostQuiet <= QuietRooms && QuietRooms == 2,
+        "No day brings more guests who want quiet than the motel has quiet rooms, at any level");
     CHECK(Good.NoDouble, "With nine travelers, the same guest is still never in two rooms");
 
     // The same motel charging $20 over the usual rates: guests still come, but leave fewer stars.
@@ -95,14 +115,20 @@ static void GrowthChecks()
         if ((Sum += Greedy.Desk.Receipts[I].Stars) >= G::StarsFor(3)) GreedyAt = I + 1;
     std::printf("        (level 3 after %d guests at usual rates, %d guests at $20 over)\n", GoodAt, GreedyAt);
     CHECK(GoodAt > 0 && GreedyAt > GoodAt && Greedy.NeverDrops, "Overcharging slows the climb but never takes a level away");
-    CHECK(GoodAt * 5 >= G::StarsFor(3), "A level can't come faster than five stars a guest");
+    // Something sent back from the lost and found adds a star to an old review, and that star counts too.
+    FReception Near;
+    for (int32 I = 0; I < G::StarsFor(2) / 4; ++I) Near.Receipts.Add(FReceipt{0, 0, 65, 1, 4});
+    Near.Receipts.Last().Stars = 3;
+    const bool Short = Near.LifetimeStars() == G::StarsFor(2) - 1 && Near.Level() == 1;
+    ++Near.Receipts.Last().Stars;
+    CHECK(Short && Near.Level() == 2 && Near.Pool() == G::FirstGuests + 1, "One more star on an old review can be the star that reaches a level");
 
     // Levels come from the saved reviews, so a save carries the level and the travelers it brings.
     FMotelSnapshot Before;
     Before.Desk = Good.Desk;
     for (int32 I = 0; I < 4; ++I) Before.Rooms[I] = Good.Rooms[I];
     FMotelSnapshot After;
-    CHECK(After.Read(Before.Write()) && After.Desk.Fame() == Good.Desk.Fame() && After.Desk.Level() == Good.Desk.Level() &&
+    CHECK(After.Read(Before.Write()) && After.Desk.LifetimeStars() == Good.Desk.LifetimeStars() && After.Desk.Level() == Good.Desk.Level() &&
         After.Desk.Pool() == Good.Desk.Pool() && After.Desk.Next == Good.Desk.Next, "A saved motel loads at the same level with the same next guest");
     // A level 1 save that names a later traveler as the next walk-in gets one of the first six instead.
     FMotelSnapshot Young;

@@ -41,16 +41,16 @@ So a higher price earns more tonight but can cost stars, guests and budgets tomo
 
 ## Motel levels
 
-Every star in every review also counts toward the motel's **level**. Unlike the rating, the count never goes down: a bad week slows the climb but can't undo it. Money can't buy a level; only guests' stars can.
+Every star in every review also counts toward the motel's **level**. Unlike the rating, the count never goes down: a bad week slows the climb but can't undo it. Money can't buy a level; only reviews can, and a five-star stay counts five times as much as a one-star stay.
 
-| Level | Review stars so far | Who starts stopping by |
+| Level | Review stars needed | Who starts stopping by |
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
-| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and wants quiet and a wake-up call |
-| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and may want towels |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels |
 | 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine |
 
-Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so a higher level means better-paying nights. With four happy guests a day, level 2 comes in about three days and level 3 in about eleven. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
+Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
 ## Inventory
 

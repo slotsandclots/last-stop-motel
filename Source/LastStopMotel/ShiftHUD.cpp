@@ -70,10 +70,22 @@ void AShiftHUD::DrawHUD()
         const FString News=P->Site->TakeFindNews();
         if(!News.IsEmpty()) P->Announce(News,6.f);
         // A new motel level waits its turn, so it never replaces a notice that is still showing.
-        else if(P->NoticeEnd<=GetWorld()->GetTimeSeconds())
+        else if(P->NoticeEnd<=GetWorld()->GetTimeSeconds() && P->LevelNotice.IsEmpty())
         {
-            const FString Grew=P->Site->TakeLevelNews();
-            if(!Grew.IsEmpty()) P->Announce(Grew,7.f);
+            P->LevelNotice=P->Site->TakeLevelNews();
+            P->LevelNoticeLeft=7.f;
+        }
+        // The level notice gets its full time on screen: if another notice or a close-up cut it short, it
+        // comes back for the seconds it still has.
+        if(!P->LevelNotice.IsEmpty())
+        {
+            const float Now=GetWorld()->GetTimeSeconds();
+            if(P->Notice==P->LevelNotice && P->NoticeEnd>Now)
+            {
+                P->LevelNoticeLeft-=GetWorld()->GetDeltaSeconds();
+                if(P->LevelNoticeLeft<=.25f) P->LevelNotice.Empty();
+            }
+            else if(P->NoticeEnd<=Now) P->Announce(P->LevelNotice,P->LevelNoticeLeft);
         }
     }
     auto TierTint=[](EFindTier Tier) { return FLinearColor::FromSRGBColor(FColor::FromHex(FLostAndFound::TierColor(Tier))); };
@@ -892,7 +904,7 @@ void AShiftHUD::DrawHUD()
         const int32 Rated=D.Rating();
         Line(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests a day"),Rated/10,Rated%10,D.Arrivals()),49,549,16,Muted);
         // The motel's level and how far the next one is, just under the room list.
-        Panel(28,574,410,33,Navy);
+        Panel(28,574,386,33,Navy);
         Panel(28,574,5,33,Gold);
         Line(Site.LevelStatus(),49,583,15,Cream);
     }

@@ -10,7 +10,7 @@ void AMotelSite::NoteLevel()
         return;
     }
     KnownLevel=Level;
-    LevelNews=FString::Printf(TEXT("Motel level %d: %s  /  %s now stop here"),Level,FMotelGrowth::Title(Level),FMotelGrowth::Brings(Level));
+    LevelNews=FString::Printf(TEXT("Level %d: %s  /  %s now stop by"),Level,FMotelGrowth::Title(Level),FMotelGrowth::Brings(Level));
 }
 
 FString AMotelSite::TakeLevelNews()
@@ -22,7 +22,7 @@ FString AMotelSite::TakeLevelNews()
 
 FString AMotelSite::LevelStatus() const
 {
-    const int32 Level=Register.Level(), Left=FMotelGrowth::ToNext(Register.Fame());
+    const int32 Level=Register.Level(), Left=FMotelGrowth::ToNext(Register.LifetimeStars());
     // Kept short: the Tab panel has one narrow line for it.
     if(!Left) return FString::Printf(TEXT("Level %d  /  %s"),Level,FMotelGrowth::Title(Level));
     return FString::Printf(TEXT("Level %d  /  %d more review %s to level %d"),Level,Left,Left==1?TEXT("star"):TEXT("stars"),Level+1);

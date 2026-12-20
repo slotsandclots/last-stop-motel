@@ -2,9 +2,10 @@
 #include "CoreMinimal.h"
 
 // How the motel grows. Every star a guest leaves in a review counts toward the motel's level, for good:
-// a bad week slows the climb but never takes a level away. Each level brings a new kind of guest to the
-// desk, and later levels open bigger things to buy. Money alone can't buy a level; only happy guests can.
-// The numbers here are tuning data.
+// a bad week slows the climb but never takes a level away, and a five-star stay counts five times a
+// one-star stay. Each level brings a new kind of guest to the desk, and later levels open bigger things
+// to buy. Money can't buy a level; only reviews can. Levels are milestones on the way up; the motel's
+// fame is still its star rating. The numbers here are placeholder tuning data.
 struct FMotelGrowth
 {
     static constexpr int32 Levels = 4;

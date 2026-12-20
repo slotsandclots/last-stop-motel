@@ -14,7 +14,9 @@ const FTraveler& FReception::Profile(int32 Index)
         {TEXT("Ria Shah"),TEXT("Road trip"),TEXT("A clean bed for the night, that's all."),TEXT("84628A"),TEXT("28202A"),TEXT("AD6D48"),75,Chore::Full,false,GuestAsk::None},
         {TEXT("Sam Brooks"),TEXT("Sales rep"),TEXT("I'd prefer the quiet end of the building."),TEXT("3B6955"),TEXT("56413A"),TEXT("E3AD8B"),85,Chore::Light,true,GuestAsk::WakeUp},
         // These three arrive with motel levels 2, 3 and 4 (Growth.h). Each hopes to pay more than the first six.
-        {TEXT("Opal Finch"),TEXT("Birdwatcher"),TEXT("I'm up at four for the birds. Quiet room?"),TEXT("6F7F3F"),TEXT("B9B4A8"),TEXT("D9A27E"),90,Chore::Light,true,GuestAsk::WakeUp},
+        // None of them asks for quiet: the motel has two quiet rooms, and the first six never bring more than
+        // two quiet guests in a day.
+        {TEXT("Opal Finch"),TEXT("Birdwatcher"),TEXT("I'm up at four for the roadrunners."),TEXT("6F7F3F"),TEXT("B9B4A8"),TEXT("D9A27E"),90,Chore::Light,false,GuestAsk::WakeUp},
         {TEXT("Gus Novak"),TEXT("Touring accordionist"),TEXT("The accordion needs its own pillow."),TEXT("8E2F3C"),TEXT("2B2422"),TEXT("C98F6B"),95,Chore::Full,false,GuestAsk::Towels},
         {TEXT("Lena Marsh"),TEXT("Antique picker"),TEXT("Is the lobby lamp for sale? A room, then."),TEXT("7A5C8E"),TEXT("6B3F2A"),TEXT("9C6244"),105,Chore::Light,false,GuestAsk::None}
     };
