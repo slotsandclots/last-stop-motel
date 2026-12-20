@@ -301,7 +301,7 @@ The game can maintain a small queue of available jobs. A housekeeper takes an el
 - Hiring should improve capacity or reduce workload enough to justify its cost.
 - An employee should not silently fail; communicate if a task cannot be completed because supplies are missing or the room is inaccessible.
 
-Future roles may include receptionist, maintenance worker, and manager.
+Future roles follow the staff ladder in `blueprint.md` section 9: front desk clerk, handyman, stock runner, night auditor and manager, plus rare staff quirks.
 
 ## 12. UI and information hierarchy
 

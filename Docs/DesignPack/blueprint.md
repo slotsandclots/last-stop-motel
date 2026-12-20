@@ -11,13 +11,13 @@
 
 ## 1. High concept
 
-Last Stop Motel is a first-person motel management simulator set in a modern-day fictional American highway town. The player takes over a small, struggling roadside motel and builds it into a successful hospitality business.
+Last Stop Motel is a cozy, comedic first-person motel management simulator set in a modern-day fictional American highway town. The player takes over a small, struggling roadside motel and turns it into one famous motel.
 
 The player begins as an **owner-operator**. There is little money and no meaningful staff, so the player personally handles reception, room preparation, cleaning, restocking, basic maintenance, guest service, and business decisions. As the motel earns money, the player reinvests in better rooms, more capacity, new amenities, equipment, and employees. Staff gradually take over routine work, allowing the player to supervise a larger operation and pursue further growth.
 
 The central progression fantasy is simple and visible:
 
-> **Work → Earn money → Improve the motel → Hire staff → Expand the business → Repeat.**
+> **Work → Earn money → Improve the motel → Hire staff → Grow the motel's fame → Repeat.**
 
 The game should be approachable and immediately understandable, while offering enough interconnected systems to make business decisions matter.
 
@@ -30,7 +30,9 @@ The player should feel the difference between:
 - a tired owner cleaning the last room before a guest arrives;
 - an owner who can finally afford a housekeeper;
 - a growing operator juggling more rooms, bookings, maintenance, and employees; and
-- an established motel manager who has built a reliable business and can focus on expansion and improvements.
+- an established motel manager who has built a reliable business and can focus on improvements and on making the motel famous.
+
+The early game is chore-heavy and hands-on. As customers grow and the motel is built up, play shifts toward running the business: hiring and directing employees, choosing upgrades and setting priorities. Touchstones for this shape are TCG Card Shop Simulator and waterpark management sims.
 
 The motel should feel like a place the player knows, owns, improves, and takes pride in.
 
@@ -68,11 +70,11 @@ Renovations should be visible in the world. Better furniture, lighting, fixtures
 
 - **Camera:** First-person.
 - **Mode:** Single-player, offline-first.
-- **Session structure:** Open-ended business days with a clear daily summary and the ability to advance to the next day.
+- **Session structure:** Business days with a clear daily summary and the ability to advance to the next day. The run builds toward one ending: the motel reaching a 5-star rating.
 - **Setting:** Modern-day, fictional American highway town. The initial playable area is the motel property, with a small amount of nearby context visible beyond it.
-- **Tone:** Grounded and accessible, with occasional light humor from guest situations and everyday motel operations. Avoid turning the game into a parody or a horror game by default.
+- **Tone:** Cozy and comedic, with absurd touches sprinkled in. The motel is a warm, low-stress place to work, and the humor comes from guests, their odd requests and the strange things that happen around an everyday roadside motel. The absurd moments are seasoning on top of an understandable business game: the systems stay readable, and the game is not a horror game.
 - **Art direction:** Readable, appealing, moderately stylized realism is acceptable. Prioritize a coherent, achievable visual style over expensive photorealism.
-- **Primary audience promise:** Enjoyable first-person business operation with satisfying upgrades and a clear path from small owner-operated business to staffed enterprise.
+- **Primary audience promise:** Enjoyable, cozy first-person business operation with satisfying upgrades and a clear path from a struggling owner-operated motel to one famous, fully staffed motel.
 
 ## 5. Core progression loop
 
@@ -139,11 +141,45 @@ These are broad experience stages, not a mandatory linear campaign. Exact room c
 - Maintain standards across multiple rooms and service areas.
 - Make meaningful choices about premium rooms, amenities, staffing, and property improvements.
 
-### Stage 5 — Hospitality entrepreneur
+### Stage 5 — A famous motel
 
-- The original motel has become a successful destination or regional business.
-- The player can continue improving the property and optimizing the operation.
-- Further expansion, including other properties, is a possible late-game direction, not a requirement for the initial release plan.
+- The motel reaches 5 stars and has become famous: a destination in its own right that travelers seek out.
+- Reaching 5 stars is the game's ending for now (see the long-term goal below).
+- Growth happens within this one motel (new rooms, wings and amenities). There is no second property and no chain; managing several motels was ruled out as too much scope.
+
+### Long-term goal: one famous motel
+
+The player's long-term goal is to make this one motel famous.
+
+**How fame is measured (decided):** fame comes primarily from the motel's star rating climbing. Guest reviews add up to the motel's star rating, and a rising rating is the main sign that the motel is becoming famous.
+
+**The ending (decided for now):** reaching a 5-star rating is the end of the game. It is a big moment with a celebration that marks the achievement.
+
+**The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment. The full climb from a new game to 5 stars should take about 20 hours of play, in line with TCG Card Shop Simulator and waterpark management sims.
+
+Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total) can be bought within the first few days. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
+
+Open questions, not yet decided:
+
+- Whether anything besides the star rating adds to fame, and how much.
+- Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like.
+- What milestones mark the path from struggling motel to 5 stars, and what each one unlocks.
+
+### Content for the climb to 5 stars
+
+The climb needs more to buy, chase and protect at the higher ratings. These six features unlock along the way as the rating rises, and they help the player earn the last stars. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Which rating unlocks each one, prices and balance are tuning work for later.
+
+1. **Strange VIP guests.** Notable guests who only arrive once the star rating is high enough. They have odd requests and tip big. They must make sense for a roadside motel: they come because the place is charming and odd, or because nobody would look for them there, never for luxury. Their fame grows with the motel's reputation:
+   - **3 stars, locally famous:** a regional radio DJ, the county fair pie champion, a minor league mascot (in costume).
+   - **4 stars, quirky famous:** a one-hit-wonder band on a comeback tour, a travel vlogger, a ghost-hunting TV crew.
+   - **Near 5 stars, actually famous:** a real celebrity hiding from photographers, who picked the motel because it is the last place anyone would look.
+2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up money, earn higher rates and give the motel its look.
+3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is on its way to fame.
+4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
+5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so the rating stays at risk on the way up and the top stars are worth protecting.
+6. **A guest hall of fame.** Signed photos of famous guests hung beside the lost and found case, a collection for the player to fill in.
+
+These are direction for the later game, not part of the first playable version; build them only after the core loop, staff and star rating work.
 
 ## 7. The motel and surrounding world
 
@@ -195,18 +231,34 @@ For the initial game, guest satisfaction can be based on a few legible factors:
 - Are advertised essentials available?
 - Was the check-in / service interaction completed properly?
 
-More advanced guest personalities, personal stories, schedules, relationships, and persistent named regulars are later possibilities. They must not delay the core business loop.
+### Regulars with running jokes (decided)
+
+The motel has recurring regular guests who come back again and again, each with a running joke. Examples: a trucker who always wants Room 104, or a man convinced the motel is haunted. Regulars give the motel its comedy and make guests feel like people rather than counters. Which regulars there are, how often they return and how their jokes pay off are open for design and tuning.
+
+Deep guest simulation (full life schedules, relationships between guests, long personal storylines) is still a later possibility and must not delay the core business loop.
 
 ## 9. Employees and delegation
 
 Employees are a major progression reward and an economic commitment.
 
-Potential roles:
+### The staff ladder (decided)
 
-- **Housekeeper:** performs room cleaning and restocking tasks.
-- **Receptionist:** handles routine check-ins and check-outs.
-- **Maintenance worker:** handles basic repairs and inspections.
-- **Manager:** oversees schedules or routine operational priorities in later progression.
+Each hire takes one chore off the player's hands, in roughly the order those chores start to pile up:
+
+1. **Housekeeper:** cleans and restocks guest rooms. This is the first hire.
+2. **Front desk clerk:** checks guests in and out and answers guest calls, so the player can leave the lobby.
+3. **Handyman:** handles repairs and inspections, such as a broken ice machine, a leaky tap or the sign's flickering letters.
+4. **Stock runner:** keeps the supply shelf and the drinks machine full.
+5. **Night auditor:** covers late check-ins and the odd guests who turn up at 3 AM.
+6. **Manager:** runs the day for the player once there is a full crew. This is the point where the game becomes mainly about running the business.
+
+### Staff quirks (decided)
+
+Each staff member can have one quirk with an upside and a downside, for comedy. For example, a clerk who is great with guests but naps on slow days, or a handyman who fixes anything but always leaves something "improved."
+
+Rule: quirks must be rare. They add comedy without getting in the way of the business gameplay, so a quirk's downside should never block the player or cost much. Exact frequencies are tuning work.
+
+Wages, unlock points and hiring costs for each role are tuning work.
 
 Employee systems should begin simply. A worker has a role, wage, shift or availability, and a set of tasks they can perform. The player assigns or enables duties; the game chooses eligible tasks from a small, understandable queue.
 
@@ -270,18 +322,18 @@ Upgrades can influence comfort, perceived quality, maintenance reliability, or o
 ### Later, after the core loop works
 
 - Employee AI and task assignment.
-- More room types and larger properties.
-- More guest archetypes and returning regulars.
+- More room types and a larger motel property.
+- More guest archetypes and more regulars with running jokes.
 - Additional amenities and services.
 - Nearby businesses and local events affecting demand.
 - More nuanced pricing, reputation, and market conditions.
-- Property expansion and multiple properties.
+- Property expansion within the one motel (new rooms, wings and amenities).
 
 ### Explicit non-goals for the first playable version
 
 - A fully explorable open-world town.
 - Driving simulation or a vehicle ownership system.
-- Multiple motel properties.
+- Multiple motel properties (ruled out for the whole game, not only the first version).
 - Deep life simulation for every guest.
 - Complex social relationships or narrative campaigns.
 - Realistic hotel-industry accounting.
@@ -310,7 +362,7 @@ The concept is succeeding when:
 | Cleaning becomes repetitive busywork | Keep room turnover compact; use a few satisfying interactions; vary room conditions and supply needs. |
 | Management becomes spreadsheet-heavy | Present only actionable information; keep key numbers visible and explain changes. |
 | Automation removes the fun | Preserve hands-on options and introduce higher-level responsibilities as routine work is delegated. |
-| Simulation scope expands too early | Use the milestone plan; defer town simulation, complex guests, and extra properties. |
+| Simulation scope expands too early | Use the milestone plan; defer town simulation and complex guests; keep the game to one motel. |
 | Economy becomes arbitrary | Tie each income or expense to a visible action, service, or operating responsibility. |
 | First-person interaction feels clumsy | Prototype movement, targeting, prompts, and interaction feedback before building large content sets. |
 
