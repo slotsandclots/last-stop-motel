@@ -231,7 +231,11 @@ For the initial game, guest satisfaction can be based on a few legible factors:
 - Are advertised essentials available?
 - Was the check-in / service interaction completed properly?
 
-More advanced guest personalities, personal stories, schedules, relationships, and persistent named regulars are later possibilities. They must not delay the core business loop.
+### Regulars with running jokes (decided)
+
+The motel has recurring regular guests who come back again and again, each with a running joke. Examples: a trucker who always wants Room 104, or a man convinced the motel is haunted. Regulars give the motel its comedy and make guests feel like people rather than counters. Which regulars there are, how often they return and how their jokes pay off are open for design and tuning.
+
+Deep guest simulation (full life schedules, relationships between guests, long personal storylines) is still a later possibility and must not delay the core business loop.
 
 ## 9. Employees and delegation
 
@@ -319,7 +323,7 @@ Upgrades can influence comfort, perceived quality, maintenance reliability, or o
 
 - Employee AI and task assignment.
 - More room types and a larger motel property.
-- More guest archetypes and returning regulars.
+- More guest archetypes and more regulars with running jokes.
 - Additional amenities and services.
 - Nearby businesses and local events affecting demand.
 - More nuanced pricing, reputation, and market conditions.
