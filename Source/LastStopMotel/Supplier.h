@@ -1,8 +1,9 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Upgrades.h"
 
 // Online wholesale store on the front desk computer. Each product ships as one case of four units.
-// Upgrades will be listed here as a second section in a later milestone.
+// A second page sells the one-time upgrades in Upgrades.h.
 struct FSupplier
 {
     static constexpr int32 Products = 3;
@@ -19,6 +20,8 @@ struct FSupplier
 
     int32 Cart[Products] = {0, 0, 0};
     FString Note;
+    // Which page of the website is showing: supplies, or tools and upgrades.
+    bool UpgradesPage = false;
     int32 Total() const { return Cart[0] * Price(0) + Cart[1] * Price(1) + Cart[2] * Price(2); }
     int32 Boxes() const { return Cart[0] + Cart[1] + Cart[2]; }
 
@@ -29,9 +32,35 @@ struct FSupplier
     static constexpr double PlusX = 90;
     static constexpr double OrderX = 340;
     static constexpr double OrderY = 178;
-    // 0-2 remove one case, 3-5 add one case, 6 place order.
-    static int32 Button(FVector2D Cursor)
+    // Page tabs in the website's header bar.
+    static constexpr double TabY = -261;
+    static constexpr double SuppliesTabX = -10;
+    static constexpr double UpgradesTabX = 190;
+    static constexpr double TabHalfWidth = 88;
+    // Upgrade rows and their Buy buttons.
+    static constexpr double UpgradeTop = -150;
+    static constexpr double UpgradeStep = 100;
+    static constexpr double BuyX = 410;
+    // Both pages: 7 shows supplies, 8 shows upgrades.
+    // Supplies page: 0-2 remove one case, 3-5 add one case, 6 place order.
+    // Upgrades page: 9 + n buys upgrade n.
+    static constexpr int32 SuppliesTab = 7;
+    static constexpr int32 UpgradesTab = 8;
+    static constexpr int32 FirstUpgrade = 9;
+    int32 Button(FVector2D Cursor) const
     {
+        if (FMath::Abs(Cursor.Y - TabY) <= 22)
+        {
+            if (FMath::Abs(Cursor.X - SuppliesTabX) <= TabHalfWidth) return SuppliesTab;
+            if (FMath::Abs(Cursor.X - UpgradesTabX) <= TabHalfWidth) return UpgradesTab;
+        }
+        if (UpgradesPage)
+        {
+            for (int32 I = 0; I < FToolkit::Count; ++I)
+                if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (UpgradeTop + I * UpgradeStep)) <= 28)
+                    return FirstUpgrade + I;
+            return INDEX_NONE;
+        }
         if (FMath::Abs(Cursor.X - OrderX) <= 170 && FMath::Abs(Cursor.Y - OrderY) <= 30) return 6;
         for (int32 I = 0; I < Products; ++I)
         {

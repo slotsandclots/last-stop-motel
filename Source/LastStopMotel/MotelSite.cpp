@@ -298,6 +298,7 @@ void AMotelSite::Office()
     Box({400,-790,82},{58,58,70},"4F7A4C",NAME_None,nullptr,Ball);
     Box({400,-790,122},{40,40,44},"658455",NAME_None,nullptr,Ball);
     BuildShelves();
+    BuildCart();
     Glow({119,-347+FSupplyStock::ShelfShift,171},360,228,FColor(255,239,214));
     Glow({159,-240+D,214},2200,500,FColor(255,228,183));
     Glow({330,-640,240},1500,480,FColor(255,228,190));

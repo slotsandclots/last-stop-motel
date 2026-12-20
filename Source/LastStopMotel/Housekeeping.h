@@ -51,7 +51,9 @@ private:
 
 struct FSupplyBag
 {
-    static constexpr int32 Capacity = 2;
+    static constexpr int32 BaseCapacity = 2;
+    // Units of each product the bag holds. The cleaning cart upgrade raises it.
+    int32 Capacity = BaseCapacity;
     int32 Sheets = 0, Cleaner = 0, Towels = 0;
     int32& Item(int32 I) { return I==0?Sheets:I==1?Cleaner:Towels; }
     int32 Item(int32 I) const { return I==0?Sheets:I==1?Cleaner:Towels; }

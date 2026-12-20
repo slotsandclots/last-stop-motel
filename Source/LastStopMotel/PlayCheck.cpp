@@ -546,6 +546,113 @@ void ACaretaker::RunCheck()
         LeaveWork();
         Expect(Site->Carrying()==INDEX_NONE && Site->WaitingBoxes()==2,TEXT("Box put down in a clear spot"));
         break;
+    // Buy the three upgrades on the computer's second page and use each one.
+    case 84:
+    {
+        FToolkit Kit;
+        FLedger Till;
+        Expect(Kit.Buy(Upgrade::Cart,Till,1) && Till.Cash==FLedger::StartingCash-FToolkit::Price(Upgrade::Cart) &&
+            !Kit.Buy(Upgrade::Cart,Till,1) && !Kit.Buy(Upgrade::Express,Till,1) && !Kit.Buy(FToolkit::Count,Till,1) &&
+            Till.Entries.Num()==1 && Till.Total(ELedger::Upgrades)==-FToolkit::Price(Upgrade::Cart) &&
+            Kit.Has(Upgrade::Cart) && !Kit.Has(Upgrade::Express),
+            TEXT("Upgrades are paid once and need enough cash"));
+        Expect(Kit.BagCapacity()==FToolkit::CartCapacity && FToolkit().BagCapacity()==FSupplyBag::BaseCapacity &&
+            Kit.WipeRadius(50.)==50. && FMath::IsNearlyEqual(Kit.DeliveryWait(60.f),60.f),
+            TEXT("Only owned upgrades change the work"));
+        Move(380,-237,{236,-237,140});
+        break;
+    }
+    case 85:
+    {
+        auto Press=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        auto Buy=[&](int32 I) { Press(FSupplier::BuyX,FSupplier::UpgradeTop+I*FSupplier::UpgradeStep); };
+        Try("Computer");
+        Press(FSupplier::UpgradesTabX,FSupplier::TabY);
+        Expect(Site->Work().Task==Chore::Computer && Site->Shop().UpgradesPage,TEXT("Upgrades tab opens its page"));
+        ClickShop(4);
+        Expect(!Site->Shop().Boxes(),TEXT("Supply buttons are inactive on the upgrades page"));
+        const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num();
+        const int32 All=FToolkit::Price(Upgrade::Cloth)+FToolkit::Price(Upgrade::Cart)+FToolkit::Price(Upgrade::Express);
+        Expect(Cash>=All,TEXT("The shift earns enough to buy every upgrade"));
+        Buy(Upgrade::Cloth);
+        Expect(Site->Toolkit().Has(Upgrade::Cloth) && D.Books.Cash==Cash-FToolkit::Price(Upgrade::Cloth) &&
+            D.Books.Entries.Num()==Entries+1 && Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("Microfiber cloth is paid for"));
+        Buy(Upgrade::Cloth);
+        Expect(D.Books.Cash==Cash-FToolkit::Price(Upgrade::Cloth) && D.Books.Entries.Num()==Entries+1 &&
+            Site->Shop().Note.Contains(TEXT("already own")),TEXT("An owned upgrade is never charged twice"));
+        Buy(Upgrade::Cart);
+        Buy(Upgrade::Express);
+        Expect(Site->Toolkit().Has(Upgrade::Cart) && Site->Toolkit().Has(Upgrade::Express) && D.Books.Cash==Cash-All &&
+            D.Books.Entries.Num()==Entries+3 && D.Books.DayTotal(D.Day,ELedger::Upgrades)==-All,
+            TEXT("Each upgrade is one ledger entry"));
+        Expect(Bag.Capacity==FToolkit::CartCapacity,TEXT("The cart lets the bag hold four of each"));
+        break;
+    }
+    case 86: Photo("Upgrades"); break;
+    case 87:
+    {
+        Transfer(FVector2D(FSupplier::SuppliesTabX,FSupplier::TabY),FVector2D(FSupplier::SuppliesTabX,FSupplier::TabY));
+        Expect(!Site->Shop().UpgradesPage,TEXT("Supplies tab returns to the order page"));
+        LeaveWork();
+        // End the day so the summary shows the purchases.
+        Site->Use("Desk",GetActorLocation());
+        ClickDesk(5);ClickDesk(4);
+        const int32 Day=D.Report;
+        const FLedger& B=D.Books;
+        Expect(Day>0 && B.DayTotal(Day,ELedger::Upgrades)==-(FToolkit::Price(Upgrade::Cloth)+FToolkit::Price(Upgrade::Cart)+FToolkit::Price(Upgrade::Express)) &&
+            B.Closing(Day)-B.Opening(Day)==B.DayTotal(Day,ELedger::RoomPayment)+B.DayTotal(Day,ELedger::Supplies)+
+            B.DayTotal(Day,ELedger::Upgrades)+B.DayTotal(Day,ELedger::Operating),
+            TEXT("Day summary counts upgrade purchases and still adds up"));
+        break;
+    }
+    case 88: Photo("UpgradeSummary"); break;
+    case 89:
+        ClickDesk(4);
+        Expect(!D.Report && D.Due()==2,TEXT("Next day starts with the guest in 103 due"));
+        ClickDesk(4);
+        Expect(Site->Status(2).Needs(Chore::Sink),TEXT("Checkout leaves a vanity to clean"));
+        WaitChecks=0;
+        break;
+    case 90:
+    {
+        if(Site->Walking() && ++WaitChecks<20) { --CheckStep; break; }
+        LeaveWork();
+        Site->Use("Computer",GetActorLocation());
+        ClickShop(3); ClickShop(6);
+        Expect(Site->PendingBoxes()==1 && Site->NextDelivery()<=Site->DeliverySeconds*FToolkit::ExpressShare+.05f,
+            TEXT("Express shipping cuts the delivery wait"));
+        LeaveWork();
+        Site->Use("Shelf",FVector(112,-269+FSupplyStock::ShelfShift,94));
+        int32 Avail[3];
+        for(int32 I=0;I<3;++I) Avail[I]=Bag.Item(I)+Site->Stock().Rack[I]+Site->Stock().Cases[I];
+        const FVector2D Fill(448,200);
+        Transfer(Fill,Fill);
+        bool Packed=Bag.Cleaner==FToolkit::CartCapacity;
+        for(int32 I=0;I<3;++I) Packed&=Bag.Item(I)==FMath::Min(FToolkit::CartCapacity,Avail[I]);
+        Expect(Packed,TEXT("Fill bag packs four of each with the cart"));
+        LeaveWork();
+        Move(140,-560,{240,-790,70});
+        break;
+    }
+    case 91: Photo("Cart"); break;
+    case 92:
+        Site->Use("Sink2",FVector(145,1020,95));
+        Expect(Site->Work().Task==Chore::Sink,TEXT("Vanity opens with the new cloth"));
+        Pointer({0,0}); Grab(); Pointer({60,20});
+        break;
+    case 93: Photo("Microfiber"); break;
+    case 94:
+        // The old rag needs eleven passes over the vanity; the microfiber cloth needs five.
+        for(int j=0;j<5 && Site->Working();++j)
+        {
+            Pointer({j%2?230.:-230.,-205.+j*120});
+            Pointer({j%2?-230.:230.,-205.+j*120});
+        }
+        ReleaseTool();
+        if(Site->Working()) LeaveWork();
+        Expect(!Site->Status(2).Needs(Chore::Sink) && Bag.Cleaner==FToolkit::CartCapacity-1,
+            TEXT("Microfiber cloth cleans a vanity in five passes"));
+        break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
