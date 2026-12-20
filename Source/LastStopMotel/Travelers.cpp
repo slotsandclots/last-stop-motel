@@ -173,6 +173,8 @@ bool AMotelSite::WalkGuest(float Dt)
     if(!Walking())
     {
         if(Destination>=0) Doors[Destination].Open=false;
+        // Settled in: the guest may call the desk later.
+        QueueAsk(Destination);
         Destination=INDEX_NONE;
         ShowCustomer();
     }

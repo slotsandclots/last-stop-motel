@@ -118,6 +118,7 @@ struct FMotelSnapshot
         S.Set(TEXT("staffroomsclosed"), Desk.StaffRoomsClosed);
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
+        S.Set(TEXT("walkins"), Desk.Walkins);
         S.Set(TEXT("ledger"), Desk.Books.Entries.Num());
         for (int32 I = 0; I < Desk.Books.Entries.Num(); ++I)
         {
@@ -135,6 +136,10 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("amount")), R.Amount);
             S.Set(Key(TEXT("receipt"), I, TEXT("night")), R.Night);
             S.Set(Key(TEXT("receipt"), I, TEXT("stars")), R.Stars);
+            S.Set(Key(TEXT("receipt"), I, TEXT("tip")), R.Tip);
+            S.Set(Key(TEXT("receipt"), I, TEXT("noisy")), R.Noisy);
+            S.Set(Key(TEXT("receipt"), I, TEXT("over")), R.Over);
+            S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
         }
         for (int32 I = 0; I < 4; ++I)
         {
@@ -143,6 +148,10 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("stay"), I, TEXT("visitor")), Desk.Stays[I].Visitor);
             S.Set(Key(TEXT("stay"), I, TEXT("rate")), Desk.Stays[I].Rate);
             S.Set(Key(TEXT("stay"), I, TEXT("night")), Desk.Stays[I].Night);
+            S.Set(Key(TEXT("stay"), I, TEXT("budget")), Desk.Stays[I].Budget);
+            S.Set(Key(TEXT("price"), I, TEXT("rate")), Desk.Prices[I]);
+            S.Set(Key(TEXT("stay"), I, TEXT("ask")), Desk.Stays[I].Ask);
+            S.Set(Key(TEXT("stay"), I, TEXT("askstate")), int32(Desk.Stays[I].AskState));
         }
         for (int32 I = 0; I < 3; ++I)
         {
@@ -151,6 +160,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("carton"), I, TEXT("units")), Stock.Cases[I]);
         }
         S.Set(TEXT("upgrades"), Tools.Owned);
+        S.Set(TEXT("refurbished"), Desk.Refurbished);
         S.Set(TEXT("machines"), Vending.Owned);
         S.Set(TEXT("vending.stock"), Vending.Stock);
         S.Set(TEXT("vending.price"), Vending.ItemPrice);
@@ -205,6 +215,13 @@ struct FMotelSnapshot
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
+        D.Walkins = S.Get(TEXT("walkins"), 0, 0, 4);
+        // Rates stay on the desk's $5 steps between the lowest and highest rate.
+        for (int32 I = 0; I < 4; ++I)
+        {
+            const int32 Price = S.Get(Key(TEXT("price"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, FReception::MaxRate);
+            D.Prices[I] = FReception::MinRate + (Price - FReception::MinRate) / FReception::RateStep * FReception::RateStep;
+        }
         // Cash is never stored: it is the starting cash plus every ledger entry, so the books always reconcile.
         const int32 Entries = S.Get(TEXT("ledger"), 0, 0, Big);
         for (int32 I = 0; I < Entries; ++I)
@@ -217,11 +234,18 @@ struct FMotelSnapshot
         if (D.Books.Cash < 0) return false;
         const int32 Paid = S.Get(TEXT("receipts"), 0, 0, Big);
         for (int32 I = 0; I < Paid; ++I)
-            D.Receipts.Add({S.Get(Key(TEXT("receipt"), I, TEXT("visitor")), 0, 0, FReception::Count - 1),
+        {
+            FReceipt Bill{S.Get(Key(TEXT("receipt"), I, TEXT("visitor")), 0, 0, FReception::Count - 1),
                 S.Get(Key(TEXT("receipt"), I, TEXT("room")), 0, 0, 3),
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
-                S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5)});
+                S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
+                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip)};
+            Bill.Noisy = S.Get(Key(TEXT("receipt"), I, TEXT("noisy")), 0) != 0;
+            Bill.Over = S.Get(Key(TEXT("receipt"), I, TEXT("over")), 0, 0, Big);
+            Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
+            D.Receipts.Add(Bill);
+        }
         for (int32 I = 0; I < 4; ++I)
         {
             Out.Rooms[I].Restore(S.Get(Key(TEXT("room"), I, TEXT("state")), int32(ERoomState::Dirty)),
@@ -234,6 +258,11 @@ struct FMotelSnapshot
                 // A guest keeps their room, whatever state the save gave it.
                 D.Stays[I] = {Visitor, FReception::Rate(I), S.Get(Key(TEXT("stay"), I, TEXT("night")), D.Day, 1, D.Day)};
                 D.Stays[I].Rate = S.Get(Key(TEXT("stay"), I, TEXT("rate")), FReception::Rate(I), 0, Big);
+                D.Stays[I].Budget = S.Get(Key(TEXT("stay"), I, TEXT("budget")), 0, 0, Big);
+                // Older saves have no requests: those guests simply won't call.
+                D.Stays[I].Ask = uint8(S.Get(Key(TEXT("stay"), I, TEXT("ask")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
+                D.Stays[I].AskState = EAskState(S.Get(Key(TEXT("stay"), I, TEXT("askstate")), int32(EAskState::Dropped),
+                    int32(EAskState::Quiet), int32(EAskState::Dropped)));
                 Out.Rooms[I].Restore(int32(ERoomState::Occupied), 0);
             }
             else if (Out.Rooms[I].State() == ERoomState::Occupied)
@@ -248,6 +277,7 @@ struct FMotelSnapshot
             D.Next = (D.Next + 1) % FReception::Count;
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
+        D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, 15));
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;
         V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));

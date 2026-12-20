@@ -288,9 +288,10 @@ static void StoreChecks()
     FSupplier Front;
     bool Tabs = Front.Button({FSupplier::StaffTabX, FSupplier::TabY}) == FSupplier::StaffTab &&
         Front.Button({FSupplier::MachinesTabX, FSupplier::TabY}) == FSupplier::MachinesTab;
-    const double Order[4] = {FSupplier::SuppliesTabX, FSupplier::UpgradesTabX, FSupplier::StaffTabX, FSupplier::MachinesTabX};
-    for (int32 I = 0; I < 3; ++I) Tabs &= Order[I] + FSupplier::TabHalfWidth < Order[I + 1] - FSupplier::TabHalfWidth;
-    CHECK(Tabs, "All four page tabs work and none overlap");
+    Tabs &= Front.Button({FSupplier::RoomsTabX, FSupplier::TabY}) == FSupplier::RoomsTab;
+    const double Order[5] = {FSupplier::SuppliesTabX, FSupplier::UpgradesTabX, FSupplier::StaffTabX, FSupplier::RoomsTabX, FSupplier::MachinesTabX};
+    for (int32 I = 0; I < 4; ++I) Tabs &= Order[I] + FSupplier::TabHalfWidth < Order[I + 1] - FSupplier::TabHalfWidth;
+    CHECK(Tabs, "All five page tabs work and none overlap");
     Front.MachinesPage = true;
     const double PriceY = FSupplier::UpgradeTop + 2 * FSupplier::UpgradeStep;
     CHECK(Front.Button({FSupplier::BuyX, FSupplier::UpgradeTop}) == FSupplier::FirstMachine &&
@@ -472,6 +473,207 @@ static void CloseUpChecks()
     CHECK(Work.OverFill() && !Work.OverBin(), "The Fill bag button is hit where it is drawn");
 }
 
+// Room rates the owner sets, guest reviews and the motel rating they add up to.
+static void RatingChecks()
+{
+    Section("Room rates and motel rating");
+    using R = FReception;
+    {
+        FReception Desk;
+        bool Defaults = Desk.Rating() == 40 && Desk.Arrivals() == 4 && Desk.WillPay(0) == R::Profile(0).Budget;
+        for (int32 I = 0; I < 4; ++I) Defaults &= Desk.Prices[I] == R::Rate(I);
+        CHECK(Defaults, "A new motel is rated 4.0, expects 4 guests a day and starts at the usual rates");
+        int32 Steps = 0;
+        while (Desk.SetRate(0, -1)) ++Steps;
+        const bool Floor = Desk.Prices[0] == R::MinRate && Steps == (R::Rate(0) - R::MinRate) / R::RateStep;
+        while (Desk.SetRate(0, 1)) {}
+        CHECK(Floor && Desk.Prices[0] == R::MaxRate && !Desk.SetRate(0, 1) && !Desk.SetRate(4, 1) && !Desk.SetRate(-1, 1),
+            "Rates move in $5 steps between $55 and $120, one room at a time");
+    }
+    {
+        // June hopes to pay $79. $95 is $16 over: she takes the room and gives two stars fewer.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        Desk.Prices[2] = 95;
+        CHECK(!Desk.TooDear(2) && Desk.Advice(2).Contains(TEXT("Expect to lose 2 stars")) && Desk.CheckIn(2, Rooms[2]) &&
+            Desk.Stays[2].Rate == 95 && Desk.Stays[2].Budget == 79, "A guest takes a room over budget and the desk warns about the stars");
+        Desk.SetRate(2, 3);
+        CHECK(Desk.Stays[2].Rate == 95, "A guest already staying keeps the rate they agreed to");
+        // Ben wants quiet; room 101 is by the office. At $100 he is $15 over his $85, still within reach.
+        Desk.Prices[0] = 100;
+        CHECK(Desk.CheckIn(0, Rooms[0]), "A guest stretches up to $20 over budget");
+        Desk.EndDay();
+        Desk.Collect(0, Rooms[0]);
+        Desk.Collect(2, Rooms[2]);
+        const FReceipt& Ben = Desk.Receipts[0];
+        const FReceipt& June = Desk.Receipts[1];
+        CHECK(June.Stars == 3 && June.Over == 16 && !June.Noisy && R::Reasons(June) == FString(TEXT("$16 over budget")),
+            "Each $10 or part of it over budget costs a star, and the review says why");
+        CHECK(Ben.Stars == 2 && Ben.Noisy && Ben.Over == 15 &&
+            R::Reasons(Ben) == FString(TEXT("Wanted a quiet room, $15 over budget")) && Desk.Books.Total(ELedger::RoomPayment) == 195,
+            "A noisy room and a high price both show as reasons, and the guest still pays the agreed rate");
+        // (2 + 3 + six gaps at 4 stars) / 8 = 3.625, shown as 3.6.
+        CHECK(Desk.Rating() == 36,
+            "The rating averages the reviews with the motel's starting reputation filling the gaps");
+    }
+    {
+        // Maya hopes to pay $70, so she walks away from anything over $90.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        Desk.Next = 2;
+        Desk.Prices[1] = 95;
+        CHECK(Desk.TooDear(1) && Desk.Advice(1).Contains(TEXT("won't pay")) && !Desk.CheckIn(1, Rooms[1]) &&
+            Rooms[1].Available() && Desk.Walkins == 0, "A guest won't take a room priced more than $20 over their budget");
+        Desk.SetRate(1, -1);
+        CHECK(!Desk.TooDear(1) && Desk.CheckIn(1, Rooms[1]), "Lowering the rate wins them back");
+        Desk.Prices[3] = 90;
+        CHECK(Desk.Advice(3).Contains(TEXT("$5 over")) && Desk.Customer() == 3 && Desk.Advice(0).Contains(TEXT("quieter")),
+            "Advice is about the guest now waiting: Cal hopes to pay $85 and wants quiet");
+    }
+    {
+        // A poor rating brings fewer guests and smaller budgets; a great one brings more and bigger.
+        FReception Poor;
+        FRoomTurnover Rooms[4];
+        for (int32 I = 0; I < R::ReviewWindow; ++I) Poor.Receipts.Add({0, 0, 65, 1, 2});
+        CHECK(Poor.Rating() == 20 && Poor.Arrivals() == 1 && Poor.WillPay(0) == R::Profile(0).Budget - 20,
+            "At 2.0 stars one guest comes a day and budgets drop by $20");
+        CHECK(Poor.CheckIn(0, Rooms[0]) && Poor.Customer() == INDEX_NONE && !Poor.CheckIn(1, Rooms[1]) && Rooms[1].Available(),
+            "Once today's guests are in, nobody else walks in even with rooms free");
+        CHECK(Poor.EndDay() && Poor.Walkins == 0 && Poor.Due() == 0, "The night still ends, and tomorrow brings new guests");
+        Poor.Collect(0, Rooms[0]);
+        CHECK(Poor.Customer() != INDEX_NONE, "An empty motel always has a guest to sell a room to");
+        FReception Great;
+        for (int32 I = 0; I < R::ReviewWindow; ++I) Great.Receipts.Add({0, 0, 65, 1, 5});
+        Great.Receipts.Add({0, 0, 65, 1, 1});
+        for (int32 I = 0; I < R::ReviewWindow; ++I) Great.Receipts.Add({0, 0, 65, 1, 5});
+        CHECK(Great.Rating() == 50 && Great.Arrivals() == 4 && Great.WillPay(0) == R::Profile(0).Budget + 10,
+            "Only the last eight reviews count, and a 5.0 motel's guests pay $10 more");
+        CHECK(R::ArrivalsAt(38) == 4 && R::ArrivalsAt(37) == 3 && R::ArrivalsAt(30) == 3 && R::ArrivalsAt(29) == 2 &&
+            R::ArrivalsAt(22) == 2 && R::ArrivalsAt(21) == 1 && R::ArrivalsAt(10) == 1,
+            "Guests a day: 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1");
+    }
+    {
+        // Thirty days at the usual rates against thirty days charging $40 over everything.
+        auto Play = [](int32 Markup, int32& Guests, int32& Earned)
+        {
+            FReception Desk;
+            FRoomTurnover Rooms[4];
+            for (int32 I = 0; I < 4; ++I) Desk.Prices[I] = FMath::Min(R::MaxRate, R::Rate(I) + Markup);
+            Guests = 0;
+            for (int32 Day = 1; Day <= 30; ++Day)
+            {
+                while (Desk.Due() != INDEX_NONE) { const int32 I = Desk.Due(); Desk.Collect(I, Rooms[I]); }
+                for (FRoomTurnover& Room : Rooms)
+                    if (Room.State() == ERoomState::Dirty) CleanAndInspect(Room);
+                for (int32 Tries = 0; Tries < 8 && Desk.Customer() != INDEX_NONE; ++Tries)
+                {
+                    // Offer the dearest room the guest will take; lower it if nobody will.
+                    int32 Pick = INDEX_NONE;
+                    for (int32 I = 0; I < 4; ++I)
+                        if (Rooms[I].Available() && !Desk.TooDear(I) && (Pick < 0 || Desk.Prices[I] > Desk.Prices[Pick])) Pick = I;
+                    if (Pick == INDEX_NONE)
+                    {
+                        for (int32 I = 0; I < 4; ++I) Desk.SetRate(I, -1);
+                        continue;
+                    }
+                    if (Desk.CheckIn(Pick, Rooms[Pick])) ++Guests;
+                }
+                if (!Desk.EndDay()) return false;
+            }
+            Earned = Desk.Books.Total(ELedger::RoomPayment);
+            return true;
+        };
+        int32 FairGuests = 0, FairEarned = 0, GreedyGuests = 0, GreedyEarned = 0;
+        const bool Ran = Play(0, FairGuests, FairEarned) && Play(40, GreedyGuests, GreedyEarned);
+        CHECK(Ran && GreedyGuests < FairGuests, "Overcharging every guest drags the rating down until fewer guests come");
+        std::printf("        (30 days: usual rates %d guests $%d, $40 over %d guests $%d)\n", FairGuests, FairEarned, GreedyGuests, GreedyEarned);
+    }
+    {
+        // Reviewer's case: a housekeeper on the books, supplies bought with nobody staying, then the
+        // cheapest room sold. The morning's first bill still covers last night's power and wages.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        CHECK(Desk.Hire(FHousekeeper::Wage) && Desk.Buy(ELedger::Supplies, Desk.Books.Cash) && Desk.Books.Cash == 0,
+            "With nobody staying, supplies may use every dollar");
+        while (Desk.SetRate(0, -1)) {}
+        CHECK(Desk.Price(0) == R::MinRate && Desk.CheckIn(0, Rooms[0]) && Desk.EndDay() && Desk.OwedPower + Desk.OwedWages == R::MinRate,
+            "The lowest rate is exactly a night's power and wages");
+        CHECK(Desk.Collect(0, Rooms[0]) && Desk.Books.Cash >= 0 && !Desk.OwedPower && !Desk.OwedWages,
+            "Even the cheapest bill pays what the till was short, so cash never goes below zero");
+        bool NeverNegative = true;
+        for (int32 Cut = 0; Cut <= R::MaxRate; Cut += 5)
+        {
+            FReception T;
+            FRoomTurnover TR[4];
+            T.Hire(FHousekeeper::Wage);
+            T.Buy(ELedger::Supplies, FMath::Max(1, T.Books.Cash - Cut));
+            for (int32 I = 0; I < 4; ++I) while (T.SetRate(I, -1)) {}
+            T.CheckIn(3, TR[3]);
+            T.EndDay();
+            T.Collect(3, TR[3]);
+            NeverNegative &= T.Books.Cash >= 0;
+        }
+        CHECK(NeverNegative, "At the lowest rates, any amount left in the till keeps cash at zero or above");
+    }
+    {
+        // Refurbishing adds $10 to whatever rate the owner sets, and keeps quiet guests happy in 101.
+        FReception Desk;
+        FRoomTurnover Rooms[4];
+        Desk.Books.Cash = 300;
+        Desk.SetRate(0, 2);
+        CHECK(Desk.Refurbish(0) && Desk.Price(0) == R::Rate(0) + 10 + R::RefurbBonus && Desk.Prices[0] == R::Rate(0) + 10,
+            "A refurbished room charges the owner's rate plus the deluxe bonus");
+        Desk.Next = 1;
+        Desk.SetRate(0, -2);
+        CHECK(Desk.CheckIn(0, Rooms[0]) && Desk.Stays[0].Rate == R::Rate(0) + R::RefurbBonus && Desk.EndDay() &&
+            Desk.Collect(0, Rooms[0]) && Desk.Receipts.Last().Stars == 5 && !Desk.Receipts.Last().Noisy,
+            "Ben, who wants quiet, gives a refurbished Room 101 five stars");
+        // Ben asks for a wake-up call and nobody books it.
+        FReception Calls;
+        FRoomTurnover CR[4];
+        Calls.Next = 1;
+        Calls.CheckIn(3, CR[3]);
+        Calls.Raise(3);
+        Calls.EndDay();
+        Calls.Collect(3, CR[3]);
+        CHECK(Calls.Receipts.Last().Stars == 4 && R::Reasons(Calls.Receipts.Last()) == FString(TEXT("Never got a wake-up call")),
+            "An unanswered request costs a star and the review says which");
+    }
+    {
+        // The desk's - and + are hit where the screen draws them, and the row still selects elsewhere.
+        bool Arrows = true;
+        for (int32 I = 0; I < 4; ++I)
+        {
+            const double Y = R::RowTop + I * R::RowStep;
+            Arrows &= R::Button({R::MinusX, Y}) == R::FirstMinus + I && R::Button({R::PlusX, Y}) == R::FirstPlus + I &&
+                R::Button({R::PanelX, Y}) == I && R::Button({R::MinusX - R::ArrowHalf - 2, Y}) == I;
+        }
+        CHECK(Arrows && R::PlusX + R::ArrowHalf <= R::PanelX + 258 && R::LastButton == R::FirstPlus + 3,
+            "Each room's - and + buttons are where the desk draws them, inside the panel");
+    }
+    {
+        // Rates, today's walk-ins, review reasons and a guest's budget survive a save.
+        FMotelSnapshot A;
+        FReception& D = A.Desk;
+        D.Prices[0] = 60; D.Prices[3] = 95;
+        const bool In = D.CheckIn(3, A.Rooms[3]);
+        D.Receipts.Add({1, 0, 90, 1, 3});
+        D.Receipts.Last().Noisy = true; D.Receipts.Last().Over = 5; D.Receipts.Last().Missed = GuestAsk::Towels;
+        FMotelSnapshot B;
+        const bool Loaded = B.Read(A.Write());
+        CHECK(In && Loaded && B.Desk.Prices[0] == 60 && B.Desk.Prices[3] == 95 && B.Desk.Prices[1] == R::Rate(1) && B.Desk.Walkins == 1 &&
+            B.Desk.Stays[3].Budget == D.Stays[3].Budget && B.Desk.Receipts[0].Noisy && B.Desk.Receipts[0].Over == 5 && B.Desk.Receipts[0].Missed == GuestAsk::Towels && B.Write() == A.Write(),
+            "Rates, today's guests, review reasons and budgets survive a save");
+        FMotelSnapshot Odd;
+        CHECK(Odd.Read(TEXT("version=1\nday=2\nprice.0.rate=999\nprice.1.rate=3\nprice.2.rate=67\nwalkins=50\n")) &&
+            Odd.Desk.Prices[0] == R::MaxRate && Odd.Desk.Prices[1] == R::MinRate && Odd.Desk.Prices[2] == 65 && Odd.Desk.Walkins == 4 &&
+            Odd.Desk.Prices[3] == R::Rate(3), "Damaged rates load onto the $5 steps between $55 and $120");
+        FMotelSnapshot Old;
+        CHECK(Old.Read(TEXT("version=1\nday=3\n")) && Old.Desk.Prices[2] == R::Rate(2) && Old.Desk.Walkins == 0,
+            "A save from before room rates loads with the usual rates");
+    }
+}
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -481,6 +683,7 @@ int main()
     GuestChecks();
     DeskChecks();
     SimulationChecks();
+    RatingChecks();
     UpgradeChecks();
     StoreChecks();
     VendingChecks();
