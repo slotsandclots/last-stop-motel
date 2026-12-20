@@ -69,6 +69,12 @@ void AShiftHUD::DrawHUD()
         }
         const FString News=P->Site->TakeFindNews();
         if(!News.IsEmpty()) P->Announce(News,6.f);
+        // A new motel level waits its turn, so it never replaces a notice that is still showing.
+        else if(P->NoticeEnd<=GetWorld()->GetTimeSeconds())
+        {
+            const FString Grew=P->Site->TakeLevelNews();
+            if(!Grew.IsEmpty()) P->Announce(Grew,7.f);
+        }
     }
     auto TierTint=[](EFindTier Tier) { return FLinearColor::FromSRGBColor(FColor::FromHex(FLostAndFound::TierColor(Tier))); };
     if(Site.Working())
@@ -885,6 +891,10 @@ void AShiftHUD::DrawHUD()
         }
         const int32 Rated=D.Rating();
         Line(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests a day"),Rated/10,Rated%10,D.Arrivals()),49,549,16,Muted);
+        // The motel's level and how far the next one is, just under the room list.
+        Panel(28,574,410,33,Navy);
+        Panel(28,574,5,33,Gold);
+        Line(Site.LevelStatus(),49,583,15,Cream);
     }
 }
 

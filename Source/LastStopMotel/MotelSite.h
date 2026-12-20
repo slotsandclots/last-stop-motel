@@ -148,6 +148,10 @@ public:
     const FString& FindsPanelNote() const { return FindsNote; }
     // News from the night's calls about left-behind things, given once, then empty.
     FString TakeFindNews();
+    // Said once when the motel reaches a new level (Growth.h), then empty.
+    FString TakeLevelNews();
+    // One line on the motel's level and what the next one needs, for the Tab panel.
+    FString LevelStatus() const;
 
 private:
     struct FDoor
@@ -160,7 +164,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> Pivots[4];
     bool HasKey = false;
     FReception Register;
-    UPROPERTY() FTravelerRig Figures[6];
+    UPROPERTY() FTravelerRig Figures[FReception::Count];
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;
@@ -261,6 +265,10 @@ private:
     FLostAndFound Finds;
     FString FindsNote;
     FString FindNews;
+    // The level the owner has been told about, and the news waiting to be shown when it rises.
+    int32 KnownLevel=1;
+    FString LevelNews;
+    void NoteLevel();
     static constexpr int32 CaseSpots=FLostAndFound::Items;
     UPROPERTY() TObjectPtr<USceneComponent> CaseItems[CaseSpots];
     void BuildFindCase();
