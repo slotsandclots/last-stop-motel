@@ -247,6 +247,10 @@ Keep the causal chain clear:
 
 Do not implement a complex regional demand model until the core loop is stable.
 
+### Morning road report (built)
+
+The first of the "simple event modifiers" from `blueprint.md` section 7. Each morning the lobby radio gives a short, comic piece of local news. From day 4 it can add or remove one walk-in, send one kind of guest (those who want quiet, or easygoing road trippers) to the front of the line, and move every guest's budget by $5. The effects stay small and the desk states them in plain words, so the business stays readable. The report depends only on the day number, so it adds nothing to the save. Rules: `Source/LastStopMotel/RoadReport.h`; player-facing description: the README's "Morning road report" section.
+
 ## 10. Upgrades and property customization
 
 ### First upgrade

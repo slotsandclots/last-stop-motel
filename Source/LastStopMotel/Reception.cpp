@@ -53,7 +53,9 @@ FString AMotelSite::DeskClick(int32 Button)
         D.Report=0;
         // The same button collects the first bill next, so make that a separate, deliberate click.
         Hands.Cursor={0,0};
-        return {};
+        // The lobby radio reads out the morning's road report when it changes the day.
+        const FRoadReport& News=D.Road();
+        return News.Ordinary()?FString():FString::Printf(TEXT("Road report  /  %s"),News.Headline);
     }
     const int32 Due=D.Due();
     if(Button>=FReception::FirstMinus)
@@ -102,7 +104,7 @@ FString AMotelSite::DeskClick(int32 Button)
         }
         if(D.Customer()==INDEX_NONE)
         {
-            D.Note=TEXT("No more guests today. Better reviews bring more.");
+            D.Note=FString::Printf(TEXT("No more guests today. %s"),D.NoMoreWhy());
             return {};
         }
         D.Note=D.Advice(Button);

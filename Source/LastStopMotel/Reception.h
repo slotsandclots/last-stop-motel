@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Housekeeping.h"
 #include "Ledger.h"
+#include "RoadReport.h"
 
 // What an in-house guest may call the desk for, once, a little while after reaching their room.
 namespace GuestAsk
@@ -141,11 +142,37 @@ struct FReception
     // How many walk-ins come in a day at a rating. Never fewer than one, so an empty motel always has
     // someone to sell a room to.
     static constexpr int32 ArrivalsAt(int32 Tenths) { return Tenths>=38?4:Tenths>=30?3:Tenths>=22?2:1; }
-    int32 Arrivals() const { return ArrivalsAt(Rating()); }
+    // This morning's road report (RoadReport.h). It depends only on the day, so it needs no place in the save.
+    const FRoadReport& Road() const { return FRoadReport::For(Day); }
+    // Today's walk-ins: what the rating brings, one more or fewer when the road report says so.
+    int32 Arrivals() const { return Road().Walkins(ArrivalsAt(Rating()),4); }
+    // What today's road report means at the desk, in plain words.
+    FString RoadEffect() const { return Road().Effect(ArrivalsAt(Rating()),4); }
+    // Why nobody else is walking in once today's guests are all in.
+    const TCHAR* NoMoreWhy() const
+    {
+        return Arrivals()<ArrivalsAt(Rating())?TEXT("The road report kept one away."):TEXT("Better reviews bring more.");
+    }
+    // The next walk-in, counting from a guest in the usual order. When the road report favors one kind of
+    // guest, the first of that kind who isn't staying comes instead; otherwise the usual guest does.
+    int32 Favored(int32 From) const
+    {
+        const FRoadReport& News=Road();
+        if(News.Crowd==ERoadCrowd::Anyone) return From;
+        for(int32 J=0;J<Count;++J)
+        {
+            const int32 Guest=(From+J)%Count;
+            bool InHouse=false;
+            for(const auto& S:Stays) InHouse|=S.Visitor==Guest;
+            if(!InHouse && News.Favors(Profile(Guest).Quiet)) return Guest;
+        }
+        return From;
+    }
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
-    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating()); }
+    // The road report can add or take a few dollars on top.
+    int32 WillPay(int32 Visitor) const { return Profile(Visitor).Budget+BudgetShift(Rating())+Road().Pay; }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
     static constexpr int32 PriceStars(int32 Over) { return Over<=0?0:(Over+9)/10; }
     // The waiting guest walks away from a room priced more than Stretch over their budget.
@@ -211,6 +238,7 @@ struct FReception
             for(const auto& S:Stays) InHouse|=S.Visitor==Next;
             if(!InHouse) break;
         }
+        Next=Favored(Next);
         return true;
     }
     bool Collect(int32 I,FRoomTurnover& Room)
@@ -332,6 +360,9 @@ struct FReception
         Report=Day++;
         Walkins=0;
         ConfirmMorning=false;
+        // The new day's road report may send one kind of guest to the front of the line. Last night's
+        // guests are still in their rooms, so they are passed over, as the next walk-in always is.
+        Next=Favored(Next);
         return true;
     }
     // Stays last one night, so the rooms sold on a day are the bills due the next morning.
