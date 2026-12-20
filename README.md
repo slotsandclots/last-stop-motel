@@ -40,6 +40,10 @@ Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the t
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms or saving between play sessions.
 
+## When money is tight
+
+While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+
 ## Hiring a housekeeper
 
 Once the motel earns a little, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it as *Housekeeper wages*. Until then, today's wage stays in the till like the power and water money, so you can't spend it by accident.

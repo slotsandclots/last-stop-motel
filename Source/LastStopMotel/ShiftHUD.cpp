@@ -72,7 +72,9 @@ void AShiftHUD::DrawHUD()
             const int32 Closed=D.Report;
             Line(Closed?*FString::Printf(TEXT("Day %02d closed"),Closed):Morning?TEXT("Finish the night?"):
                 Due>=0?TEXT("Guest checkout"):Guest<0?TEXT("No vacancy"):TEXT("Assign a room"),L,CY-253,34,White);
-            const FString Intro=Closed?TEXT("Guests pay at checkout. Last night's rooms pay this morning."):
+            const int32 Short=D.OwedPower+D.OwedWages;
+            const FString Intro=Closed?(Short?FString::Printf(TEXT("The till was $%d short. It comes out of this morning's first bill."),Short):
+                FString(TEXT("Guests pay at checkout. Last night's rooms pay this morning."))):
                 Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
                 Due>=0?FString::Printf(TEXT("Room %d   /   One night   /   Payment due"),Due+101):
                 Guest<0?TEXT("All four rooms are occupied."):TEXT("One night   /   Click a ready room to confirm the rate.");
@@ -172,7 +174,8 @@ void AShiftHUD::DrawHUD()
             const int32 Hot=Shop.Button(Job.Cursor);
             const FToolkit& Tools=Site.Toolkit();
             // Purchases keep tonight's power and water money in the till.
-            const int32 Cash=Site.Desk().Spendable();
+            // Supply orders may use the power and water money while no guest is staying.
+            const int32 Cash=Shop.UpgradesPage||Shop.StaffPage?Site.Desk().Spendable():Site.Desk().Budget(ELedger::Supplies);
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
             const FLinearColor Brand(.06f,.33f,.35f), RowTint(.87f,.91f,.9f), Key(.78f,.84f,.83f), Warn(.78f,.29f,.12f);

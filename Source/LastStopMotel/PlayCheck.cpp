@@ -185,6 +185,22 @@ void ACaretaker::RunCheck()
             Expect(Low.Collect(0,LowRooms[0]) && Low.Books.Cash==FReception::Rate(0) && Low.Spendable()>0,
                 TEXT("The morning bill brings back money to spend"));
         }
+        {
+            // An empty motel with every room dirty, no supplies and $65: one case of each costs $48.
+            FReception Empty;
+            FRoomTurnover EmptyRooms[4];
+            Empty.Books.Cash=65;
+            const int32 Kit=FSupplier::Price(0)+FSupplier::Price(1)+FSupplier::Price(2);
+            Expect(Empty.Spendable()<Kit && Empty.Budget(ELedger::Supplies)>=Kit && Empty.Budget(ELedger::Upgrades)<Kit &&
+                Empty.Buy(ELedger::Supplies,Kit) && Empty.Books.Cash==65-Kit,
+                TEXT("An empty motel can always buy one case of each product"));
+            Expect(Empty.CheckIn(0,EmptyRooms[0]) && Empty.Spendable()==0 && !Empty.Buy(ELedger::Supplies,1) &&
+                Empty.EndDay() && Empty.Books.Cash==0 && Empty.OwedPower==FReception::NightlyCost-(65-Kit),
+                TEXT("A short till pays what it can at night and never goes below zero"));
+            Expect(Empty.Collect(0,EmptyRooms[0]) && !Empty.OwedPower && Empty.Books.Cash==FReception::Rate(0)-(Kit+FReception::NightlyCost-65) &&
+                Empty.Books.Total(ELedger::Operating)==-FReception::NightlyCost,
+                TEXT("The rest of the night's cost comes out of the morning bill"));
+        }
         // Keep the unattended check short; players wait about a minute.
         Site->DeliverySeconds=2.f;
         Site->StaffChoreSeconds=.5f;

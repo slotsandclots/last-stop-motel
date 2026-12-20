@@ -96,6 +96,10 @@ struct FReception
         Receipts.Add({Bill.Visitor,I,Bill.Rate,Bill.Night,Stars});
         Books.Record(Day,ELedger::RoomPayment,Bill.Rate);
         Stays[I]=FStay{};
+        // Anything last night's till could not cover comes out of the first bill, which always covers it.
+        if(OwedPower) Books.Record(Day,ELedger::Operating,-OwedPower);
+        if(OwedWages) Books.Record(Day,ELedger::Wages,-OwedWages);
+        OwedPower=OwedWages=0;
         return true;
     }
     // Daily wage of the staff on the books now, and the wages already owed for today. Letting someone
@@ -113,17 +117,33 @@ struct FReception
         return true;
     }
     void LetGo() { Payroll=0; }
+    // Power, water and wages that the till could not cover when the night ended. They are taken from
+    // the next bill collected, so cash never goes below zero.
+    int32 OwedPower=0;
+    int32 OwedWages=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
-    int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue); }
+    int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
+    // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
+    // may use the power and water money too. Otherwise an empty motel short of one case could never
+    // clean a room, sell it and earn again.
+    int32 Budget(ELedger Kind) const
+    {
+        return Kind==ELedger::Supplies && !Staying() ? Books.Cash : Spendable();
+    }
     bool Buy(ELedger Kind,int32 Cost)
     {
-        return Cost<=Spendable() && Books.Spend(Day,Kind,Cost);
+        return Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost);
     }
     bool EndDay()
     {
         if(Due()!=INDEX_NONE || !Staying()) return false;
-        Books.Record(Day,ELedger::Operating,-NightlyCost);
-        if(WagesDue) Books.Record(Day,ELedger::Wages,-WagesDue);
+        // Pay what the till holds now; the rest waits for the morning's first bill.
+        const int32 Power=FMath::Min(NightlyCost,Books.Cash);
+        Books.Record(Day,ELedger::Operating,-Power);
+        OwedPower=NightlyCost-Power;
+        const int32 Wages=FMath::Min(WagesDue,Books.Cash);
+        if(Wages) Books.Record(Day,ELedger::Wages,-Wages);
+        OwedWages=WagesDue-Wages;
         WagesDue=Payroll;
         Report=Day++;
         ConfirmMorning=false;

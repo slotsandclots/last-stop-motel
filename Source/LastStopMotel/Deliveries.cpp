@@ -145,7 +145,8 @@ FString AMotelSite::ShopClick(int32 Button)
     const int32 Cost=S.Total();
     if(!Register.Buy(ELedger::Supplies,Cost))
     {
-        S.Note=Register.WagesDue?FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power, water and wages."),FReception::NightlyCost+Register.WagesDue):
+        S.Note=!Register.Staying()?FString::Printf(TEXT("Not enough cash. You have $%d."),Register.Books.Cash):
+            Register.WagesDue?FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power, water and wages."),FReception::NightlyCost+Register.WagesDue):
             FString::Printf(TEXT("Not enough cash. $%d is kept for tonight's power and water."),FReception::NightlyCost);
         return {};
     }
