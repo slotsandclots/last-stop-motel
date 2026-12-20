@@ -159,6 +159,19 @@ Open questions, not yet decided:
 - What happens at the top rating: whether reaching it ends the game, unlocks a final goal, or simply continues as an open-ended game.
 - What milestones mark the path from struggling motel to famous motel, and what each one unlocks.
 
+### High-end content: once the motel is famous
+
+A famous motel needs more to buy, chase and protect. These six features are the planned late-game content. Features 1 to 3 are the suggested core, because each brings in money, gives the player something to buy and makes the motel funnier. Exact unlock ratings, prices and balance are tuning work for later.
+
+1. **Strange VIP guests.** Guests who only arrive once the star rating is high, such as a touring polka band, alien hunters or a retired stuntman. Each has odd requests and tips big.
+2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up late-game money, earn higher rates and give the motel its look.
+3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is famous.
+4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
+5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so a famous motel's rating stays at risk and is worth protecting.
+6. **A guest hall of fame.** Signed photos of famous guests hung beside the lost and found case, a collection for the player to fill in.
+
+These are direction for the late game, not part of the first playable version; build them only after the core loop, staff and star rating work.
+
 ## 7. The motel and surrounding world
 
 ### Initial property
