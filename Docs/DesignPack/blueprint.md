@@ -237,12 +237,24 @@ More advanced guest personalities, personal stories, schedules, relationships, a
 
 Employees are a major progression reward and an economic commitment.
 
-Potential roles:
+### The staff ladder (decided)
 
-- **Housekeeper:** performs room cleaning and restocking tasks.
-- **Receptionist:** handles routine check-ins and check-outs.
-- **Maintenance worker:** handles basic repairs and inspections.
-- **Manager:** oversees schedules or routine operational priorities in later progression.
+Each hire takes one chore off the player's hands, in roughly the order those chores start to pile up:
+
+1. **Housekeeper:** cleans and restocks guest rooms. This is the first hire.
+2. **Front desk clerk:** checks guests in and out and answers guest calls, so the player can leave the lobby.
+3. **Handyman:** handles repairs and inspections, such as a broken ice machine, a leaky tap or the sign's flickering letters.
+4. **Stock runner:** keeps the supply shelf and the drinks machine full.
+5. **Night auditor:** covers late check-ins and the odd guests who turn up at 3 AM.
+6. **Manager:** runs the day for the player once there is a full crew. This is the point where the game becomes mainly about running the business.
+
+### Staff quirks (decided)
+
+Each staff member can have one quirk with an upside and a downside, for comedy. For example, a clerk who is great with guests but naps on slow days, or a handyman who fixes anything but always leaves something "improved."
+
+Rule: quirks must be rare. They add comedy without getting in the way of the business gameplay, so a quirk's downside should never block the player or cost much. Exact frequencies are tuning work.
+
+Wages, unlock points and hiring costs for each role are tuning work.
 
 Employee systems should begin simply. A worker has a role, wage, shift or availability, and a set of tasks they can perform. The player assigns or enables duties; the game chooses eligible tasks from a small, understandable queue.
 
