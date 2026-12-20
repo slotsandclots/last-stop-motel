@@ -98,16 +98,22 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
-    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab)
+    if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab || Button==FSupplier::RoomsTab)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
         S.StaffPage=Button==FSupplier::StaffTab;
+        S.RoomsPage=Button==FSupplier::RoomsTab;
         S.Note.Empty();
         return {};
     }
     if(Button==FSupplier::StaffButton)
     {
         StaffClick();
+        return {};
+    }
+    if(Button>=FSupplier::FirstRoom && Button<FSupplier::FirstRoom+4)
+    {
+        RefurbishClick(Button-FSupplier::FirstRoom);
         return {};
     }
     if(Button>=FSupplier::FirstUpgrade && Button<FSupplier::FirstUpgrade+FToolkit::Count)

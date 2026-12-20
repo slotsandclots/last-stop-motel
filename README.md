@@ -30,7 +30,7 @@ Supplies cost money. Walk behind the front desk and press **E** on the computer 
 
 ## Upgrades
 
-The computer's website has a second tab, **Tools + upgrades**. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
+The computer's website has a **Tools** tab. Click it to see three things you can buy once with the money you earn. Each one works as soon as you pay and is kept in your save.
 
 - **Microfiber cloth ($40)** wipes a wider path, so a vanity is clean in about half the strokes. In the close-up you'll see a larger blue cloth and a wider ring around the pointer.
 - **Cleaning cart ($120)** parks beside the supply shelf. Your bag then holds four of each product instead of two, enough for four rooms. **Fill bag** packs up to four.
@@ -65,6 +65,10 @@ An answered call adds an $8 tip to the guest's bill next morning. A call still u
 ## When money is tight
 
 While no guest is staying, supply orders may use the $20 kept for power and water, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+
+## Refurbishing rooms
+
+The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
 
 ## Hiring a housekeeper
 
