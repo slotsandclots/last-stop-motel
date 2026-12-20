@@ -27,7 +27,8 @@ void AMotelSite::BuildWorks()
         WorkBoards[I]=Board;
         Box({0,0,74},{6,74,84},TEXT("F2EBD8"),Tag,Board);
         Box({0,0,119},{8,78,6},TEXT("8A5634"),Tag,Board);
-        for(double Side:{-1.,1.}) Box({0,Side*30,16},{6,6,32},TEXT("8A5634"),Tag,Board);
+        // The legs reach the lot, which lies a little below the walkway.
+        for(double Side:{-1.,1.}) Box({0,Side*30,15},{6,6,34},TEXT("8A5634"),Tag,Board);
         for(int32 Face=0;Face<2;++Face)
         {
             const double X=Face?-3.4:3.4;
@@ -39,9 +40,9 @@ void AMotelSite::BuildWorks()
         }
         WorkDone[I]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     }
-    auto Piece=[this](int32 Work,FVector P,FVector D,const TCHAR* Hex,UStaticMesh* Shape=nullptr)
+    auto Piece=[this](int32 Which,FVector P,FVector D,const TCHAR* Hex)
     {
-        UStaticMeshComponent* C=Box(P,D,Hex,NAME_None,WorkDone[Work],Shape,false);
+        UStaticMeshComponent* C=Box(P,D,Hex,NAME_None,WorkDone[Which],nullptr,false);
         C->SetCastShadow(false);
         return C;
     };
@@ -49,15 +50,15 @@ void AMotelSite::BuildWorks()
     // wheel stops, with bright new stall lines. It covers the whole lot, wing end included.
     const double North=MotelPlan::NorthEnd-MotelPlan::FirstRooms*MotelPlan::RoomPitch;
     Piece(SiteWork::Lot,{-880,472.5+North/2,-1.3},{2000,3345+North,.4},TEXT("3A3D45"));
-    for(int32 K=0;K<12;++K) Piece(SiteWork::Lot,{-550,-60+K*282.,-.6},{512,11,.5},TEXT("FFFFFF"));
-    // The neon sign: pink tubes round both faces of the pylon sign, a gold star on top and a warm pink glow.
+    // The new lines are a touch longer, wider and thicker than the old ones, which stay buried inside them.
+    for(int32 K=0;K<12;++K) Piece(SiteWork::Lot,{-550,-60+K*282.,-.5},{516,11,1},TEXT("FFFFFF"));
+    // The neon sign: pink tubes round both faces of the pylon sign and a warm pink glow.
     for(double Face:{-1.,1.})
     {
         const double X=-264+Face*23;
         for(double Z:{274.,474.}) Piece(SiteWork::Sign,{X,-493,Z},{5,304,6},TEXT("FF4FA3"));
-        for(double Y:{-643.,-343.}) Piece(SiteWork::Sign,{X,Y,374},{5,6,206},TEXT("FF4FA3"));
+        for(double Y:{-643.,-343.}) Piece(SiteWork::Sign,{X,Y,374},{5,6,194},TEXT("FF4FA3"));
     }
-    Piece(SiteWork::Sign,{-264,-493,505},{14,46,46},TEXT("FFD24A"),Ball);
     NeonGlow=Glow({-340,-493,374},2600,760,FColor(255,120,180));
     ShowWorks();
 }
@@ -74,7 +75,7 @@ void AMotelSite::ShowWorks()
             for(USceneComponent* C:Board->GetAttachChildren())
                 if(auto* Mesh=Cast<UStaticMeshComponent>(C)) Mesh->SetCollisionEnabled(Built?ECollisionEnabled::NoCollision:ECollisionEnabled::QueryOnly);
         }
-        if(USceneComponent* Done=WorkDone[I]) Done->SetVisibility(Built,true);
+        if(USceneComponent* Shown=WorkDone[I]) Shown->SetVisibility(Built,true);
     }
     if(NeonGlow) NeonGlow->SetVisibility(Register.HasWork(SiteWork::Sign));
 }
@@ -83,14 +84,16 @@ FString AMotelSite::WorkPrompt(int32 I) const
 {
     if(I<0 || I>=SiteWork::Count || Register.HasWork(I)) return {};
     const FSiteWorkPlan& Plan=FSiteWorks::Plan(I);
-    // Say the one thing still missing: the level first, then the rating, then the cash.
-    if(Register.Level()<Plan.Level) return FString::Printf(TEXT("%s  /  Needs level %d (now %d)"),Plan.Title,Plan.Level,Register.Level());
+    // Say the one thing still missing, in few words: the prompt is narrow. The level first, then the
+    // rating, then the drinks machine the neon needs, then the cash.
+    if(Register.Level()<Plan.Level) return FString::Printf(TEXT("%s  /  Needs level %d (now %d)"),Plan.Short,Plan.Level,Register.Level());
     const int32 Rated=Register.Rating();
-    if(Rated<Plan.Rating) return FString::Printf(TEXT("%s  /  Needs %d.%d stars (now %d.%d)"),Plan.Title,Plan.Rating/10,Plan.Rating%10,Rated/10,Rated%10);
-    if(Register.ProjectBudget()<Plan.Price) return FString::Printf(TEXT("%s $%d  /  You can spend $%d"),Plan.Title,Plan.Price,Register.ProjectBudget());
+    if(Rated<Plan.Rating) return FString::Printf(TEXT("%s  /  Needs %d.%d stars (now %d.%d)"),Plan.Short,Plan.Rating/10,Plan.Rating%10,Rated/10,Rated%10);
+    if(!Vending.WorkReady(I)) return FString::Printf(TEXT("%s  /  Needs a drinks machine"),Plan.Short);
+    if(Register.ProjectBudget()<Plan.Price) return FString::Printf(TEXT("%s $%d  /  Can spend $%d"),Plan.Short,Plan.Price,Register.ProjectBudget());
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
-    if(Now<WorkConfirmUntil[I]) return FString::Printf(TEXT("Pay $%d  /  Press again"),Plan.Price);
-    return FString::Printf(TEXT("%s  /  $%d"),Plan.Title,Plan.Price);
+    if(Now<WorkConfirmUntil[I]) return FString::Printf(TEXT("Press again to pay $%d"),Plan.Price);
+    return FString::Printf(TEXT("%s  /  $%d"),Plan.Verb,Plan.Price);
 }
 
 FString AMotelSite::WorkClick(int32 I)
@@ -98,12 +101,9 @@ FString AMotelSite::WorkClick(int32 I)
     if(I<0 || I>=SiteWork::Count || Register.HasWork(I)) return {};
     const FSiteWorkPlan& Plan=FSiteWorks::Plan(I);
     if(!Register.WorkEarned(I))
-    {
-        const int32 Rated=Register.Rating();
-        return FString::Printf(TEXT("%s needs level %d and %d.%d stars  /  Now level %d, %d.%d"),Plan.Title,Plan.Level,
-            Plan.Rating/10,Plan.Rating%10,Register.Level(),Rated/10,Rated%10);
-    }
-    const FString Short=FString::Printf(TEXT("%s costs $%d  /  You can spend $%d"),Plan.Title,Plan.Price,Register.ProjectBudget());
+        return FString::Printf(TEXT("%s needs level %d and %d.%d stars"),Plan.Short,Plan.Level,Plan.Rating/10,Plan.Rating%10);
+    if(!Vending.WorkReady(I)) return TEXT("Drivers stop for a cold can  /  Buy the drinks machine first");
+    const FString Short=FString::Printf(TEXT("%s costs $%d  /  You can spend $%d"),Plan.Short,Plan.Price,Register.ProjectBudget());
     if(Register.ProjectBudget()<Plan.Price) return Short;
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     // As with the wing: the first press names the price, and a second one a moment later pays.
@@ -111,12 +111,10 @@ FString AMotelSite::WorkClick(int32 I)
     {
         if(Now>=WorkConfirmUntil[I]) WorkConfirmFrom[I]=Now+WorkConfirmPause;
         WorkConfirmUntil[I]=Now+WorkConfirmSeconds;
-        return FString::Printf(TEXT("%s  /  $%d  /  Press again to pay"),Plan.Title,Plan.Price);
+        return FString::Printf(TEXT("%s for $%d?  /  Press again to pay"),Plan.Verb,Plan.Price);
     }
     WorkConfirmUntil[I]=0;
-    if(!Register.BuyWork(I)) return Short;
+    if(!Vending.BuyWork(I,Register)) return Short;
     ShowWorks();
-    // One more walk-in may be waiting at the desk now. A guest on the path keeps their figure.
-    if(!Walking()) ShowCustomer();
-    return FString::Printf(TEXT("%s  /  Paid $%d"),Plan.Done,Plan.Price);
+    return Plan.Done;
 }

@@ -12,8 +12,13 @@ void AMotelSite::NoteLevel()
     const int32 Was=KnownLevel;
     KnownLevel=Level;
     LevelNews=FString::Printf(TEXT("Level %d: %s  /  %s now stop by"),Level,FMotelGrowth::Title(Level),FMotelGrowth::Brings(Level));
-    // The level that lets the owner open the closed wing says so.
-    if(Was<MotelPlan::WingLevel && Level>=MotelPlan::WingLevel && !Register.Wing) LevelNews+=TEXT("  /  The closed wing can open");
+    // A level that lets the owner buy something new out on the property says so, briefly.
+    FString New;
+    auto Add=[&New](const TCHAR* Thing) { New+=(New.IsEmpty()?TEXT(""):TEXT(" and "))+FString(Thing); };
+    if(Was<MotelPlan::WingLevel && Level>=MotelPlan::WingLevel && !Register.Wing) Add(TEXT("the closed wing"));
+    if(Was<FSiteWorks::Plan(SiteWork::Lot).Level && Level>=FSiteWorks::Plan(SiteWork::Lot).Level && !Register.HasWork(SiteWork::Lot)) Add(TEXT("a repaved lot"));
+    if(Was<FSiteWorks::Plan(SiteWork::Sign).Level && Level>=FSiteWorks::Plan(SiteWork::Sign).Level && !Register.HasWork(SiteWork::Sign)) Add(TEXT("a neon sign"));
+    if(!New.IsEmpty()) LevelNews+=TEXT("  /  New to buy: ")+New;
 }
 
 FString AMotelSite::TakeLevelNews()

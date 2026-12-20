@@ -83,6 +83,9 @@ namespace SiteWork
 struct FSiteWorkPlan
 {
     const TCHAR* Title;
+    // A short name for the narrow aim prompt, and what buying it is called there.
+    const TCHAR* Short;
+    const TCHAR* Verb;
     // The board's two lines out on the property: what it is, then what it does.
     const TCHAR* Board;
     const TCHAR* Effect;
@@ -97,16 +100,22 @@ struct FSiteWorkPlan
 struct FSiteWorks
 {
     // A repaved lot puts guests in a better mood before they reach the desk: each hopes to pay this much more.
+    // The owner still has to raise the room rates to collect it.
     static constexpr int32 LotBudget = 5;
-    // The neon sign is seen from the highway: this many more walk-ins a day, while there are rooms for them.
-    static constexpr int32 SignArrivals = 1;
+    // The neon sign is seen from the highway at night. Drivers pull in for a cold can from the drinks machine
+    // and drive on: more of them the better the motel's name, so the sign pays best for a motel that keeps
+    // its rating up. Each wants this many items and pays at most this much for one. They buy after the
+    // guests, from what is left, so the machine needs filling more often (Machines.h, FVending::Sell).
+    static constexpr int32 DriverWants = 2;
+    static constexpr int32 DriverMost = 3;
+    static constexpr int32 DriversAt(int32 Tenths) { return Tenths >= 48 ? 5 : Tenths >= 44 ? 4 : Tenths >= 38 ? 3 : 2; }
     static const FSiteWorkPlan& Plan(int32 Work)
     {
         static const FSiteWorkPlan Plans[SiteWork::Count] = {
-            {TEXT("Repaved parking lot"), TEXT("REPAVE THE LOT"), TEXT("Guests hope to pay $5 more"),
-                TEXT("Lot repaved  /  Guests now hope to pay $5 more"), 250, 2, 40},
-            {TEXT("Neon sign"), TEXT("A NEON SIGN"), TEXT("One more walk-in a day"),
-                TEXT("The neon is lit  /  One more walk-in a day, while there are rooms"), 350, 3, 43},
+            {TEXT("Repaved parking lot"), TEXT("Lot"), TEXT("Repave the lot"), TEXT("REPAVE THE LOT"), TEXT("Guests will pay $5 more"),
+                TEXT("Goodbye, potholes  /  Guests will pay $5 more"), 250, 2, 40},
+            {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
+                TEXT("The neon buzzes on  /  Night drivers will stop"), 350, 3, 43},
         };
         return Plans[Work < 0 ? 0 : Work >= SiteWork::Count ? SiteWork::Count - 1 : Work];
     }

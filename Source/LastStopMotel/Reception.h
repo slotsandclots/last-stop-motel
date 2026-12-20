@@ -165,11 +165,7 @@ struct FReception
     // With the wing open there are two more rooms to fill, and a well-rated motel fills them: one more
     // walk-in a day from 3.8 stars and two more from 4.4.
     static constexpr int32 WingArrivalsAt(int32 Tenths) { return Tenths>=44?2:Tenths>=38?1:0; }
-    // The neon sign adds a walk-in too, but never more guests than the motel has rooms.
-    int32 Arrivals() const
-    {
-        return FMath::Min(Rooms(),ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0)+(HasWork(SiteWork::Sign)?FSiteWorks::SignArrivals:0));
-    }
+    int32 Arrivals() const { return ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0); }
     // Whether the motel has earned the wing: the level and the rating, whatever the cash.
     bool WingEarned() const { return Level()>=MotelPlan::WingLevel && Rating()>=MotelPlan::WingRating; }
     // Pays to open Rooms 105 and 106, once, keeping tonight's power, water and wages in the till.

@@ -34,6 +34,11 @@ struct FNightSales
     int32 PassedGuest = INDEX_NONE;
     // Items guests wanted after the machine was empty.
     int32 Missed = 0;
+    // With the neon sign lit: night drivers who pulled in off the highway, what they bought (counted in
+    // Items and Takings too), and how many drove on because of the price.
+    int32 Drivers = 0;
+    int32 DriverItems = 0;
+    int32 DroveOn = 0;
 };
 
 struct FVending
@@ -112,13 +117,20 @@ struct FVending
         Stock += CaseUnits;
         return true;
     }
-    // What the vending machine would sell to the guests staying tonight at a given price.
-    // Ignores stock, so the Machines page can show what a price change would do.
+    // The neon sign needs the drinks machine: night drivers pull in for a can, and with no machine the sign
+    // would earn nothing. The lot needs nothing but its level, rating and price.
+    bool WorkReady(int32 Work) const { return Work != SiteWork::Sign || Has(Machine::Vending); }
+    bool BuyWork(int32 Work, FReception& Desk) { return WorkReady(Work) && Desk.BuyWork(Work); }
+    // Night drivers the lit sign brings tonight: more for a better rating.
+    static int32 Drivers(const FReception& Desk) { return Desk.HasWork(SiteWork::Sign) ? FSiteWorks::DriversAt(Desk.Rating()) : 0; }
+    // What the vending machine would sell tonight at a given price, to the guests staying and to any
+    // night drivers. Ignores stock, so the Machines page can show what a price change would do.
     static int32 Demand(const FReception& Desk, int32 Price)
     {
         int32 N = 0;
         for (const FStay& Stay : Desk.Stays)
             if (Stay.Visitor != INDEX_NONE && Price <= Habit(Stay.Visitor).MostPrice) N += Habit(Stay.Visitor).Wants;
+        if (Price <= FSiteWorks::DriverMost) N += Drivers(Desk) * FSiteWorks::DriverWants;
         return N;
     }
 
@@ -143,6 +155,20 @@ struct FVending
             Stock -= Bought;
             Night.Items += Bought;
             Night.Missed += H.Wants - Bought;
+        }
+        // Night drivers come after the guests and take what is left. A sign with no machine brings nobody.
+        if (Has(Machine::Vending))
+        {
+            Night.Drivers = Drivers(Desk);
+            if (ItemPrice > FSiteWorks::DriverMost) Night.DroveOn = Night.Drivers;
+            else
+            {
+                const int32 Wanted = Night.Drivers * FSiteWorks::DriverWants, Bought = FMath::Min(Wanted, Stock);
+                Stock -= Bought;
+                Night.Items += Bought;
+                Night.DriverItems = Bought;
+                Night.Missed += Wanted - Bought;
+            }
         }
         Night.Takings = Night.Items * ItemPrice + Night.IceBags * IcePrice;
         if (Night.Takings) Desk.Books.Record(Desk.Day, ELedger::Machines, Night.Takings);
