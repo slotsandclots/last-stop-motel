@@ -256,6 +256,8 @@ private:
     void Office();
     void Room(int32 Index);
     void Grounds();
+    // Lived-in props from DressingData.h (written by Tools/Art/motel_dressing.py).
+    void Dressing();
 };
 
 
