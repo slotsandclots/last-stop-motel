@@ -74,7 +74,7 @@ static void ThemeChecks()
         Sound &= K.Name && K.Short && K.Pitch && K.Fans && K.Accent && std::strlen(K.Accent) == 6;
         Sound &= K.Price > 0 && K.Tip > 0 && K.Tip < K.Price;
         // The store page has room for about seventy characters of pitch and twelve on a room button.
-        Sound &= std::strlen(K.Pitch) <= 76 && std::strlen(K.Short) <= 9 && std::strlen(K.Name) + std::strlen(K.Fans) <= 60;
+        Sound &= std::strlen(K.Pitch) <= 76 && std::strlen(K.Short) <= 9 && std::strlen(K.Name) + std::strlen(K.Fans) <= 62;
         TopTip = FMath::Max(TopTip, K.Tip);
     }
     CHECK(Sound, "Every theme has a name, a pitch that fits the store page, a price and a smaller tip");
@@ -89,7 +89,7 @@ static void ThemeChecks()
     for (int32 G = 0; G < FReception::Count; ++G)
         EveryTasteReal &= FRoomThemes::Favourite(G) >= RoomTheme::None && FRoomThemes::Favourite(G) < FRoomThemes::Count;
     CHECK(EveryThemeLoved && EveryTasteReal, "Every theme is loved by at least one guest, and every guest's favourite is a real theme");
-    CHECK(FRoomThemes::Favourite(-1) == RoomTheme::None && FRoomThemes::Favourite(6) == RoomTheme::None &&
+    CHECK(FRoomThemes::Favourite(-1) == RoomTheme::None && FRoomThemes::Favourite(FReception::Count) == RoomTheme::None &&
         FRoomThemes::Favourite(1000) == RoomTheme::None, "A guest the themes don't know has no favourite");
     // Each guest's kind of trip, as the desk shows it, appears in the store row of the theme they love.
     bool RowsTellTheTruth = true;

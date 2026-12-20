@@ -123,10 +123,10 @@ The computer's **Rooms** tab refurbishes a room for $90, once. It gets blackout 
 
 The computer's **Themes** tab sells four decor kits. Click a room along the top of the page, then **Decorate** beside a theme. The room gets new art over the bed, decorations on the wall beside it, a rug inside the door, a few props and a small plaque by the door outside.
 
-- **Flamingo Paradise ($90)**: road trippers love it.
+- **Flamingo Paradise ($90)**: road trippers and birdwatchers love it.
 - **Gone Fishin' ($90)**: field engineers and sales reps love it.
-- **Grandma's Parlor ($70)**: weekend travelers love it.
-- **Atomic Age ($120)**: photographers love it.
+- **Grandma's Parlor ($70)**: weekend travelers and antique pickers love it.
+- **Atomic Age ($120)**: photographers and touring accordionists love it.
 
 A guest who stays in a room whose theme they love adds a tip to their bill: $5 for Flamingo and Fishin', $6 for the Parlor and $10 for Atomic. They also forgive one star they would have taken off for office noise or, if there was no noise, for a call nobody answered. A star lost to a rate over their budget is never forgiven. A ready room's row at the desk shows its theme, and when you click a room for a guest who loves it, the line under the room list says so. The Collect button and the morning's bills include the tip, and the checkout notice says when a theme earned one or won a star back, for example *Fishing fan: +$5, star back*.
 

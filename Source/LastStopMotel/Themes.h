@@ -55,22 +55,23 @@ struct FRoomThemes
     {
         static const FThemeKit Kits[Count] = {
             {TEXT("Flamingo Paradise"), TEXT("Flamingo"), TEXT("A pink rug, a paper palm and far more flamingos than anyone asked for."),
-                TEXT("Road trippers love it"), TEXT("E8739A"), 90, 5},
+                TEXT("Road trippers and birdwatchers love it"), TEXT("E8739A"), 90, 5},
             {TEXT("Gone Fishin'"), TEXT("Fishing"), TEXT("Plaid, a rod on the wall and a trophy trout that seems to be judging you."),
                 TEXT("Field engineers and sales reps love it"), TEXT("3F6B4A"), 90, 5},
             {TEXT("Grandma's Parlor"), TEXT("Parlor"), TEXT("Doilies, a braided rug and a portrait of a cat called Mr. Biscuit."),
-                TEXT("Weekend travelers love it"), TEXT("9C7BB8"), 70, 6},
+                TEXT("Weekend travelers and antique pickers love it"), TEXT("9C7BB8"), 70, 6},
             {TEXT("Atomic Age"), TEXT("Atomic"), TEXT("A starburst clock, a lava lamp and a rug shaped like a boomerang."),
-                TEXT("Photographers love it"), TEXT("2FA39B"), 120, 10},
+                TEXT("Photographers and touring accordionists love it"), TEXT("2FA39B"), 120, 10},
         };
         return Kits[FMath::Clamp(Theme, 0, Count - 1)];
     }
 
-    // The theme a guest loves, or None. Guests added after this table was written have no favourite
-    // until someone gives them one here, so a longer guest list never breaks this.
+    // The theme a guest loves, or None, in the order of FReception::Profile. The last three guests arrive
+    // as the motel's level rises (Growth.h), so the kits earn more as the motel grows. Guests added after
+    // this table was written have no favourite until someone gives them one here.
     static int32 Favourite(int32 Visitor)
     {
-        static constexpr int32 Known = 6;
+        static constexpr int32 Known = 9;
         static_assert(Known <= FReception::Count, "The taste table lists guests in the order of FReception::Profile");
         static constexpr int32 Tastes[Known] = {
             RoomTheme::Flamingo,  // June Ellis, road trip
@@ -79,6 +80,9 @@ struct FRoomThemes
             RoomTheme::Atomic,    // Cal Bennett, photographer
             RoomTheme::Flamingo,  // Ria Shah, road trip
             RoomTheme::Fishing,   // Sam Brooks, sales rep
+            RoomTheme::Flamingo,  // Opal Finch, birdwatcher
+            RoomTheme::Atomic,    // Gus Novak, touring accordionist
+            RoomTheme::Parlor,    // Lena Marsh, antique picker
         };
         return Visitor >= 0 && Visitor < Known ? Tastes[Visitor] : RoomTheme::None;
     }
