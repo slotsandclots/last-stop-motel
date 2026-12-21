@@ -141,7 +141,7 @@ FString AMotelSite::Objective(int32 Inside) const
     }
     // A regular is waiting for the room they wish for and none of those is left to clean: the owner decides.
     if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
-        Regulars.RoomToReady(Register,Rooms)==INDEX_NONE)
+        Regulars.RoomToReady(Register,Rooms)==INDEX_NONE && FVips::RoomToReady(Register,Rooms)==INDEX_NONE)
         return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
     // When the clerk is only waiting for a room, the cleaning steps below say what to do.
     if(!DeskCovered && Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
@@ -170,6 +170,7 @@ FString AMotelSite::Objective(int32 Inside) const
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
     {
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
+        if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);

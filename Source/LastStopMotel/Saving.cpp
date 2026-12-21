@@ -34,6 +34,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkSlot=Clerk.Slot;
     S.Finds=Finds;
     S.Regulars=Regulars;
+    S.Vips=Vips;
     // A box in the owner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
@@ -90,6 +91,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowFindCase();
     // Regulars pick up where the save left them. Reading the save drops old notices and says again who is waiting.
     Regulars=S.Regulars;
+    Vips=S.Vips;
     Staff=FHousekeeper{};
     if(S.Hired)
     {

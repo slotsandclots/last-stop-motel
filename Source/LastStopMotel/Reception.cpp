@@ -23,7 +23,15 @@ const FTraveler& FReception::Profile(int32 Index)
         // The three regulars (see Regulars.h for their wishes and their lines).
         {TEXT("Dale Pruitt"),TEXT("Long-haul trucker"),TEXT("104, please. I can see my truck from there."),TEXT("8A3B2A"),TEXT("6B5A4B"),TEXT("C98F6B"),85,Chore::Light,false,GuestAsk::WakeUp,TEXT("Wanted Room 104")},
         {TEXT("Vern Whitlow"),TEXT("Ghost enthusiast"),TEXT("This place is haunted. Any room will do."),TEXT("4A4470"),TEXT("3A3330"),TEXT("E0B894"),80,Chore::Full,false,GuestAsk::Towels,TEXT("Had already investigated that room")},
-        {TEXT("Dot Kowalski"),TEXT("Retired bookkeeper"),TEXT("One night, dear. I'll note the price."),TEXT("A8577E"),TEXT("C9C4BC"),TEXT("D9A583"),72,Chore::Light,false,GuestAsk::None,TEXT("Paid more than the book said")}
+        {TEXT("Dot Kowalski"),TEXT("Retired bookkeeper"),TEXT("One night, dear. I'll note the price."),TEXT("A8577E"),TEXT("C9C4BC"),TEXT("D9A583"),72,Chore::Light,false,GuestAsk::None,TEXT("Paid more than the book said")},
+        // The seven VIPs (see Vip.h for their wishes and their lines). Buck's face is part of the costume.
+        {TEXT("Rusty Dial"),TEXT("Regional radio DJ"),TEXT("On air at five. I've slept through it twice."),TEXT("C8552B"),TEXT("8A4A22"),TEXT("DDA37C"),90,Chore::Light,false,GuestAsk::WakeUp},
+        {TEXT("Marge Pettibone"),TEXT("County fair pie champion"),TEXT("I won $70 and a ribbon. The ribbon stays."),TEXT("4F7CAC"),TEXT("D8D2C8"),TEXT("E6B497"),80,Chore::Full,false,GuestAsk::None,TEXT("Paid more than the prize money")},
+        {TEXT("Buck the Jackalope"),TEXT("Minor league mascot"),TEXT("(Points at the suit. Points at the towels.)"),TEXT("A9794A"),TEXT("7D5631"),TEXT("C2966A"),85,Chore::Full,false,GuestAsk::Towels},
+        {TEXT("The Gravel Saints"),TEXT("Comeback tour"),TEXT("Our rider is one line: a full snack machine."),TEXT("2E2A33"),TEXT("5B2E3E"),TEXT("C08A66"),95,Chore::Full,false,GuestAsk::None,TEXT("The drinks machine was short")},
+        {TEXT("Pip Larkin"),TEXT("Travel vlogger"),TEXT("I need a room that looks good behind my head."),TEXT("E0B13A"),TEXT("33262B"),TEXT("A66B47"),100,Chore::Light,false,GuestAsk::None,TEXT("Wanted a room with a theme")},
+        {TEXT("Ghost O'Clock"),TEXT("Ghost-hunting TV"),TEXT("Somewhere quiet. The mics hear everything."),TEXT("3C4A57"),TEXT("1F2226"),TEXT("E2B592"),95,Chore::Full,false,GuestAsk::None,TEXT("The microphones heard the office")},
+        {TEXT("Lorenzo Dashwell"),TEXT("Film star, hiding"),TEXT("I'm a normal man named Norman. The far room?"),TEXT("1F2A44"),TEXT("3B2A20"),TEXT("C99468"),120,Chore::Light,false,GuestAsk::None,TEXT("Wanted the farthest room")}
     };
     return Guests[Index];
 }
@@ -87,7 +95,8 @@ FString AMotelSite::DeskClick(int32 Button)
         else if(Room==D.Selected)
         {
             // A regular's wish comes first; otherwise the usual advice, with a word about the room's theme.
-            const FString Wish=Regulars.Advice(D,Room);
+            FString Wish=Regulars.Advice(D,Room);
+            if(Wish.IsEmpty()) Wish=FVips::Advice(D,Room);
             D.Note=Wish.IsEmpty()?Themes.Advice(D,Room):Wish;
         }
         else D.Note.Empty();
@@ -117,8 +126,9 @@ FString AMotelSite::DeskClick(int32 Button)
         if(!Rooms[Row].Available())
         {
             // With a regular waiting, a room still to be cleaned says whether it is the one they want.
+            const FString Vip=FVips::DirtyAdvice(D,Row);
             D.Note=Rooms[Row].State()==ERoomState::Occupied?FString(TEXT("That room already has a guest.")):
-                Regulars.DirtyAdvice(D,Row);
+                Vip.IsEmpty()?Regulars.DirtyAdvice(D,Row):Vip;
             return {};
         }
         if(D.Customer()==INDEX_NONE)
@@ -128,7 +138,8 @@ FString AMotelSite::DeskClick(int32 Button)
         }
         // A regular has a wish of their own, so the desk says how this room sits with it. Otherwise the
         // desk's advice, with a word about the room's theme when this guest loves it.
-        const FString Wish=Regulars.Advice(D,Row);
+        FString Wish=Regulars.Advice(D,Row);
+        if(Wish.IsEmpty()) Wish=FVips::Advice(D,Row);
         D.Note=Wish.IsEmpty()?Themes.Advice(D,Row):Wish;
         // A guest who won't pay the rate isn't offered the room; lower it with - first.
         if(!D.TooDear(Row)) D.Selected=Row;
@@ -139,6 +150,8 @@ FString AMotelSite::DeskClick(int32 Button)
         if(D.Due()!=INDEX_NONE || !D.Staying()) return {};
         // Closing time: a clerk on staff books any wake-up call still waiting before the lights go out.
         const int32 Booked=Clerk.CloseUp(D);
+        // A VIP's towels, wake-up call or snacks are settled now, before the machines sell.
+        Vips.Dusk(D,Vending);
         // A dripping tap runs up the water bill overnight.
         Repairs.PayDrips(D);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
@@ -156,6 +169,8 @@ FString AMotelSite::DeskClick(int32 Button)
         NoteLevel();
         // A regular who is due pulls in this morning.
         Regulars.Morning(D);
+        // Now and then someone notable comes too. Their notices take turns with the regulars'.
+        Vips.Morning(D,Vending,Regulars.News);
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
@@ -180,6 +195,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
     // A regular remembers the stay and has something to say on the way out, whoever took the bill.
     Regulars.Remember(D);
+    // A VIP who got their wish adds a big tip.
+    Vips.Remember(D,Regulars.News);
     if(ByClerk) ++D.DeskServed;
     // Some guests leave something behind for whoever turns the room over.
     Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
@@ -213,11 +230,13 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
     if(VisibleGuest!=D.Customer()) ShowCustomer();
     // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
     if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I]))) return {};
+    const FString Vip=Vips.Seat(D,I);
     D.Selected=INDEX_NONE;
     Doors[I].Open=false;
     Refresh(I);
     if(!ByClerk) PutAway();
     SendGuest(I);
+    if(!Vip.IsEmpty()) return FString::Printf(TEXT("%s  /  Room %d  /  %s"),FReception::Profile(D.Stays[I].Visitor).Name,101+I,*Vip);
     return FString::Printf(TEXT("%s  /  Room %d"),FReception::Profile(D.Stays[I].Visitor).Name,101+I);
 }
 

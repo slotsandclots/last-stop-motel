@@ -1092,6 +1092,8 @@ void ACaretaker::RunCheck()
     case 121:
         LeaveWork();
         Expect(!Site->Working(),TEXT("Right mouse leaves the lost and found"));
+        // VIPs wait for a motel with a name (Vip.h), so none can turn up during this playtest.
+        Expect(D.Vip==INDEX_NONE && Site->VipBook().Next==FVips::FirstDay,TEXT("No VIP finds a brand new motel"));
         break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));

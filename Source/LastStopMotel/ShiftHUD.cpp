@@ -196,7 +196,7 @@ void AShiftHUD::DrawHUD()
                 Row(TEXT("Closing cash"),Money(B.Closing(Closed),false),20,White);
                 Panel(L+15,CY+44,486,1,Muted);
                 Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of %d"),D.Sold(Closed),Open),48,Cream,16);
-                Row(TEXT("Bills to collect this morning"),Money(Site.RoomThemes().Owed(D)),68,Mint,16);
+                Row(TEXT("Bills to collect this morning"),Money(Site.RoomThemes().Owed(D)+Site.VipBook().Owed(D)),68,Mint,16);
                 // The rating moves with this morning's reviews; it sets how many walk in and what they'll pay.
                 const FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
                 Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),88,Rated>=38?Mint:Gold,16);
@@ -250,7 +250,9 @@ void AShiftHUD::DrawHUD()
                 for(int32 I=0;I<Open;++I) if(D.Asking(I,GuestAsk::WakeUp)) WakeUp=I;
                 // With a clerk on staff, say that the desk's routine is theirs once the owner steps away.
                 const bool Covered=Site.DeskClerk().Hired() && (Due>=0 || Guest>=0 || WakeUp>=0);
-                const FString Hint=Covered?FString(TEXT("Your clerk takes over when you step away (right mouse).")):
+                // What a VIP at the counter wants comes first: it is worth the most.
+                const int32 Famous=FVips::Waiting(D);
+                const FString Hint=Famous>=0?FVips::Pitch(D,Famous):Covered?FString(TEXT("Your clerk takes over when you step away (right mouse).")):
                     WakeUp>=0?FString::Printf(TEXT("Click Room %d to book its wake-up call."),101+WakeUp):
                     FString(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Use - and + to change a room's nightly rate."));
                 Line(D.Note.IsEmpty()?Hint:D.Note,L,CY+101,18,Gold);
@@ -262,7 +264,7 @@ void AShiftHUD::DrawHUD()
             else if(Due>=0)
             {
                 // The bill with any thank-you for an answered call and any tip for a theme the guest loves.
-                const int32 Tips=(D.Stays[Due].AskState==EAskState::Answered?FReception::ThankYouTip:0)+Site.RoomThemes().TipDue(D,Due);
+                const int32 Tips=(D.Stays[Due].AskState==EAskState::Answered?FReception::ThankYouTip:0)+Site.RoomThemes().TipDue(D,Due)+Site.VipBook().TipDue(D,Due);
                 Primary=Tips?FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+Tips):
                     FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
             }
@@ -297,12 +299,16 @@ void AShiftHUD::DrawHUD()
                 // A regular says hello according to how their last stay went.
                 const int32 Regular=Due>=0?INDEX_NONE:FRegulars::Waiting(D);
                 const int32 Leaving=Due>=0?FRegulars::Of(Guest):INDEX_NONE;
-                const FString Hello=Regular>=0?Site.Guestbook().Greeting(Regular):FString(V.Request);
-                const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
+                // So does a VIP, whose card also says how famous they are.
+                const int32 Vip=FVips::Waiting(D), VipLeaving=Due>=0?FVips::Of(Guest):INDEX_NONE;
+                const FString Hello=Regular>=0?Site.Guestbook().Greeting(Regular):Vip>=0?FString(Site.VipBook().Greeting(Vip)):FString(V.Request);
+                const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):
+                    VipLeaving>=0?FString(Site.VipBook().Checkout(VipLeaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
                 Line(Due>=0?Bye:Hello,BX+23,BY+58,21,Cream);
                 // Say the number behind every review: what this guest hopes to pay at today's rating.
                 Line(Due>=0?FString(TEXT("DEPARTURE")):Regular>=0?FString::Printf(TEXT("REGULAR  /  VISIT %d%s  /  HOPES TO PAY ABOUT $%d"),
                     Site.Guestbook().Memory[Regular].Visits+1,Site.Guestbook().Mood(Regular),D.WillPay(Guest)):
+                    Vip>=0?FString::Printf(TEXT("VIP  /  %s  /  HOPES TO PAY ABOUT $%d"),FVips::TierName(FVips::Card(Vip).Tier),D.WillPay(Guest)):
                     FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
                     BX+23,BY+99,16,Mint);
             }

@@ -35,6 +35,8 @@ void AMotelSite::BuildThemes(int32 I)
 
 void AMotelSite::ShowThemes()
 {
+    // The desk knows which rooms are themed, for a VIP who asks for one.
+    Register.Decor=FVips::Decor(Themes);
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
         for(int32 T=0;T<FRoomThemes::Count;++T)
             if(USceneComponent* G=ThemeRigs[I*FRoomThemes::Count+T]) G->SetVisibility(Themes.In(I)==T,true);

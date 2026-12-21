@@ -155,6 +155,8 @@ bool AMotelSite::TickStaff(float Dt)
     const float WorkRate=FHousekeeper::ChoreSeconds/FMath::Max(.1f,StaffChoreSeconds);
     // A waiting regular's room is the next one the housekeeper starts.
     Staff.Prefer=Regulars.RoomToReady(Register,Rooms);
+    // Then a room that suits a waiting VIP.
+    if(Staff.Prefer==INDEX_NONE) Staff.Prefer=FVips::RoomToReady(Register,Rooms);
     if(Staff.Work(Dt*WorkRate,Rooms,Open,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);

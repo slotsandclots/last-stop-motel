@@ -3,6 +3,7 @@
 #include "Housekeeping.h"
 #include "Reception.h"
 #include "Regulars.h"
+#include "Vip.h"
 
 // The front desk clerk, the second hire on the staff ladder (Staff page of the desk computer). The clerk
 // stays behind the counter and does the desk's routine: collects the morning's bills, checks guests in at
@@ -15,7 +16,7 @@ enum class EClerkJob : uint8 { None, Bill, WakeUp, CheckIn };
 // the room the owner is standing in, the ready ones hear the office and this guest wants quiet, or the
 // ready ones cost more than the guest will pay without minding, or the guest is a regular and no ready
 // room is the one they wish for (Dale's 104, a room Vern hasn't investigated). A regular whose wish is
-// about the price (Dot) is held on Price.
+// about the price (Dot) is held on Price. A VIP is held the same way (Vip.h).
 enum class EClerkHold : uint8 { None, NoRoom, OwnerInRoom, Noise, Price, Wish };
 
 struct FClerkTask
@@ -112,6 +113,8 @@ struct FDeskClerk
         if (!Rooms[Room].Available() || Desk.Stays[Room].Visitor != INDEX_NONE || Desk.TooDear(Room)) return false;
         if (Desk.Price(Room) > Hopes(Desk, Guest)) return false;
         if (Book && !Book->Grants(Desk, FRegulars::Waiting(Desk), Room, Desk.Price(Room))) return false;
+        // A VIP only gets a room that suits their wish, for the same reason.
+        if (!FVips::Suits(Desk, Room)) return false;
         return !(FReception::Profile(Guest).Quiet && Desk.Noisy(Room));
     }
     // The room the clerk offers the waiting guest, or INDEX_NONE when none suits. Guests who don't mind the
@@ -150,12 +153,15 @@ struct FDeskClerk
         // A regular only counts the ready rooms that give them their wish. Dot's wish is about the rate, so a
         // room over her book is a price to lower; Dale and Vern wait for the right room to be made ready.
         const int32 R = Book ? FRegulars::Waiting(Desk) : INDEX_NONE;
+        // The pie champion's wish is about the rate too; the other VIPs wait for the right room.
+        const int32 Vip = FVips::Waiting(Desk);
         bool Ready = false, Affordable = false, Wrong = false;
         for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
             if (!Rooms[I].Available() || Desk.Stays[I].Visitor != INDEX_NONE) continue;
-            const bool Granted = R == INDEX_NONE || Book->Grants(Desk, R, I, Desk.Price(I));
-            if (!Granted && FRegulars::Wish(R) != EWish::SamePrice) { Wrong = true; continue; }
+            const bool Granted = Vip != INDEX_NONE ? FVips::Suits(Desk, I) : R == INDEX_NONE || Book->Grants(Desk, R, I, Desk.Price(I));
+            const bool AboutPrice = Vip != INDEX_NONE ? FVips::Card(Vip).Wish == EVipWish::Rate : FRegulars::Wish(R) == EWish::SamePrice;
+            if (!Granted && !AboutPrice) { Wrong = true; continue; }
             Ready = true;
             Affordable |= Granted && Desk.Price(I) <= Hopes(Desk, Guest);
         }
@@ -278,6 +284,8 @@ struct FDeskClerk
             if (Guest == INDEX_NONE) break;
             const TCHAR* Name = FReception::Profile(Guest).Name;
             if (Hold == EClerkHold::OwnerInRoom && Avoid != INDEX_NONE) return FString::Printf(TEXT("Waiting for you to leave Room %d"), 101 + Avoid);
+            if (const int32 Vip = FVips::Waiting(Desk); Hold == EClerkHold::Wish && Vip != INDEX_NONE)
+                return FString::Printf(TEXT("%s: %s"), Name, *FVips::Wants(Desk, Vip));
             if (Hold == EClerkHold::Wish)
                 return FRegulars::Waiting(Desk) == FRegulars::Dale ? FString(TEXT("Dale is waiting for Room 104")) : FString::Printf(TEXT("%s wants a room he hasn't checked"), Name);
             if (Hold == EClerkHold::Noise) return FString::Printf(TEXT("%s needs a quiet room"), Name);
