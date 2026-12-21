@@ -109,7 +109,8 @@ void AMotelSite::DressFigure(FTravelerRig& Rig, const TCHAR* Name, int32 From, b
     Rig.Playing=NAME_None;
     // Guests hurry with their bags; Dot keeps to a brisk walk. Each loop covers two full strides.
     Rig.Gait=bStaff?FName(TEXT("A_Walk")):FName(TEXT("A_Hurry"));
-    Rig.Cycle=bStaff?192.f:280.f;
+    // A taller figure takes longer strides: scale the loop's ground distance with the mesh, or the feet slide.
+    Rig.Cycle=(bStaff?192.f:280.f)*Height(Name);
     // The hit proxy stays traceable: it is hidden already, and Hide() leaves collision alone.
     for(int32 I=From;I<Built.Num();++I)
         if(UPrimitiveComponent* Placeholder=Built[I]) Hide(Placeholder);

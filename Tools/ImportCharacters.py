@@ -20,8 +20,32 @@ assets = ue.EditorAssetLibrary
 mel = ue.MaterialEditingLibrary
 problems, report = [], []
 
+# Blender writes the armature object with a 100x scale over a skeleton in metres. The Interchange FBX importer
+# (the default since UE 5.5) folds that 100x into the mesh's root bone but leaves it out of animation-only files,
+# so every clip shrank the characters to about 2 cm. The classic FBX importer drops the armature node from both;
+# a 100x import scale on both then puts them back in centimetres with matching skeletons and clips.
+ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
+FBX_SCALE = 100.0
+# Characters or clips made by an earlier Interchange import cannot be re-imported by the classic importer:
+# remove them (and the skeleton they share) so everything is rebuilt together.
+def from_interchange(path):
+    data = getattr(assets.load_asset(path), "asset_import_data", None)  # the skeleton has none
+    return data is not None and not isinstance(data, (ue.FbxSkeletalMeshImportData, ue.FbxAnimSequenceImportData))
+
+
+if any(from_interchange(p) for f in ("/Characters", "/Anims") if assets.does_directory_exist(root + f)
+       for p in assets.list_assets(root + f, recursive=False)):
+    for folder in ("/Characters", "/Anims"):
+        assets.delete_directory(root + folder)
+
 
 def task(path, folder, name, options=None):
+    # Importing over an existing asset re-imports it with the settings stored inside it, not the ones passed
+    # here, so bring its stored scale in line first.
+    if assets.does_asset_exist(f"{folder}/{name}"):
+        data = assets.load_asset(f"{folder}/{name}").get_editor_property("asset_import_data")
+        if isinstance(data, (ue.FbxSkeletalMeshImportData, ue.FbxAnimSequenceImportData)):
+            data.set_editor_property("import_uniform_scale", FBX_SCALE)
     t = ue.AssetImportTask()
     t.filename = path
     t.destination_path = folder
@@ -63,6 +87,17 @@ for n in names:
 master = assets.load_asset(master_path) if assets.does_asset_exist(master_path) else None
 if not master:
     problems.append("M_Motel_Master is missing: run Tools/ImportArt.py first")
+elif not master.get_editor_property("used_with_skeletal_mesh"):
+    # Phase 0 only made static meshes. Without this flag the characters fall back to the grey default
+    # material in game. Git LFS checks lockable assets out read-only, so make the file writable first.
+    master_file = os.path.join(project, "Content", "Art", "Phase0", "Materials", "M_Motel_Master.uasset")
+    if os.path.exists(master_file):
+        os.chmod(master_file, 0o666)
+    master.set_editor_property("used_with_skeletal_mesh", True)
+    mel.recompile_material(master)
+    if not assets.save_loaded_asset(master, False):
+        problems.append("could not save M_Motel_Master with skeletal mesh usage switched on")
+    report.append("switched on skeletal mesh usage in M_Motel_Master")
 
 
 def instance(slot):
@@ -78,6 +113,13 @@ def instance(slot):
         else:
             problems.append(f"material {slot}: no {s} texture for {base}")
     mel.set_material_instance_vector_parameter_value(mi, "Tint", linear(hexc) if hexc else ue.LinearColor(1, 1, 1, 1))
+    # Stopgap: some Phase 1 shells (Ria's hair and coat skirt, parts of Dot's smock) face inwards, so with
+    # one-sided materials Unreal culls them and you see the scalp and legs through. Blender's renders draw both
+    # sides, which hid it there. Remove this once the source meshes have outward-facing normals.
+    over = mi.get_editor_property("base_property_overrides")
+    over.set_editor_property("override_two_sided", True)
+    over.set_editor_property("two_sided", True)
+    mi.set_editor_property("base_property_overrides", over)
     mel.update_material_instance(mi)
     assets.save_loaded_asset(mi)
     return mi
@@ -100,6 +142,7 @@ def mesh_options(skeleton):
     data = ui.get_editor_property("skeletal_mesh_import_data")
     data.set_editor_property("import_morph_targets", False)
     data.set_editor_property("use_t0_as_ref_pose", False)
+    data.set_editor_property("import_uniform_scale", FBX_SCALE)
     return ui
 
 
@@ -129,7 +172,7 @@ for name in cast:
         mesh.set_editor_property("materials", mats)
     assets.save_loaded_asset(mesh)
     # Size check: feet on the floor and a person's height (a 100x import would be ~1.8 cm tall).
-    b = mesh.get_bounds()
+    b = mesh.get_imported_bounds()  # get_bounds() can still be a placeholder while the mesh builds in the background
     low, high = b.origin.z - b.box_extent.z, b.origin.z + b.box_extent.z
     line = f"{name}: {len(mesh.get_editor_property('materials'))} materials, feet {low:.1f} cm, top {high:.1f} cm"
     if abs(low) > 5 or not 160 < high < 200:
@@ -172,6 +215,7 @@ for clip in clips:
     data = ui.get_editor_property("anim_sequence_import_data")
     data.set_editor_property("animation_length", ue.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME)
     data.set_editor_property("remove_redundant_keys", False)
+    data.set_editor_property("import_uniform_scale", FBX_SCALE)
     tools.import_asset_tasks([task(fbx, root + "/Anims", clip, ui)])
     path = f"{root}/Anims/{clip}"
     if not assets.does_asset_exist(path):
@@ -186,7 +230,16 @@ for clip in clips:
         continue
     anim = assets.load_asset(path)
     length = anim.get_play_length()
-    report.append(f"{clip}: {length:.3f} s")
+    # Size check on a played pose, not the rest pose: a clip whose root scale disagrees with the mesh shrinks
+    # or blows up the whole character while the rest pose still looks fine.
+    try:
+        pose = ue.AnimPoseExtensions.get_anim_pose_at_time(anim, 0.0, ue.AnimPoseEvaluationOptions())
+        head = ue.AnimPoseExtensions.get_bone_pose(pose, "head", ue.AnimPoseSpaces.WORLD).translation.z
+        report.append(f"{clip}: {length:.3f} s, head at {head:.1f} cm")
+        if not 130 < head < 170:
+            problems.append(f"{clip}: head at {head:.1f} cm on the first frame (expected 130-170): clip and mesh scales disagree")
+    except Exception as e:
+        report.append(f"{clip}: {length:.3f} s (pose check skipped: {e})")
     if length <= 0:
         problems.append(f"{clip}: empty animation")
 
