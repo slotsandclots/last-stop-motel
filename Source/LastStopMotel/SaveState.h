@@ -6,11 +6,11 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Critics.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
-#include "Critics.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -113,6 +113,8 @@ struct FMotelSnapshot
     uint32 ClerkSeed = FDeskClerk{}.Seed;
     // What is broken around the motel, and where the breakdown dice left off.
     FRepairs Repairs;
+    // The undercover critic: when the next may come, and a visit in progress.
+    FCritics Critics;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -123,8 +125,6 @@ struct FMotelSnapshot
     FRegulars Regulars;
     // The decor theme each room wears.
     FRoomThemes Themes;
-    // The undercover critic: when the next may come, and a visit in progress.
-    FCritics Critics;
 
     FString Write() const
     {
@@ -223,6 +223,7 @@ struct FMotelSnapshot
         S.Set(TEXT("repairs.dripbill"), Repairs.DripBill);
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
         S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
+        Critics.Write(S);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -260,7 +261,6 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
         }
         Regulars.Write(S, Desk);
-        Critics.Write(S);
         return S.ToText();
     }
 
@@ -419,6 +419,8 @@ struct FMotelSnapshot
         const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
         if (FixDice) Fix.Seed = FixDice;
         Fix.Tell(D, V);
+        // The critic too: whoever they are must still be an ordinary walk-in in that room.
+        Out.Critics.Read(S, D);
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
         Out.Hired = D.Employs(Crew::Housekeeper);
         Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;
@@ -482,8 +484,6 @@ struct FMotelSnapshot
         }
         // Regulars last, once the day and the stays are known.
         Out.Regulars.Read(S, D);
-        // The critic too: whoever they are must still be an ordinary walk-in in that room.
-        Out.Critics.Read(S, D);
         *this = Out;
         return true;
     }

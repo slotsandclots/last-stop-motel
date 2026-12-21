@@ -1013,8 +1013,6 @@ static void FindsChecks()
 // Room themes have their own file, so their checks stay together.
 #include "ThemeChecks.h"
 
-#include "CriticChecks.inl"
-
 // Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
 static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true, FRegulars* Book = nullptr)
 {
@@ -1728,6 +1726,8 @@ static void RepairChecks()
             "A damaged save can't break a machine that was never bought, or more than two things");
     }
 }
+
+#include "CriticChecks.inl"
 
 int main()
 {

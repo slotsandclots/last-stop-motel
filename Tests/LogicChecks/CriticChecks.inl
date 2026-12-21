@@ -278,6 +278,15 @@ static void CriticJudgeChecks()
         Dear.Calls();
         Dear.Night();
         Dear.Checkouts();
+        // Every room refurbished, so even the cheapest is over this guest's budget.
+        FMotel Fancy = Doing();
+        Fancy.Desk.Refurbished = 15;
+        Fancy.Desk.OnBooks = Fancy.Desk.Worked = 1;
+        while (FReception::Profile(Fancy.Desk.Customer()).Budget != 70) ++Fancy.Desk.Next;
+        for (int32 I = 0; I < Fancy.Desk.Receipts.Num(); ++I) Fancy.Desk.Receipts[I].Stars = 4;
+        const int32 Short = Fancy.Desk.Lowest(1) - Fancy.Desk.WillPay(Fancy.Desk.Customer());
+        const FReceipt Lowest = Visit(Fancy);
+        CHECK(Short > 0 && Lowest.Critic == CriticNote::Seen && !Lowest.Over && Lowest.Stars == 5, "A rate the owner couldn't have set any lower is never held against them");
         CHECK(Dear.Desk.Receipts.Last().Over > 0 && Dear.Desk.Receipts.Last().Stars == 4, "A critic minds a rate over their budget");
     }
     {
@@ -497,9 +506,11 @@ static void CriticSaveChecks()
     {
         FMotel Careful;
         int32 Low = 50, Fives = 0;
+        // Opens the wing as soon as it is earned, so critics stay in all six rooms.
         for (int32 D = 0; D < 200; ++D)
         {
             Careful.Day();
+            Careful.Desk.OpenWing(Careful.Rooms);
             if (Careful.Desk.Level() < 4) continue;
             Low = FMath::Min(Low, Careful.Desk.Rating());
             Fives += Careful.Desk.Rating() == 50;
@@ -508,7 +519,7 @@ static void CriticSaveChecks()
         for (const FReceipt& Bill : Careful.Desk.Receipts) { Seen += Bill.Critic != 0; Glowing += FReception::Glowing(Bill); }
         std::printf("        careful owner: %d critics, %d glowing, 5.0 on %d mornings, lowest %d.%d\n", Seen, Glowing, Fives, Low / 10, Low % 10);
         CHECK(Seen > 15 && Glowing == Seen && Fives > 0, "A careful owner gets only glowing columns and still reaches 5.0");
-        CHECK(Careful.AlwaysSells && Careful.NeverNegative, "The careful motel never sticks or runs out of money");
+        CHECK(Careful.Desk.Wing && Careful.AlwaysSells && Careful.NeverNegative, "The careful motel opens its wing, and never sticks or runs out of money");
     }
     {
         FMotel Lazy;

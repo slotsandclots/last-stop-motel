@@ -62,8 +62,9 @@ struct FCritics
         return Pick != INDEX_NONE && Served == Pick && Desk.Due() == INDEX_NONE && Ordinary(Desk.Customer());
     }
     // Call right after any check-in, whoever did it. A tap can't be mended around a guest, so a dripping one
-    // is noted here, and only when it dripped all of yesterday too and the parts could be paid for.
-    void Seat(const FReception& Desk, int32 InRoom, const FRepairs& Repairs)
+    // is noted here, and only when it dripped all of yesterday too and the parts could be paid for. A rate over
+    // their budget is let pass when it is the lowest the motel can charge for any room.
+    void Seat(FReception& Desk, int32 InRoom, const FRepairs& Repairs)
     {
         if (!Desk.IsOpen(InRoom) || !Ordinary(Desk.Stays[InRoom].Visitor)) return;
         if (Pick != INDEX_NONE && Served == Pick)
@@ -72,6 +73,8 @@ struct FCritics
             Notes = 0;
             Pick = INDEX_NONE;
             Next = Desk.Day + MinGap + Dice(Desk.Day + 7, GapSpread);
+            FStay& Stay = Desk.Stays[InRoom];
+            if (Stay.Rate > Stay.Budget && Stay.Rate <= Desk.Cheapest()) Stay.Budget = Stay.Rate;
             const int32 Tap = FRepairs::TapOf(InRoom);
             int32 Cash = Desk.Spendable();
             if (((Old >> Tap) & 1) && CouldMend(Repairs, Tap, Cash)) Notes |= CriticNote::Tap;
