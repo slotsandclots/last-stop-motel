@@ -4,16 +4,18 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 
-// Fixing up the place (Growth.h, FSiteWorks): the repaved parking lot and the neon sign. Each has a small
-// sign board standing where the work will happen. The owner buys it there the way the wing is bought: one
-// press names the price, a second a moment later pays. The rules are in Reception.h.
+// Fixing up the place (Growth.h, FSiteWorks): the repaved parking lot, the neon sign and the World's Largest
+// Donut on the lobby roof. Each has a small sign board standing where the work will happen. The owner buys it
+// there the way the wing is bought: one press names the price, a second a moment later pays. The rules are in
+// Reception.h.
 
 namespace
 {
     constexpr double WorkConfirmSeconds=8;
     constexpr double WorkConfirmPause=.75;
-    // Where each board stands: by the wheel stops in front of Room 102, and under the pylon sign by the drive.
-    const FVector BoardSpot[SiteWork::Count]={{-300,504,0},{-292,-493,0}};
+    // Where each board stands: by the wheel stops in front of Room 102, under the pylon sign by the drive,
+    // and in front of the lobby windows, below the roof the donut will stand on.
+    const FVector BoardSpot[SiteWork::Count]={{-300,504,0},{-292,-493,0},{-292,-140,0}};
 }
 
 void AMotelSite::BuildWorks()
@@ -36,7 +38,10 @@ void AMotelSite::BuildWorks()
             Label(Plan.Board,{X,0,100},7,TEXT("B23A26"),Yaw,Board);
             Label(FString::Printf(TEXT("$%d"),Plan.Price),{X,0,82},11,TEXT("2A1E12"),Yaw,Board);
             Label(Plan.Effect,{X,0,66},3.8f,TEXT("2A1E12"),Yaw,Board);
-            Label(FString::Printf(TEXT("LEVEL %d + %d.%d STARS"),Plan.Level,Plan.Rating/10,Plan.Rating%10),{X,0,54},3.8f,TEXT("2A1E12"),Yaw,Board);
+            // The donut does two things, so its board has a line more and the level sits lower.
+            const bool Two=I==SiteWork::Donut;
+            if(Two) Label(TEXT("Day-trippers buy souvenirs"),{X,0,59},3.8f,TEXT("2A1E12"),Yaw,Board);
+            Label(FString::Printf(TEXT("LEVEL %d + %d.%d STARS"),Plan.Level,Plan.Rating/10,Plan.Rating%10),{X,0,Two?48.:54.},3.8f,TEXT("2A1E12"),Yaw,Board);
             if(I==SiteWork::Sign) Label(TEXT("AND THE DRINKS MACHINE"),{X,0,46},3.8f,TEXT("2A1E12"),Yaw,Board);
         }
         WorkDone[I]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
@@ -61,7 +66,70 @@ void AMotelSite::BuildWorks()
         for(double Y:{-643.,-343.}) Piece(SiteWork::Sign,{X,Y,374},{5,6,194},TEXT("FF4FA3"));
     }
     NeonGlow=Glow({-340,-493,374},2600,760,FColor(255,120,180));
+    BuildDonut();
     ShowWorks();
+}
+
+// The World's Largest Donut, standing on edge on the lobby roof and facing the highway. The ring is a chain of
+// overlapping balls: golden dough, a layer of pink icing on the road side, and sprinkles laid on the icing.
+// Bulbs run round the outer rim. It stands beside the pylon sign as the road sees it, on a frame tall enough
+// to clear the canopy. It all hangs off WorkDone[SiteWork::Donut], which ShowWorks hides until it is bought.
+void AMotelSite::BuildDonut()
+{
+    USceneComponent* Built=WorkDone[SiteWork::Donut];
+    // The roof's top is 306 cm up. Stand is how high the frame lifts the bottom of the donut above that.
+    constexpr double Roof=306, Stand=150, Ring=150, Dough=124, Icing=100, Side=-130;
+    const FVector Middle(250,Side,Roof+Stand+Ring+Dough/2);
+    USceneComponent* Donut=Part(NewObject<USceneComponent>(this),Middle,Built);
+    // A point on the ring's centre line, at an angle around it (0 is the top), in the donut's own space.
+    auto At=[](double Degrees,double Radius,double X)
+    {
+        const double A=FMath::DegreesToRadians(Degrees);
+        return FVector(X,Radius*FMath::Sin(A),Radius*FMath::Cos(A));
+    };
+    constexpr int32 Beads=28;
+    for(int32 K=0;K<Beads;++K)
+    {
+        const double Angle=K*360./Beads;
+        Box(At(Angle,Ring,0),FVector(Dough),TEXT("F7B451"),NAME_None,Donut,Ball,false);
+        // The icing stands proud of the dough's road side and stops short of its edge, so a golden rim shows.
+        Box(At(Angle,Ring,-36),FVector(60,Icing,Icing),TEXT("FF6FB0"),NAME_None,Donut,Ball,false)->SetCastShadow(false);
+    }
+    // Sprinkles in the motel's colours, laid flat on the icing at every angle.
+    FRandomStream Dice(5150);
+    const TCHAR* Colors[]={TEXT("FFEECE"),TEXT("1D8283"),TEXT("F7B451"),TEXT("FFFFFF"),TEXT("CD7342")};
+    for(int32 K=0;K<64;++K)
+    {
+        const double Angle=K*137.5+Dice.FRandRange(-8,8), Off=Dice.FRandRange(-34,34);
+        // How far the icing stands out at that distance from the centre line of the ring.
+        const double Front=-37-30*FMath::Sqrt(1-FMath::Square(Off/(Icing/2)));
+        UStaticMeshComponent* Bit=Box(At(Angle,Ring+Off,Front),{5,6,22},Colors[K%5],NAME_None,Donut,nullptr,false);
+        Bit->SetRelativeRotation(FRotator(0,0,Dice.FRandRange(0,180)));
+        Bit->SetCastShadow(false);
+    }
+    // Bulbs round the outer rim, on the dough just past the icing.
+    for(int32 K=0;K<24;++K)
+        Box(At(K*15.+7.5,Ring+54,-32),FVector(12),TEXT("FFDC82"),NAME_None,Donut,Ball,false)->SetCastShadow(false);
+    // Two teal posts hold it up, each with a foot on the roof and a strut leaning in from behind.
+    for(double Way:{-1.,1.})
+    {
+        const double Y=Side+Way*95;
+        Box({250,Y,Roof+Stand/2+12},{36,36,Stand+24},TEXT("1D8283"),NAME_None,Built,nullptr,false);
+        Box({250,Y,Roof+5},{90,70,10},TEXT("235259"),NAME_None,Built,nullptr,false);
+        UStaticMeshComponent* Strut=Box({330,Y,Roof+110},{14,14,250},TEXT("1D8283"),NAME_None,Built,nullptr,false);
+        Strut->SetRelativeRotation(FRotator(28,0,0));
+    }
+    // The billing hangs on the posts under the donut, high enough to read over the canopy from the drive.
+    Box({222,Side,Roof+104},{12,424,72},TEXT("FFEECE"),NAME_None,Built,nullptr,false);
+    Box({216,Side,Roof+104},{8,408,56},TEXT("1D8283"),NAME_None,Built,nullptr,false)->SetCastShadow(false);
+    Label(TEXT("WORLD'S LARGEST DONUT"),{210,Side,Roof+104},30,TEXT("FFEECE"),180,Built);
+    // A pink wash over the road side. It hangs off the work like the rest, so it shows and hides with it.
+    UPointLightComponent* Wash=NewObject<UPointLightComponent>(this);
+    Wash->SetCastShadows(false);
+    Wash->SetLightColor(FColor(255,130,190));
+    Wash->SetIntensity(3200);
+    Wash->SetAttenuationRadius(900);
+    Part(Wash,{0,Side,Middle.Z},Built);
 }
 
 // A board stands, with its collision, until its work is bought; then the finished work shows in its place.

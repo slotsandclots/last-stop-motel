@@ -173,6 +173,9 @@ FString AMotelSite::Objective(int32 Inside) const
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
+        // The same goes for the giant donut, the biggest building work of all.
+        if(!Register.HasWork(SiteWork::Donut) && Register.WorkEarned(SiteWork::Donut) && Register.ProjectBudget()>=FSiteWorks::Plan(SiteWork::Donut).Price)
+            return FString::Printf(TEXT("Advance to morning  /  Or raise the giant donut by the lobby: $%d"),FSiteWorks::Plan(SiteWork::Donut).Price);
         return TEXT("Advance to morning at the desk");
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.

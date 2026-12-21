@@ -380,6 +380,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> WorkDone[SiteWork::Count];
     UPROPERTY() TObjectPtr<UPointLightComponent> NeonGlow;
     void BuildWorks();
+    void BuildDonut();
     void ShowWorks();
     FString WorkPrompt(int32 Work) const;
     FString WorkClick(int32 Work);

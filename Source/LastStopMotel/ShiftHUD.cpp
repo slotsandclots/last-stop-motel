@@ -168,8 +168,17 @@ void AShiftHUD::DrawHUD()
                 {
                     return FString::Printf(TEXT("%s$%d"),Amount<0?TEXT("-"):Signed&&Amount>0?TEXT("+"):TEXT(""),FMath::Abs(Amount));
                 };
+                // What day-trippers paid for donut souvenirs. Once there are any, their row goes in after the
+                // vending one, and the seven money rows close up to make room for it.
+                const int32 Gifts=B.DayTotal(Closed,ELedger::Souvenirs);
                 auto Row=[&](const TCHAR* Label,FString Value,float Y,FLinearColor Tint,float Size=20)
                 {
+                    if(Gifts && Y<-20)
+                    {
+                        const int32 Place=FMath::RoundToInt((Y+169)/22);
+                        Y=-169+19*(Place>2?Place+1:Place);
+                        Size=17;
+                    }
                     Line(Label,L+15,CY+Y,Size,Tint);
                     Line(Value,L+452,CY+Y,Size,Tint,true);
                 };
@@ -181,6 +190,12 @@ void AShiftHUD::DrawHUD()
                 const FString VendLabel=Vended&&Vend.Night==Closed?FString::Printf(TEXT("Ice and vending  /  %d sold, %d ice"),
                     Vend.Items,Vend.IceBags):FString(TEXT("Ice and vending"));
                 Row(*VendLabel,Money(Vended),-125,Vended?Mint:Muted,19);
+                if(Gifts)
+                {
+                    const FString GiftLabel=FString::Printf(TEXT("Donut souvenirs  /  %d day-trippers"),Gifts/FSiteWorks::SouvenirPrice);
+                    Line(GiftLabel,L+15,CY-112,17,Mint);
+                    Line(Money(Gifts),L+452,CY-112,17,Mint,true);
+                }
                 Row(TEXT("Supplies ordered"),Money(Stock),-103,Stock?Cream:Muted,19);
                 Row(TEXT("Upgrades and rooms"),Money(Bought),-81,Bought?Cream:Muted,19);
                 // What the staff got done for their pay: rooms the housekeeper made ready, guests the clerk saw to.
@@ -198,7 +213,8 @@ void AShiftHUD::DrawHUD()
                 Row(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of %d"),D.Sold(Closed),Open),48,Cream,16);
                 Row(TEXT("Bills to collect this morning"),Money(Site.RoomThemes().Owed(D)),68,Mint,16);
                 // The rating moves with this morning's reviews; it sets how many walk in and what they'll pay.
-                const FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
+                FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
+                if(D.DonutDrew()) Expect+=FString::Printf(TEXT(", %d for the donut"),D.DonutDrew());
                 Row(*Expect,FString::Printf(TEXT("%d.%d stars"),Rated/10,Rated%10),88,Rated>=38?Mint:Gold,16);
                 // Tips for things sent back overnight and sales of unclaimed ones, already in the profit above.
                 const int32 Found=B.DayTotal(Closed,ELedger::LostAndFound), Back=Lost.ReturnedOn(Closed);
