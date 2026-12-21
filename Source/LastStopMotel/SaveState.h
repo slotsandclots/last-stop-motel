@@ -10,6 +10,7 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Fame.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -122,6 +123,8 @@ struct FMotelSnapshot
     FRegulars Regulars;
     // The decor theme each room wears.
     FRoomThemes Themes;
+    // The day the motel reached five stars, if it has (Fame.h).
+    FFame Fame;
 
     FString Write() const
     {
@@ -256,6 +259,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
         }
         Regulars.Write(S, Desk);
+        Fame.Save(S);
         return S.ToText();
     }
 
@@ -474,6 +478,8 @@ struct FMotelSnapshot
         }
         // Regulars last, once the day and the stays are known.
         Out.Regulars.Read(S, D);
+        // A motel that was famous when it was saved stays famous, and never celebrates again.
+        Out.Fame.Load(S, D);
         *this = Out;
         return true;
     }
