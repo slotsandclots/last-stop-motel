@@ -211,6 +211,10 @@ void AMotelSite::BuildOpeningTruck()
         Beam->AttachToComponent(Set.Truck,FAttachmentTransformRules::KeepRelativeTransform);
         Set.Beams[I]=Beam;
     }
+    // The dark patch where each tyre meets the ground, or it seems to hover in the low sun.
+    for(int32 I=0;I<4;++I)
+        for(int32 K=0;K<2;++K)
+            Box({I<2?166.:-152.,I%2?76.:-76.,1.3+K*.3},{K?58.:92.,K?26.:40.,1.6},K?TEXT("121419"):TEXT("24272E"),NAME_None,Set.Truck,Ball,false)->SetCastShadow(false);
     for(int32 I=0;I<DustPuffs;++I) Set.Dust[I]=Box({0,0,-200},{40,40,10},I%3==0?TEXT("CDAE84"):I%3==1?TEXT("D6BA93"):TEXT("C4A177"),NAME_None,Set.Root,Ball,false);
     for(auto& Puff:Set.Dust) Puff->SetCastShadow(false);
 }
@@ -666,7 +670,7 @@ void AMotelSite::MoveOpening()
         Set.Dust[I]->SetVisibility(Up>.02);
         Set.Dust[I]->SetRelativeLocationAndRotation(Then.Spot+Behind+FVector(12.*Age,46.*Age,1.),FRotator(0,Odd*180.,0));
         const double Wide=(.45+1.25*Old+.35*Odd)*FMath::Sqrt(FMath::Max(Up,.0001));
-        Set.Dust[I]->SetRelativeScale3D({Wide*1.3,Wide,FMath::Max(.44*Up*(.7+.6*Odd),.004)});
+        Set.Dust[I]->SetRelativeScale3D({Wide*1.3,Wide,FMath::Max(.24*Up*(.7+.6*Odd),.004)});
     }
     // A soft warm light on the owner's face while they make up their mind, as if off the motel's front.
     const bool bHero=FOpeningPlan::ShotAt(T)==OpeningShot::Hero;

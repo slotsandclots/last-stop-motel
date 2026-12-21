@@ -393,7 +393,7 @@ struct FOpeningPlan
             const double Going = Clamp01((T - WalkOff) / (WalkEnds - WalkOff)), Up = Ease(.12, .5, A);
             const FVector Who = Mix(FVector(StandX, StandY, 0), FVector(-390, -335, 0), Going);
             const FVector Ahead(.951, -.309, 0), Right(.309, .951, 0);
-            C.Eye = FVector(StandX, StandY, 0) + Ahead * (-215. + 390. * Going) + Right * 34. + FVector(0, 0, Mix(38, 62, Up));
+            C.Eye = FVector(StandX, StandY, 0) + Ahead * (-285. + 400. * Going) + Right * 14. + FVector(0, 0, Mix(38, 62, Up));
             C.Look = Who + Ahead * Mix(0, 120, Up) + Right * Mix(14, 6, Up) + FVector(0, 0, Mix(40, 112, Up));
             C.Fov = 58;
             break;
