@@ -85,7 +85,7 @@ void AMotelSite::BuildKeeper()
     KeeperRig.Body->SetVisibility(false,true);
 }
 
-FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Pace,float Dt)
+FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Steps,float Dt)
 {
     auto* Root=Rig.Body.Get();
     const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
@@ -95,12 +95,12 @@ FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Pac
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
     const float Travel=Turning?0.f:210.f*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
-    Pace+=Travel*UE_PI/79.f;
-    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
-    AMotelSite::Stride(Rig,Pace*79.f/UE_PI);
+    Steps+=Travel*UE_PI/79.f;
+    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Steps))),Facing);
+    AMotelSite::Stride(Rig,Steps*79.f/UE_PI);
     for(int32 J=0;J<2;++J)
     {
-        const float Swing=(J?1.f:-1.f)*FMath::Sin(Pace);
+        const float Swing=(J?1.f:-1.f)*FMath::Sin(Steps);
         Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
         Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*16,0,0));
     }

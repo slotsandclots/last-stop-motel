@@ -85,6 +85,8 @@ void ACaretaker::BeginPlay()
 {
     Super::BeginPlay();
     Site=Cast<AMotelSite>(UGameplayStatics::GetActorOfClass(this,AMotelSite::StaticClass()));
+    // The carried box's pieces only attach once play begins, so hiding it in the constructor misses them.
+    RefreshCarry();
     if (FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")))
         GetWorldTimerManager().SetTimer(CheckTimer,this,&ACaretaker::RunCheck,0.85f,true,3.f);
 

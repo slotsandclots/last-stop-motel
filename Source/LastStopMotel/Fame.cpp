@@ -1,3 +1,4 @@
+#include "Fame.h"
 #include "MotelSite.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
