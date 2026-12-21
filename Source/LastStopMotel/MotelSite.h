@@ -379,7 +379,7 @@ private:
     void BuildStaffFigure(FTravelerRig& Rig, const FVector& Spot, const FStaffLook& Look);
     // Walks a figure one tick toward the first point of its path, and drops the point once it is there.
     // Returns where the figure now stands, on the ground.
-    FVector WalkStaff(FTravelerRig& Rig, TArray<FVector>& Path, float& Pace, float DeltaSeconds);
+    FVector WalkStaff(FTravelerRig& Rig, TArray<FVector>& Path, float& Steps, float DeltaSeconds);
     void BuildKeeper();
     FLostAndFound Finds;
     FRegulars Regulars;
