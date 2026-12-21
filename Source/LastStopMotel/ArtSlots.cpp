@@ -17,8 +17,8 @@ namespace
         return LoadObject<UStaticMesh>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet);
     }
 
-    // Characters: Tools/ImportCharacters.py imports ArtSource/Phase1 into /Game/Art/Phase1. All seven
-    // share one skeleton and one set of animations.
+    // Characters: Tools/ImportCharacters.py imports ArtSource/Phase1 into /Game/Art/Phase1, where all seven
+    // share one skeleton and one set of animations. Tools/ImportPhase2.py adds per-character replacements.
     template<class T> T* ArtAsset(const FString& Path)
     {
         if(T* Loaded=FindObject<T>(nullptr,*Path)) return Loaded;
@@ -90,9 +90,16 @@ void AMotelSite::SetBoard(FRoomFixtures& Room, const FString& Hex)
 
 void AMotelSite::DressFigure(FTravelerRig& Rig, const TCHAR* Name, int32 From, bool bStaff)
 {
-    USkeletalMesh* Mesh=bShowPlaceholders?nullptr:
-        ArtAsset<USkeletalMesh>(FString::Printf(TEXT("/Game/Art/Phase1/Characters/SK_%s.SK_%s"),Name,Name));
+    if(bShowPlaceholders) return;
+    // A Phase 2 character (Tools/ImportPhase2.py: MPFB body, own skeleton and clips) wins over its Phase 1
+    // version. It is modelled at its real height, so it needs no extra scale.
+    const FString Phase2=FString::Printf(TEXT("/Game/Art/Phase2/%s"),Name);
+    USkeletalMesh* Mesh=ArtAsset<USkeletalMesh>(FString::Printf(TEXT("%s/SK_%s.SK_%s"),*Phase2,Name,Name));
+    const bool bPhase2=Mesh!=nullptr;
+    if(!Mesh)
+        Mesh=ArtAsset<USkeletalMesh>(FString::Printf(TEXT("/Game/Art/Phase1/Characters/SK_%s.SK_%s"),Name,Name));
     if(!Mesh) return;
+    const float Scale=bPhase2?1.f:Height(Name);
     auto* Art=NewObject<USkeletalMeshComponent>(this);
     Art->SetSkeletalMeshAsset(Mesh);
     Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -102,15 +109,17 @@ void AMotelSite::DressFigure(FTravelerRig& Rig, const TCHAR* Name, int32 From, b
     Art->SetAnimationMode(EAnimationMode::AnimationSingleNode);
     Part(Art,FVector::ZeroVector,Rig.Body);
     Art->SetRelativeRotation(FRotator(0,CharacterYaw,0));
-    Art->SetRelativeScale3D(FVector(Height(Name)));
+    Art->SetRelativeScale3D(FVector(Scale));
     // BuildFigure() has already hidden the figure until it is needed; the art follows suit.
     Art->SetVisibility(Rig.Body->IsVisible());
     Rig.Mesh=Art;
     Rig.Playing=NAME_None;
+    Rig.AnimRoot=bPhase2?Phase2+TEXT("/Anims"):FString(TEXT("/Game/Art/Phase1/Anims"));
     // Guests hurry with their bags; Dot keeps to a brisk walk. Each loop covers two full strides.
     Rig.Gait=bStaff?FName(TEXT("A_Walk")):FName(TEXT("A_Hurry"));
-    // A taller figure takes longer strides: scale the loop's ground distance with the mesh, or the feet slide.
-    Rig.Cycle=(bStaff?192.f:280.f)*Height(Name);
+    // Ground covered by one loop of the gait, measured on the clips (ArtSource/Phase2/<Name>/GAITS.md for
+    // Phase 2). A taller figure takes longer strides: scale it with the mesh, or the feet slide.
+    Rig.Cycle=(bPhase2?(bStaff?133.5f:294.9f):(bStaff?192.f:280.f))*Scale;
     // The hit proxy stays traceable: it is hidden already, and Hide() leaves collision alone.
     for(int32 I=From;I<Built.Num();++I)
         if(UPrimitiveComponent* Placeholder=Built[I]) Hide(Placeholder);
@@ -123,7 +132,7 @@ void AMotelSite::Animate(FTravelerRig& Rig, FName Anim, float Rate)
     if(Rig.Playing!=Anim)
     {
         const FString Name=Anim.ToString();
-        UAnimSequence* Clip=ArtAsset<UAnimSequence>(FString::Printf(TEXT("/Game/Art/Phase1/Anims/%s.%s"),*Name,*Name));
+        UAnimSequence* Clip=ArtAsset<UAnimSequence>(FString::Printf(TEXT("%s/%s.%s"),*Rig.AnimRoot,*Name,*Name));
         if(!Clip) return;
         Rig.Mesh->PlayAnimation(Clip,true);
         Rig.Playing=Anim;

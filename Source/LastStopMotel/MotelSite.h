@@ -31,6 +31,9 @@ struct FTravelerRig
     FName Gait;
     float Cycle=192.f;
     float Length=0.f;
+    // Folder the clips come from: Phase 1 characters share /Game/Art/Phase1/Anims; a Phase 2 character has its
+    // own skeleton and clips under /Game/Art/Phase2/<Name>/Anims.
+    FString AnimRoot;
 };
 
 USTRUCT()
