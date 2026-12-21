@@ -195,8 +195,13 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
     // A regular remembers the stay and has something to say on the way out, whoever took the bill.
     Regulars.Remember(D);
-    // A VIP who got their wish adds a big tip.
-    Vips.Remember(D,Regulars.News);
+    // A VIP who got their wish adds a big tip and, the first time, signs a photo for the lobby wall.
+    const int32 Happy=Vips.Remember(D,Regulars.News);
+    if(Hall.Hang(Happy,D.Day,D))
+    {
+        Regulars.News.Add(FHallOfFame::News(Happy));
+        ShowFame();
+    }
     if(ByClerk) ++D.DeskServed;
     // Some guests leave something behind for whoever turns the room over.
     Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());

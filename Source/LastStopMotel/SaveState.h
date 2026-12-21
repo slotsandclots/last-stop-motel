@@ -11,6 +11,7 @@
 #include "Regulars.h"
 #include "Themes.h"
 #include "Vip.h"
+#include "HallOfFame.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -123,6 +124,8 @@ struct FMotelSnapshot
     FRegulars Regulars;
     // VIP guests: who has stayed and when the next may come.
     FVips Vips;
+    // Signed photos on the lobby wall.
+    FHallOfFame Hall;
     // The decor theme each room wears.
     FRoomThemes Themes;
 
@@ -260,6 +263,7 @@ struct FMotelSnapshot
         }
         Regulars.Write(S, Desk);
         Vips.Write(S, Desk);
+        Hall.Write(S);
         return S.ToText();
     }
 
@@ -481,6 +485,7 @@ struct FMotelSnapshot
         // Regulars last, once the day and the stays are known.
         Out.Regulars.Read(S, D);
         Out.Vips.Read(S, D, Out.Regulars.News);
+        Out.Hall.Read(S, D, Out.Vips);
         *this = Out;
         return true;
     }

@@ -112,6 +112,10 @@ struct FReception
     // decor theme, which some of them ask for. Both are set by Vip.h.
     int32 Vip=INDEX_NONE;
     uint8 Decor=0;
+    // Signed photos on the lobby wall (HallOfFame.h keeps the count). Each one adds PhotoBudget dollars to
+    // what every guest hopes to pay.
+    static constexpr int32 PhotoBudget=1;
+    int32 Photos=0;
     // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
     bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
@@ -292,7 +296,7 @@ struct FReception
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0);
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget;
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
     // Building works bought out on the property (Growth.h): one bit for each SiteWork.

@@ -71,6 +71,9 @@ namespace VipSim
             for (int32 I = 0; I < FReception::MaxRooms; ++I) S.Rooms[I] = Rooms[I];
             S.Regulars = Book;
             S.Vips = Vips;
+            // Happy VIPs left their photos on the wall (HallOfFame.h).
+            for (int32 I = 0; I < V::Count; ++I)
+                if (Vips.Memory[I].Kept) S.Hall.Signed[I] = FMath::Clamp(Vips.Memory[I].Due - V::HappyGap + 1, 1, Desk.Day);
             S.Vending = Corner;
             S.Themes = Themes;
             return S;

@@ -250,6 +250,7 @@ FString AMotelSite::Prompt(FName T) const
         const int32 InBox=Finds.Box().Num();
         return InBox?FString::Printf(TEXT("Lost and found  /  %d in the box"),InBox):FString(TEXT("Lost and found"));
     }
+    if(T=="Fame") return FString::Printf(TEXT("Guest hall of fame  /  %d of %d"),Hall.Photos(),FHallOfFame::Count);
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
     // Everything about a boarded-up wing room is the offer to open the wing.
@@ -317,6 +318,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(T=="Finds")
     {
         OpenFinds();
+        return {};
+    }
+    if(T=="Fame")
+    {
+        OpenFame();
         return {};
     }
     if(T=="Sign") return Mend(Fault::Sign);
