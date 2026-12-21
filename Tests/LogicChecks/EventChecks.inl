@@ -111,7 +111,7 @@ static void EventChecks()
         {
             const FMotelEventPlan& P = E::Plan(K);
             Plans &= P.Short && P.Organiser && P.Needs >= 1 && P.Needs <= 5 && P.Rooms <= R::FirstRooms && P.Cans <= FVending::Capacity &&
-                P.Fee[0] < P.UpFront && P.Fee[0] >= P.UpFront / 2 && P.Fee[1] > P.UpFront && P.Fee[2] > P.Fee[1] && P.List[P.Needs - 1] == EMotelEventNeed::SetUp;
+                P.Fee[0] < P.UpFront && P.UpFront - P.Fee[0] <= 60 && P.Fee[1] > P.UpFront && P.Fee[2] > P.Fee[1] && P.List[P.Needs - 1] == EMotelEventNeed::SetUp;
             for (int32 I = 0; I < 3; ++I) Plans &= P.Shelf[I] <= 2 * FSupplyStock::Limit && P.Spots[I] && *P.Spots[I];
             for (int32 I = 0; I < P.Needs; ++I) for (int32 J = 0; J < I; ++J) Plans &= P.List[I] != P.List[J];
             LongPitch = FMath::Max(LongPitch, FString(P.Pitch).Len());
@@ -276,7 +276,8 @@ static void EventChecks()
                 W.Book(K);
                 W.Desk.CheckIn(0, W.Rooms[0]);
                 const FMotelEventPlan& P = E::Plan(K);
-                if (Grade == 2) for (int32 I = 0; I < E::Spots; ++I) W.Events.SetUp(I);
+                // One crate opened is a start: a fair day with everything else done.
+                for (int32 I = 0; I < (Grade == 2 ? E::Spots : Grade); ++I) W.Events.SetUp(I);
                 if (Grade < 2 && P.Forgives) W.Shelf = FSupplyStock{{0, 0, 0}, {0, 0, 0}};
                 if (Grade == 0) for (int32 I = 1; I < R::MaxRooms; ++I) W.Rooms[I].Restore(int32(ERoomState::Dirty), Chore::Full);
                 if (Grade == 0 && !P.Forgives) W.Shelf = FSupplyStock{{0, 0, 0}, {0, 0, 0}};
@@ -293,6 +294,28 @@ static void EventChecks()
         CHECK(Pays, "A poor, fair and great day each pay what the README says, with tips and a glow only for a great one");
         CHECK(Once, "An event is paid for once, and the next offer is a week and a half off");
         CHECK(NoStars, "Even the worst event costs no stars and no guest at the desk");
+
+        // Saying yes and leaving the lot empty is never worth it, at any rating or can price, and never costs much, even
+        // when everything else is spotless.
+        int32 Best = -1000, Worst = 1000;
+        bool Shambles = true;
+        for (int32 K = 0; K < E::Count; ++K)
+            for (int32 Stars = 2; Stars <= 5; ++Stars)
+                for (int32 Price = 1; Price <= FVending::HighestPrice; ++Price)
+                {
+                    FEventWorld W;
+                    for (int32 I = 0; I < R::ReviewWindow; ++I) W.Desk.Receipts.Add(FReceipt{0, 0, 70, 1, Stars});
+                    W.Machines.ItemPrice = Price;
+                    W.Book(K);
+                    W.Desk.CheckIn(0, W.Rooms[0]);
+                    Shambles &= W.Dusk() && W.Events.Last.Grade == 0 && W.Events.Last.Bare && !W.Events.GlowUntil && E::After(W.Events.Last).Len() <= 66;
+                    // The cans cost the motel a dollar each.
+                    const int32 Net = W.Events.Last.Total() - E::Plan(K).UpFront - W.Events.Last.Cans;
+                    Best = FMath::Max(Best, Net);
+                    Worst = FMath::Min(Worst, Net);
+                }
+        std::printf("        (an event accepted and ignored: $%d at best, $%d at worst)\n", Best, Worst);
+        CHECK(Shambles && Best < 0 && Worst >= -40, "An event accepted and ignored is always a shambles, never makes money and loses $40 at most");
 
         // The convention leaves enough cans for the night's guests, and buys none too dear or out of order.
         FEventWorld W;
