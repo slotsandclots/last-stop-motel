@@ -61,7 +61,7 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | 1. Roadside stop | 0 | The first six travelers |
 | 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) |
 | 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) and a neon sign can go up (see Fixing up the place) |
-| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine |
+| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The World's Largest Donut can go up on the lobby roof (see Fixing up the place) |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
@@ -81,12 +81,13 @@ Everything else at the motel treats Rooms 105 and 106 like the first four once t
 
 ## Fixing up the place
 
-Two sandwich boards stand out on the property, each where a building work will happen. Like the wing, each work needs a motel level and a rating as well as the money, and is bought once.
+Three sandwich boards stand out on the property, each where a building work will happen. Like the wing, each work needs a motel level and a rating as well as the money, and is bought once.
 
 | Work | Where its board stands | Needs | Price | What it does |
 |---|---|---|---|---|
 | Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 4.0 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more. Raise your room rates at the desk to collect it |
 | Neon sign | Under the LAST STOP MOTEL sign by the drive | Level 3, 4.3 stars and the drinks machine | $350 | Pink neon round the sign, seen from the highway. Each night, drivers pull in for cold cans from the drinks machine and drive on |
+| World's Largest Donut | In front of the lobby windows, between the roadside sign and Room 101 | Level 4 and 4.5 stars | $1,200 | A four-metre pink donut with sprinkles stands on the lobby roof. It fills a room on slow days, and day-trippers buy souvenirs every day |
 
 Aim at a board to see the one thing still missing (the level, the rating, the drinks machine or the cash), and press **E** to buy: the first press names the price, and a second within 8 seconds pays. A quick double tap doesn't pay. Like the wing, a work leaves tonight's power, water and wages in the till, and $48 more if no guest is staying. Once it is paid for, the board goes and the work shows. The notice for a new level tells you when a work can be bought.
 
@@ -94,7 +95,14 @@ Aim at a board to see the one thing still missing (the level, the rating, the dr
 
 **The neon sign** brings night drivers, not guests: nobody new comes to the desk. How many stop depends on your rating: 2 below 3.8 stars, 3 from 3.8, 4 from 4.4 and 5 from 4.8. Each wants 2 cans and pays up to $3 a can, so above $3 they all drive on. They buy after your guests, from what is left, and what they can't get counts as sales lost to an empty machine. Up to ten more cans a night means the machine needs a case most days. The Machines page counts the drivers in what a price would sell, and says the next morning how many cans they bought. On a night the roadside sign is flickering or the drinks machine is out of order (see the section on things that break), no drivers stop until it is mended.
 
-Both works are kept in your save.
+**The World's Largest Donut** is the motel's biggest building work, and you can see it from the road. Once you have earned it and can afford it, the objective line mentions it whenever the day's work is done. It does two things:
+
+- **One more guest a day**, on top of what your rating, the road report and a flickering sign leave, but never more guests than you have rooms. A motel that would have filled every room anyway gets nobody extra, so the donut earns its keep on slow days: when cows are on the highway, when the roadside sign is dead or when your rating has slipped. On a morning it brings someone, the day summary says so beside the guest count.
+- **Souvenirs.** Day-trippers pull over for a photo whether you have a room or not, and each buys one souvenir for $5: 4 of them below 3.8 stars, 6 from 3.8, 8 from 4.4 and 10 from 4.8. That is $20 to $50 a day with nothing to restock. The money goes in the till when you close the night, before the bills are paid, and the day summary shows it as **Donut souvenirs**. A dead roadside sign doesn't put them off: nobody misses a donut that size.
+
+If your rating drops after you buy it, the donut stays up.
+
+All three works are kept in your save.
 
 ## Inventory
 
