@@ -1,0 +1,45 @@
+{
+ "name": "Dot",
+ "tris": 19140,
+ "tris_body": 17376,
+ "tris_prop": 1764,
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__F2E6CF",
+  "fabric_twill__2F7F86",
+  "fabric_twill__33343A",
+  "hair__3A2A24",
+  "skin__C98B62"
+ ],
+ "rigid": [
+  "hand_l",
+  "head",
+  "prop_r",
+  "spine_02"
+ ],
+ "rigid_parts": [
+  "bottle->prop_r",
+  "brow->head",
+  "brush->prop_r",
+  "button->spine_02",
+  "cloth->prop_r",
+  "divider->prop_r",
+  "ear->head",
+  "ear_drop->head",
+  "eye->head",
+  "knot->head",
+  "lash->head",
+  "lid_lo->head",
+  "lid_up->head",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "rag_l->hand_l",
+  "scarf->head",
+  "scarf_edge->head",
+  "trigger->prop_r",
+  "tub->prop_r"
+ ],
+ "check_rig": "OK",
+ "verts": 10034
+}

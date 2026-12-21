@@ -1,0 +1,36 @@
+{
+ "name": "Maya",
+ "tris": 18806,
+ "tris_body": 17682,
+ "tris_prop": 1124,
+ "slots": [
+  "char_atlas",
+  "denim__354455",
+  "fabric_twill__3F5A4A",
+  "fabric_twill__BE7634",
+  "hair__2C2324",
+  "skin__89513B"
+ ],
+ "rigid": [
+  "head",
+  "prop_r"
+ ],
+ "rigid_parts": [
+  "bag->prop_r",
+  "base->prop_r",
+  "brow->head",
+  "ear->head",
+  "ear_drop->head",
+  "eye->head",
+  "hdl->prop_r",
+  "lash->head",
+  "lid_lo->head",
+  "lid_up->head",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "zip->prop_r"
+ ],
+ "check_rig": "OK",
+ "verts": 9874
+}
