@@ -1,0 +1,460 @@
+{
+ "units_note": "Point lights in candela (set ELightUnits::Candelas explicitly in Glow()); directional in lux. Calibrated for manual exposure EV100 4 (day) / 3.5 (night). Unreal cm, Room 101 (add 460*index in Y for other rooms).",
+ "lights": [
+  {
+   "name": "L_R101_Ceiling",
+   "group": "room101",
+   "type": "point",
+   "ue_location": [
+    250,
+    230,
+    270
+   ],
+   "intensity": 240,
+   "units": "candela",
+   "color_temp_or_rgb": "3000K",
+   "color_temp_k": 3000,
+   "rgb": null,
+   "attenuation": 700,
+   "shadows": "high",
+   "source_radius": 14,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": "IES_FlushDome (soft, 120 deg wide downlight, ~10% up)",
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Room ceiling (225,236,240) 1150/495",
+   "note": "Flush dome on the ceiling at Z 285; fixture mesh needed (emissive diffuser 40 nits). Review P2-11: 200 -> 240 cd, 2850 -> 3000 K (brighter, less orange). Night: dimmed to 100 cd (night-light level) so the table lamp and vanity bar make warm pools and the room reads as after dark.",
+   "intensity_by_preset": {
+    "night": 100
+   }
+  },
+  {
+   "name": "L_R101_TableLamp",
+   "group": "room101",
+   "type": "point",
+   "ue_location": [
+    457,
+    173,
+    128
+   ],
+   "intensity": 70,
+   "units": "candela",
+   "color_temp_or_rgb": "2700K",
+   "color_temp_k": 2700,
+   "rgb": null,
+   "attenuation": 420,
+   "shadows": "high",
+   "source_radius": 9,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": "IES_DrumShade (bright up and down cones, sides dimmed to ~35%)",
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Room table lamp (425,173,140) 1000/290",
+   "note": "Inside the shade; shade mesh CastShadow=false, shade emissive 25 nits when on. Off until switched on (gameplay)."
+  },
+  {
+   "name": "L_R101_Vanity",
+   "group": "room101",
+   "type": "point",
+   "ue_location": [
+    478,
+    68,
+    226
+   ],
+   "intensity": 50,
+   "units": "candela",
+   "color_temp_or_rgb": "3000K",
+   "color_temp_k": 3000,
+   "rgb": null,
+   "attenuation": 320,
+   "shadows": "off",
+   "source_radius": 3,
+   "source_length": 55,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Vanity (408,76,192) 440/226",
+   "note": "Light bar above the mirror; capsule via SourceLength 55. The four globes use their own material slot (bulb_frosted) and glow with the same Glow parameter as the lamp shade (60 nits when on)."
+  },
+  {
+   "name": "L_R101_Fill",
+   "group": "room101",
+   "type": "point",
+   "ue_location": [
+    150,
+    300,
+    215
+   ],
+   "intensity": 70,
+   "units": "candela",
+   "color_temp_or_rgb": "4300K",
+   "color_temp_k": 4300,
+   "rgb": null,
+   "attenuation": 650,
+   "shadows": "off",
+   "source_radius": 40,
+   "source_length": 0,
+   "specular": 0.0,
+   "low_scale": 1.6,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": false
+   },
+   "replaces": null,
+   "note": "Bounce stand-in, no specular. Review P2-11: 35 -> 70 cd and 3400 -> 4300 K: it now stands in for daylight bounced off the blinds, which keeps the teals teal. On Low (no Lumen) x1.6. Night: off (it stands in for daylight bounce; the lamps carry the room after dark)."
+  },
+  {
+   "name": "L_R101_WindowBlinds",
+   "group": "room101",
+   "type": "rect",
+   "ue_location": [
+    13,
+    310,
+    152
+   ],
+   "intensity": 150,
+   "units": "candela",
+   "color_temp_or_rgb": "5200K",
+   "color_temp_k": 5200,
+   "rgb": null,
+   "attenuation": 650,
+   "shadows": "high",
+   "source_radius": 0,
+   "source_length": 0,
+   "source_width": 190,
+   "source_height": 118,
+   "barn_door_angle": 88,
+   "aim": [
+    200,
+    310,
+    120
+   ],
+   "specular": 1.0,
+   "low_scale": 1.3,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": false
+   },
+   "replaces": "the sun patch through the (now closed) front window",
+   "note": "NEW (review P1-1). The window stays closed: no opening in the front wall. Rect light just inside the window frame, facing +X into the room, the size of the glass (Y 215-405, Z 93-211). Soft daylight from closed, sun-lit blinds; no hard sun slivers. The blinds mesh/card carries the matching emissive (see LIGHTING.md section 6). Night: off (blinds emissive drops to the lot glow)."
+  },
+  {
+   "name": "L_R101_PorchSconce",
+   "group": "room101",
+   "type": "point",
+   "ue_location": [
+    -32,
+    184,
+    176
+   ],
+   "intensity": 40,
+   "units": "candela",
+   "color_temp_or_rgb": "2700K",
+   "color_temp_k": 2700,
+   "rgb": null,
+   "attenuation": 480,
+   "shadows": "off",
+   "source_radius": 6,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": false,
+    "night": true
+   },
+   "replaces": null,
+   "note": "NEW. Exterior wall sconce by the door (fixture already at X -18,Y 184,Z 178)."
+  },
+  {
+   "name": "L_Lobby_DeskPendant",
+   "group": "lobby",
+   "type": "point",
+   "ue_location": [
+    205,
+    -317,
+    228
+   ],
+   "intensity": 170,
+   "units": "candela",
+   "color_temp_or_rgb": "2900K",
+   "color_temp_k": 2900,
+   "rgb": null,
+   "attenuation": 560,
+   "shadows": "high",
+   "source_radius": 10,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": "IES_PendantCone (70 deg down cone)",
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Front desk (159,-340,214) 2200/500",
+   "note": "Pendant over the guest edge of the counter: key on guest face and the register."
+  },
+  {
+   "name": "L_Lobby_Ceiling",
+   "group": "lobby",
+   "type": "point",
+   "ue_location": [
+    330,
+    -640,
+    272
+   ],
+   "intensity": 180,
+   "units": "candela",
+   "color_temp_or_rgb": "2850K",
+   "color_temp_k": 2850,
+   "rgb": null,
+   "attenuation": 650,
+   "shadows": "high",
+   "source_radius": 14,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": "IES_FlushDome",
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Lobby waiting corner (330,-640,240) 1500/480",
+   "note": ""
+  },
+  {
+   "name": "L_Lobby_StaffFill",
+   "group": "lobby",
+   "type": "point",
+   "ue_location": [
+    400,
+    -317,
+    250
+   ],
+   "intensity": 45,
+   "units": "candela",
+   "color_temp_or_rgb": "3200K",
+   "color_temp_k": 3200,
+   "rgb": null,
+   "attenuation": 520,
+   "shadows": "off",
+   "source_radius": 40,
+   "source_length": 0,
+   "specular": 0.0,
+   "low_scale": 1.5,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": null,
+   "note": "NEW. Lights the staff side of the counter and the key board."
+  },
+  {
+   "name": "L_Lobby_Shelf",
+   "group": "lobby",
+   "type": "point",
+   "ue_location": [
+    119,
+    -677,
+    171
+   ],
+   "intensity": 25,
+   "units": "candela",
+   "color_temp_or_rgb": "3000K",
+   "color_temp_k": 3000,
+   "rgb": null,
+   "attenuation": 250,
+   "shadows": "off",
+   "source_radius": 4,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Supply shelf (119,-677,171) 360/228",
+   "note": ""
+  },
+  {
+   "name": "L_Lobby_Monitor",
+   "group": "lobby",
+   "type": "point",
+   "ue_location": [
+    252,
+    -237,
+    140
+   ],
+   "intensity": 6,
+   "units": "candela",
+   "color_temp_or_rgb": "rgb(190,235,245)",
+   "color_temp_k": null,
+   "rgb": [
+    190,
+    235,
+    245
+   ],
+   "attenuation": 110,
+   "shadows": "off",
+   "source_radius": 20,
+   "source_length": 0,
+   "specular": 0.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": true
+   },
+   "replaces": "Monitor glow (252,-237,140) 90/90",
+   "note": "Screen emissive 15 nits."
+  },
+  {
+   "name": "L_Lobby_Neon",
+   "group": "exterior",
+   "type": "point",
+   "ue_location": [
+    -340,
+    -493,
+    374
+   ],
+   "intensity": 120,
+   "units": "candela",
+   "color_temp_or_rgb": "rgb(255,120,180)",
+   "color_temp_k": null,
+   "rgb": [
+    255,
+    120,
+    180
+   ],
+   "attenuation": 900,
+   "shadows": "off",
+   "source_radius": 30,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": false,
+    "night": true
+   },
+   "replaces": "NeonGlow (-340,-493,374) 2600/760",
+   "note": "Only when the sign is fixed."
+  },
+  {
+   "name": "L_Sun",
+   "group": "sky",
+   "type": "directional",
+   "ue_location": null,
+   "intensity": 200,
+   "units": "lux",
+   "color_temp_or_rgb": "3300K",
+   "color_temp_k": 3300,
+   "rgb": null,
+   "attenuation": null,
+   "shadows": "all",
+   "source_radius": null,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": true,
+    "night": false
+   },
+   "replaces": "Sun intensity 6, (255,222,176), pitch -29 yaw 37",
+   "note": "Set Light Color (255,236,214) with Atmosphere Sun Light on; the atmosphere warms it to ~3200-3400 K at 14 deg. Review P2-11: yaw 12 -> 40 so the patch through the lobby entrance lands on the floor/pier shadow instead of burning out the register and key.",
+   "rotation": {
+    "pitch": -14,
+    "yaw": 40,
+    "roll": 0
+   },
+   "source_angle_deg": 1.0
+  },
+  {
+   "name": "L_Moon",
+   "group": "sky",
+   "type": "directional",
+   "ue_location": null,
+   "intensity": 2.5,
+   "units": "lux",
+   "color_temp_or_rgb": "7500K",
+   "color_temp_k": 7500,
+   "rgb": null,
+   "attenuation": null,
+   "shadows": "all",
+   "source_radius": null,
+   "source_length": 0,
+   "specular": 1.0,
+   "low_scale": 1.0,
+   "ies": null,
+   "on": {
+    "golden": false,
+    "night": true
+   },
+   "replaces": null,
+   "note": "NEW. Atmosphere sun light index 1. No CSM on Low (shadow distance 0).",
+   "rotation": {
+    "pitch": -38,
+    "yaw": 60,
+    "roll": 0
+   },
+   "source_angle_deg": 0.5
+  }
+ ],
+ "presets": {
+  "golden": {
+   "ev100": 4.0,
+   "white_balance_k": 5000,
+   "sun": {
+    "pitch": -14,
+    "yaw": 40,
+    "lux": 200,
+    "color_temp_k": 3300,
+    "source_angle_deg": 1.0
+   },
+   "sky_lux_blender": 20.0,
+   "interior_ev100": 3.6,
+   "interior_white_balance_k": 4500,
+   "blinds_nits": 10,
+   "interior_note": "Interior post-process volumes (rooms, lobby): Exposure Compensation = -interior_ev100, White Balance Temp = interior_white_balance_k. Review P2-11: brighter (+0.4 EV) and cleaner (lower WB temp neutralises the 2700-3000 K lamps a little more, so cream stays cream and teal stays teal)."
+  },
+  "night": {
+   "ev100": 3.5,
+   "white_balance_k": 4800,
+   "sun": {
+    "pitch": -14,
+    "yaw": 40,
+    "lux": 0,
+    "color_temp_k": 3600,
+    "source_angle_deg": 1.0
+   },
+   "moon": {
+    "pitch": -38,
+    "yaw": 60,
+    "lux": 2.5,
+    "color_temp_k": 7500
+   },
+   "sky_lux_blender": 0.8,
+   "interior_ev100": 3.4,
+   "interior_white_balance_k": 4300,
+   "blinds_nits": 1.5,
+   "interior_note": "Interior post-process volumes (rooms, lobby): Exposure Compensation = -interior_ev100, White Balance Temp = interior_white_balance_k. Review P2-11: brighter (+0.4 EV) and cleaner (lower WB temp neutralises the 2700-3000 K lamps a little more, so cream stays cream and teal stays teal)."
+  }
+ }
+}

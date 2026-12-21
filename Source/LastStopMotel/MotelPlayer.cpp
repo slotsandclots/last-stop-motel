@@ -85,6 +85,8 @@ void ACaretaker::BeginPlay()
 {
     Super::BeginPlay();
     Site=Cast<AMotelSite>(UGameplayStatics::GetActorOfClass(this,AMotelSite::StaticClass()));
+    // The carried box's pieces only attach once play begins, so hiding it in the constructor misses them.
+    RefreshCarry();
     if (FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")))
         GetWorldTimerManager().SetTimer(CheckTimer,this,&ACaretaker::RunCheck,0.85f,true,3.f);
 
@@ -161,21 +163,22 @@ void ACaretaker::ToggleInventory() { if(Site && !Site->Working() && !Paused) Inv
 void ACaretaker::ReleaseTool() { if(Site && !Paused) Feedback(Site->Grip(false)); }
 void ACaretaker::LeaveWork()
 {
-    if(!Site || Paused) return;
+    if(!Site || Paused || Site->FameCardUp()) return;
     if(Site->Working()) Site->PutAway();
     else if(Site->Carrying()!=INDEX_NONE) Feedback(Site->DropParcel(this,GetControlRotation()));
     RefreshCarry();
 }
 void ACaretaker::Forward(const FInputActionValue& V)
 {
-    if(Site && !Site->Working()) AddMovementInput(GetActorForwardVector(),V.Get<float>());
+    if(Site && !Site->Working() && !Site->FameCardUp()) AddMovementInput(GetActorForwardVector(),V.Get<float>());
 }
 void ACaretaker::Strafe(const FInputActionValue& V)
 {
-    if(Site && !Site->Working()) AddMovementInput(GetActorRightVector(),V.Get<float>());
+    if(Site && !Site->Working() && !Site->FameCardUp()) AddMovementInput(GetActorRightVector(),V.Get<float>());
 }
 void ACaretaker::Look(const FInputActionValue& V)
 {
+    if(Site && Site->FameCardUp()) return;
     FVector2D M=V.Get<FVector2D>()*Sensitivity;
     if(Site && Site->Working())
     {
@@ -256,6 +259,7 @@ FName ACaretaker::Focus() const
 void ACaretaker::Use()
 {
     if(Site && Site->Working()) { LeaveWork(); return; }
+    if(Site && Site->FameCardUp()) { Feedback(Site->CloseFameCard()); return; }
     FName Id=Focus();
     if(Id.IsNone()) return;
     Feedback(Site->Use(Id,GetActorLocation()));

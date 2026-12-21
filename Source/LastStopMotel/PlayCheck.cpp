@@ -1,5 +1,7 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -164,7 +166,7 @@ void ACaretaker::RunCheck()
                 FCollisionShape::MakeCapsule(30,90),FCollisionQueryParams(SCENE_QUERY_STAT(MotelWalk),false,this));
         };
         Expect(Clear({-150,-380,94},{100,-380,94}),TEXT("Lobby entrance is open"));
-        Expect(Clear({100,-80,94},{360,-80,94}) && Clear({360,-80,94},{360,-420,94}),
+        Expect(Clear({100,-93,94},{360,-93,94}) && Clear({360,-93,94},{360,-420,94}),
             TEXT("Walkway behind the counter by Room 101"));
         Expect(Clear({100,-560,94},{360,-560,94}) && Clear({360,-560,94},{360,-420,94}),
             TEXT("Walkway behind the counter from the lobby"));
@@ -213,6 +215,7 @@ void ACaretaker::RunCheck()
         Site->DeliverySeconds=2.f;
         Site->StaffChoreSeconds=.5f;
         Site->AskSeconds=.5f;
+        Expect(!CarryRig->IsVisible() && !CarryLabel->IsVisible() && !CarryStripe->IsVisible(),TEXT("Hands start empty"));
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -755,6 +758,33 @@ void ACaretaker::RunCheck()
             Expect(Jobs==4 && Front.Staying()==4 && Front.DeskServed==4,TEXT("A clerk left alone checks in every guest"));
         }
         {
+            // The stock runner's rules: one case of towels ordered at the store's price, then the box shelved.
+            FReception Till;
+            FSupplyStock Shelf;
+            FVending NoMachines;
+            FParcel Boxes[1];
+            TArray<FShipment> OnTheWay;
+            const int32 Cart[FSupplier::Products]={0,0,0};
+            FStockRunner Helper;
+            Shelf.Rack[2]=1; Shelf.Cases[2]=0;
+            Expect(Till.Employ(Crew::Runner) && Till.WagesDue==FStockRunner::Wage,TEXT("Hiring a runner holds their wage back for tonight"));
+            Helper.Hire();
+            int32 Ordered=0;
+            for(int32 J=0;J<40;++J)
+            {
+                const FRunnerView View{Till,Shelf,NoMachines,Boxes,1,INDEX_NONE,OnTheWay,Cart,false,false};
+                const FRunnerTask Job=Helper.Work(1.f,View,true);
+                if(Job.Job!=ERunnerJob::None && Helper.Do(Job,Till,Shelf,NoMachines,Boxes,FVector::ZeroVector) && Job.Job==ERunnerJob::Order)
+                {
+                    ++Ordered;
+                    Boxes[0].Item=Job.Item;
+                }
+            }
+            Expect(Ordered==1 && Shelf.Rack[2]==4 && Helper.Bringing(Boxes)==INDEX_NONE && Till.BoxesRun==1 && Till.Books.Cash==FLedger::StartingCash-FSupplier::Price(2),
+                TEXT("A runner orders what is low and shelves the box"));
+            Expect(!Site->StockRunner().Hired(),TEXT("No runner is on staff during the scripted playtest"));
+        }
+        {
             // Breakdowns and repairs, by the rules: a dripping tap costs water until three goes with the toolbox mend it.
             FReception Till;
             FVending NoMachines;
@@ -764,8 +794,22 @@ void ACaretaker::RunCheck()
                 Toolbox.Fix(Fault::Tap+1,Till,NoMachines)==FRepairs::EFix::Mended && !Toolbox.Count() &&
                 Till.Books.Cash==FLedger::StartingCash-FRepairs::DripCost-FRepairs::Parts(Fault::Tap+1),TEXT("Three goes with the toolbox mend it for the price of the parts"));
             Expect(!Site->Faults().Count(),TEXT("Nothing breaks during the scripted playtest"));
+            // The handyman's rules: hired after the clerk, they mend a dripping tap alone and buy the parts once.
+            FHandyman Fixer;
+            FRoomTurnover TapRooms[MotelPlan::MaxRooms];
+            const int32 Cash=Till.Books.Cash;
+            Toolbox.Break(Fault::Tap+1,Till,NoMachines);
+            Expect(Till.Employ(Crew::Handyman) && Till.WagesDue==FHandyman::Wage,TEXT("Hiring a handyman holds their wage back for tonight"));
+            Fixer.Hire();
+            int32 Fixed=0;
+            for(int32 J=0;J<60;++J)
+                Fixed+=Fixer.Work(1.f,Till,NoMachines,Toolbox,TapRooms,INDEX_NONE,Fixer.Thing!=INDEX_NONE).Mended==Fault::Tap+1;
+            Expect(Fixed==1 && !Toolbox.Count() && Till.Books.Cash==Cash-FRepairs::Parts(Fault::Tap+1),TEXT("A handyman left alone mends a tap for the price of the parts"));
+            Expect(!Site->Fixer().Hired() && !Site->CanHireHandyman(),TEXT("The handyman's job stays closed until a clerk is on staff"));
         }
         LeaveWork();
+        // Step 90 counted this up while a guest walked out; the hiring below starts from zero.
+        WaitChecks=0;
         Move(380,-237,{236,-237,140});
         break;
     }
@@ -788,8 +832,10 @@ void ACaretaker::RunCheck()
             ++WaitChecks; --CheckStep;
             break;
         }
-        if(WaitChecks==1) { Photo("StaffPage"); LeaveWork(); Move(140,-560,{300,-680,90}); ++WaitChecks; --CheckStep; break; }
-        if(WaitChecks==2) { Photo("Housekeeper"); ++WaitChecks; --CheckStep; break; }
+        // A photo is taken on the next frame, so the page stays up until the pass after.
+        if(WaitChecks==1) { Photo("StaffPage"); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==2) { LeaveWork(); Move(140,-560,{300,-680,90}); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==3) { Photo("Housekeeper"); ++WaitChecks; --CheckStep; break; }
         const auto& K=Site->Keeper();
         if(!Site->Done() && K.State!=EStaffState::Blocked && ++WaitChecks<90) { --CheckStep; break; }
         Expect(!DirtyAtHire || K.Turned>0 || K.State==EStaffState::Blocked,TEXT("Housekeeper turns over a dirty room or says what is missing"));
@@ -907,6 +953,14 @@ void ACaretaker::RunCheck()
     }
     case 102:
     {
+        // The page stays up for its photo; the second pass leaves it.
+        if(WaitChecks==1)
+        {
+            WaitChecks=0;
+            LeaveWork();
+            Move(160,230,{485,317,130});
+            break;
+        }
         Try("Computer");
         Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
         Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
@@ -927,8 +981,8 @@ void ACaretaker::RunCheck()
             Expect(D.Books.Cash==Cash-FReception::RefurbPrice,TEXT("A refurbished room is never charged twice"));
         }
         Photo("RoomsPage");
-        LeaveWork();
-        Move(160,230,{485,317,130});
+        WaitChecks=1;
+        --CheckStep;
         break;
     }
     case 103: Photo("Refurbished"); break;
@@ -967,7 +1021,30 @@ void ACaretaker::RunCheck()
         break;
     }
     case 106: Photo("RoomRates"); break;
-    case 107: LeaveWork(); break;
+    case 107:
+    {
+        // The upgrades and the wage leave the till short of a drinks machine, so earn it at the desk: fill the
+        // ready rooms, end the night and collect the bills, one step a pass.
+        const bool Earned=!Site->Walking() && !D.Report && D.Due()==INDEX_NONE &&
+            D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
+        if(!Earned && ++WaitChecks<120)
+        {
+            --CheckStep;
+            if(Site->Walking()) break;
+            if(!Site->Working()) Site->Use("Desk",GetActorLocation());
+            if(D.Report || D.Due()!=INDEX_NONE) { ClickDesk(4); break; }
+            int32 Free=INDEX_NONE;
+            for(int32 I=0;I<4 && Free==INDEX_NONE;++I)
+                if(D.Customer()!=INDEX_NONE && Site->Status(I).Available() && !D.TooDear(I)) Free=I;
+            ClickDesk(Free==INDEX_NONE?5:Free);
+            ClickDesk(4);
+            break;
+        }
+        WaitChecks=0;
+        Expect(Earned && D.Books.Closing(D.Day)==D.Books.Cash,TEXT("Selling the ready rooms earns enough for a drinks machine"));
+        LeaveWork();
+        break;
+    }
     // Buy the drinks machine on the Machines page, order a case, carry it past Room 104 and load it.
     case 108: Move(380,-237,{236,-237,140}); break;
     case 109:
@@ -1012,7 +1089,16 @@ void ACaretaker::RunCheck()
         Expect(Found!=INDEX_NONE,TEXT("The case of cans and snacks arrives at the lobby door"));
         if(Found==INDEX_NONE) break;
         const FVector Spot=Site->Parcel(Found).Spot;
-        Move(Spot.X-120,Spot.Y,Spot+FVector(0,0,20));
+        // Face the case on one pass and pick it up on the next: the aim follows the view, which moves a frame later.
+        constexpr int32 Facing=100;
+        if(WaitChecks<Facing)
+        {
+            Move(Spot.X-120,Spot.Y,Spot+FVector(0,0,20));
+            WaitChecks=Facing;
+            --CheckStep;
+            break;
+        }
+        WaitChecks=0;
         Try(FName(*FString::Printf(TEXT("Parcel%d"),Found)));
         Expect(Site->Carrying()==FVending::BoxItem && CarryRig->IsVisible(),TEXT("Pick up the case of cans and snacks"));
         Feedback(Site->Use("Shelf",GetActorLocation()));
@@ -1068,6 +1154,7 @@ void ACaretaker::RunCheck()
         Expect(Site->SaveMotel().StartsWith(TEXT("Saved")) && Site->LoadMotel().StartsWith(TEXT("Loaded")) &&
             Site->Machines().Stock==Stock && Site->Machines().ItemPrice==Price && Site->Machines().Owned==Owned &&
             D.Books.Closing(D.Day)==D.Books.Cash,TEXT("The machines, their stock and price come back from the save"));
+        Expect(Site->CriticBook().Pick==INDEX_NONE && FCritics::LastVisit(D)==INDEX_NONE && !D.Buzz(),TEXT("No undercover critic comes during the playtest"));
         break;
     }
     // The lost and found case in the lobby: open it, press a box button, and leave.
@@ -1092,7 +1179,38 @@ void ACaretaker::RunCheck()
     case 121:
         LeaveWork();
         Expect(!Site->Working(),TEXT("Right mouse leaves the lost and found"));
+        // VIPs wait for a motel with a name (Vip.h), so none can turn up during this playtest.
+        Expect(D.Vip==INDEX_NONE && Site->VipBook().Next==FVips::FirstDay,TEXT("No VIP finds a brand new motel"));
         break;
+    // The hall of fame beside the case: seven empty frames in a new motel.
+    case 122: Move(276,-85,{276,-10,150}); break;
+    case 123:
+        Try("Fame");
+        Expect(Site->Working() && Site->Work().Fame && Site->FameWall().Photos()==0 && D.Photos==0,TEXT("The hall of fame opens from the lobby wall, still empty"));
+        break;
+    case 124: Photo("HallOfFame"); break;
+    case 125:
+        LeaveWork();
+        Expect(!Site->Working(),TEXT("Right mouse leaves the hall of fame"));
+        break;
+    // The five-star ending, staged: a short playtest can't earn it.
+    case 126:
+        Expect(!Site->Famed().Famous() && !FFame::Reached(D) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
+        Expect(Site->StageFame() && Site->Famed().Day==D.Day,TEXT("The five-star ending starts"));
+        WaitChecks=0;
+        break;
+    case 127:
+        if(!Site->FameCardUp() && ++WaitChecks<12) { --CheckStep; break; }
+        Expect(Site->FameCardUp() && Site->FameTale().Guests==D.Receipts.Num() && Site->FameTale().Cash==D.Books.Cash,
+            TEXT("The five-star card comes up with the desk's own numbers"));
+        break;
+    case 128: Photo("FiveStarCard"); break;
+    case 129:
+        Use();
+        Expect(!Site->FameCardUp() && Site->Famed().Famous() && !Site->StageFame(),TEXT("E closes the card and it doesn't come back"));
+        Move(-1000,-250,{-300,-300,420});
+        break;
+    case 130: Photo("FiveStarLot"); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

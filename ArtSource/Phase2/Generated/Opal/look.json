@@ -1,0 +1,122 @@
+{
+ "name": "Opal",
+ "seed": "brief",
+ "sub_seed": 660901,
+ "attempt": 0,
+ "sex": "f",
+ "age": 62,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.857,
+  "african": 0.043,
+  "asian": 0.101
+ },
+ "height_m": 1.6383,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.785,
+  "muscle": 0.397,
+  "weight": 0.52,
+  "height": 0.47,
+  "proportions": 0.689,
+  "race": {
+   "caucasian": 0.857,
+   "african": 0.043,
+   "asian": 0.101
+  },
+  "cupsize": 0.466
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.247,
+  "r-eye-scale-incr": 0.247,
+  "mouth-angles-up": 1.0,
+  "head-oval": 0.201,
+  "l-cheek-bones-incr": 0.079,
+  "r-cheek-bones-incr": 0.079,
+  "nose-point-width-incr": 0.151,
+  "mouth-scale-horiz-incr": 0.136,
+  "nose-scale-vert-incr": 0.195,
+  "chin-width-decr": 0.297,
+  "neck-scale-horiz-decr": 0.116,
+  "l-ear-flap-decr": 0.137,
+  "r-ear-flap-decr": 0.137,
+  "l-eye-height2-incr": 0.078,
+  "r-eye-height2-incr": 0.078,
+  "head-age-incr": 0.515,
+  "l-eye-bag-incr": 0.452,
+  "r-eye-bag-incr": 0.452,
+  "mouth-laugh-lines-out": 0.452,
+  "eyebrows-angle-down": 0.5
+ },
+ "look": "field_jacket",
+ "assets": {
+  "skin": "old_caucasian_female",
+  "beard": null,
+  "eyes": "hazel",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes02",
+  "hair": "toigo_curled_under_bob",
+  "receding": 0.0,
+  "garments": [
+   "male_casualsuit05"
+  ],
+  "shoes": "toigo_ankle_boots_female",
+  "glasses": "spamrakuen_sagerfrogs_glasses_02",
+  "hat": "fedora01",
+  "earrings": false,
+  "bag": "Phase 1 Cal_Prop (fabric_twill)"
+ },
+ "colours": {
+  "skin": "D9A27E",
+  "brows": "857D76",
+  "hair": "B9B4A8",
+  "male_casualsuit05:0": "brief 6F7F3F",
+  "male_casualsuit05:1": "char_atlas:cream",
+  "male_casualsuit05:2": "brief 9A8A62",
+  "shoes": "5A3D2B",
+  "hat": "D8C79A",
+  "bag": "fabric_twill__3F5A4A"
+ },
+ "slots": [
+  "char_atlas",
+  "fabric_twill__3F5A4A",
+  "gen_eyebrow010_eyelashes02_browlash__938B83",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_hat_fedora01__EDDBAA",
+  "gen_outfit_male_casualsuit05__81944A",
+  "gen_outfit_male_casualsuit05__AB996D",
+  "gen_shoes_toigo_ankle_boots_female__644531",
+  "gen_skin_old_caucasian_female__FEBE94",
+  "gen_toigo_curled_under_bob_hair__C0BCAF"
+ ],
+ "tris": 26291,
+ "hurry_cycle_m": 2.949,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0,
+   "A_Idle": -0.0
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 10
+  },
+  "inward_area_fraction": {
+   "body": 0.0657,
+   "glasses": 0.3539,
+   "hat": 0.1254,
+   "outfit": 0.0413,
+   "scalp": 0.0,
+   "shoes": 0.0252
+  },
+  "rejected_attempts": []
+ },
+ "who": "Opal Finch, birdwatcher"
+}

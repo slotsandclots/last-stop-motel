@@ -76,8 +76,8 @@ namespace MotelPlan
 // money, so cash alone can't rush them. Prices and requirements are placeholder tuning.
 namespace SiteWork
 {
-    constexpr int32 Lot = 0, Sign = 1;
-    constexpr int32 Count = 2;
+    constexpr int32 Lot = 0, Sign = 1, Donut = 2;
+    constexpr int32 Count = 3;
 }
 
 struct FSiteWorkPlan
@@ -109,6 +109,16 @@ struct FSiteWorks
     static constexpr int32 DriverWants = 2;
     static constexpr int32 DriverMost = 3;
     static constexpr int32 DriversAt(int32 Tenths) { return Tenths >= 48 ? 5 : Tenths >= 44 ? 4 : Tenths >= 38 ? 3 : 2; }
+    // The World's Largest Donut on the lobby roof, the biggest work of all. The neon only brings drivers
+    // who drive on; the donut is what makes people stay. It brings this many more walk-ins a day, on top of
+    // whatever the rating, the road report and a flickering sign leave, but never more guests than rooms
+    // (FReception::Arrivals). So it fills a room on a slow day, and a full motel stays full.
+    static constexpr int32 DonutWalkins = 1;
+    // Day-trippers pull over for a photo whether there is a room or not, more of them the better the motel's
+    // name, and each buys one souvenir at this price. The day's sales go in the till as the night is closed
+    // (FReception::EndDay). A dead roadside sign doesn't stop them: nobody misses a donut that size.
+    static constexpr int32 SouvenirPrice = 5;
+    static constexpr int32 DayTrippersAt(int32 Tenths) { return Tenths >= 48 ? 10 : Tenths >= 44 ? 8 : Tenths >= 38 ? 6 : 4; }
     static const FSiteWorkPlan& Plan(int32 Work)
     {
         static const FSiteWorkPlan Plans[SiteWork::Count] = {
@@ -116,6 +126,8 @@ struct FSiteWorks
                 TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 40},
             {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
                 TEXT("The neon buzzes on  /  Drivers stop for cans at $3 or less"), 350, 3, 43},
+            {TEXT("World's Largest Donut"), TEXT("Donut"), TEXT("Raise the donut"), TEXT("A GIANT DONUT"), TEXT("Fills a room on slow days"),
+                TEXT("The donut is up  /  Day-trippers are already taking photos"), 1200, 4, 45},
         };
         return Plans[Work < 0 ? 0 : Work >= SiteWork::Count ? SiteWork::Count - 1 : Work];
     }

@@ -44,7 +44,7 @@ void AMotelSite::ShowParcels()
     {
         const FParcel& P=Parcels[I];
         auto& Rig=ParcelRigs[I];
-        const bool Visible=P.Item!=INDEX_NONE && I!=HeldParcel;
+        const bool Visible=P.Item!=INDEX_NONE && I!=HeldParcel && I!=Runner.Carry;
         ShowGroup(Rig.Root,Visible);
         if(!Visible) continue;
         Rig.Root->SetRelativeLocationAndRotation(P.Spot,FRotator(0,P.Yaw,0));
@@ -64,7 +64,7 @@ int32 AMotelSite::PendingBoxes() const
 int32 AMotelSite::WaitingBoxes() const
 {
     int32 N=0;
-    for(int32 I=0;I<MaxParcels;++I) N+=Parcels[I].Item!=INDEX_NONE && I!=HeldParcel;
+    for(int32 I=0;I<MaxParcels;++I) N+=Parcels[I].Item!=INDEX_NONE && I!=HeldParcel && I!=Runner.Carry;
     return N;
 }
 
@@ -107,6 +107,7 @@ FString AMotelSite::ShopClick(int32 Button)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
         S.StaffPage=Button==FSupplier::StaffTab;
+        S.RunnerPage=false;
         S.RoomsPage=Button==FSupplier::RoomsTab;
         S.MachinesPage=Button==FSupplier::MachinesTab;
         S.ThemesPage=Button==FSupplier::ThemesTab;
@@ -143,6 +144,16 @@ FString AMotelSite::ShopClick(int32 Button)
     if(Button==FSupplier::ClerkButton)
     {
         ClerkClick();
+        return {};
+    }
+    if(Button==FSupplier::HandymanButton)
+    {
+        HandymanClick();
+        return {};
+    }
+    if(Button==FSupplier::RunnerTab || Button==FSupplier::RunnerButton || Button==FSupplier::RunnerOrders)
+    {
+        RunnerClick(Button);
         return {};
     }
     if(Button>=FSupplier::FirstRoom && Button<FSupplier::FirstRoom+4)
@@ -258,7 +269,7 @@ void AMotelSite::Deliver()
 FString AMotelSite::PickUp(int32 Index)
 {
     if(HeldParcel!=INDEX_NONE) return TEXT("Hands full");
-    if(Index<0 || Index>=MaxParcels || Parcels[Index].Item==INDEX_NONE) return {};
+    if(Index<0 || Index>=MaxParcels || Parcels[Index].Item==INDEX_NONE || Index==Runner.Carry) return {};
     HeldParcel=Index;
     ShowParcels();
     return FString::Printf(TEXT("Picked up %s"),FSupplier::Title(Parcels[Index].Item));

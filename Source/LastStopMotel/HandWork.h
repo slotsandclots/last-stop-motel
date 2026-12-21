@@ -26,6 +26,8 @@ struct FHandWork
 {
     int32 Room=INDEX_NONE;
     uint8 Task=0;
+    // With Task Chore::Finds: the hall of fame beside the lost and found case, which only has a list to read.
+    bool Fame=false;
     FVector Eye=FVector::ZeroVector;
     FRotator Aim=FRotator::ZeroRotator;
     float Focal=600;

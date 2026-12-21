@@ -1,6 +1,7 @@
 #include "MotelSite.h"
 #include "MotelSave.h"
 #include "SaveState.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
@@ -30,11 +31,18 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkNapped=Clerk.Napped;
     S.ClerkSeed=Clerk.Seed;
     S.Repairs=Repairs;
+    S.Critics=Critics;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
+    S.Runner=Runner;
+    S.Handyman=Handyman;
     S.Finds=Finds;
     S.Regulars=Regulars;
-    // A box in the owner's hands is kept where it was picked up from.
+    S.Vips=Vips;
+    S.Hall=Hall;
+    S.Fame=Fame;
+    S.Fame.Unread=FameCardDue;
+    // A box in the owner's or the runner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
             S.Boxes.Add({Parcels[I].Item,int32(FMath::RoundToInt(Parcels[I].Spot.X)),int32(FMath::RoundToInt(Parcels[I].Spot.Y)),
@@ -64,7 +72,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Partial[I]=FWorkProgress{};
         Doors[I].Open=false;
         Fixtures[I].Lamp->SetVisibility(false);
-        Fixtures[I].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
+        SetShade(Fixtures[I],TEXT("BBBBA4"));
     }
     Store=S.Stock;
     Tools=S.Tools;
@@ -90,6 +98,12 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowFindCase();
     // Regulars pick up where the save left them. Reading the save drops old notices and says again who is waiting.
     Regulars=S.Regulars;
+    Vips=S.Vips;
+    Hall=S.Hall;
+    ShowFame();
+    // A famous motel has its banner back, without celebrating again (unless the card was never read: see below).
+    Fame=S.Fame;
+    EndFameShow();
     Staff=FHousekeeper{};
     if(S.Hired)
     {
@@ -108,6 +122,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ClerkNaps=Clerk.Naps;
     DeskNews.Empty();
     Repairs=S.Repairs;
+    Critics=S.Critics;
     // Say what is still broken, since the notice from the night it broke is gone.
     RepairNews.Empty();
     if(const int32 Thing=Repairs.First(); Thing!=INDEX_NONE)
@@ -115,7 +130,19 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     SignClock=0;
     ShowRepairs();
     ShowClerk(Clerk.Hired());
+    // The handyman waits in the drinks corner again, and walks back to anything half mended.
+    Handyman=S.Handyman;
+    HandyNews.Empty();
+    ShowHandyman(Handyman.Hired());
+    ShowHandyExtras();
     HeldParcel=INDEX_NONE;
+    // The runner starts again by the lobby door with empty hands and the rest of their day as it was saved.
+    Runner=S.Runner;
+    Runner.LetGo();
+    if(Register.Employs(Crew::Runner)) Runner.Hire();
+    RunnerNews.Empty();
+    RunnerCases=RunnerSpent=0;
+    ShowRunner(Runner.Hired());
     for(FParcel& P:Parcels) P=FParcel{};
     for(int32 I=0;I<S.Boxes.Num() && I<MaxParcels;++I)
     {
@@ -149,6 +176,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);
+    // Saved before the five-star card was closed: show it now that everything its story counts is loaded.
+    if(Fame.Unread) StartFameShow();
 }
 
 void AMotelSite::ReadSlot()

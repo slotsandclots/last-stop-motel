@@ -1,0 +1,38 @@
+{
+ "name": "Ria",
+ "tris": 18176,
+ "tris_body": 17252,
+ "tris_prop": 924,
+ "slots": [
+  "char_atlas",
+  "denim__2E3848",
+  "fabric_twill__84628A",
+  "hair__28202A",
+  "leather__8A5A3C",
+  "skin__AD6D48"
+ ],
+ "rigid": [
+  "head",
+  "prop_r"
+ ],
+ "rigid_parts": [
+  "bridge->head",
+  "brow->head",
+  "ear->head",
+  "ear_drop->head",
+  "eye->head",
+  "hdl->prop_r",
+  "lash->head",
+  "lid_lo->head",
+  "lid_up->head",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "rim->head",
+  "rivet->prop_r",
+  "temple->head",
+  "tote->prop_r"
+ ],
+ "check_rig": "OK",
+ "verts": 9180
+}

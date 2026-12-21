@@ -1,0 +1,41 @@
+{
+ "name": "Sam",
+ "tris": 19854,
+ "tris_body": 18546,
+ "tris_prop": 1308,
+ "slots": [
+  "char_atlas",
+  "fabric_twill__3B6955",
+  "fabric_twill__4A4D52",
+  "hair__56413A",
+  "leather__904D30",
+  "skin__E3AD8B"
+ ],
+ "rigid": [
+  "head",
+  "prop_r",
+  "spine_01"
+ ],
+ "rigid_parts": [
+  "bridge->head",
+  "brow->head",
+  "button->spine_01",
+  "case->prop_r",
+  "corner->prop_r",
+  "ear->head",
+  "eye->head",
+  "handle->prop_r",
+  "lash->head",
+  "latch->prop_r",
+  "lid_lo->head",
+  "lid_up->head",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "rim->head",
+  "seam->prop_r",
+  "temple->head"
+ ],
+ "check_rig": "OK",
+ "verts": 10525
+}
