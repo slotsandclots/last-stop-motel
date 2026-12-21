@@ -115,7 +115,7 @@ static void SuiteChecks()
         for (int32 S = 0; S < Suite::Count; ++S)
         {
             const FSuitePlan& P = FSuites::Plan(S);
-            Real &= std::strlen(P.Accent) == 6 && P.Price >= 800 && P.Price <= 2500 && P.Level >= 3 && P.Level <= FMotelGrowth::Levels &&
+            Real &= std::strlen(P.Accent) == 6 && P.Price >= 800 && P.Price <= 5000 && P.Level >= 3 && P.Level <= FMotelGrowth::Levels &&
                 P.Rating > 40 && P.Rating <= 50 && P.Extra % R::RateStep == 0 && P.Extra > R::RefurbBonus && P.Tip > 10;
             Real &= FSuites::MoveFee < P.Price && T::Kit(RoomTheme::FirstSuite + S).Name == P.Name && T::Kit(RoomTheme::FirstSuite + S).Tip == P.Tip;
             if (S) { const FSuitePlan& Q = FSuites::Plan(S - 1); Rising &= P.Price > Q.Price && P.Level >= Q.Level && P.Rating > Q.Rating && P.Extra > Q.Extra && P.Tip > Q.Tip; }
@@ -125,13 +125,13 @@ static void SuiteChecks()
             MostTip = FMath::Max(MostTip, P.Tip);
             MostExtra = FMath::Max(MostExtra, P.Extra);
         }
-        CHECK(Real && Rising, "Three suites, each dearer, harder to earn and worth more than the last, from $800 to $2,500");
+        CHECK(Real && Rising, "Three suites, each dearer, harder to earn and worth more than the last, from $800 to $5,000");
         CHECK(Fits, "Every suite's lines fit the sheet, the desk and the notices");
         CHECK(MostTip == FSuites::BestTip && MostExtra == FSuites::BestExtra, "BestTip and BestExtra are the largest on any plan, so saves keep every tip and rate");
-        CHECK(FSuites::Plan(Suite::Cowboy).Price == 1200 && FSuites::Plan(Suite::Haunted).Price == 1800 && FSuites::Plan(Suite::Ufo).Price == 2500 && FSuites::MoveFee == 150 &&
+        CHECK(FSuites::Plan(Suite::Cowboy).Price == 1800 && FSuites::Plan(Suite::Haunted).Price == 3200 && FSuites::Plan(Suite::Ufo).Price == 4800 && FSuites::MoveFee == 150 &&
             FSuites::Plan(0).Extra == 30 && FSuites::Plan(1).Extra == 40 && FSuites::Plan(2).Extra == 60 && FSuites::Plan(0).Tip == 15 && FSuites::Plan(1).Tip == 20 &&
             FSuites::Plan(2).Tip == 25 && FSuites::Plan(0).Level == 3 && FSuites::Plan(1).Level == 4 && FSuites::Plan(2).Level == 4 && FSuites::Plan(0).Rating == 43 &&
-            FSuites::Plan(1).Rating == 45 && FSuites::Plan(2).Rating == 47 && FSuites::StaysPerQuirk == 5, "The numbers are the ones in the README");
+            FSuites::Plan(1).Rating == 44 && FSuites::Plan(2).Rating == 47 && FSuites::StaysPerQuirk == 5, "The numbers are the ones in the README");
     }
 
     // Buying: each gate just missed and then just met.

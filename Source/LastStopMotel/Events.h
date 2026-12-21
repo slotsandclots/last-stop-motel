@@ -82,6 +82,8 @@ struct FMotelEventResult
     // The car show's visitors, and what they paid to look.
     int32 Viewers = 0;
     int32 Gate = 0;
+    // Not one of the three things for the lot was set up, which makes any event a poor one.
+    bool Bare = false;
     int32 Total() const { return Fee + Tips + CanSales + Gate; }
 };
 
@@ -131,13 +133,13 @@ struct FMotelEvents
                     TEXT("Everyone cried, even the man who came in for ice.")}},
             // The convention is easygoing and pays least, but it is thirsty.
             {TEXT("convention"), TEXT("Wendell Crisp"), TEXT("\"We meet every year. He hasn't come yet.\""),
-                50, {45, 110, 130}, 15, 1, 2, {0, 4, 0}, 12, 4, {N::Rooms, N::Cans, N::Shelf, N::SetUp, N::SetUp},
+                50, {20, 110, 130}, 15, 1, 2, {0, 4, 0}, 12, 4, {N::Rooms, N::Cans, N::Shelf, N::SetUp, N::SetUp},
                 {TEXT("photo cut-out"), TEXT("evidence table"), TEXT("blurry photo")},
                 {TEXT("Bigfoot was right not to come."), TEXT("We saw something huge and hairy. It was a coat."),
                     TEXT("No Bigfoot. Our best turnout ever for no Bigfoot.")}},
             // The car show needs the repaved lot, and its visitors pay for the view.
             {TEXT("car show"), TEXT("Loretta Spokes"), TEXT("\"Forty coats of wax each. No potholes, please.\""),
-                80, {60, 140, 160}, 0, 0, 3, {0, 3, 0}, 0, 4, {N::Rooms, N::Mended, N::Shelf, N::SetUp, N::SetUp},
+                80, {25, 140, 160}, 0, 0, 3, {0, 3, 0}, 0, 4, {N::Rooms, N::Mended, N::Shelf, N::SetUp, N::SetUp},
                 {TEXT("winners' steps"), TEXT("rope line"), TEXT("pie stand")},
                 {TEXT("I paid to look at a parking lot. It was full, at least."), TEXT("Good cars. The pie lost to a hubcap."),
                     TEXT("I saw my face in eleven hoods. I looked happy.")}},
@@ -351,7 +353,10 @@ struct FMotelEvents
         Last.Which = Which;
         Last.Before = Held[Which];
         Last.Marks = MetMask(FMotelEventView{Desk, Rooms, Machines, Faults, Shelf});
-        Last.Grade = GradeOf(Which, Last.Marks);
+        // Taking the booking and leaving the lot empty is a shambles however tidy the rest is, so an event has to
+        // be worked for: a poor day never quite pays back the money up front.
+        Last.Bare = Done == 0;
+        Last.Grade = Last.Bare ? 0 : GradeOf(Which, Last.Marks);
         Last.Fee = P.Fee[Last.Grade];
         Last.Tips = Last.Grade == 2 ? P.Tips : 0;
         if (Which == MotelEvent::Bigfoot)
@@ -463,6 +468,7 @@ struct FMotelEvents
     static FString After(const FMotelEventResult& R)
     {
         if (R.Grade == 2) return FString::Printf(TEXT("Word gets round: guests hope to pay $%d more through day %d."), GlowPay, R.Day + GlowDays);
+        if (R.Bare) return TEXT("The lot was left empty. It costs no stars. They will ask again.");
         return R.Grade == 1 ? TEXT("One more thing done would have made it a great day.") : TEXT("It costs you no stars. They will ask again.");
     }
 
