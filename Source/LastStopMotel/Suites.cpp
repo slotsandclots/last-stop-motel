@@ -5,6 +5,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 // The themed suites in the world: their scenery, the Suites sheet of the desk computer's Themes page and the
 // centrepieces that play up now and then. The rules are in Suites.h and Themes.h, and the pieces in
@@ -142,4 +144,19 @@ FString AMotelSite::SuiteLine() const
     const int32 S=Themes.ToSettle(Register);
     if(S==Suite::None) return {};
     return FString::Printf(TEXT("%s  /  Room %d"),FSuites::Plan(S).Verb,101+Themes.RoomOf(S));
+}
+
+int32 AMotelSite::StageSuite(int32 S)
+{
+    if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")) || S<0 || S>=Suite::Count || Themes.Built(S)) return INDEX_NONE;
+    for(int32 I=0;I<Register.Rooms();++I)
+    {
+        if(Register.Stays[I].Visitor!=INDEX_NONE || Themes.SuiteIn(I)!=Suite::None) continue;
+        Themes.Rooms[I]=RoomTheme::FirstSuite+S;
+        Themes.Quirks|=uint8(1<<S);
+        Themes.Tell(Register);
+        ShowThemes();
+        return I;
+    }
+    return INDEX_NONE;
 }
