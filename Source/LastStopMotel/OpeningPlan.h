@@ -384,7 +384,7 @@ struct FOpeningPlan
         case OpeningShot::Hero:
             // From chest up to nearly a close-up, with the road and the sky behind them.
             C.Eye = Mix(FVector(-690, 5, 118), FVector(-752, -42, 134), Soft);
-            C.Look = Mix(FVector(StandX, StandY, 134), FVector(StandX, StandY, 146), Soft);
+            C.Look = Mix(FVector(StandX, StandY, 131), FVector(StandX, StandY, 139), Soft);
             C.Fov = 40;
             break;
         case OpeningShot::WalkIn:
@@ -477,8 +477,8 @@ struct FOpeningPlan
         if (Night) Angle += 180;
         S.Pitch = Angle;
         const double Rise = Ease(0, .3, Height);
-        S.Strength = Strength * (Night ? .85 * Rise : Mix(.25, 1., Rise));
-        S.Sky = Sky * (Night ? 1.15 : Mix(.62, 1., Rise));
+        S.Strength = Strength * (Night ? 1.3 * Rise : Mix(.25, 1., Rise));
+        S.Sky = Sky * (Night ? 1.5 : Mix(.62, 1., Rise));
         S.Tint = Night ? Moon : Blend(Dawn, Day, Rise);
         if (Night) S.SkyTint = FLinearColor(.42f, .55f, 1.f);
         return S;

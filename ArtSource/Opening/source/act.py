@@ -122,13 +122,13 @@ def wrist(fr,s):
     return math.degrees(tw),math.degrees(min(sa,2*math.pi-sa)),a
 LIM_ROLL,LIM_BEND=70,42
 RAW=[]
-def settle(fr,s):
+def settle(fr,s,lim=LIM_BEND):
     """Keeps a wrist inside what a person can do: the roll is shared with the forearm, the rest is given up."""
     roll,bend,a=wrist(fr,s); RAW.append((round(NOW,2),s,round(roll),round(bend))); r=max(-LIM_ROLL,min(LIM_ROLL,roll)); L,H=f'lowerarm_{s}',f'hand_{s}'
     old=fr['Q'][H].copy(); n=fr['Q'][L]@R.rel[H].to_quaternion(); d=old@n.inverted()
     if d.w<0: d=-d
     sw=d@Quaternion(a,math.radians(roll)).inverted(); sw=sw if sw.w>=0 else -sw
-    if bend>LIM_BEND: sw=Quaternion().slerp(sw,LIM_BEND/bend)
+    if bend>lim: sw=Quaternion().slerp(sw,lim/bend)
     new=sw@Quaternion(a,math.radians(r))@n; fix=new@old.inverted()
     for b in ARM[s][2:]: fr['Q'][b]=fix@fr['Q'][b]
     if s=='r': 
@@ -138,13 +138,13 @@ def grip(d,p,s):
     """Knuckle line for fingers along d with the palm facing p."""
     d,p=V(d).normalized(),V(p).normalized(); return p.cross(d) if s=='r' else d.cross(p)
 def hq_of(fr,s): return fr['Q'][f'hand_{s}']@rq[f'hand_{s}'].inverted()
-def put(fr,s,w,pole,d,p,curl=26,thumb=10):
+def put(fr,s,w,pole,d,p,curl=26,thumb=10,lim=LIM_BEND):
     """Wrist at w, fingers along d, palm facing p, everything inside what a wrist can do."""
-    arm_to(fr,s,w,pole); d,p=V(d),V(p); hand(fr,s,d,grip(d,p,s),curl,thumb); return settle(fr,s)
+    arm_to(fr,s,w,pole); d,p=V(d),V(p); hand(fr,s,d,grip(d,p,s),curl,thumb); return settle(fr,s,lim)
 def slerpv(a,b,k): return (a.normalized()*(1-k)+b.normalized()*k).normalized()
-def path(fr,s,ks,t,q,o):
+def path(fr,s,ks,t,q,o,lim=LIM_BEND):
     """An arm through keys (time, wrist, elbow pole, fingers, palm, curl), all in the frame q about the point o."""
-    g=lambda i:keys([(k[0],k[i]) for k in ks],t); put(fr,s,o+q@g(1),q@g(2),q@g(3).normalized(),q@g(4).normalized(),keys([(k[0],k[5]) for k in ks],t))
+    g=lambda i:keys([(k[0],k[i]) for k in ks],t); put(fr,s,o+q@g(1),q@g(2),q@g(3).normalized(),q@g(4).normalized(),keys([(k[0],k[5]) for k in ks],t),10,lim)
 def loose(fr,s,q,k=1,swing=0,out=.085):
     """An arm that simply hangs: wrist by the thigh, palm in, fingers half curled."""
     if k<=0: return
@@ -307,12 +307,12 @@ def hips(t):
         g=SGN[s]; lag=0 if s=='r' else .07; S=W[f'upperarm_{s}'].translation; I=q.inverted(); hip=I@(PP+pq@V(HIP[0])*1 if False else PP+pq@V((HIPW[0],g*HIPW[1],HIPW[2]))-S)
         hf=I@pq@V((HIPD[0],g*HIPD[1],HIPD[2])); hpalm=I@pq@V((HIPP[0],-g*1,HIPP[2])); hpalm=(hpalm-hf.normalized()*hpalm.dot(hf.normalized())).normalized(); pole=V((-.75,g,-.05))
         ph=t-lag; rub=math.sin((ph-(H+3.62))*2*math.pi*2.1)*(ease(H+3.62,H+3.75,ph)-ease(H+4.2,H+4.35,ph))
-        cen=I@(W['spine_03'].translation+q@V((.36,0,.0))-S); meet=lambda y,x=0,z=0:cen+V((x,g*y,z))
+        cen=I@(W['spine_03'].translation+q@V((.39,0,.05))-S); meet=lambda y,x=0,z=0:cen+V((x,g*y,z))
         cl=lambda y:(ph,)
-        ks=[(H+2.5,hip,pole,hf,hpalm,24),(H+2.85,meet(.24,-.05,-.12),(-.3,g*1,-.6),(.75,-g*.15,.5),(0,-g,.1),24),(H+3.12,meet(.22,-.01,.01),(-.3,g*1,-.6),(.75,-g*.1,.6),(0,-g,0),14),(H+3.27,meet(.030),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),10),
-            (H+3.62,meet(.032,.0),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),14),(H+4.3,meet(.034),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),16),(H+4.62,meet(.17,-.06,-.22),(-.6,g*.7,-.5),(.6,-g*.1,-.6),(0,-g,0),28),(H+4.95,(.08,g*.085,-.49),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30)]
+        ks=[(H+2.5,hip,pole,hf,hpalm,24),(H+2.85,meet(.24,-.05,-.12),(-.3,g*1,-.6),(.75,-g*.15,.5),(0,-g,.1),24),(H+3.12,meet(.22,-.01,.01),(-.3,g*1,-.6),(.75,-g*.1,.6),(0,-g,0),14),(H+3.27,meet(.040),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),10),
+            (H+3.62,meet(.040),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),14),(H+4.3,meet(.042),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),16),(H+4.62,meet(.17,-.06,-.22),(-.6,g*.7,-.5),(.6,-g*.1,-.6),(0,-g,0),28),(H+4.95,(.08,g*.085,-.49),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30)]
         if rub: ks=[(a,V(b)+V((.035*g*rub,0,.03*g*rub)) if H+3.3<a<H+4.4 else b,*r) for a,b,*r in ks]
-        path(fr,s,ks,ph,q,S)
+        path(fr,s,ks,ph,q,S,LIM_BEND+26*(ease(H+2.9,H+3.2,ph)-ease(H+4.35,H+4.6,ph)))
     follow(fr,['toolbox','hammer']); return fr
 HIP=None; HIPW=(-.02,.215,.13); HIPD=(.62,-.35,-.62); HIPP=(0,0,-.1)
 BOX=V((.10,-.33,.40))   # wrist when the box stands on the ground, from the mark in the walk's heading
