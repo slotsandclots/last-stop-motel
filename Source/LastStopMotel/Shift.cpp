@@ -151,7 +151,7 @@ FString AMotelSite::Objective(int32 Inside) const
     if(DeskCovered)
     {
         Call=INDEX_NONE;
-        for(int32 I=3;I>=0;--I) if(Register.Asking(I,GuestAsk::Towels)) Call=I;
+        for(int32 I=Register.Rooms()-1;I>=0;--I) if(Register.Asking(I,GuestAsk::Towels)) Call=I;
     }
     if(Call!=INDEX_NONE)
     {
