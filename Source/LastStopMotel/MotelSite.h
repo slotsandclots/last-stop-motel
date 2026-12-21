@@ -153,6 +153,9 @@ public:
     const FVending& Machines() const { return Vending; }
     // The decor theme each room wears, bought on the Themes page of the desk computer.
     const FRoomThemes& RoomThemes() const { return Themes; }
+    // For the scripted playtest only: puts a suite, playing up, in the first room without a guest, for nothing.
+    // Returns the room, or INDEX_NONE when every room has a guest or this isn't the playtest.
+    int32 StageSuite(int32 S);
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -500,6 +503,20 @@ private:
     // Shows the decor of the theme each room wears and hides the rest.
     void ShowThemes();
     void ThemeClick(int32 Theme);
+    // The themed suites (Suites.cpp): one hidden rig each, moved to whichever room has it, with a group in it
+    // for each mood of its centrepiece (MotelSuites::EPieceMood) and a panel to aim at while that plays up.
+    UPROPERTY() TObjectPtr<USceneComponent> SuiteRigs[Suite::Count];
+    UPROPERTY() TObjectPtr<USceneComponent> SuiteGroups[FSuites::Groups];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SuitePanels[Suite::Count];
+    void BuildSuites();
+    void ShowSuites();
+    void SuiteClick(int32 Button);
+    FString SuitePrompt(int32 S) const;
+    FString SettleSuite(int32 S,FVector Visitor);
+    // The to-do line for a centrepiece that needs the owner, or nothing.
+    FString SuiteLine() const;
+    // World time before which a second click on a suite's button is too soon to pay.
+    double SuiteAskFrom=0;
     void BuildRefurb(int32 Room);
     // The five-star ending (Fame.cpp).
     static constexpr int32 FameShells=4, ShellSparks=16, ConfettiPieces=48;

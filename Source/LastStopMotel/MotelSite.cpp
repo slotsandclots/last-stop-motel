@@ -121,6 +121,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
         BuildThemes(i);
         if(i>=MotelPlan::FirstRooms) BuildBoards(i);
     }
+    BuildSuites();
     Dressing();
     BuildMachines();
     BuildRepairs();

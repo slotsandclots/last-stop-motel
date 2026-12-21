@@ -4,6 +4,7 @@
 #include "Ledger.h"
 #include "RoadReport.h"
 #include "Growth.h"
+#include "Suites.h"
 
 // What an in-house guest may call the desk for, once, a little while after reaching their room.
 namespace GuestAsk
@@ -154,6 +155,12 @@ struct FReception
     // what every guest hopes to pay.
     static constexpr int32 PhotoBudget=1;
     int32 Photos=0;
+    // What each room's themed suite adds to every guest's budget for that room and to its top rate, or 0.
+    // Set by FRoomThemes::Tell (Themes.h), which knows where the suites are. Never part of the lowest rate.
+    int32 SuiteExtra[MaxRooms]={};
+    int32 ExtraIn(int32 Room) const { return Room>=0 && Room<MaxRooms?SuiteExtra[Room]:0; }
+    // The highest nightly rate the desk allows for a room, before the refurbished bonus.
+    int32 TopRate(int32 Room) const { return MaxRate+ExtraIn(Room); }
     // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
     bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
@@ -376,6 +383,8 @@ struct FReception
         const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz();
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
+    // The same for one room: a themed suite is worth more to everyone. With no room it is the usual budget.
+    int32 WillPayIn(int32 Visitor,int32 Room) const { return WillPay(Visitor)+ExtraIn(Room); }
     // Building works bought out on the property (Growth.h): one bit for each SiteWork.
     uint8 Works=0;
     bool HasWork(int32 Work) const { return Work>=0 && Work<SiteWork::Count && (Works>>Work)&1; }
@@ -408,16 +417,16 @@ struct FReception
     {
         const int32 Guest=Customer();
         // Every guest takes a room at its lowest rate, so a poor rating can never leave the desk unable to sell.
-        return IsOpen(Room) && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>FMath::Max(WillPay(Guest)+Stretch,Lowest(Room));
+        return IsOpen(Room) && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>FMath::Max(WillPayIn(Guest,Room)+Stretch,Lowest(Room));
     }
-    // Moves a room's rate by Delta in RateSteps, within MinRate and MaxRate. A guest already staying
+    // Moves a room's rate by Delta in RateSteps, between today's lowest rate and the room's top rate. A guest already staying
     // keeps the rate they agreed to.
     bool SetRate(int32 Room,int32 Delta)
     {
         if(!IsOpen(Room)) return false;
         // A rate below today's lowest counts as the lowest, so the first + is a real $5 step.
         const int32 Was=FMath::Max(Prices[Room],Floor());
-        const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),MaxRate);
+        const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),TopRate(Room));
         if(Now==Was) return false;
         Prices[Room]=Now;
         return true;
@@ -428,7 +437,7 @@ struct FReception
         const int32 Guest=Customer();
         if(!IsOpen(Room) || Guest==INDEX_NONE) return {};
         const FTraveler& G=Profile(Guest);
-        const int32 Over=Price(Room)-WillPay(Guest);
+        const int32 Over=Price(Room)-WillPayIn(Guest,Room);
         if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Lower the rate or pick another room."),G.Name,Price(Room));
         if(Over>0) return FString::Printf(TEXT("$%d over what they hoped. Expect to lose %d %s."),Over,PriceStars(Over),
             PriceStars(Over)==1?TEXT("star"):TEXT("stars"));
@@ -481,7 +490,7 @@ struct FReception
         if(!IsOpen(I) || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
         if(!Room.Occupy()) return false;
         const int32 Who=Customer();
-        Stays[I]={Who,Price(I),Day,WillPay(Who)};
+        Stays[I]={Who,Price(I),Day,WillPayIn(Who,I)};
         Stays[I].Ask=Profile(Who).Ask;
         ++Walkins;
         // A regular came by name, so the walk-in rotation stays where it was.

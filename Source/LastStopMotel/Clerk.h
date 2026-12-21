@@ -100,8 +100,8 @@ struct FDeskClerk
         return true;
     }
 
-    // What the waiting guest will pay the clerk without minding: what they hoped, plus the clerk's charm.
-    static int32 Hopes(const FReception& Desk, int32 Guest) { return Desk.WillPay(Guest) + Charm; }
+    // What the waiting guest will pay the clerk for a room without minding: what they hoped, plus the clerk's charm.
+    static int32 Hopes(const FReception& Desk, int32 Guest, int32 Room) { return Desk.WillPayIn(Guest, Room) + Charm; }
     // Whether the clerk would give this room to the waiting guest: it is ready and costs no star, neither
     // for the price nor for office noise. The clerk never sells a room that would lose the motel a star.
     // Book is the motel's regulars: the clerk never gives a regular a room or rate that misses their wish,
@@ -111,7 +111,7 @@ struct FDeskClerk
         const int32 Guest = Desk.Customer();
         if (!Desk.IsOpen(Room) || Guest == INDEX_NONE || Desk.Due() != INDEX_NONE) return false;
         if (!Rooms[Room].Available() || Desk.Stays[Room].Visitor != INDEX_NONE || Desk.TooDear(Room)) return false;
-        if (Desk.Price(Room) > Hopes(Desk, Guest)) return false;
+        if (Desk.Price(Room) > Hopes(Desk, Guest, Room)) return false;
         if (Book && !Book->Grants(Desk, FRegulars::Waiting(Desk), Room, Desk.Price(Room))) return false;
         // A VIP only gets a room that suits their wish, for the same reason.
         if (!FVips::Suits(Desk, Room)) return false;
@@ -163,7 +163,7 @@ struct FDeskClerk
             const bool AboutPrice = Vip != INDEX_NONE ? FVips::Card(Vip).Wish == EVipWish::Rate : FRegulars::Wish(R) == EWish::SamePrice;
             if (!Granted && !AboutPrice) { Wrong = true; continue; }
             Ready = true;
-            Affordable |= Granted && Desk.Price(I) <= Hopes(Desk, Guest);
+            Affordable |= Granted && Desk.Price(I) <= Hopes(Desk, Guest, I);
         }
         if (!Ready) return Wrong ? EClerkHold::Wish : EClerkHold::NoRoom;
         return Affordable ? EClerkHold::Noise : EClerkHold::Price;

@@ -1211,7 +1211,52 @@ void ACaretaker::RunCheck()
         Move(-1000,-250,{-300,-300,420});
         break;
     case 130: Photo("FiveStarLot"); break;
+    // The Suites sheet on the Themes page, then a staged suite: a short playtest can't earn one.
+    case 134: Move(380,-237,{236,-237,140}); break;
+    case 135:
+    {
+        auto Click=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        Try("Computer");
+        Click(FSupplier::ThemesTabX,FSupplier::TabY);
+        Expect(Site->Shop().ThemesPage && !Site->Shop().SuitesPage,TEXT("Themes tab opens on the decor kits"));
+        Click(FSupplier::RunnerTabX,FSupplier::RunnerTabY);
+        Expect(Site->Shop().SuitesPage,TEXT("The button beside the tabs opens the Suites sheet"));
+        const int32 Cash=D.Books.Cash;
+        for(int32 Go=0;Go<2;++Go) Click(FSupplier::BuyX,FSupplier::SuiteTop+Suite::Haunted*FSupplier::SuiteStep);
+        Expect(!Site->RoomThemes().Built(Suite::Haunted) && D.Books.Cash==Cash && Site->Shop().Note.Contains(TEXT("needs motel level")),
+            TEXT("A new motel is told which level a suite needs and pays nothing"));
+        Photo("SuitesPage");
+        break;
+    }
+    case 136:
+    {
+        LeaveWork();
+        const int32 Cash=D.Books.Cash;
+        const int32 Room=Site->StageSuite(Suite::Haunted);
+        Expect(D.Books.Cash==Cash && Site->RoomThemes().RoomOf(Suite::Haunted)==Room,TEXT("A staged suite costs nothing"));
+        if(Room==INDEX_NONE) UE_LOG(LogTemp,Display,TEXT("MOTEL every room has a guest, so no suite could be staged"));
+        const double Side=MotelPlan::RoomY(FMath::Max(Room,0));
+        Move(-1000,Side+60,{-150,Side+230,300});
+        break;
+    }
+    case 137: Photo("SuiteLot"); break;
+    case 138:
+    {
+        const double Side=MotelPlan::RoomY(FMath::Max(Site->RoomThemes().RoomOf(Suite::Haunted),0));
+        Move(190,Side+250,{215,Side+430,95});
+        break;
+    }
+    case 139:
+        if(Site->RoomThemes().Built(Suite::Haunted))
+        {
+            Try("Suite1");
+            Expect(!Site->RoomThemes().PlayingUp(Suite::Haunted) && Site->Prompt("Suite1").IsEmpty(),TEXT("One press puts the ghost right, and there is nothing left to press"));
+        }
+        Photo("HauntedSuite");
+        break;
     default:
+        // Steps 131 to 139 belong to other parts of the walkthrough and may be missing.
+        if(CheckStep<=140) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

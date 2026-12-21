@@ -381,11 +381,13 @@ void AShiftHUD::DrawHUD()
                 const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):
                     VipLeaving>=0?FString(Site.VipBook().Checkout(VipLeaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
                 Line(Due>=0?Bye:Hello,BX+23,BY+58,21,Cream);
-                // Say the number behind every review: what this guest hopes to pay at today's rating.
+                // Say the number behind every review: what this guest hopes to pay at today's rating, and with a
+                // themed suite selected, what they would pay for that.
+                const int32 Hopes=D.WillPayIn(Guest,D.Selected);
                 Line(Due>=0?FString(TEXT("DEPARTURE")):Regular>=0?FString::Printf(TEXT("REGULAR  /  VISIT %d%s  /  HOPES TO PAY ABOUT $%d"),
-                    Site.Guestbook().Memory[Regular].Visits+1,Site.Guestbook().Mood(Regular),D.WillPay(Guest)):
-                    Vip>=0?FString::Printf(TEXT("VIP  /  %s  /  HOPES TO PAY ABOUT $%d"),FVips::TierName(FVips::Card(Vip).Tier),D.WillPay(Guest)):
-                    FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
+                    Site.Guestbook().Memory[Regular].Visits+1,Site.Guestbook().Mood(Regular),Hopes):
+                    Vip>=0?FString::Printf(TEXT("VIP  /  %s  /  HOPES TO PAY ABOUT $%d"),FVips::TierName(FVips::Card(Vip).Tier),Hopes):
+                    FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),Hopes),
                     BX+23,BY+99,16,Mint);
                 // What a walk-in is carrying. It is the one tell an undercover critic has (Critics.h).
                 const FString Luggage=Site.CriticBook().Carrying(D);
@@ -522,7 +524,9 @@ void AShiftHUD::DrawHUD()
             // Purchases keep tonight's power and water money in the till.
             // Supply orders may use the power and water money while no guest is staying.
             const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage && !Shop.MachinesPage && !Shop.ThemesPage;
-            const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Site.Desk().Spendable();
+            // A themed suite leaves in the till what a building work leaves.
+            const bool Suites=Shop.ThemesPage && Shop.SuitesPage;
+            const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Suites?Site.Desk().ProjectBudget():Site.Desk().Spendable();
             const float CX=Centre.X, CY=Centre.Y;
             const FLinearColor Page(.95f,.96f,.95f,.99f), Ink(.04f,.08f,.09f), Soft(.36f,.42f,.43f);
             const FLinearColor Brand(.06f,.33f,.35f), RowTint(.87f,.91f,.9f), Key(.78f,.84f,.83f), Warn(.78f,.29f,.12f);
@@ -549,6 +553,11 @@ void AShiftHUD::DrawHUD()
             }
             if(Shop.ThemesPage)
             {
+                // The button between the kits and the Suites sheet.
+                const float SX=CX+FSupplier::RunnerTabX, SY=CY+FSupplier::RunnerTabY;
+                Panel(SX-FSupplier::RunnerTabHalfWidth,SY-FSupplier::RunnerTabHalfHeight,2*FSupplier::RunnerTabHalfWidth,
+                    2*FSupplier::RunnerTabHalfHeight,Hot==FSupplier::SuitesTab?Gold:Key);
+                Line(Suites?TEXT("<   Decor kits"):TEXT("Themed suites   >"),SX,SY-9,17,Ink,true);
                 // Pick a room along the top, then a decor kit for it from the rows below.
                 const FReception& Desk=Site.Desk();
                 const FRoomThemes& Decor=Site.RoomThemes();
@@ -569,12 +578,39 @@ void AShiftHUD::DrawHUD()
                         BX,CY+FSupplier::PickY-(Offered>4?8:9),Offered>4?15:17,Picked?White:Ink,true);
                 }
                 const bool Guest=Desk.Stays[Room].Visitor!=INDEX_NONE;
-                for(int32 I=0;I<FRoomThemes::Count;++I)
+                if(Suites)
+                {
+                    // One row a suite. Its button builds it in the room picked above, or moves it there.
+                    for(int32 I=0;I<Suite::Count;++I)
+                    {
+                        const FSuitePlan& Plan=FSuites::Plan(I);
+                        const float Y=CY+FSupplier::SuiteTop+I*FSupplier::SuiteStep;
+                        const ESuiteSale Sale=Decor.CheckSuite(Room,I,Desk);
+                        const bool Here=Sale==ESuiteSale::Here, Can=Sale==ESuiteSale::Done, Asked=Can && Shop.SuiteAsked==I;
+                        const bool Over=Hot==FSupplier::FirstSuite+I;
+                        Panel(CX-520,Y-38,1040,76,RowTint);
+                        Panel(CX-520,Y-38,8,76,FLinearColor::FromSRGBColor(FColor::FromHex(Plan.Accent)));
+                        Line(FString::Printf(TEXT("%s   /   %s"),Plan.Name,Plan.Fans),CX-495,Y-33,20,Ink);
+                        Line(Plan.Pitch,CX-495,Y-6,16,Soft);
+                        Line(FString::Printf(TEXT("Every guest pays up to $%d more for the room. Fans add a $%d tip."),Plan.Extra,Plan.Tip),CX-495,Y+15,16,Brand);
+                        Line(FString::Printf(TEXT("$%d"),Decor.SuiteCost(I)),CX+250,Y-24,23,Here?Soft:Ink,true);
+                        Line(Decor.SuiteTag(Room,I,Desk),CX+250,Y+7,14,Can||Here?Soft:Warn,true);
+                        Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Here?FLinearColor(.75f,.92f,.84f):Can?(Over||Asked?Gold:Brand):Key);
+                        Line(Here?FString::Printf(TEXT("In Room %d"),101+Room):Asked?FString::Printf(TEXT("Pay $%d?"),Decor.SuiteCost(I)):
+                            FString(Decor.Built(I)?TEXT("Move here"):TEXT("Build")),CX+FSupplier::BuyX,Y-12,22,Here?Brand:Can?(Over||Asked?Ink:White):Soft,true);
+                    }
+                    if(!Shop.Note.IsEmpty())
+                        Line(Shop.Note,CX-515,CY+122,18,Shop.Note.StartsWith(TEXT("Paid"))||Shop.SuiteAsked!=INDEX_NONE?Brand:Warn);
+                    Line(FSuites::Terms(),CX-515,CY+168,17,Soft);
+                    Line(FSuites::MoreTerms(),CX-515,CY+190,17,Soft);
+                    Line("Now and then a suite plays up. Press E on it, or its fans keep their tip.",CX-515,CY+212,17,Soft);
+                }
+                else for(int32 I=0;I<FRoomThemes::Count;++I)
                 {
                     const FThemeKit& Kit=FRoomThemes::Kit(I);
                     const float Y=CY+FSupplier::ThemeTop+I*FSupplier::ThemeStep;
                     const bool Up=Decor.In(Room)==I;
-                    const bool Can=!Up && !Guest && Kit.Price<=Cash;
+                    const bool Can=!Up && !Guest && Decor.SuiteIn(Room)==Suite::None && Kit.Price<=Cash;
                     const bool Over=Hot==FSupplier::FirstTheme+I;
                     Panel(CX-520,Y-32,1040,64,RowTint);
                     Panel(CX-520,Y-32,8,64,FLinearColor::FromSRGBColor(FColor::FromHex(Kit.Accent)));
@@ -584,11 +620,16 @@ void AShiftHUD::DrawHUD()
                     Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Up?FLinearColor(.75f,.92f,.84f):Can?(Over?Gold:Brand):Key);
                     Line(Up?FString::Printf(TEXT("In Room %d"),101+Room):FString(TEXT("Decorate")),CX+FSupplier::BuyX,Y-12,22,Up?Brand:Can?White:Soft,true);
                 }
-                if(!Shop.Note.IsEmpty())
-                    Line(Shop.Note,CX-515,CY+158,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
-                else if(Guest)
-                    Line(FString::Printf(TEXT("Room %d has a guest. Redecorate after they check out."),101+Room),CX-515,CY+158,18,Soft);
-                Line("One theme per room; a new one replaces the old. Fans tip, and forgive office noise or a missed call.",CX-515,CY+190,17,Soft);
+                if(!Suites)
+                {
+                    if(!Shop.Note.IsEmpty())
+                        Line(Shop.Note,CX-515,CY+158,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                    else if(Decor.SuiteIn(Room)!=Suite::None)
+                        Line(FString::Printf(TEXT("Room %d is the %s. A kit would have to go somewhere else."),101+Room,FRoomThemes::Kit(Decor.In(Room)).Name),CX-515,CY+158,18,Soft);
+                    else if(Guest)
+                        Line(FString::Printf(TEXT("Room %d has a guest. Redecorate after they check out."),101+Room),CX-515,CY+158,18,Soft);
+                    Line("One theme per room; a new one replaces the old. Fans tip, and forgive office noise or a missed call.",CX-515,CY+190,17,Soft);
+                }
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
                 Ring(Job.Cursor,8,Ink);
