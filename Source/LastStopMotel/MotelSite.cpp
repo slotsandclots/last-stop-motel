@@ -87,14 +87,16 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     Swatches.Empty();
     auto* Sun = NewObject<UDirectionalLightComponent>(this);
     Sun->SetAtmosphereSunLight(true);
-    Sun->SetIntensity(6.f);
+    SunLight=Sun;
+    Sun->SetIntensity(SunStrength);
     Sun->SetLightColor(FColor(255,222,176));
     Sun->SetRelativeRotation(FRotator(-29,37,0));
     Sun->SetDynamicShadowDistanceMovableLight(8000);
     Part(Sun,{0,0,900});
     Part(NewObject<USkyAtmosphereComponent>(this),{0,0,0});
     auto* Sky = NewObject<USkyLightComponent>(this);
-    Sky->SetIntensity(1.4f);
+    SkyFill=Sky;
+    Sky->SetIntensity(SkyStrength);
     Sky->SetLowerHemisphereColor(FLinearColor(0.13f,0.1f,0.08f));
     Part(Sky,{0,0,800});
     auto* Fog = NewObject<UExponentialHeightFogComponent>(this);
@@ -144,8 +146,8 @@ void AMotelSite::Grounds()
         Box({-583,Y,104},{2370,24,14},"F1C989");
         for(int i=0;i<=10;i++) Box({-1755+i*235.,Y,55},{27,27,120},"704335");
     }
-    Box({-1755,471+North/2,40},{18,3218+North,88},"925941");
-    Box({-1755,471+North/2,88},{25,3218+North,10},"E1B67E");
+    FrontFence[0]=Box({-1755,471+North/2,40},{18,3218+North,88},"925941");
+    FrontFence[1]=Box({-1755,471+North/2,88},{25,3218+North,10},"E1B67E");
     Box({590,472.5+North/2,49},{20,3265+North,110},"925941");
     // Layered desert ridgelines.
     FRandomStream R(1728);
@@ -418,6 +420,8 @@ void AMotelSite::Room(int32 Index)
 void AMotelSite::Tick(float Dt)
 {
     Super::Tick(Dt);
+    // The motel stands still while the opening cinematic plays.
+    if(InOpening()) { TickOpening(Dt); return; }
     bool Moving=TickTrash(Dt);
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);

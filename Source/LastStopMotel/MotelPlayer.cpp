@@ -1,5 +1,7 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "OpeningPlan.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -137,12 +139,35 @@ void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
     Button(EKeys::S,&ACaretaker::SaveDemo,true);
     Button(EKeys::L,&ACaretaker::LoadDemo,true);
     Button(EKeys::N,&ACaretaker::StartOverDemo,true);
+    Button(EKeys::O,&ACaretaker::ReplayOpening,true);
     Subsystem->AddMappingContext(Mapping,0);
 }
 
 void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
 {
     Super::CalcCamera(DeltaTime,View);
+    if(Site && Site->InOpening())
+    {
+        // The last shot glides into the view the owner has anyway, wherever they stand.
+        const FTransform Place=Site->GetActorTransform();
+        const double T=FMath::Max(0.,Site->OpeningClock());
+        const FOpeningCamera Shot=FOpeningPlan::Camera(T,Place.InverseTransformPosition(View.Location),
+            Place.InverseTransformPosition(View.Location+View.Rotation.Vector()*100.),View.FOV);
+        View.Location=Place.TransformPosition(Shot.Eye);
+        View.Rotation=(Place.TransformPosition(Shot.Look)-View.Location).Rotation();
+        View.FOV=Shot.Fov;
+        View.AspectRatioAxisConstraint=AspectRatio_MaintainXFOV;
+        View.bConstrainAspectRatio=false;
+        if(const int32 Now=FOpeningPlan::ShotAt(T); Now!=LastShot)
+        {
+            // The title shot carries on from the time-lapse without a cut.
+            auto* PC=Cast<APlayerController>(Controller);
+            if(PC && PC->PlayerCameraManager && Now!=OpeningShot::Title) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+            LastShot=Now;
+        }
+        return;
+    }
+    LastShot=INDEX_NONE;
     if(!Site || !Site->Working() || !Controller) return;
     const FHandWork& Work=Site->Work();
     int32 W=0,H=0;
@@ -156,26 +181,48 @@ void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
     View.bConstrainAspectRatio=false;
 }
 
-void ACaretaker::Grab() { if(Site && !Paused) Feedback(Site->Grip(true)); }
-void ACaretaker::ToggleInventory() { if(Site && !Site->Working() && !Paused) InventoryOpen=!InventoryOpen; }
+bool ACaretaker::Held() const { return !Site || Site->Working() || Site->InOpening(); }
+void ACaretaker::SkipOpening()
+{
+    Site->EndOpening();
+    SkipFade=.7f;
+}
+// From the pause screen: watch the opening again, then carry on from where the owner stands.
+void ACaretaker::ReplayOpening()
+{
+    if(!Paused || !Site || Site->InOpening()) return;
+    ConfirmLoad=ConfirmStartOver=false;
+    if(Site->Working() || Site->Carrying()!=INDEX_NONE)
+    {
+        PauseNote=TEXT("Finish what's in your hands first, then watch the opening.");
+        return;
+    }
+    PauseDemo();
+    InventoryOpen=false;
+    NoticeEnd=0.f;
+    Site->PlayOpening();
+}
+void ACaretaker::Grab() { if(Site && Site->InOpening()) { if(!Paused) SkipOpening(); return; } if(Site && !Paused) Feedback(Site->Grip(true)); }
+void ACaretaker::ToggleInventory() { if(!Held() && !Paused) InventoryOpen=!InventoryOpen; }
 void ACaretaker::ReleaseTool() { if(Site && !Paused) Feedback(Site->Grip(false)); }
 void ACaretaker::LeaveWork()
 {
-    if(!Site || Paused) return;
+    if(!Site || Paused || Site->InOpening()) return;
     if(Site->Working()) Site->PutAway();
     else if(Site->Carrying()!=INDEX_NONE) Feedback(Site->DropParcel(this,GetControlRotation()));
     RefreshCarry();
 }
 void ACaretaker::Forward(const FInputActionValue& V)
 {
-    if(Site && !Site->Working()) AddMovementInput(GetActorForwardVector(),V.Get<float>());
+    if(!Held()) AddMovementInput(GetActorForwardVector(),V.Get<float>());
 }
 void ACaretaker::Strafe(const FInputActionValue& V)
 {
-    if(Site && !Site->Working()) AddMovementInput(GetActorRightVector(),V.Get<float>());
+    if(!Held()) AddMovementInput(GetActorRightVector(),V.Get<float>());
 }
 void ACaretaker::Look(const FInputActionValue& V)
 {
+    if(Site && Site->InOpening()) return;
     FVector2D M=V.Get<FVector2D>()*Sensitivity;
     if(Site && Site->Working())
     {
@@ -242,7 +289,7 @@ void ACaretaker::QuitDemo()
 
 FName ACaretaker::Focus() const
 {
-    if(!Site||!Controller||Paused) return NAME_None;
+    if(!Site||!Controller||Paused||Site->InOpening()) return NAME_None;
     FVector Eye; FRotator Aim;
     CastChecked<APlayerController>(Controller)->GetPlayerViewPoint(Eye,Aim);
     FHitResult Hit;
@@ -255,6 +302,7 @@ FName ACaretaker::Focus() const
 
 void ACaretaker::Use()
 {
+    if(Site && Site->InOpening()) { SkipOpening(); return; }
     if(Site && Site->Working()) { LeaveWork(); return; }
     FName Id=Focus();
     if(Id.IsNone()) return;

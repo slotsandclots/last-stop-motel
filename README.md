@@ -4,6 +4,12 @@ Double-click **Play Demo.cmd** in this folder. The game opens in a window using 
 
 Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and press **E** to work up close. Hold the **left mouse button** and drag to do the work. **Right-click** or press **E** to step back. **Esc** pauses or resumes. To quit the game, press **Esc** and then **Q**.
 
+## The opening
+
+A new motel starts with a 45-second cinematic: your pickup pulls in at sunrise, you look over the wreck you bought, and a time-lapse fixes it up into the motel you start with. Press **E** or click to skip it. To see it again, press **Esc** and then **O**. It doesn't play when you carry on from a save.
+
+It is made in code, with no video or sound files, so it always shows the motel as the game draws it. `OpeningPlan.h` holds the timing: shots, camera moves, captions and the order things get fixed. `Opening.cpp` builds the pickup, the new owner and the run-down pieces, and takes them away at the end. `OpeningSound.h` makes the sound.
+
 ## Your first shift
 
 1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm its $75 rate. The guest walks to the room. Room 104 already has a guest.

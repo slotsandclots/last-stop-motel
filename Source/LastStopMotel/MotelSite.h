@@ -16,7 +16,10 @@
 #include "Themes.h"
 #include "MotelSite.generated.h"
 
+class UAudioComponent;
+class UDirectionalLightComponent;
 class UPointLightComponent;
+class USkyLightComponent;
 class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
@@ -73,6 +76,38 @@ struct FParcelRig
     UPROPERTY() TObjectPtr<USceneComponent> Root;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Stripes[2];
     UPROPERTY() TObjectPtr<UTextRenderComponent> Labels[4];
+};
+
+// The opening cinematic's set (Opening.cpp). Empty except while it plays.
+USTRUCT()
+struct FOpeningSet
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Root;
+    UPROPERTY() TObjectPtr<USceneComponent> Truck;
+    UPROPERTY() TObjectPtr<USceneComponent> TruckBody;
+    UPROPERTY() TObjectPtr<USceneComponent> Door;
+    UPROPERTY() TObjectPtr<USceneComponent> Wheels[4];
+    UPROPERTY() TObjectPtr<USceneComponent> Spins[4];
+    UPROPERTY() TObjectPtr<UPointLightComponent> Beams[2];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Dust[14];
+    UPROPERTY() TObjectPtr<USceneComponent> Owner;
+    UPROPERTY() TObjectPtr<USceneComponent> Torso;
+    UPROPERTY() TObjectPtr<USceneComponent> Head;
+    UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Fores[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Shins[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Toolbox;
+    UPROPERTY() TObjectPtr<USceneComponent> Ladder;
+    UPROPERTY() TObjectPtr<USceneComponent> Weed;
+    // One group for each repair the time-lapse makes, in OpeningWreck's order.
+    UPROPERTY() TObjectPtr<USceneComponent> Wreck[10];
+    UPROPERTY() TObjectPtr<UPointLightComponent> SignGlow;
+    UPROPERTY() TObjectPtr<UAudioComponent> Sound;
+    // What the game was showing before the cinematic put it away.
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> Hidden;
+    bool SignWhole=true;
 };
 
 UCLASS()
@@ -185,7 +220,31 @@ public:
         return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working());
     }
 
+    // The opening cinematic (Opening.cpp): plays before the first shift, and again from the pause screen.
+    void PlayOpening();
+    void EndOpening();
+    bool InOpening() const { return OpeningTime>=0; }
+    // Seconds into the cinematic, or -1 when it isn't playing.
+    double OpeningClock() const { return OpeningTime; }
+
 private:
+    double OpeningTime=-1;
+    UPROPERTY() FOpeningSet OpeningSet;
+    static constexpr int32 DustPuffs=14;
+    USceneComponent* SetPiece(FVector Pos, USceneComponent* Parent=nullptr);
+    void BuildOpeningTruck();
+    void BuildOpeningOwner();
+    void BuildOpeningWreck();
+    void TickOpening(float DeltaSeconds);
+    void MoveOpening();
+    void ShowGameAgain();
+    // The game's daylight, which the cinematic moves and then puts back.
+    static constexpr float SunStrength=6.f;
+    static constexpr float SkyStrength=1.4f;
+    UPROPERTY() TObjectPtr<UDirectionalLightComponent> SunLight;
+    UPROPERTY() TObjectPtr<USkyLightComponent> SkyFill;
+    // The lot's front fence, which the pickup needs a gap in.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> FrontFence[2];
     struct FDoor
     {
 

@@ -1093,6 +1093,33 @@ void ACaretaker::RunCheck()
         LeaveWork();
         Expect(!Site->Working(),TEXT("Right mouse leaves the lost and found"));
         break;
+    // The opening cinematic plays, holds the owner still, and gives the game back exactly when skipped.
+    case 122:
+        Move(-1110,-195,{0,80,163});
+        Site->PlayOpening();
+        Expect(Site->InOpening(),TEXT("The opening cinematic starts"));
+        break;
+    case 123: Photo("OpeningRoad"); break;
+    case 124:
+    {
+        Expect(Site->OpeningClock()>.5 && Focus().IsNone(),TEXT("The cinematic runs and nothing can be used during it"));
+        FVector Eye; FRotator Aim;
+        PC->GetPlayerViewPoint(Eye,Aim);
+        Expect(FVector::Dist(Eye,GetActorLocation())>300,TEXT("The view belongs to the cinematic"));
+        break;
+    }
+    case 125:
+        Use();
+        Expect(!Site->InOpening(),TEXT("E skips the cinematic"));
+        break;
+    case 126:
+    {
+        FVector Eye; FRotator Aim;
+        PC->GetPlayerViewPoint(Eye,Aim);
+        Expect(FVector::Dist(Eye,GetActorLocation())<120,TEXT("The owner has their own eyes back"));
+        Photo("AfterOpening");
+        break;
+    }
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

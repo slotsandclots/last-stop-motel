@@ -54,7 +54,15 @@ public:
     float RevealEnd = 0;
     void Announce(FString Text, float Seconds = 1.95f);
     void RefreshCarry();
+    // Seconds of black left to clear after the opening cinematic is skipped.
+    float SkipFade = 0;
 private:
+    // The owner can't walk, look or reach during close-up work or the opening cinematic.
+    bool Held() const;
+    void SkipOpening();
+    void ReplayOpening();
+    // The cinematic shot drawn last, so each cut is a clean one.
+    int32 LastShot = INDEX_NONE;
     void Forward(const FInputActionValue& Value);
     void Strafe(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);

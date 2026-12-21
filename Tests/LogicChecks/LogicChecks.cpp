@@ -19,6 +19,7 @@
 #include "SaveState.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "OpeningSound.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
 #include "GuestProfiles.inl"
@@ -1727,6 +1728,8 @@ static void RepairChecks()
     }
 }
 
+#include "OpeningChecks.inl"
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -1752,6 +1755,7 @@ int main()
     ClerkChecks();
     RepairChecks();
     ClerkRegularChecks();
+    OpeningChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

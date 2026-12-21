@@ -1,5 +1,7 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "OpeningPlan.h"
+#include "Misc/ScopeExit.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -34,9 +36,43 @@ void AShiftHUD::DrawHUD()
         Line(Saved?FString::Printf(TEXT("S   Save now       /       L   Load day %02d       /       N   Start over"),Saved):
             FString(TEXT("S   Save now       /       N   Start over")),W/2,H/2+81,20,Cream,true);
         Line("The motel also saves itself each time you close a night.",W/2,H/2+113,17,FLinearColor(.64f,.72f,.72f),true);
-        if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+151,22,FLinearColor(.32f,.93f,.68f),true);
+        if(!P->Site->InOpening()) Line("O   Watch the opening again",W/2,H/2+140,17,FLinearColor(.64f,.72f,.72f),true);
+        if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+172,22,FLinearColor(.32f,.93f,.68f),true);
         return;
     }
+    if(P->Site->InOpening())
+    {
+        // The opening cinematic: bars, captions, title and a way past it. None of the game's own panels.
+        const double T=P->Site->OpeningClock();
+        const float Bar=float(FMath::Max(0.,(H-W/2.39)/2.)*FOpeningPlan::Bars(T));
+        const FLinearColor Black(0,0,0,1);
+        Panel(0,0,W,Bar,Black);
+        Panel(0,H-Bar,W,Bar,Black);
+        auto Shadowed=[&](const TCHAR* Text,float Y,float Height,FLinearColor Tint)
+        {
+            Line(Text,W/2+2,Y+2,Height,FLinearColor(0,0,0,.65f*Tint.A),true);
+            Line(Text,W/2,Y,Height,Tint,true);
+        };
+        const TCHAR* Caption=FOpeningPlan::Caption(T);
+        if(*Caption) Shadowed(Caption,H-Bar-48,27,Cream);
+        const float Title=float(FOpeningPlan::Title(T));
+        if(Title>.01f)
+        {
+            Shadowed(TEXT("LAST STOP MOTEL"),H*.62f,64,FLinearColor(Gold.R,Gold.G,Gold.B,Title));
+            Shadowed(TEXT("Opening day"),H*.62f+70,29,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+        }
+        const float Dark=float(FOpeningPlan::Fade(T));
+        if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));
+        if(T<FOpeningPlan::Start(OpeningShot::Title)) Line("E   Skip",W-112,H-39,18,FLinearColor(.64f,.72f,.72f,.8f));
+        return;
+    }
+    // Black clears quickly after a skip, over the game's own panels.
+    ON_SCOPE_EXIT
+    {
+        if(P->SkipFade<=0) return;
+        Panel(0,0,W,H,FLinearColor(0,0,0,FMath::Min(1.f,P->SkipFade/.5f)));
+        P->SkipFade-=GetWorld()->GetDeltaSeconds();
+    };
     // Said once, after the game carried on from a save.
     const FString Welcome=P->Site->TakeWelcome();
     if(!Welcome.IsEmpty()) P->Announce(Welcome,6.f);

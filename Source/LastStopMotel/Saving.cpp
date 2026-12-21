@@ -51,6 +51,7 @@ FMotelSnapshot AMotelSite::Capture() const
 
 void AMotelSite::Apply(const FMotelSnapshot& S)
 {
+    EndOpening();
     PutAway();
     Hands=FHandWork{};
     Register=S.Desk;

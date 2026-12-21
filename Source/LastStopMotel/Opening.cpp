@@ -1,0 +1,543 @@
+#include "MotelSite.h"
+#include "OpeningPlan.h"
+#include "OpeningSound.h"
+#include "Components/AudioComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWaveProcedural.h"
+
+// The opening cinematic: the new owner's pickup pulls in at dawn, they look over the wreck they bought,
+// and a time-lapse fixes it up into the motel the player starts with. OpeningPlan.h says where everything
+// is at each second. The set is built when the cinematic starts and taken away when it ends, so the
+// game itself carries none of it. Nothing on the set has collision.
+
+namespace
+{
+    const TCHAR* Rust=TEXT("8E4B32");
+    const TCHAR* Cream=TEXT("EFE3C6");
+    const TCHAR* Teal=TEXT("3E8E8C");
+    const TCHAR* Chrome=TEXT("C9D1CF");
+    const TCHAR* Dark=TEXT("23262B");
+    const TCHAR* Wood=TEXT("8A5634");
+    const TCHAR* OldWood=TEXT("7B6A58");
+}
+
+USceneComponent* AMotelSite::SetPiece(FVector P, USceneComponent* Parent)
+{
+    return Part(NewObject<USceneComponent>(this),P,Parent?Parent:OpeningSet.Root.Get());
+}
+
+void AMotelSite::PlayOpening()
+{
+    if(InOpening() || Working()) return;
+    OpeningSet.Root=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
+    // Put away what the game shows on its first morning, and remember exactly what was put away.
+    auto Hide=[this](USceneComponent* C)
+    {
+        if(!C) return;
+        TArray<USceneComponent*> Parts;
+        C->GetChildrenComponents(true,Parts);
+        Parts.Add(C);
+        for(USceneComponent* Each:Parts)
+            if(!Each->bHiddenInGame)
+            {
+                Each->SetHiddenInGame(true);
+                OpeningSet.Hidden.Add(Each);
+            }
+    };
+    for(auto& Rig:Figures) Hide(Rig.Body);
+    Hide(KeeperRig.Body);
+    Hide(ClerkRig.Body);
+    for(auto& Rig:ParcelRigs) Hide(Rig.Root);
+    for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I]); Hide(WorkDone[I]); }
+    for(auto& Card:MachineCards) Hide(Card);
+    for(auto& Room:Fixtures) Hide(Room.Sign);
+    for(auto& Rail:FrontFence) Hide(Rail);
+    // The power is off until the last repair.
+    TArray<UPointLightComponent*> Lamps;
+    GetComponents(Lamps);
+    for(UPointLightComponent* Lamp:Lamps) Hide(Lamp);
+    BuildOpeningTruck();
+    BuildOpeningOwner();
+    BuildOpeningWreck();
+    OpeningTime=0;
+    MoveOpening();
+    SetActorTickEnabled(true);
+}
+
+void AMotelSite::BuildOpeningTruck()
+{
+    auto& Set=OpeningSet;
+    Set.Truck=SetPiece(FVector::ZeroVector);
+    USceneComponent* Body=Set.TruckBody=SetPiece({0,0,48},Set.Truck);
+    auto Slab=[&](FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,USceneComponent* Parent=nullptr)
+    {
+        // Heights are from the ground, so the body's own lift comes off.
+        auto* C=Box(Parent?P:P-FVector(0,0,48),D,Hex,NAME_None,Parent?Parent:Body,nullptr,false);
+        C->SetRelativeRotation(R);
+        return C;
+    };
+    auto Round=[&](FVector P,FVector D,const TCHAR* Hex,UStaticMesh* Shape,FRotator R=FRotator::ZeroRotator)
+    {
+        auto* C=Box(P-FVector(0,0,48),D,Hex,NAME_None,Body,Shape,false);
+        C->SetRelativeRotation(R);
+        return C;
+    };
+    // An old two-tone pickup: teal over cream, with one replacement fender in primer and rusty sills.
+    Slab({0,0,46},{488,150,16},Dark);
+    Slab({172,0,82},{150,176,46},Teal);
+    Slab({168,0,107},{146,160,8},Teal);
+    Slab({172,0,112},{120,60,4},Teal);
+    Slab({172,0,66},{152,180,16},Cream);
+    // The cab is open behind the driver's door, down to a dark floor.
+    Slab({26,38,72},{146,104,46},Teal);
+    Slab({26,39,62},{148,106,14},Cream);
+    Slab({26,-50,53},{146,76,8},TEXT("2B2523"));
+    for(double X:{93.,-42.}) Slab({X,-87,78},{X>0?12.:10.,8,50},Teal);
+    Slab({26,0,51},{146,182,6},Rust);
+    Slab({12,38,98},{116,96,10},Teal);
+    // Cab: roof, pillars and glass. The windscreen is left open so the driver can be seen.
+    Slab({6,0,194},{128,168,9},Cream);
+    Slab({4,0,200},{104,146,6},Cream);
+    for(double Side:{-1.,1.})
+    {
+        Slab({82,Side*80,147},{9,8,100},Teal,FRotator(18,0,0));
+        Slab({-53,Side*80,146},{10,9,96},Teal);
+        Slab({98,Side*98,118},{8,16,12},Chrome);
+        // Fenders over the wheels, bed walls and the chrome strip along the side.
+        Slab({168,Side*89,88},{112,8,20},Side>0?TEXT("8D8A84"):Teal);
+        Slab({-150,Side*88,86},{198,8,46},Teal);
+        Slab({-150,Side*88,66},{198,10,12},Cream);
+        Slab({-150,Side*88,111},{200,12,5},Chrome);
+        Slab({-88,Side*91,60},{48,6,9},Rust);
+        Round({250,Side*62,86},{8,26,26},TEXT("FFF2C4"),Ball);
+        Round({246,Side*62,86},{31,31,7},Chrome,Tube,FRotator(90,0,0));
+        Slab({-251,Side*76,80},{5,15,20},TEXT("B3261E"));
+    }
+    Slab({-57,0,122},{8,164,48},Teal);
+    Slab({-55,0,166},{3,150,44},TEXT("35505C"));
+    Slab({-20,0,76},{52,160,14},TEXT("6B4130"));
+    Slab({-46,0,112},{12,160,52},TEXT("6B4130"));
+    Slab({78,0,116},{22,164,24},TEXT("3A2C26"));
+    Round({58,-42,128},{38,38,4},Dark,Tube,FRotator(-62,0,0));
+    // Grille, bumpers and plates.
+    Slab({248,0,86},{5,92,26},Dark);
+    for(int32 I=0;I<4;++I) Slab({251,0,77.+I*6},{4,90,2.4},Chrome);
+    Slab({256,0,58},{12,184,14},Chrome);
+    Slab({-256,0,56},{11,180,12},Chrome);
+    Slab({-263,0,72},{2,32,15},TEXT("F7C064"));
+    Slab({-250,0,86},{6,170,44},Teal);
+    Slab({-150,0,64},{196,168,6},TEXT("5B5F62"));
+    // The driver's door is its own piece, hinged at the front.
+    Set.Door=SetPiece({86,-90,0},Body);
+    Slab({-62,0,34},{122,8,46},Teal,FRotator::ZeroRotator,Set.Door);
+    Slab({-62,-1,16},{122,9,14},Cream,FRotator::ZeroRotator,Set.Door);
+    Slab({-62,0,56},{122,6,4},Chrome,FRotator::ZeroRotator,Set.Door);
+    Slab({-104,-6,42},{16,4,4},Chrome,FRotator::ZeroRotator,Set.Door);
+    Slab({-122,0,96},{5,6,80},Teal,FRotator::ZeroRotator,Set.Door);
+    // Everything they own, in the back: ladder, mattress, paint, a rolled rug and a cactus in a pot.
+    // The cactus ends up by the reception door.
+    Slab({-150,46,118},{188,20,96},TEXT("D9CDB4"),FRotator(0,0,12));
+    for(int32 I=0;I<4;++I) Slab({-218.+I*46,38,120},{5,22,97},TEXT("B9A98A"),FRotator(0,0,12));
+    for(double Side:{-13.,13.}) Slab({-120,-58+Side,132},{290,5,8},TEXT("F3AD3A"),FRotator(9,0,0));
+    for(int32 I=0;I<8;++I) Slab({-242.+I*35,-58,112.5+I*5.6},{5,26,4},TEXT("F3AD3A"),FRotator(9,0,0));
+    Round({-226,-12,80},{26,26,30},Cream,Tube);
+    Round({-226,-12,96},{27,27,3},TEXT("1D8283"),Tube);
+    Round({-196,-20,80},{26,26,30},Cream,Tube);
+    Round({-196,-20,96},{27,27,3},TEXT("CD7342"),Tube);
+    Round({-140,-4,80},{24,24,150},TEXT("B93F29"),Tube,FRotator(86,0,0));
+    Round({-90,-22,84},{34,34,36},TEXT("B5603C"),Tube);
+    Round({-90,-22,124},{17,17,62},TEXT("5E8C5A"),Tube);
+    Round({-90,-22,155},{17,17,14},TEXT("6E9C66"),Ball);
+    Round({-90,-4,128},{9,9,26},TEXT("5E8C5A"),Tube);
+    Round({-90,-10,118},{9,9,14},TEXT("5E8C5A"),Tube,FRotator(0,0,90));
+    // Wheels: 0 and 1 at the front turn with the steering.
+    for(int32 I=0;I<4;++I)
+    {
+        const double Side=I%2?1.:-1.;
+        USceneComponent* Hub=SetPiece({I<2?166.:-152.,Side*76,37},Set.Truck);
+        Set.Wheels[I]=Hub;
+        USceneComponent* Spin=SetPiece(FVector::ZeroVector,Hub);
+        Set.Spins[I]=Spin;
+        Box({0,0,0},{74,74,24},TEXT("1E1F22"),NAME_None,Spin,Tube,false)->SetRelativeRotation(FRotator(0,0,90));
+        Box({0,Side*3,0},{44,44,22},Chrome,NAME_None,Spin,Tube,false)->SetRelativeRotation(FRotator(0,0,90));
+        for(int32 K=0;K<3;++K)
+            Box({0,Side*14,0},{40,2,6},TEXT("8D8A84"),NAME_None,Spin,nullptr,false)->SetRelativeRotation(FRotator(K*60,0,0));
+    }
+    for(int32 I=0;I<2;++I)
+    {
+        auto* Beam=Glow({330,I?62.:-62.,70},2400,420,FColor(255,226,160));
+        Beam->AttachToComponent(Set.Truck,FAttachmentTransformRules::KeepRelativeTransform);
+        Set.Beams[I]=Beam;
+    }
+    for(int32 I=0;I<DustPuffs;++I) Set.Dust[I]=Box({0,0,-200},{40,40,30},TEXT("C9A277"),NAME_None,Set.Root,Ball,false);
+    for(auto& Puff:Set.Dust) Puff->SetCastShadow(false);
+}
+
+void AMotelSite::BuildOpeningOwner()
+{
+    auto& Set=OpeningSet;
+    // Work clothes and a cap pulled low: this is the player, so the face stays in the shade of the brim.
+    const TCHAR* Skin=TEXT("B9805A");
+    const TCHAR* Jacket=TEXT("3F6280");
+    const TCHAR* Seam=TEXT("33506A");
+    const TCHAR* Jeans=TEXT("39424F");
+    const TCHAR* Boot=TEXT("7A4A2C");
+    const TCHAR* Cap=TEXT("B93F29");
+    const TCHAR* Hair=TEXT("3A2620");
+    Set.Owner=SetPiece(FVector::ZeroVector);
+    auto Round=[&](USceneComponent* On,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator)
+    {
+        Box(P,D,Hex,NAME_None,On,Ball,false)->SetRelativeRotation(R);
+    };
+    auto Trim=[&](USceneComponent* On,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator)
+    {
+        Box(P,D,Hex,NAME_None,On,nullptr,false)->SetRelativeRotation(R);
+    };
+    auto Limb=[&](USceneComponent* On,FVector P,double Thick,double Long,const TCHAR* Hex)
+    {
+        Box(P,{Thick,Thick,Long},Hex,NAME_None,On,Tube,false);
+    };
+    // Hips stay with the legs; the torso bends at the waist.
+    Round(Set.Owner,{0,0,90},{29,38,30},Jeans);
+    Box({0,0,98},{28,36,6},TEXT("5A3A26"),NAME_None,Set.Owner,Tube,false);
+    Trim(Set.Owner,{14,0,98},{2,6,5},TEXT("E6B04C"));
+    USceneComponent* Torso=Set.Torso=SetPiece({0,0,98},Set.Owner);
+    Round(Torso,{0,0,14},{30,40,40},Jacket);
+    Round(Torso,{0,0,30},{32,47,42},Jacket);
+    Trim(Torso,{15.4,0,20},{2,2.4,40},TEXT("EADFC8"));
+    Trim(Torso,{0,0,-1},{29,37,5},Seam);
+    for(double Side:{-1.,1.})
+    {
+        Trim(Torso,{14.6,Side*10,32},{3,10,9},Seam);
+        Trim(Torso,{9,Side*7,48},{12,9,5},Seam,FRotator(0,0,Side*28));
+    }
+    // A small pack on the back.
+    Trim(Torso,{-20,0,24},{15,30,38},TEXT("A98046"));
+    Trim(Torso,{-28,0,18},{4,22,18},TEXT("8C6737"));
+    Round(Torso,{-20,0,44},{15,30,10},TEXT("8C6737"));
+    USceneComponent* Head=Set.Head=SetPiece({1,0,48},Torso);
+    Limb(Head,{0,0,3},13,14,Skin);
+    Round(Head,{1,0,20},{27,26,33},Skin);
+    Round(Head,{-5,0,20},{25,29,30},Hair);
+    Round(Head,{0,0,29},{31,30,22},Cap);
+    Trim(Head,{0,0,27},{29,28.4,4},TEXT("9E3423"));
+    Round(Head,{17,0,26.5},{25,25,4},TEXT("9E3423"),FRotator(-9,0,0));
+    Trim(Head,{14.8,0,33},{2,11,7},Cream,FRotator(12,0,0));
+    Round(Head,{14.6,0,18},{5,4.4,6},Skin);
+    for(double Side:{-1.,1.})
+    {
+        Round(Head,{13.2,Side*5.4,20.5},{2.4,3,3.8},TEXT("25202A"));
+        Round(Head,{1,Side*13.4,19},{6,3.6,8},Skin);
+        // Half a smile, more on one side.
+        Round(Head,{12.5,Side*2.3,Side>0?10.9:10.3},{3,5.4,1.7},TEXT("7E4636"),FRotator(0,0,-Side*(Side>0?20.:7.)));
+        Round(Head,{12.6,Side*5.6,24},{2.6,6.4,1.6},Hair);
+    }
+    for(int32 J=0;J<2;++J)
+    {
+        const double Side=J?1.:-1.;
+        USceneComponent* Arm=Set.Arms[J]=SetPiece({0,Side*22,41},Torso);
+        Round(Arm,{0,0,-1},{19,17,19},Jacket);
+        Limb(Arm,{0,0,-14},13,28,Jacket);
+        USceneComponent* Fore=Set.Fores[J]=SetPiece({0,0,-29},Arm);
+        Round(Fore,{0,0,0},{14,14,14},Jacket);
+        Limb(Fore,{0,0,-10},12,20,Jacket);
+        Box({0,0,-20},{13,13,4},Seam,NAME_None,Fore,Tube,false);
+        Round(Fore,{1,0,-27},{10,8,14},Skin);
+        USceneComponent* Leg=Set.Legs[J]=SetPiece({0,Side*9.5,86},Set.Owner);
+        Limb(Leg,{0,0,-19},17,40,Jeans);
+        USceneComponent* Shin=Set.Shins[J]=SetPiece({0,0,-40},Leg);
+        Round(Shin,{0,0,0},{17,17,17},Jeans);
+        Limb(Shin,{0,0,-16},15,32,Jeans);
+        Box({0,0,-31},{17,17,5},TEXT("66758A"),NAME_None,Shin,Tube,false);
+        Limb(Shin,{0,0,-36},12.5,10,Boot);
+        Round(Shin,{5,0,-41},{29,13,13},Boot);
+        Trim(Shin,{4.5,0,-45},{27,11.5,3},TEXT("D9C39A"));
+    }
+    // The toolbox hangs from the right hand.
+    USceneComponent* Kit=Set.Toolbox=SetPiece({2,0,-32},Set.Fores[1]);
+    Trim(Kit,{0,0,-3},{22,3,3},Dark);
+    for(double X:{-10.,10.}) Trim(Kit,{X,0,-8},{3,3,10},Dark);
+    Trim(Kit,{0,0,-23},{46,19,22},TEXT("C4402F"));
+    Trim(Kit,{0,0,-15},{47,20,2},TEXT("8E2A1E"));
+    for(double X:{-13.,13.}) Trim(Kit,{X,-10,-15},{5,2,6},Chrome);
+}
+
+void AMotelSite::BuildOpeningWreck()
+{
+    auto& Set=OpeningSet;
+    // Each repair is one group, so the time-lapse can take it away in one go.
+    const FVector At[OpeningWreck::Count]={{-620,-585,0},{-40,-380,110},{-30,230,120},{-30,690,120},{-30,1230,140},
+        {-700,300,0},{-250,900,0},{-235,330,250},{-300,-493,330},{0,0,0}};
+    for(int32 I=0;I<OpeningWreck::Count;++I) Set.Wreck[I]=SetPiece(At[I]);
+    auto On=[&](int32 Item,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
+    {
+        auto* C=Box(P-At[Item],D,Hex,NAME_None,Set.Wreck[Item],Shape,false);
+        C->SetRelativeRotation(R);
+        return C;
+    };
+    auto Say=[&](int32 Item,const TCHAR* Text,FVector P,float Size,const TCHAR* Hex,float Roll=0)
+    {
+        auto* C=Label(Text,P-At[Item],Size,Hex,180,Set.Wreck[Item]);
+        C->SetRelativeRotation(FRotator(0,180,Roll));
+        return C;
+    };
+    using namespace OpeningWreck;
+    // The for-sale board on its post, leaning, with a sold sticker across it.
+    On(SaleBoard,{-620,-585,72},{9,9,150},OldWood,FRotator(0,0,5));
+    On(SaleBoard,{-622,-592,142},{8,118,9},OldWood,FRotator(0,0,5));
+    On(SaleBoard,{-624,-601,104},{4,98,62},TEXT("EFE8D6"),FRotator(0,0,9));
+    Say(SaleBoard,TEXT("FOR SALE"),{-627,-599.5,121},19,TEXT("B23A26"),-9);
+    Say(SaleBoard,TEXT("AS IS. VERY AS IS."),{-627,-602,105},7.4f,TEXT("2A1E12"),-9);
+    On(SaleBoard,{-627.5,-600,85},{1.5,52,16},TEXT("B93F29"),FRotator(0,0,-7));
+    Say(SaleBoard,TEXT("SOLD"),{-629,-600,85},14,TEXT("FFF5C8"),7);
+    // Reception: planks across the doorway.
+    On(Entrance,{-24,-380,176},{5,250,22},OldWood,FRotator(0,0,8));
+    On(Entrance,{-24,-380,112},{5,246,22},Wood,FRotator(0,0,-11));
+    On(Entrance,{-24,-380,52},{5,250,22},OldWood,FRotator(0,0,4));
+    On(Entrance,{-29,-372,120},{2,84,40},TEXT("EFE8D6"),FRotator(0,0,-4));
+    Say(Entrance,TEXT("SORRY"),{-31,-372,128},15,TEXT("B23A26"),4);
+    Say(Entrance,TEXT("WE'RE CLOSED"),{-31,-372,112},8.5f,TEXT("2A1E12"),4);
+    // Cardboard over the OPEN sign in the office window.
+    On(Entrance,{-10,-183,172},{4,78,40},TEXT("B08A5E"),FRotator(0,0,3));
+    // Boarded windows, broken blinds and dust streaks down each front.
+    const int32 Fronts[3]={Room101,Room102,Room103};
+    for(int32 K=0;K<3;++K)
+    {
+        const int32 Item=Fronts[K];
+        const double Y=MotelPlan::RoomY(K), Flip=K%2?-1.:1.;
+        On(Item,{-31,Y+310,184},{4,230,20},K==1?Wood:OldWood,FRotator(0,0,Flip*5));
+        On(Item,{-31,Y+310,148},{4,226,20},K==2?Wood:OldWood,FRotator(0,0,Flip*-7));
+        if(K!=2) On(Item,{-31,Y+310,112},{4,232,20},Wood,FRotator(0,0,Flip*3));
+        for(int32 S=0;S<6;++S)
+        {
+            const double Long=30+((S*37+K*23)%44);
+            On(Item,{-10.6,Y+198+S*47,284-Long/2},{1.2,7.+(S*5+K*3)%11,Long},TEXT("A98A63"))->SetCastShadow(false);
+        }
+        // Drifted sand along the walkway.
+        On(Item,{-34,Y+232+K*30,0},{70,210,22},TEXT("C39869"),FRotator::ZeroRotator,Ball);
+        On(Item,{-150,Y+90,0},{90,150,12},TEXT("BE9263"),FRotator::ZeroRotator,Ball);
+        On(Item,{-14,Y+310,47},{34,119,8},TEXT("8E4B32"));
+    }
+    // Room 101's door is boarded, 102's has slipped its rail, and 103 lost its number plate.
+    On(Room101,{-26,100,150},{5,158,20},Wood,FRotator(0,0,-13));
+    On(Room101,{-26,100,84},{5,156,20},OldWood,FRotator(0,0,9));
+    On(Room102,{-24,564,112},{6,112,206},TEXT("4E7F7C"),FRotator(0,0,7));
+    On(Room102,{-28,564,150},{3,78,74},TEXT("3D6A68"),FRotator(0,0,7));
+    On(Room102,{-28,570,74},{3,78,46},TEXT("3D6A68"),FRotator(0,0,7));
+    On(Room103,{-28,1022,60},{4,60,34},TEXT("224C50"),FRotator(0,0,28));
+    // Weeds through the asphalt: tufts of thin blades, some green, most long dead.
+    FRandomStream R(77);
+    for(int32 I=0;I<34;++I)
+    {
+        const double X=I<9?-160.-R.FRandRange(0.,40.):R.FRandRange(-1500.,-380.);
+        const double Y=I<9?-60.+I*160:R.FRandRange(-760.,1500.);
+        // Keep the pickup's way in and the owner's walk clear.
+        if(I>=9 && FMath::Abs(Y+60)<330 && X>-1350) continue;
+        const TCHAR* Hex=I%3?TEXT("A58B4F"):TEXT("6F7F4A");
+        for(int32 B=0;B<6;++B)
+        {
+            const double Tall=R.FRandRange(16.,44.);
+            On(Weeds,{X+R.FRandRange(-11.,11.),Y+R.FRandRange(-11.,11.),Tall*.42},{1.8,3.4,Tall},Hex,
+                FRotator(R.FRandRange(-26.,26.),R.FRandRange(0.,180.),R.FRandRange(-26.,26.)));
+        }
+    }
+    for(int32 I=0;I<15;++I)
+    {
+        // Cracks: broken dark lines wandering over the lot.
+        const double X=-420.-I*66, Y=-520.+FMath::Fmod(I*347.,1500.);
+        On(Weeds,{X,Y,-1.4},{3,96,1.2},TEXT("33363D"),FRotator(0,35.+(I%4)*31.,0))->SetCastShadow(false);
+        On(Weeds,{X+38,Y+58,-1.4},{2.4,72,1.2},TEXT("33363D"),FRotator(0,(I%5)*24.-20.,0))->SetCastShadow(false);
+    }
+    // Junk by the walkway: tires, a mattress against the post, bottles, papers and a dead armchair.
+    for(int32 I=0;I<3;++I)
+    {
+        On(Junk,{-262.+I*5,925.-I*4,12.+I*22},{72,72,22},TEXT("26272B"),FRotator::ZeroRotator,Tube);
+        On(Junk,{-262.+I*5,925.-I*4,12.4+I*22},{38,38,22.6},TEXT("151619"),FRotator::ZeroRotator,Tube);
+    }
+    On(Junk,{-222,1080,62},{20,96,132},TEXT("C8BA9B"),FRotator(-17,0,4));
+    On(Junk,{-233,1068,70},{3,40,30},TEXT("9C8762"),FRotator(-17,0,4));
+    On(Junk,{-300,60,24},{70,72,30},TEXT("7A5A3E"),FRotator(0,28,0));
+    On(Junk,{-272,75,58},{18,72,62},TEXT("7A5A3E"),FRotator(-9,28,0));
+    for(double Side:{-34.,34.}) On(Junk,{-300-Side*.47,60+Side*.88,42},{68,14,16},TEXT("6B4C33"),FRotator(0,28,0));
+    for(int32 I=0;I<16;++I)
+    {
+        const double X=-330.-R.FRandRange(0.,620.), Y=R.FRandRange(330.,1400.);
+        if(I%4==0) On(Junk,{X,Y,3},{8,8,22},TEXT("4F7A4C"),FRotator(90,I*40.,0),Tube);
+        else On(Junk,{X,Y,-.4},{20,27,1},I%2?TEXT("E4DAC2"):TEXT("CDBE9F"),FRotator(3,I*53.,2));
+    }
+    // A length of roof trim hanging off the canopy, a dangling gutter and a tarp over a hole in the roof.
+    On(Gutter,{-238,372,214},{9,330,40},TEXT("1D5557"),FRotator(0,0,20));
+    On(Gutter,{-244,372,204},{5,330,7},TEXT("C08B3E"),FRotator(0,0,20));
+    On(Gutter,{-224,372,279},{26,300,40},TEXT("5A4636"));
+    On(Gutter,{-232,1000,196},{10,10,168},TEXT("8D8A84"),FRotator(0,0,-14));
+    On(Gutter,{180,640,310},{330,300,5},TEXT("3C6C9A"),FRotator(2,8,3));
+    for(double X:{60.,300.}) On(Gutter,{X,640,318},{20,42,16},TEXT("A85B3E"),FRotator(0,20,0));
+    // The sign: the O hangs by one screw, half the bulbs are dead, and a board covers VACANCY.
+    Say(Letters,TEXT("O"),{-288,-477,268},72,TEXT("E8D9A8"),-24);
+    for(double Y:{-627.,-359.})
+        for(int32 I=0;I<7;++I)
+            if((I*3+(Y<-500?1:0))%4) On(Letters,{-289,Y,296.+I*26},{12,12,12},TEXT("4C4336"),FRotator::ZeroRotator,Ball);
+    On(Letters,{-291,-493,226},{5,206,44},OldWood,FRotator(0,0,-5));
+    Say(Letters,TEXT("CLOSED"),{-294.5,-493,226},30,TEXT("3B2E22"),5);
+    for(int32 I=0;I<5;++I)
+        On(Letters,{-285.6,-610.+I*58,452.-14*(I%3)},{1,7.+I%3*4,40.+(I%3)*26},TEXT("8E3A26"))->SetCastShadow(false);
+    // The front fence with the gap the pickup turns through. The rail either side has come down.
+    const double End=2090+MotelPlan::NorthEnd-MotelPlan::FirstRooms*MotelPlan::RoomPitch;
+    auto Rail=[&](double From,double To)
+    {
+        On(SaleBoard,{-1755,(From+To)/2,40},{18,To-From,88},TEXT("7F5540"));
+        On(SaleBoard,{-1755,(From+To)/2,88},{25,To-From,10},TEXT("B89B72"));
+    };
+    Rail(-1138,-150);
+    Rail(620,End-10);
+    On(SaleBoard,{-1748,-90,24},{16,150,20},TEXT("7F5540"),FRotator(0,6,-14));
+    On(SaleBoard,{-1772,560,12},{18,150,20},TEXT("7F5540"),FRotator(0,-17,4));
+    // The way in to the game: a warm lamp on the sign when the power comes back.
+    Set.SignGlow=Glow({-420,-493,360},0,620,FColor(255,214,130));
+    Set.SignGlow->AttachToComponent(Set.Root,FAttachmentTransformRules::KeepRelativeTransform);
+    // The tumbleweed is a ball of bent twigs.
+    Set.Weed=SetPiece({0,0,-300});
+    for(int32 I=0;I<26;++I)
+    {
+        const FRotator Turn(R.FRandRange(-90.,90.),R.FRandRange(0.,360.),R.FRandRange(0.,180.));
+        Box(Turn.RotateVector({0,0,R.FRandRange(8.,25.)}),{2.2,R.FRandRange(34.,56.),2.2},I%2?TEXT("9A7B4A"):TEXT("B4935C"),
+            NAME_None,Set.Weed,nullptr,false)->SetRelativeRotation(Turn);
+    }
+    // Two ladders' worth of work for the time-lapse.
+    Set.Ladder=SetPiece({0,0,0});
+    for(double Side:{-19.,19.}) Box({0,Side,150},{5,5,310},TEXT("F3AD3A"),NAME_None,Set.Ladder,nullptr,false);
+    for(int32 I=0;I<9;++I) Box({0,0,24.+I*32},{4,38,4},TEXT("F3AD3A"),NAME_None,Set.Ladder,nullptr,false);
+}
+
+void AMotelSite::TickOpening(float Dt)
+{
+    // The sound starts with the first drawn frame, and a slow first frame never skips the story ahead.
+    if(OpeningTime<=0)
+    {
+        auto* Wave=NewObject<USoundWaveProcedural>(this);
+        Wave->SetSampleRate(FOpeningSound::Rate);
+        Wave->NumChannels=1;
+        Wave->Duration=INDEFINITELY_LOOPING_DURATION;
+        Wave->bLooping=false;
+        const TArray<int16> Track=FOpeningSound::Make();
+        Wave->QueueAudio(reinterpret_cast<const uint8*>(Track.GetData()),Track.Num()*int32(sizeof(int16)));
+        OpeningSet.Sound=UGameplayStatics::SpawnSound2D(this,Wave,.8f);
+    }
+    OpeningTime+=FMath::Clamp(Dt,.001f,.1f);
+    // The game's own first morning is back in place as the power comes on.
+    if(OpeningTime>=FOpeningPlan::FixedAt(OpeningWreck::Power)) ShowGameAgain();
+    if(OpeningTime>=FOpeningPlan::Length) EndOpening(); else MoveOpening();
+}
+
+void AMotelSite::MoveOpening()
+{
+    auto& Set=OpeningSet;
+    const double T=OpeningTime;
+    // Sun and sky.
+    const FOpeningPlan::FSun Sun=FOpeningPlan::Sun(T,SunStrength,SkyStrength);
+    SunLight->SetRelativeRotation(FRotator(Sun.Pitch,Sun.Yaw,0));
+    SunLight->SetIntensity(float(Sun.Strength));
+    SunLight->SetLightColor(Sun.Tint);
+    SkyFill->SetIntensity(float(Sun.Sky));
+    SkyFill->SetLightColor(Sun.SkyTint);
+    // Pickup.
+    const FOpeningTruck Car=FOpeningPlan::Truck(T);
+    Set.Truck->SetVisibility(FOpeningPlan::TruckHere(T),true);
+    Set.Truck->SetRelativeLocationAndRotation(Car.Spot,FRotator(0,Car.Yaw,0));
+    const double Rattle=Car.Rolled<0?.7*FMath::Sin(Car.Rolled*.07):0.;
+    Set.TruckBody->SetRelativeLocationAndRotation({0,0,48+Rattle},FRotator(-Car.Dip,0,Rattle*.35));
+    Set.Door->SetRelativeRotation(FRotator(0,Car.Door,0));
+    for(int32 I=0;I<4;++I)
+    {
+        Set.Wheels[I]->SetRelativeRotation(FRotator(0,I<2?Car.Steer:0.,0));
+        // Rolling forward tips the top of the wheel toward the nose.
+        Set.Spins[I]->SetRelativeRotation(FRotator(-FMath::Fmod(Car.Rolled/37.*180./UE_PI,360.),0,0));
+    }
+    for(auto& Beam:Set.Beams) Beam->SetVisibility(Car.Lights);
+    // Dust kicked up behind the back wheels, each puff left where it was made.
+    for(int32 I=0;I<DustPuffs;++I)
+    {
+        const double Life=1.5, Age=FMath::Fmod(T+I*Life/DustPuffs,Life), Born=T-Age;
+        const FOpeningTruck Then=FOpeningPlan::Truck(Born);
+        const double Speed=(FOpeningPlan::ToGo(Born)-FOpeningPlan::ToGo(Born+.05))/.05;
+        // Only off the tarmac or on the verge, and none once it has stopped.
+        const double Size=Born>0?FMath::Clamp(Speed/900.,0.,1.)*FMath::Sin(Age/Life*UE_PI):0.;
+        const FVector Behind=FRotator(0,Then.Yaw,0).RotateVector({-235,I%2?74.:-74.,0});
+        Set.Dust[I]->SetVisibility(Size>.03);
+        Set.Dust[I]->SetRelativeLocation(Then.Spot+Behind+FVector(0,0,8+34*Age));
+        Set.Dust[I]->SetRelativeScale3D(FVector(.62,.62,.46)*FMath::Max(Size,.01));
+    }
+    // Owner.
+    const FOpeningPose Who=FOpeningPlan::Owner(T);
+    Set.Owner->SetVisibility(FOpeningPlan::OwnerHere(T),true);
+    Set.Owner->SetRelativeLocationAndRotation({Who.X,Who.Y,Who.Z},FRotator(0,Who.Yaw,0));
+    Set.Torso->SetRelativeRotation(FRotator(-Who.Lean,0,0));
+    Set.Head->SetRelativeRotation(FRotator(-Who.HeadDown,Who.HeadTurn,0));
+    for(int32 J=0;J<2;++J)
+    {
+        const double Side=J?1.:-1.;
+        Set.Arms[J]->SetRelativeRotation(FRotator(Who.Arm[J],0,-Side*Who.Out[J]));
+        Set.Fores[J]->SetRelativeRotation(FRotator(Who.Elbow[J],0,Side*Who.In[J]));
+        Set.Legs[J]->SetRelativeRotation(FRotator(Who.Leg[J],0,0));
+        Set.Shins[J]->SetRelativeRotation(FRotator(Who.Knee[J],0,0));
+    }
+    Set.Toolbox->SetVisibility(FOpeningPlan::Toolbox(T),true);
+    Set.Toolbox->SetRelativeRotation(FRotator(-Who.Arm[1]-Who.Elbow[1]+Who.Lean,0,0));
+    Set.Ladder->SetVisibility(FOpeningPlan::Ladder(T),true);
+    Set.Ladder->SetRelativeLocationAndRotation({Who.X+(Who.Z>0?30.:0.),Who.Y,0},FRotator(-7,0,0));
+    // Run-down pieces go one by one.
+    for(int32 I=0;I<OpeningWreck::Count;++I)
+    {
+        const double Left=FOpeningPlan::Broken(I,T);
+        Set.Wreck[I]->SetVisibility(Left>.02,true);
+        // A slight swell first, then gone.
+        Set.Wreck[I]->SetRelativeScale3D(FVector(FMath::Max(.02,Left+.35*Left*(1-Left))));
+    }
+    const bool Whole=T>=FOpeningPlan::FixedAt(OpeningWreck::Letters);
+    if(Whole!=Set.SignWhole)
+    {
+        Set.SignWhole=Whole;
+        SignLetters->SetText(FText::FromString(Whole?TEXT("MOTEL"):TEXT("M   TEL")));
+    }
+    const bool Lit=FOpeningPlan::SignLit(T);
+    Set.SignGlow->SetIntensity(Lit?(Whole?float(2600*(1-FOpeningPlan::Ease(FOpeningPlan::Length-2,FOpeningPlan::Length,T))):900.f):0.f);
+    double Roll=0;
+    const FVector Weed=FOpeningPlan::Tumbleweed(T,Roll);
+    Set.Weed->SetVisibility(FOpeningPlan::ShotAt(T)==OpeningShot::Look || FOpeningPlan::ShotAt(T)==OpeningShot::ForSale,true);
+    Set.Weed->SetRelativeLocationAndRotation(Weed,FRotator(0,0,Roll));
+}
+
+void AMotelSite::ShowGameAgain()
+{
+    for(auto& C:OpeningSet.Hidden) if(C) C->SetHiddenInGame(false);
+    OpeningSet.Hidden.Reset();
+}
+
+// Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
+void AMotelSite::EndOpening()
+{
+    if(!InOpening()) return;
+    OpeningTime=-1;
+    ShowGameAgain();
+    SunLight->SetRelativeRotation(FRotator(FOpeningPlan::DayPitch,FOpeningPlan::DayYaw,0));
+    SunLight->SetIntensity(SunStrength);
+    SunLight->SetLightColor(FColor(255,222,176));
+    SkyFill->SetIntensity(SkyStrength);
+    SkyFill->SetLightColor(FLinearColor::White);
+    SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
+    if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);
+    if(USceneComponent* Root=OpeningSet.Root)
+    {
+        TArray<USceneComponent*> Parts;
+        Root->GetChildrenComponents(true,Parts);
+        for(USceneComponent* C:Parts) C->DestroyComponent();
+        Root->DestroyComponent();
+    }
+    OpeningSet=FOpeningSet{};
+    SetActorTickEnabled(true);
+}
