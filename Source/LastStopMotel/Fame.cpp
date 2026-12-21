@@ -25,8 +25,8 @@ namespace
 
 void AMotelSite::BuildFame()
 {
-    // The banner stands on the canopy's edge beside the pylon sign, which would hide it straight above the
-    // door. A string of five gold stars hangs over the lobby door itself, under RECEPTION.
+    // The banner stands on the canopy's edge over Room 101: the pylon sign would hide it straight above the
+    // lobby door, and the giant donut's billing hangs over the lobby windows. A string of five gold stars hangs over the lobby door itself, under RECEPTION.
     FameBanner=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     auto Piece=[this](FVector P,FVector D,const TCHAR* Hex)
     {
@@ -39,14 +39,14 @@ void AMotelSite::BuildFame()
         Piece(P,{4,Size,Size},TEXT("FFC93C"));
         Piece(P,{5,Size,Size},TEXT("FFC93C"))->SetRelativeRotation(FRotator(0,0,45));
     };
-    for(double Y:{-318.,-62.}) Piece({-226,Y,340},{8,8,76},TEXT("704335"));
-    Piece({-228,-190,338},{6,264,62},TEXT("FFF0D0"));
-    Piece({-229,-190,338},{6,254,52},TEXT("B93F29"));
-    Label(TEXT("FIVE STARS"),{-234,-190,338},38,TEXT("FFF5C8"),180,FameBanner);
+    for(double Y:{112.,368.}) Piece({-226,Y,340},{8,8,76},TEXT("704335"));
+    Piece({-228,240,338},{6,264,62},TEXT("FFF0D0"));
+    Piece({-229,240,338},{6,254,52},TEXT("B93F29"));
+    Label(TEXT("FIVE STARS"),{-234,240,338},38,TEXT("FFF5C8"),180,FameBanner);
     Piece({-34,-380,198},{3,196,2},TEXT("704335"));
     for(int32 I=0;I<5;++I)
     {
-        Star({-228,-290.+I*50,384},22);
+        Star({-228,140.+I*50,384},22);
         Star({-38,-456.+I*38,198},13);
     }
     // Fireworks and confetti, hidden until the day.

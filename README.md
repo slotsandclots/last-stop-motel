@@ -76,7 +76,7 @@ A bad review in the last 8 only delays it. Keep going and it drops out of the co
 
 **Tab** shows the **road to five stars** under the day's panel at the top right: how many of the last 8 reviews gave five stars, and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls or regulars' wishes). When nothing is, it says if the level is still missing.
 
-On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on the roof beside the lobby door, with five gold stars over the door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, level, how the regulars feel, and things found. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
+On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on the roof over Room 101, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, level, how the regulars feel, and things found. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
 
 Then keep running the motel for as long as you like. The banner and the stars stay up, even if the rating drops. It happens once per save, and the day is kept in your save.
 
