@@ -18,6 +18,13 @@ namespace Crew
     constexpr int32 Housekeeper = 0, Clerk = 1, Count = 2;
 }
 
+// What an undercover critic (Critics.h) marks down on top of the usual reasons, as bits of FReceipt::Critic.
+// Seen is on every critic's review. The rest are things the owner left broken or empty.
+namespace CriticNote
+{
+    constexpr uint8 Seen = 1, Sign = 2, Ice = 4, Drinks = 8, Tap = 16, Empty = 32, All = 63;
+}
+
 struct FTraveler
 {
     const TCHAR* Name;
@@ -61,6 +68,9 @@ struct FReceipt
     uint8 Missed=0;
     // A regular who didn't get their wish, which cost a star (see Regulars.h).
     bool Snubbed=false;
+    // An undercover critic's review: 0 for everyone else, otherwise CriticNote bits. It counts CriticWeight
+    // times in the rating.
+    uint8 Critic=0;
 };
 
 struct FReception
@@ -91,6 +101,13 @@ struct FReception
     // count as the motel's old reputation.
     static constexpr int32 ReviewWindow=8;
     static constexpr int32 StartingStars=4;
+    // An undercover critic's review takes this many of those places (Critics.h), so the worst one can do is
+    // take a whole star off a 5.0 motel.
+    static constexpr int32 CriticWeight=2;
+    // After a glowing column every guest hopes to pay this much more, for this many days from the morning
+    // it is printed.
+    static constexpr int32 ColumnPay=10;
+    static constexpr int32 ColumnDays=3;
     // Rooms 105 and 106 are the wing: closed until the owner opens it (OpenWing). Every array below has a
     // place for them, and Rooms() is how many rooms are open.
     static constexpr int32 FirstRooms=MotelPlan::FirstRooms;
@@ -161,13 +178,19 @@ struct FReception
         // A regular who is back comes before whoever the road report sends.
         return Staying()>=Rooms() || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:Favored(Next);
     }
-    // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews.
+    // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews. A critic's
+    // review fills CriticWeight places, or the one place left at the far end of the window. So eight new
+    // reviews always push any older one out, and 5.0 is every place at five stars, as before.
     int32 Rating() const
     {
-        int32 Sum=0;
-        const int32 First=FMath::Max(0,Receipts.Num()-ReviewWindow);
-        for(int32 I=First;I<Receipts.Num();++I) Sum+=Receipts[I].Stars;
-        Sum+=(ReviewWindow-(Receipts.Num()-First))*StartingStars;
+        int32 Sum=0, Places=0;
+        for(int32 I=Receipts.Num()-1;I>=0 && Places<ReviewWindow;--I)
+        {
+            const int32 Weight=FMath::Min(Receipts[I].Critic?CriticWeight:1,ReviewWindow-Places);
+            Sum+=Receipts[I].Stars*Weight;
+            Places+=Weight;
+        }
+        Sum+=(ReviewWindow-Places)*StartingStars;
         return (Sum*10+ReviewWindow/2)/ReviewWindow;
     }
     // Every star guests have ever left. It only grows, and it sets the motel's level (Growth.h). It is
@@ -277,13 +300,29 @@ struct FReception
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
+    // A critic's review with nothing marked down. Its column is what brings in guests who will pay more.
+    static bool Glowing(const FReceipt& Bill)
+    {
+        return Bill.Critic==CriticNote::Seen && Bill.Stars==5 && !Bill.Noisy && !Bill.Over && !Bill.Missed;
+    }
+    // The last day a glowing column still counts. The critic checks out the day after their night, and the
+    // column is printed the morning after that.
+    static constexpr int32 ColumnUntil(int32 Night) { return Night+1+ColumnDays; }
+    // Dollars the latest critic's column adds to every budget today, or 0. It is read from the reviews, so it
+    // needs no place of its own in the save.
+    int32 Buzz() const
+    {
+        for(int32 I=Receipts.Num()-1;I>=0 && ColumnUntil(Receipts[I].Night)>=Day;--I)
+            if(Receipts[I].Critic) return Day>Receipts[I].Night+1 && Glowing(Receipts[I])?ColumnPay:0;
+        return 0;
+    }
     // The road report can add or take a few dollars on top, and so can a regular's memory of earlier stays
     // and a repaved lot. News that tightens budgets never pushes one below the cheapest rate the motel can
     // charge: the owner can't go lower, so that would be a star lost with nothing to do about it. A budget
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0);
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Buzz();
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
     // Building works bought out on the property (Growth.h): one bit for each SiteWork.
@@ -372,7 +411,19 @@ struct FReception
             if(!Text.IsEmpty()) Text+=TEXT(", ");
             Text+=Profile(Bill.Visitor).Gripe;
         }
+        for(int32 Bit=CriticNote::Sign;Bit<CriticNote::All;Bit<<=1)
+        {
+            if(!(Bill.Critic&Bit)) continue;
+            if(!Text.IsEmpty()) Text+=TEXT(", ");
+            Text+=CriticText(Bit);
+        }
         return Text;
+    }
+    // What a critic writes down about something the owner left broken or empty.
+    static const TCHAR* CriticText(int32 Bit)
+    {
+        return Bit==CriticNote::Sign?TEXT("Flickering sign"):Bit==CriticNote::Ice?TEXT("Broken ice machine"):
+            Bit==CriticNote::Drinks?TEXT("Broken drinks machine"):Bit==CriticNote::Tap?TEXT("Dripping tap"):TEXT("Empty drinks machine");
     }
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {

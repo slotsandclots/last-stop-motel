@@ -10,6 +10,7 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Critics.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -122,6 +123,8 @@ struct FMotelSnapshot
     FRegulars Regulars;
     // The decor theme each room wears.
     FRoomThemes Themes;
+    // The undercover critic: when the next may come, and a visit in progress.
+    FCritics Critics;
 
     FString Write() const
     {
@@ -174,6 +177,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("over")), R.Over);
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
             S.Set(Key(TEXT("receipt"), I, TEXT("snubbed")), R.Snubbed);
+            if (R.Critic) S.Set(Key(TEXT("receipt"), I, TEXT("critic")), R.Critic);
         }
         // A closed wing has nothing to keep, so its rooms are written only once it is open.
         for (int32 I = 0; I < Desk.Rooms(); ++I)
@@ -256,6 +260,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
         }
         Regulars.Write(S, Desk);
+        Critics.Write(S);
         return S.ToText();
     }
 
@@ -322,6 +327,9 @@ struct FMotelSnapshot
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
             // Only a regular's review can say their wish was missed.
             Bill.Snubbed = Bill.Visitor >= FReception::Count && S.Get(Key(TEXT("receipt"), I, TEXT("snubbed")), 0) != 0;
+            // Only an ordinary walk-in is ever a critic.
+            const int32 Critic = S.Get(Key(TEXT("receipt"), I, TEXT("critic")), 0, 0, CriticNote::All);
+            if (Bill.Visitor < FReception::Count && (Critic & CriticNote::Seen)) Bill.Critic = uint8(Critic);
             D.Receipts.Add(Bill);
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
@@ -474,6 +482,8 @@ struct FMotelSnapshot
         }
         // Regulars last, once the day and the stays are known.
         Out.Regulars.Read(S, D);
+        // The critic too: whoever they are must still be an ordinary walk-in in that room.
+        Out.Critics.Read(S, D);
         *this = Out;
         return true;
     }

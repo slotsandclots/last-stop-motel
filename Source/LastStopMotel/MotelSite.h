@@ -14,6 +14,7 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Critics.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -178,6 +179,8 @@ public:
     FString LevelStatus() const;
     // Regulars and what they remember of earlier stays.
     const FRegulars& Guestbook() const { return Regulars; }
+    // The undercover critic (Critics.h). Only the guest card's small tell and the reviews may show who it is.
+    const FCritics& CriticBook() const { return Critics; }
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
@@ -302,6 +305,7 @@ private:
     void BuildKeeper();
     FLostAndFound Finds;
     FRegulars Regulars;
+    FCritics Critics;
     FString FindsNote;
     FString FindNews;
     // The level the owner has been told about, and the news waiting to be shown when it rises.

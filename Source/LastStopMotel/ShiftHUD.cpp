@@ -284,6 +284,24 @@ void AShiftHUD::DrawHUD()
                 Line(TEXT("THIS MORNING'S ROAD REPORT"),L+15,CY+196,13,Muted);
                 Line(Radio.Headline,L+15,CY+213,15,Plain?Muted:Cream);
                 Line(D.RoadEffect(),L+15,CY+233,15,Plain?Muted:Gold);
+                // The morning after an undercover critic checked out, their column lies beside the summary (Critics.h).
+                const int32 Printed=FCritics::Column(D,Closed);
+                if(Printed!=INDEX_NONE)
+                {
+                    const FReceipt& Critique=D.Receipts[Printed];
+                    const float NX=Centre.X-576, NY=CY-112;
+                    const FLinearColor Paper(.93f,.9f,.82f,.98f), Ink(.05f,.045f,.04f), Faded(.33f,.3f,.26f);
+                    Panel(NX,NY,539,222,Paper);
+                    Panel(NX+20,NY+34,499,2,Ink);
+                    Line(TEXT("THE ROADSIDE GAZETTE   /   UNDERCOVER CRITIC"),NX+23,NY+13,15,Faded);
+                    Line(FCritics::Headline(Critique),NX+23,NY+45,23,Ink);
+                    Line(FString::Printf(TEXT("\"%s\""),FCritics::Verdict(Critique)),NX+23,NY+77,16,Ink);
+                    Line(FString::Printf(TEXT("%s, Room %d   /   %d of 5 stars"),FReception::Profile(Critique.Visitor).Name,101+Critique.Room,Critique.Stars),
+                        NX+23,NY+105,17,Faded);
+                    const TArray<FString> Marked=FCritics::Complaints(Critique);
+                    for(int32 I=0;I<Marked.Num() && I<3;++I) Line(Marked[I],NX+23,NY+130+I*19,16,Ink);
+                    Line(FCritics::Effect(Critique),NX+23,NY+195,15,Faded);
+                }
             }
             Line("Right mouse   /   Leave desk",CX,CY+269,17,Muted,true);
             if(Guest>=0)
@@ -305,6 +323,9 @@ void AShiftHUD::DrawHUD()
                     Site.Guestbook().Memory[Regular].Visits+1,Site.Guestbook().Mood(Regular),D.WillPay(Guest)):
                     FString::Printf(TEXT("WALK-IN    /    ONE NIGHT    /    HOPES TO PAY ABOUT $%d"),D.WillPay(Guest)),
                     BX+23,BY+99,16,Mint);
+                // What a walk-in is carrying. It is the one tell an undercover critic has (Critics.h).
+                const FString Luggage=Site.CriticBook().Carrying(D);
+                if(!Luggage.IsEmpty()) Line(Luggage,BX+23,BY+81,14,Muted);
             }
             const FVector2D Point=Centre+Job.Cursor;
             Ring(Job.Cursor,8,Navy);
@@ -1063,6 +1084,22 @@ void AShiftHUD::DrawHUD()
         Panel(28,574,386,33,Navy);
         Panel(28,574,5,33,Gold);
         Line(Site.LevelStatus(),49,583,15,Cream);
+        // The last undercover critic's visit, beside the supply count and below where a find's card shows.
+        const int32 Visit=FCritics::LastVisit(D);
+        if(Visit!=INDEX_NONE)
+        {
+            const FReceipt& Critique=D.Receipts[Visit];
+            const TArray<FString> Marked=FCritics::Complaints(Critique);
+            const int32 Rows=FMath::Min(Marked.Num(),3)+(D.Buzz()?1:0);
+            const float Tall=62.f+Rows*18;
+            Panel(446,178,390,Tall,Navy);
+            Panel(446,178,5,Tall,Gold);
+            Line(FString::Printf(TEXT("LAST CRITIC    /    CHECKED OUT DAY %02d"),Critique.Night+1),465,188,15,Gold);
+            Line(FString::Printf(TEXT("%s, Room %d    /    %d of 5 stars"),FReception::Profile(Critique.Visitor).Name,101+Critique.Room,Critique.Stars),465,209,16,Cream);
+            for(int32 I=0;I<Marked.Num() && I<3;++I) Line(Marked[I],465,232+I*18,15,Muted);
+            if(D.Buzz()) Line(FString::Printf(TEXT("Guests hope to pay $%d more through day %d"),FReception::ColumnPay,FReception::ColumnUntil(Critique.Night)),
+                465,232+(Rows-1)*18,15,Mint);
+        }
     }
 }
 

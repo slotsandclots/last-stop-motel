@@ -1068,6 +1068,7 @@ void ACaretaker::RunCheck()
         Expect(Site->SaveMotel().StartsWith(TEXT("Saved")) && Site->LoadMotel().StartsWith(TEXT("Loaded")) &&
             Site->Machines().Stock==Stock && Site->Machines().ItemPrice==Price && Site->Machines().Owned==Owned &&
             D.Books.Closing(D.Day)==D.Books.Cash,TEXT("The machines, their stock and price come back from the save"));
+        Expect(Site->CriticBook().Pick==INDEX_NONE && FCritics::LastVisit(D)==INDEX_NONE && !D.Buzz(),TEXT("No undercover critic comes during the playtest"));
         break;
     }
     // The lost and found case in the lobby: open it, press a box button, and leave.

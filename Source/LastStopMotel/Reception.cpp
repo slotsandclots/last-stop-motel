@@ -3,6 +3,8 @@
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 const FTraveler& FReception::Profile(int32 Index)
 {
@@ -139,6 +141,8 @@ FString AMotelSite::DeskClick(int32 Button)
         if(D.Due()!=INDEX_NONE || !D.Staying()) return {};
         // Closing time: a clerk on staff books any wake-up call still waiting before the lights go out.
         const int32 Booked=Clerk.CloseUp(D);
+        // An undercover critic notes what the owner could have mended or filled today, before tonight's bills.
+        Critics.Dusk(D,Repairs,Vending);
         // A dripping tap runs up the water bill overnight.
         Repairs.PayDrips(D);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
@@ -156,6 +160,9 @@ FString AMotelSite::DeskClick(int32 Button)
         NoteLevel();
         // A regular who is due pulls in this morning.
         Regulars.Morning(D);
+        // Now and then one of the day's walk-ins is secretly a critic. The scripted playtest counts stars, so
+        // none comes during it.
+        if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) Critics.Morning(D);
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
@@ -180,6 +187,9 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
     // A regular remembers the stay and has something to say on the way out, whoever took the bill.
     Regulars.Remember(D);
+    // An undercover critic gives themselves away on the way out. Their notice takes turns with the regulars'.
+    const FString Unmasked=Critics.Review(D,Due);
+    if(!Unmasked.IsEmpty()) Regulars.News.Add(Unmasked);
     if(ByClerk) ++D.DeskServed;
     // Some guests leave something behind for whoever turns the room over.
     Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
@@ -213,6 +223,7 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
     if(VisibleGuest!=D.Customer()) ShowCustomer();
     // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
     if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I]))) return {};
+    Critics.Seat(D,I,Repairs);
     D.Selected=INDEX_NONE;
     Doors[I].Open=false;
     Refresh(I);
