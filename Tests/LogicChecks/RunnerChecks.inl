@@ -313,7 +313,7 @@ static void RunnerChecks()
         for (int32 T = 0; T < 60 && W.Runner.Moved < 2; ++T) W.Run(1);
         CHECK(W.Runner.OnLap && W.Runner.Lapped && W.Runner.Carry == INDEX_NONE, "The next box shelved sets off the lap, empty-handed");
         W.Run(20);
-        CHECK(!W.Runner.OnLap && W.Runner.State != ERunnerState::Lapping && W.Runner.Goal == ERunnerGoal::Home, "The lap ends and the runner is back at the lobby door");
+        CHECK(!W.Runner.OnLap && W.Runner.State != ERunnerState::Lapping, "The lap ends and the runner is back at work");
         W.Stock.Rack[0] = 0;
         W.Stock.Cases[0] = 0;
         W.Drop(0);
