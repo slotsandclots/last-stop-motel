@@ -90,6 +90,9 @@ struct FMotelEvents
     static constexpr int32 Count = MotelEvent::Count;
     static constexpr int32 Spots = 3;
     static constexpr int32 AllSpots = (1 << Spots) - 1;
+    // How many pieces the lot is built with: a card on both faces of each crate, and three set-ups for each event.
+    static constexpr int32 Cards = Spots * 2;
+    static constexpr int32 Sets = Count * Spots;
     // All the tuning is here and in Plan(). A motel hosts events from this day, level and rating (tenths of a
     // star), with this many staff on the books or the wing open.
     static constexpr int32 FirstDay = 10;

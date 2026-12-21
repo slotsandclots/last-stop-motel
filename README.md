@@ -162,7 +162,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -226,6 +226,30 @@ The wall beside the lost and found case has seven frames, one for each VIP. A VI
 - Guests love the wall. Each photo adds $1 to what every guest hopes to pay, so a full wall is worth $7 a guest. Raise your room rates to collect it.
 
 Photos are kept in your save, and nothing takes one down. If a VIP left happy before the motel had this wall, their photo is already up.
+
+## Weekend events
+
+Once the motel has a name, people ask to hold things in its parking lot. The teal **EVENTS** board stands outside the lobby, between the roadside sign and the lobby windows. Until organisers have heard of you, aim at it to see what is missing: **level 3**, a **4.0 rating**, and **two staff on the books or the closed wing open**. Nobody asks before day 10.
+
+About every two weeks an organiser leaves an offer on the board, **three days ahead**. A notice says so in the morning. Aim at the board for their note, the price, the checklist and what a great day pays, then press **E** on **YES** or **NO THANKS**, and once more to confirm. Saying no is free. An offer stays up for two days. The money up front is only taken from cash you can spend, never from what is kept back for the night.
+
+| Event | Up front | Pays: shambles / fine / great | What it wants |
+| --- | --- | --- | --- |
+| A wedding (Hattie Blum) | $90 | $70 / $220 / $240 and $60 in tips | Every room clean, no guest call left ringing, nothing broken, 2 sheets and 2 towel sets in the lobby, the flower arch, chairs and cake table set up |
+| Tri-County Bigfoot Convention (Wendell Crisp) | $50 | $45 / $110 / $130 and $15 in tips | 2 clean rooms, 12 cans in a working drinks machine, 4 cleaner, the photo cut-out, evidence table and blurry photo set up |
+| Chrome and Pie Car Show (Loretta Spokes) | $80 | $60 / $140 / $160, and visitors | 3 clean rooms, nothing broken, 3 cleaner, the winners' steps, rope line and pie stand set up |
+
+- **Getting ready:** the checklist is on **Tab**, and the objective line says what is next when the rooms and desk are done. A clean room counts whether or not a guest is in it. Supplies count on the shelf or in their cartons, and aren't used up. A dripping tap in a guest's room doesn't count against you.
+- **Setting up:** once you say yes, three crates wait out in the lot. Press **E** at each one, on any day up to the event.
+- **With staff:** your housekeeper, clerk, handyman and stock runner help by doing their own jobs. The crates are yours.
+- **On the day:** the lot is dressed with bunting and a banner, and a wedding tent, two small tents and three cardboard Bigfoots, or four polished cars. Your usual guests, regulars and VIPs still come. It is all gone the next morning.
+- **How it went:** the event is judged when you close that night, by what is done at that moment. Everything done is **A great day**, one thing missing is **It went fine**, and more is **A bit of a shambles**. The convention doesn't mind one missing thing, as long as it isn't the set-up. The day summary shows the result, what was paid and what someone said about it.
+- **After a great day** every guest hopes to pay **$5 more** for three days.
+- **A shambles** pays less and gets a funny review. It never costs stars, and they will ask again.
+
+**The convention** needs a drinks machine. It buys up to 12 cans at your price, if that is $3 or less, and leaves the ones tonight's guests want. The next day three heaps of cans are left in the lot. Clear each with **E** for a **$5** deposit. They are gone the day after. **The car show** needs the repaved parking lot. Its visitors pay $4 each to look: 12 of them below 3.8 stars, 16 from 3.8, 20 from 4.4 and 24 from 4.8, or half as many at a shambles.
+
+Your save remembers an offer, a booking and what is set up, so loading brings the same event. No organiser asks while the scripted playtest runs.
 
 ## When money is tight
 

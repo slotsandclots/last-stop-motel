@@ -532,11 +532,11 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> EventPlaques;
     // Three lines on each face of the board, and one on each face of a crate's card.
     UPROPERTY() TObjectPtr<UTextRenderComponent> EventBoardText[6];
-    UPROPERTY() TObjectPtr<UTextRenderComponent> EventCrateText[FMotelEvents::Spots*2];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> EventCrateText[FMotelEvents::Cards];
     UPROPERTY() TObjectPtr<USceneComponent> EventCrates[FMotelEvents::Spots];
     UPROPERTY() TObjectPtr<USceneComponent> EventHeaps[FMotelEvents::Spots];
     // Each kind's three set-ups: kind * Spots + spot.
-    UPROPERTY() TObjectPtr<USceneComponent> EventSets[FMotelEvents::Count*FMotelEvents::Spots];
+    UPROPERTY() TObjectPtr<USceneComponent> EventSets[FMotelEvents::Sets];
     UPROPERTY() TObjectPtr<USceneComponent> EventDays[FMotelEvents::Count];
     UPROPERTY() TObjectPtr<USceneComponent> EventBunting;
     void BuildEvents();
