@@ -16,6 +16,7 @@
 #include "HallOfFame.h"
 #include "Fame.h"
 #include "StockRunner.h"
+#include "Events.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -142,6 +143,8 @@ struct FMotelSnapshot
     FRoomThemes Themes;
     // The day the motel reached five stars, if it has (Fame.h).
     FFame Fame;
+    // The weekend event on offer or booked, and when the next may come (Events.h).
+    FMotelEvents Events;
 
     FString Write() const
     {
@@ -300,6 +303,7 @@ struct FMotelSnapshot
         Vips.Write(S, Desk);
         Hall.Write(S);
         Fame.Save(S);
+        Events.Write(S);
         return S.ToText();
     }
 
@@ -350,7 +354,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::Souvenirs)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::Events)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -556,6 +560,7 @@ struct FMotelSnapshot
         Out.Hall.Read(S, D, Out.Vips);
         // A motel that was famous when it was saved stays famous, and never celebrates again.
         Out.Fame.Load(S, D);
+        Out.Events.Read(S, D, V);
         *this = Out;
         return true;
     }

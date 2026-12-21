@@ -31,7 +31,7 @@ struct FFameStory
     int32 Guests = 0;
     int32 FiveStars = 0;
     // From the ledger: everything guests and passers-by paid (rooms with tips, the machines, the lost and
-    // found, donut souvenirs), and everything spent on the place (tools, rooms, themes, machines, the wing, works and repair parts).
+    // found, donut souvenirs, events after what they cost up front), and everything spent on the place (tools, rooms, themes, machines, the wing, works and repair parts).
     int32 Earned = 0;
     int32 Spent = 0;
     int32 Cash = 0;
@@ -86,7 +86,7 @@ struct FFame
         Out.Guests = Desk.Receipts.Num();
         for (const FReceipt& Bill : Desk.Receipts) Out.FiveStars += Bill.Stars >= 5;
         const FLedger& Books = Desk.Books;
-        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs);
+        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs) + Books.Total(ELedger::Events);
         Out.Spent = -Books.Total(ELedger::Upgrades);
         Out.Cash = Books.Cash;
         Out.Level = Desk.Level();

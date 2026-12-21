@@ -1737,6 +1737,8 @@ static void RepairChecks()
 #include "VipChecks.inl"
 #include "HallChecks.inl"
 #include "HandymanChecks.inl"
+// Weekend events.
+#include "EventChecks.inl"
 
 int main()
 {
@@ -1773,6 +1775,7 @@ int main()
     HallChecks();
     HandymanChecks();
     RunnerChecks();
+    EventChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");
