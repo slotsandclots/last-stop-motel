@@ -43,6 +43,8 @@ void AShiftHUD::DrawHUD()
         P->InventoryOpen=false;
         const FFameStory& Run=P->Site->FameTale();
         const float Now=GetWorld()->GetTimeSeconds();
+        // A guest's line cut short by the card goes back in the queue, to be said once the card is closed.
+        P->Site->NextRegularNews(FString(),Now,0);
         Panel(0,0,W,H,FLinearColor(.01f,.018f,.025f,.62f));
         const FLinearColor Paper[3]={Gold,FLinearColor(.95f,.12f,.4f),FLinearColor(.1f,.75f,.6f)};
         for(int32 I=0;I<60;++I)

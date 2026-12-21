@@ -11,8 +11,8 @@ namespace
     // Beside the supply shelf, by the cart, so the owner's view of the shelf stays clear.
     const FVector ShelfSide(245,-715,0);
     const FVector ShelfCentre(119,-790,0);
-    // In front of the drinks machine past Room 104.
-    const FVector MachineFront(95,1985,0);
+    // In front of the drinks machine past Room 104, a step back from where the handyman mends it.
+    const FVector MachineFront(45,1985,0);
     // Lobby side of the entrance, the walkway outside it, and where the walkway meets the drinks corner.
     const FVector LobbyIn(150,-381,0), WalkOut(-100,-381,0);
     const FVector CornerOut(-100,1985,0), SouthOut(-100,-900,0);

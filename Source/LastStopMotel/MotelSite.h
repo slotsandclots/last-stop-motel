@@ -231,7 +231,7 @@ public:
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
     {
-        return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working());
+        return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working() && !FameCardUp());
     }
 
 private:
