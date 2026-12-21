@@ -146,7 +146,7 @@ bool AMotelSite::TickHandyman(float Dt)
     {
         ShowMended(Deed.Mended);
         if(Deed.Improved) ShowHandyExtras();
-        HandyNews=FHandyman::News(Deed);
+        HandyNews.Add(FHandyman::News(Deed));
     }
     const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
     if(Handyman.Thing!=HandyGoal)
@@ -193,8 +193,10 @@ FString AMotelSite::HandymanStatus() const
 
 FString AMotelSite::TakeHandymanNews()
 {
-    FString Note=HandyNews;
-    HandyNews.Empty();
+    // One at a time, so two repairs finished during a close-up are both told.
+    if(HandyNews.IsEmpty()) return {};
+    const FString Note=HandyNews[0];
+    HandyNews.RemoveAt(0);
     return Note;
 }
 

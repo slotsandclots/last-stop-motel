@@ -110,7 +110,10 @@ struct FHandyman
             Thing = Next(Desk, Fix, Rooms, Avoid);
             if (Thing == INDEX_NONE)
             {
+                // Money comes first: it is the one thing only the owner's next bill can fix.
                 Waiting = Fix.First();
+                for (int32 I = 0; I < Fault::Count; ++I)
+                    if (Fix.IsBroken(InOrder(I)) && Holding(InOrder(I), Desk, Fix, Rooms, Avoid) == EHandyHold::Money) { Waiting = InOrder(I); break; }
                 Hold = Waiting == INDEX_NONE ? EHandyHold::None : Holding(Waiting, Desk, Fix, Rooms, Avoid);
                 State = Waiting == INDEX_NONE ? EHandyState::Idle : EHandyState::Blocked;
                 return {};
