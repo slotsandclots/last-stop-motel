@@ -59,9 +59,9 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | Level | Review stars needed | Who starts stopping by |
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
-| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) |
-| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) and a neon sign can go up (see Fixing up the place). The cowboy suite is for sale (see Themed suites) |
-| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The World's Largest Donut can go up on the lobby roof (see Fixing up the place). The haunted and UFO suites are for sale (see Themed suites) |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) and the closed wing can open (see The closed wing) |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. A neon sign and the World's Largest Donut can go up (see Fixing up the place). The cowboy suite is for sale (see Themed suites) |
+| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The haunted and UFO suites are for sale (see Themed suites) |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
@@ -70,7 +70,7 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 The motel's long-term goal is to become famous, and that is the game's ending. It happens the first time both of these are true once the morning's last bill is in:
 
 - **The rating is 5.0:** every one of the last 8 reviews gave five stars.
-- **The motel is level 4,** Talk of the highway (450 review stars). A careful owner can reach 5.0 in the first week, so the level is what makes it a climb. If every guest from day 1 leaves five stars, it takes about a month of motel days.
+- **The motel is level 4,** Talk of the highway (450 review stars). A careful owner can reach 5.0 in the first week, so the level is what makes it a climb. If every guest from day 1 leaves five stars, it takes about a month of motel days with four rooms, or about three weeks if you open the closed wing early.
 
 A bad review in the last 8 only delays it. Keep going and it drops out of the count.
 
@@ -84,8 +84,8 @@ Then keep running the motel for as long as you like. The banner and the stars st
 
 Past the drinks corner, at the far end of the building, stand Rooms **105** and **106** with boards across their doors and windows. They are the motel's first big purchase.
 
-- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for a new level also tells you what it lets you buy.
-- **What it costs:** $600, once. Like other purchases it leaves tonight's power, water and wages in the till. If no guest is staying it also leaves $48, a case of each product, so you can always clean a room and sell it.
+- **What it needs:** motel level 2 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for a new level also tells you what it lets you buy.
+- **What it costs:** $1,200, once. Like other purchases it leaves tonight's power, water and wages in the till. If no guest is staying it also leaves $48, a case of each product, so you can always clean a room and sell it.
 - **How to buy it:** press **E** on either boarded door. The first press names the price; press **E** again within 8 seconds to pay. A quick double tap doesn't pay. Once you have earned the wing and can afford it, the objective line mentions it whenever the day's work is done.
 - **What you get:** the boards come down and both rooms join the desk, the room list and the housekeeper's rounds. They have stood empty for years, so each needs a full clean and an inspection before its first guest. They are at the quiet end, and their usual rates are $85 and $90.
 - **More guests:** with the wing open, a motel rated 3.8 or better gets one more walk-in a day, and 4.4 or better gets two more, so a well-run motel can fill all six rooms.
@@ -100,9 +100,9 @@ Three sandwich boards stand out on the property, each where a building work will
 
 | Work | Where its board stands | Needs | Price | What it does |
 |---|---|---|---|---|
-| Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 4.0 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more. Raise your room rates at the desk to collect it |
+| Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 3.5 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more. Raise your room rates at the desk to collect it |
 | Neon sign | Under the LAST STOP MOTEL sign by the drive | Level 3, 4.3 stars and the drinks machine | $350 | Pink neon round the sign, seen from the highway. Each night, drivers pull in for cold cans from the drinks machine and drive on |
-| World's Largest Donut | In front of the lobby windows, between the roadside sign and Room 101 | Level 4 and 4.5 stars | $1,200 | A four-metre pink donut with sprinkles stands on the lobby roof. It fills a room on slow days, and day-trippers buy souvenirs every day |
+| World's Largest Donut | In front of the lobby windows, between the roadside sign and Room 101 | Level 3 and 4.0 stars | $2,400 | A four-metre pink donut with sprinkles stands on the lobby roof. It fills a room on slow days, and day-trippers buy souvenirs every day |
 
 Aim at a board to see the one thing still missing (the level, the rating, the drinks machine or the cash), and press **E** to buy: the first press names the price, and a second within 8 seconds pays. A quick double tap doesn't pay. Like the wing, a work leaves tonight's power, water and wages in the till, and $48 more if no guest is staying. Once it is paid for, the board goes and the work shows. The notice for a new level tells you when a work can be bought.
 
@@ -256,16 +256,16 @@ About every two weeks an organiser leaves an offer on the board, **three days ah
 | Event | Up front | Pays: shambles / fine / great | What it wants |
 | --- | --- | --- | --- |
 | A wedding (Hattie Blum) | $90 | $70 / $220 / $240 and $60 in tips | Every room clean, no guest call left ringing, nothing broken, 2 sheets and 2 towel sets in the lobby, the flower arch, chairs and cake table set up |
-| Tri-County Bigfoot Convention (Wendell Crisp) | $50 | $45 / $110 / $130 and $15 in tips | 2 clean rooms, 12 cans in a working drinks machine, 4 cleaner, the photo cut-out, evidence table and blurry photo set up |
-| Chrome and Pie Car Show (Loretta Spokes) | $80 | $60 / $140 / $160, and visitors | 3 clean rooms, nothing broken, 3 cleaner, the winners' steps, rope line and pie stand set up |
+| Tri-County Bigfoot Convention (Wendell Crisp) | $50 | $20 / $110 / $130 and $15 in tips | 2 clean rooms, 12 cans in a working drinks machine, 4 cleaner, the photo cut-out, evidence table and blurry photo set up |
+| Chrome and Pie Car Show (Loretta Spokes) | $80 | $25 / $140 / $160, and visitors | 3 clean rooms, nothing broken, 3 cleaner, the winners' steps, rope line and pie stand set up |
 
 - **Getting ready:** the checklist is on **Tab**, and the objective line says what is next when the rooms and desk are done. A clean room counts whether or not a guest is in it. Supplies count on the shelf or in their cartons, and aren't used up. A dripping tap in a guest's room doesn't count against you.
 - **Setting up:** once you say yes, three crates wait out in the lot. Press **E** at each one, on any day up to the event.
 - **With staff:** your housekeeper, clerk, handyman and stock runner help by doing their own jobs. The crates are yours.
 - **On the day:** the lot is dressed with bunting and a banner, and a wedding tent, two small tents and three cardboard Bigfoots, or four polished cars. Your usual guests, regulars and VIPs still come. It is all gone the next morning.
-- **How it went:** the event is judged when you close that night, by what is done at that moment. Everything done is **A great day**, one thing missing is **It went fine**, and more is **A bit of a shambles**. The convention doesn't mind one missing thing, as long as it isn't the set-up. The day summary shows the result, what was paid and what someone said about it.
+- **How it went:** the event is judged when you close that night, by what is done at that moment. Everything done is **A great day**, one thing missing is **It went fine**, and more is **A bit of a shambles**. The convention doesn't mind one missing thing, as long as it isn't the set-up. If nothing at all is set up in the lot, it is a shambles however tidy the rest is. The day summary shows the result, what was paid and what someone said about it.
 - **After a great day** every guest hopes to pay **$5 more** for three days.
-- **A shambles** pays less and gets a funny review. It never costs stars, and they will ask again.
+- **A shambles** pays back less than the money up front, so saying yes and doing nothing for it loses you a little, about $30 at most. It gets a funny review, never costs stars, and they will ask again.
 
 **The convention** needs a drinks machine. It buys up to 12 cans at your price, if that is $3 or less, and leaves the ones tonight's guests want. The next day three heaps of cans are left in the lot. Clear each with **E** for a **$5** deposit. They are gone the day after. **The car show** needs the repaved parking lot. Its visitors pay $4 each to look: 12 of them below 3.8 stars, 16 from 3.8, 20 from 4.4 and 24 from 4.8, or half as many at a shambles.
 
@@ -298,9 +298,9 @@ The three big makeovers, sold on the computer's **Themes** tab behind the **Them
 
 | Suite | Price | Needs | Every guest pays up to | Fans tip | Who loves it |
 |---|---|---|---|---|---|
-| Cowboy | $1200 | level 3 and 4.3 stars | $30 more | $15 | June, Ria, Lena, Dale and Marge Pettibone |
-| Haunted | $1800 | level 4 and 4.5 stars | $40 more | $20 | Maya, Sam, Gus, Vern and the Ghost O'Clock crew |
-| UFO | $2500 | level 4 and 4.7 stars | $60 more | $25 | Ben, Cal, Opal, Rusty Dial and Pip Larkin |
+| Cowboy | $1800 | level 3 and 4.3 stars | $30 more | $15 | June, Ria, Lena, Dale and Marge Pettibone |
+| Haunted | $3200 | level 4 and 4.4 stars | $40 more | $20 | Maya, Sam, Gus, Vern and the Ghost O'Clock crew |
+| UFO | $4800 | level 4 and 4.7 stars | $60 more | $25 | Ben, Cal, Opal, Rusty Dial and Pip Larkin |
 
 Pick a room along the top, then click **Build**. The first click says what it costs and what goes with it, and a second one pays. If you can't have one yet, the row says the one thing that is missing. A suite leaves tonight's power, water and wages in the till, and a case of each supply too if nobody is staying.
 
