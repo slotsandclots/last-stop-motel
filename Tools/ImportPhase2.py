@@ -15,6 +15,7 @@ Generated/Shared/Textures); a texture of the character's own wins over a shared 
 Slots whose material ends in _hair or _browlash are hair cards: they get M_Character_Masked (masked by the
 base colour's alpha, two-sided).
 """
+import json
 import os
 import unreal as ue
 
@@ -184,6 +185,14 @@ def import_character(name, src, dest, shared):
         problems.append(f"{name}: mesh import failed")
         return
     mesh = assets.load_asset(path)
+    # Importing over an old mesh keeps its old material slots, so new colours would silently be lost.
+    look = os.path.join(src, "look.json")
+    if os.path.exists(look):
+        with open(look, encoding="utf-8") as f:
+            wanted = set(json.load(f).get("slots", []))
+        missing = wanted - {str(m.get_editor_property("material_slot_name")) for m in mesh.get_editor_property("materials")}
+        if missing:
+            problems.append(f"{name}: old materials kept, so {sorted(missing)} are missing: delete {dest} and import again")
     if not skeleton:
         made_path = mesh.get_editor_property("skeleton").get_path_name().split(".")[0]
         if made_path != skeleton_path:
