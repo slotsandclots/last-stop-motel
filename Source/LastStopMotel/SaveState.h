@@ -302,7 +302,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::LostAndFound)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::Souvenirs)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }

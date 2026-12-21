@@ -212,11 +212,23 @@ struct FReception
     bool SignOut=false;
     // What the road brings before a dead sign has its say.
     int32 RoadArrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
-    int32 Arrivals() const
+    // What is left of that when the sign is out.
+    int32 SignedArrivals() const
     {
         const int32 Usual=RoadArrivals();
         return SignOut && Usual>2?Usual-1:Usual;
     }
+    int32 Arrivals() const
+    {
+        const int32 Found=SignedArrivals();
+        // The giant donut (Growth.h) brings one more on top of whatever the road and the sign leave, while
+        // there is a room for them: never more guests than rooms.
+        return HasWork(SiteWork::Donut)?FMath::Min(Found+FSiteWorks::DonutWalkins,Rooms()):Found;
+    }
+    // How many of today's walk-ins came for the giant donut: 0 when every room would have filled anyway.
+    int32 DonutDrew() const { return Arrivals()-SignedArrivals(); }
+    // How many day-trippers stop for a photo with the donut today, each buying one souvenir.
+    int32 DayTrippers() const { return HasWork(SiteWork::Donut)?FSiteWorks::DayTrippersAt(Rating()):0; }
     // Rooms a guest who wants quiet is happy in: the far end, and any room with blackout curtains.
     int32 QuietRooms() const
     {
@@ -546,6 +558,8 @@ struct FReception
         // Guests who never got round to calling won't call now.
         for(FStay& S:Stays)
             if(S.Visitor!=INDEX_NONE && S.AskState==EAskState::Quiet) S.AskState=EAskState::Dropped;
+        // The day's donut souvenirs are counted first, so they can help pay the bills.
+        if(const int32 Trippers=DayTrippers()) Books.Record(Day,ELedger::Souvenirs,Trippers*FSiteWorks::SouvenirPrice);
         // Pay what the till holds now; the rest waits for the morning's first bill.
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);

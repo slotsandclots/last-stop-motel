@@ -1008,6 +1008,7 @@ static void FindsChecks()
 #include "RoadReportChecks.inl"
 // Motel levels and the guests each one brings (Growth.h).
 #include "GrowthChecks.h"
+#include "DonutChecks.inl"
 // Regulars have their own file, so their checks stay out of the way of everyone else's.
 #include "RegularChecks.inl"
 // Room themes have their own file, so their checks stay together.
@@ -1745,6 +1746,7 @@ int main()
     GrowthChecks();
     WingChecks();
     WorksChecks();
+    DonutChecks();
     RegularChecks();
     ThemeChecks();
     RoadReportChecks();
