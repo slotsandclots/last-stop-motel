@@ -268,6 +268,8 @@ Rule: quirks must be rare. They add comedy without getting in the way of the bus
 
 Wages, unlock points and hiring costs for each role are tuning work.
 
+Handyman, first version (built; rules in `Source/LastStopMotel/Handyman.h`, player guide in the main `README.md` under Hiring a handyman): opens once a clerk is on staff and costs $30 a night. They walk to whatever breaks and mend it with the owner's own three steps and parts prices, using only cash the owner could spend. A tap waits for an occupied room or a dirty vanity, as it does for the owner. They do repairs only; inspections are still future work. The quirk's first answer is that about one repair in four, never the first, leaves a small prop on the thing they mended (a rubber duck, a tiny top hat), once per thing. It is only ever something to look at. A handyman the till can't pay in full goes home and is owed back pay, like the clerk, and the lowest room rate stays $70 with all three on staff. The wage, pace and odds are tuning data.
+
 Employee systems should begin simply. A worker has a role, wage, shift or availability, and a set of tasks they can perform. The player assigns or enables duties; the game chooses eligible tasks from a small, understandable queue.
 
 Employees should not be a requirement for the prototype's first complete loop. The first employee should be introduced only after the manual loop is enjoyable.

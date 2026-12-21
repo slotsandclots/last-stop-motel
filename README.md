@@ -139,7 +139,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper, the clerk and the handyman, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -228,6 +228,29 @@ If the till can't cover the clerk's whole wage when you end the night, they take
 
 **Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. The day summary's *Staff wages* line shows how many rooms the housekeeper made ready and how many guests the clerk checked in or out.
 
+## Hiring a handyman
+
+Once a clerk is on staff, the **Staff** tab offers the third hire: a **handyman** for $30 a night. Today's wage is kept in the till like the others, and is paid when you end the night.
+
+The handyman waits in the drinks corner in an orange shirt, blue dungarees and a red cap. When something breaks (see the next section) they walk to it and mend it with the same three steps you would use, about 8 seconds each:
+
+- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do.
+- **Parts:** they buy them from the till at the usual price, $10 for a tap, $15 for the sign and $20 for a machine. They only use cash you could spend yourself, so the night's power, water and wages stay put. Parts show under **Upgrades and rooms** in the day summary.
+- **Working together:** you can still mend anything yourself, or finish a repair they started. The parts are only ever paid for once.
+
+The **HANDYMAN** line at the bottom left says what they're doing, and a notice tells you about each repair. While a handyman is on staff the objective line no longer sends you to broken things. When nothing broken can be mended yet, the HANDYMAN line says why:
+
+- **Needs $10 to mend...** (gold): the till can't spare the parts. They start as soon as it can.
+- **Guest staying:** the tap is in an occupied room, and waits until the guest checks out.
+- **Scrub the vanity:** the vanity under the tap is still dirty. Once you or the housekeeper scrub it, they carry on.
+- **Waiting for you to leave Room 101:** they don't walk into the room you're standing in.
+
+The handyman has one quirk: they fix anything, but about one repair in four comes back **"improved"**. The notice says what it is now with, for example *Now with a rubber duck*, and the extra stays where you can see it. It costs nothing, changes nothing and gets in nobody's way. It is never their first repair, and each thing is improved only once.
+
+If the till can't cover the handyman's whole wage when you end the night, they take what's there and go home, and what they were left short is back pay, just as with the clerk. The two are owed separately. With all three on staff the lowest room rate is still $70.
+
+**Let go** works as it does for the others: a day that has started is still paid that night, and hiring again the same day costs nothing more. Anything they improved stays improved. On a day they mended something, the day summary's wages line counts it, for example *1 mended*.
+
 ## When things break
 
 From day 3 on, something around the motel gives out every three or four nights. A notice tells you what in the morning, and the objective line points you to it once you can reach it and afford the parts. At most two things are broken at once, and nothing breaks two nights running.
@@ -238,7 +261,7 @@ From day 3 on, something around the motel gives out every three or four nights. 
 
 To mend something, walk up to it and press **E** three times: at the room's vanity, at the machine, or at the grey service box on the sign's post. The first press buys the parts ($10 for a tap, $15 for the sign, $20 for a machine), keeping tonight's power, water and wages in the till like any other purchase. The third press mends it. Parts show under **Upgrades and rooms** in the day summary.
 
-A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. What is broken, and how far each repair has got, is kept in your save.
+A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. A handyman does all of this for you (see the section above). What is broken, and how far each repair has got, is kept in your save.
 
 ## Ice and drinks machines
 
