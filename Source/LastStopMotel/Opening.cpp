@@ -31,6 +31,13 @@ namespace
     // Where the sign's O hangs from while it is loose, and how far below that its middle is.
     const FVector LetterHook(-291,-512,326);
     constexpr double LetterDrop=43;
+    // Where the O belongs, from that hook.
+    const FVector LetterHome(5,-10,11);
+    // How a run-down piece goes: pulled off and dropped, shrunk away, lifted off, or put back straight.
+    namespace OpeningWay { enum EWay : uint8 { Drop, Shrink, Lift, Straighten }; }
+    // How long each repair takes to happen. It has to be over before the next one starts.
+    constexpr double RepairSeconds=.36;
+    double Repaired(int32 Item, double T) { return FOpeningPlan::Clamp01((T-FOpeningPlan::FixedAt(Item))/RepairSeconds); }
 
     // The modelled pickup and owner. Tools/ImportOpening.py imports ArtSource/Opening into /Game/Art/Opening.
     template<class T> T* OpeningAsset(const TCHAR* Folder, const TCHAR* Name)
@@ -392,23 +399,34 @@ void AMotelSite::BuildOpeningWreck()
     const FVector At[OpeningWreck::Count]={{-620,-585,0},{-40,-380,110},{-30,230,120},{-30,690,120},{-30,1230,140},
         {-700,300,0},{-250,900,0},{-235,330,250},{-300,-493,330},{0,0,0}};
     for(int32 I=0;I<OpeningWreck::Count;++I) Set.Wreck[I]=SetPiece(At[I]);
+    // How the pieces that follow go when they are put right.
+    uint8 Way=OpeningWay::Lift;
+    auto Keep=[&](int32 Item,USceneComponent* C)
+    {
+        FOpeningBit Bit;
+        Bit.Part=C;
+        Bit.Spot=C->GetRelativeLocation();
+        Bit.Turn=C->GetRelativeRotation();
+        Bit.Size=C->GetRelativeScale3D();
+        Bit.Item=Item;
+        Bit.Way=Way;
+        Set.Bits.Add(Bit);
+        return C;
+    };
     auto On=[&](int32 Item,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
     {
         auto* C=Box(P-At[Item],D,Hex,NAME_None,Set.Wreck[Item],Shape,false);
         C->SetRelativeRotation(R);
+        Keep(Item,C);
         return C;
     };
-    auto Say=[&](int32 Item,const TCHAR* Text,FVector P,float Size,const TCHAR* Hex,float Roll=0)
-    {
-        auto* C=Label(Text,P-At[Item],Size,Hex,180,Set.Wreck[Item]);
-        C->SetRelativeRotation(FRotator(0,180,Roll));
-        return C;
-    };
+    // A holder for pieces that go together. What is on it can still swing by itself.
+    auto Group=[&](int32 Item,FVector P) { return Keep(Item,SetPiece(P-At[Item],Set.Wreck[Item])); };
     using namespace OpeningWreck;
     // The for-sale board swings on two chains from its post, with a sold sticker under the words.
     On(SaleBoard,{-620,-585,76},{9,9,158},OldWood,FRotator(0,0,3));
     On(SaleBoard,{-625,-589,150},{8,136,9},OldWood,FRotator(0,0,3));
-    Set.Board=SetPiece(FVector(-629,-589,146)-At[SaleBoard],Set.Wreck[SaleBoard]);
+    Set.Board=SetPiece(FVector::ZeroVector,Group(SaleBoard,{-629,-589,146}));
     auto Hang=[&](USceneComponent* From,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
     {
         auto* C=Box(P,D,Hex,NAME_None,From,Shape,false);
@@ -422,14 +440,17 @@ void AMotelSite::BuildOpeningWreck()
     Hang(Set.Board,{-3,0,-64},{1.5,66,22},TEXT("B93F29"),FRotator(0,0,-5));
     Label(TEXT("SOLD"),{-4.4,0,-64},18,TEXT("FFF5C8"),180,Set.Board)->SetRelativeRotation(FRotator(0,180,5));
     // Reception: planks across the doorway.
+    Way=OpeningWay::Drop;
     // The top one has a single nail left, at its right end.
-    Set.Planks[0]=SetPiece(FVector(-18,-266,192)-At[Entrance],Set.Wreck[Entrance]);
+    Set.Planks[0]=SetPiece(FVector::ZeroVector,Group(Entrance,{-18,-266,192}));
     Hang(Set.Planks[0],{0,-114,0},{5,250,22},OldWood);
     On(Entrance,{-24,-380,112},{5,246,22},Wood,FRotator(0,0,-11));
     On(Entrance,{-24,-380,52},{5,250,22},OldWood,FRotator(0,0,4));
-    On(Entrance,{-29,-372,120},{2,84,40},TEXT("EFE8D6"),FRotator(0,0,-4));
-    Say(Entrance,TEXT("SORRY"),{-31,-372,128},15,TEXT("B23A26"),4);
-    Say(Entrance,TEXT("WE'RE CLOSED"),{-31,-372,112},8.5f,TEXT("2A1E12"),4);
+    USceneComponent* Sorry=SetPiece(FVector::ZeroVector,Group(Entrance,{-29,-372,120}));
+    Sorry->SetRelativeRotation(FRotator(0,0,-4));
+    Hang(Sorry,FVector::ZeroVector,{2,84,40},TEXT("EFE8D6"));
+    Label(TEXT("SORRY"),{-2,0,8},15,TEXT("B23A26"),180,Sorry);
+    Label(TEXT("WE'RE CLOSED"),{-2,0,-8},8.5f,TEXT("2A1E12"),180,Sorry);
     // Cardboard over the OPEN sign in the office window.
     On(Entrance,{-10,-183,172},{4,78,40},TEXT("B08A5E"),FRotator(0,0,3));
     // Boarded windows, broken blinds and dust streaks down each front.
@@ -442,12 +463,13 @@ void AMotelSite::BuildOpeningWreck()
         else
         {
             // This one is about to slip. It turns on the nail nearer its right end.
-            Set.Planks[1]=SetPiece(FVector(-36,Y+378,187)-At[Item],Set.Wreck[Item]);
+            Set.Planks[1]=SetPiece(FVector::ZeroVector,Group(Item,{-36,Y+378,187}));
             Hang(Set.Planks[1],{0,-62,0},{4,230,20},Wood);
             Hang(Set.Planks[1],{-2.6,0,0},{2,4,4},Chrome,FRotator::ZeroRotator,Ball);
         }
         On(Item,{-31,Y+310,148},{4,226,20},K==2?Wood:OldWood,FRotator(0,0,Flip*-7));
         if(K!=2) On(Item,{-31,Y+310,112},{4,232,20},Wood,FRotator(0,0,Flip*3));
+        Way=OpeningWay::Shrink;
         for(int32 S=0;S<6;++S)
         {
             const double Long=30+((S*37+K*23)%44);
@@ -456,6 +478,7 @@ void AMotelSite::BuildOpeningWreck()
         // Drifted sand along the walkway.
         On(Item,{-34,Y+232+K*30,0},{70,210,22},TEXT("C39869"),FRotator::ZeroRotator,Ball);
         On(Item,{-150,Y+90,0},{90,150,12},TEXT("BE9263"),FRotator::ZeroRotator,Ball);
+        Way=OpeningWay::Drop;
         On(Item,{-14,Y+310,47},{34,119,8},TEXT("8E4B32"));
     }
     // Room 101's door is boarded, 102's has slipped its rail, and 103 lost its number plate.
@@ -466,6 +489,7 @@ void AMotelSite::BuildOpeningWreck()
     On(Room102,{-28,570,74},{3,78,46},TEXT("3D6A68"),FRotator(0,0,7));
     On(Room103,{-28,1022,60},{4,60,34},TEXT("224C50"),FRotator(0,0,28));
     // Weeds through the asphalt: tufts of thin blades, some green, most long dead.
+    Way=OpeningWay::Shrink;
     FRandomStream R(77);
     for(int32 I=0;I<34;++I)
     {
@@ -488,6 +512,7 @@ void AMotelSite::BuildOpeningWreck()
         On(Weeds,{X,Y,-1.4},{3,96,1.2},TEXT("33363D"),FRotator(0,35.+(I%4)*31.,0))->SetCastShadow(false);
         On(Weeds,{X+38,Y+58,-1.4},{2.4,72,1.2},TEXT("33363D"),FRotator(0,(I%5)*24.-20.,0))->SetCastShadow(false);
     }
+    Way=OpeningWay::Lift;
     // Junk by the walkway: tires, a mattress against the post, bottles, papers and a dead armchair.
     for(int32 I=0;I<3;++I)
     {
@@ -506,13 +531,18 @@ void AMotelSite::BuildOpeningWreck()
         else On(Junk,{X,Y,-.4},{20,27,1},I%2?TEXT("E4DAC2"):TEXT("CDBE9F"),FRotator(3,I*53.,2));
     }
     // A length of roof trim hanging off the canopy, a dangling gutter and a tarp over a hole in the roof.
+    Way=OpeningWay::Straighten;
     On(Gutter,{-238,372,214},{9,330,40},TEXT("1D5557"),FRotator(0,0,20));
     On(Gutter,{-244,372,204},{5,330,7},TEXT("C08B3E"),FRotator(0,0,20));
+    Way=OpeningWay::Shrink;
     On(Gutter,{-224,372,279},{26,300,40},TEXT("5A4636"));
+    Way=OpeningWay::Drop;
     On(Gutter,{-232,1000,196},{10,10,168},TEXT("8D8A84"),FRotator(0,0,-14));
+    Way=OpeningWay::Lift;
     On(Gutter,{180,640,310},{330,300,5},TEXT("3C6C9A"),FRotator(2,8,3));
     for(double X:{60.,300.}) On(Gutter,{X,640,318},{20,42,16},TEXT("A85B3E"),FRotator(0,20,0));
     // The sign: the O hangs by a wire, half the bulbs are dead, and a board covers VACANCY.
+    Way=OpeningWay::Shrink;
     Set.Letter=SetPiece(LetterHook-At[Letters],Set.Wreck[Letters]);
     Hang(Set.Letter,FVector::ZeroVector,{4,6,6},TEXT("2B2430"),FRotator::ZeroRotator,Ball);
     Set.LetterWire=SetPiece(FVector::ZeroVector,Set.Letter);
@@ -530,10 +560,15 @@ void AMotelSite::BuildOpeningWreck()
     for(double Y:{-627.,-359.})
         for(int32 I=0;I<7;++I)
             if((I*3+(Y<-500?1:0))%4) On(Letters,{-289,Y,296.+I*26},{12,12,12},TEXT("4C4336"),FRotator::ZeroRotator,Ball);
-    On(Letters,{-291,-493,226},{5,206,44},OldWood,FRotator(0,0,-5));
-    Say(Letters,TEXT("CLOSED"),{-294.5,-493,226},30,TEXT("3B2E22"),5);
+    Way=OpeningWay::Drop;
+    USceneComponent* Closed=SetPiece(FVector::ZeroVector,Group(Letters,{-291,-493,226}));
+    Closed->SetRelativeRotation(FRotator(0,0,-5));
+    Hang(Closed,FVector::ZeroVector,{5,206,44},OldWood);
+    Label(TEXT("CLOSED"),{-3.5,0,0},30,TEXT("3B2E22"),180,Closed);
+    Way=OpeningWay::Shrink;
     for(int32 I=0;I<5;++I)
         On(Letters,{-285.6,-610.+I*58,452.-14*(I%3)},{1,7.+I%3*4,40.+(I%3)*26},TEXT("8E3A26"))->SetCastShadow(false);
+    Way=OpeningWay::Lift;
     // The front fence with the gap the pickup turns through. The rail either side has come down.
     const double End=2090+MotelPlan::NorthEnd-MotelPlan::FirstRooms*MotelPlan::RoomPitch;
     auto Rail=[&](double From,double To)
@@ -545,6 +580,12 @@ void AMotelSite::BuildOpeningWreck()
     Rail(620,End-10);
     On(SaleBoard,{-1748,-90,24},{16,150,20},TEXT("7F5540"),FRotator(0,6,-14));
     On(SaleBoard,{-1772,560,12},{18,150,20},TEXT("7F5540"),FRotator(0,-17,4));
+    for(int32 I=0;I<UE_ARRAY_COUNT(Set.Puffs);++I)
+    {
+        Set.Puffs[I]=Box({0,0,-200},{40,40,20},I%2?TEXT("A3988A"):TEXT("938A80"),NAME_None,Set.Root,Ball,false);
+        Set.Puffs[I]->SetCastShadow(false);
+        Set.Puffs[I]->SetVisibility(false);
+    }
     // The way in to the game: a warm lamp on the sign when the power comes back.
     Set.SignGlow=Glow({-420,-493,360},0,620,FColor(255,214,130));
     Set.SignGlow->AttachToComponent(Set.Root,FAttachmentTransformRules::KeepRelativeTransform);
@@ -647,15 +688,9 @@ void AMotelSite::MoveOpening()
     Set.Ladder->SetVisibility(FOpeningPlan::Ladder(T),true);
     Set.Ladder->SetRelativeLocationAndRotation({Who.X+(Who.Z>0?30.:0.),Who.Y,0},FRotator(-7,0,0));
     MoveOpeningLoose();
-    // Run-down pieces go one by one.
-    for(int32 I=0;I<OpeningWreck::Count;++I)
-    {
-        const double Left=FOpeningPlan::Broken(I,T);
-        Set.Wreck[I]->SetVisibility(Left>.02,true);
-        // A slight swell first, then gone.
-        Set.Wreck[I]->SetRelativeScale3D(FVector(FMath::Max(.02,Left+.35*Left*(1-Left))));
-    }
-    const bool Whole=T>=FOpeningPlan::FixedAt(OpeningWreck::Letters);
+    MoveOpeningRepairs();
+    // The mended O takes its place among the letters once it has swung home.
+    const bool Whole=Repaired(OpeningWreck::Letters,T)>=1;
     if(Whole!=Set.SignWhole)
     {
         Set.SignWhole=Whole;
@@ -711,7 +746,98 @@ void AMotelSite::MoveOpeningLoose()
         }
     }
     Set.SparkGlow->SetIntensity(float(1300.*Flash));
-    Set.Letter->SetRelativeRotation(FRotator(0,0,-8.+5.*FMath::Sin(T*2.1)+2.5*FMath::Sin(T*3.4+1.)+Kick));
+    // Its repair pulls it up to its place, where it rocks straight.
+    const double Home=Repaired(OpeningWreck::Letters,T), Pull=FOpeningPlan::Ease(0,.6,Home);
+    const double Wind=-8.+5.*FMath::Sin(T*2.1)+2.5*FMath::Sin(T*3.4+1.)+Kick;
+    Set.Letter->SetRelativeRotation(FRotator(0,0,Wind*(1.-Pull)));
+    Set.LetterFace->SetRelativeLocationAndRotation(FOpeningPlan::Mix({0,0,-LetterDrop},LetterHome,Pull),
+        FRotator(0,0,28.*FMath::Sin(Home*UE_PI*2.5)*(1.-Home)));
+    Set.LetterWire->SetRelativeScale3D({1,1,FMath::Max(1.-Pull,.01)});
+}
+
+// The time-lapse: each repair is a quick bit of work, with dust where it lands.
+void AMotelSite::MoveOpeningRepairs()
+{
+    auto& Set=OpeningSet;
+    const double T=OpeningTime;
+    bool bMoving[OpeningWreck::Count];
+    for(int32 I=0;I<OpeningWreck::Count;++I)
+    {
+        const double Along=Repaired(I,T);
+        Set.Wreck[I]->SetVisibility(Along<1,true);
+        // Pieces are only touched while their own repair is on.
+        bMoving[I]=Along!=Set.Fixed[I];
+        Set.Fixed[I]=Along;
+    }
+    for(int32 I=0;I<Set.Bits.Num();++I)
+    {
+        const FOpeningBit& Bit=Set.Bits[I];
+        if(!bMoving[Bit.Item]) continue;
+        // They don't all go at once.
+        const double Odd=FMath::Frac(I*.61803), Go=FOpeningPlan::Clamp01(Set.Fixed[Bit.Item]*1.35-.35*Odd);
+        const double Ground=4.-Set.Wreck[Bit.Item]->GetRelativeLocation().Z, Small=1.-FOpeningPlan::Ease(.72,1.,Go);
+        FVector Spot=Bit.Spot, Size=Bit.Size*FMath::Max(Small,.01);
+        FRotator Turn=Bit.Turn;
+        switch(Bit.Way)
+        {
+        case OpeningWay::Drop:
+            Spot.X-=80.*Go;
+            Spot.Y+=70.*(Odd-.5)*Go;
+            Spot.Z=FMath::Lerp(Spot.Z,FMath::Min(Ground,Spot.Z),Go*Go);
+            Turn.Pitch-=55.*Go;
+            Turn.Roll+=110.*(Odd-.5)*Go;
+            break;
+        case OpeningWay::Shrink:
+            Size=Bit.Size*FMath::Max(1.-FOpeningPlan::Ease(0,1,Go),.01);
+            // Down into the ground, or up into whatever it hangs from.
+            if(Spot.Z-Ground<60) Spot.Z=FMath::Lerp(Spot.Z,FMath::Min(Ground-6.,Spot.Z),Go);
+            else Spot.Z+=50.*Bit.Size.Z*Go;
+            break;
+        case OpeningWay::Lift:
+            Spot.Z+=210.*Go*Go;
+            Spot.X-=40.*Go;
+            Turn.Yaw+=120.*(Odd-.5)*Go;
+            Turn.Roll+=50.*(Odd-.5)*Go;
+            break;
+        default:
+        {
+            // Swung back up against the edge of the roof, a touch too far, then home.
+            const double Up=FOpeningPlan::Ease(0,.7,Go);
+            Spot=Spot+FVector(8,0,65)*Up;
+            Turn.Roll=Turn.Roll*(1.-Up)-5.*FMath::Sin(Go*UE_PI)*Up;
+            Size=Bit.Size;
+            break;
+        }
+        }
+        Bit.Part->SetRelativeLocationAndRotation(Spot,Turn);
+        Bit.Part->SetRelativeScale3D(Size);
+    }
+    // Dust round the place it happened, as low and flat as the pickup's.
+    static const double Land[OpeningWreck::Power][3]=
+    {
+        // X, Y and how far it spreads
+        {-650,-585,70}, {-90,-380,130}, {-90,250,170}, {-90,710,170}, {-90,1170,170},
+        {-640,420,200}, {-270,960,170}, {-270,372,140}, {-330,-493,120}
+    };
+    constexpr int32 Each=UE_ARRAY_COUNT(Set.Puffs)/2;
+    for(auto& Puff:Set.Puffs) Puff->SetVisibility(false);
+    for(int32 Item=0;Item<OpeningWreck::Power;++Item)
+    {
+        const double Life=.62, Age=T-FOpeningPlan::FixedAt(Item)-.12;
+        if(Age<0 || Age>=Life) continue;
+        const double Old=Age/Life, Up=FOpeningPlan::Ease(0,.2,Old)*(1.-FOpeningPlan::Ease(.35,1.,Old));
+        for(int32 K=0;K<Each;++K)
+        {
+            UStaticMeshComponent* Puff=Set.Puffs[Item%2*Each+K];
+            const double Odd=FMath::Frac(K*.61803+Item*.37), Angle=(K+Odd*.6)/Each*UE_PI*2.;
+            const double Far=Land[Item][2]*(.2+.6*Odd+.35*Old);
+            const double Wide=(.24+.3*Odd+.5*Old)*FMath::Sqrt(FMath::Max(Up,.0001));
+            Puff->SetVisibility(Up>.02);
+            Puff->SetRelativeLocation({Land[Item][0]+.35*Far*FMath::Cos(Angle),Land[Item][1]+Far*FMath::Sin(Angle),
+                1.+5.*Old});
+            Puff->SetRelativeScale3D({Wide,Wide*1.25,FMath::Max(.17*Up*(.5+.8*Odd),.004)});
+        }
+    }
 }
 
 void AMotelSite::ShowGameAgain()

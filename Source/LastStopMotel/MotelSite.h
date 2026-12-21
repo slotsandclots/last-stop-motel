@@ -118,6 +118,20 @@ struct FParcelRig
     UPROPERTY() TObjectPtr<UTextRenderComponent> Labels[4];
 };
 
+// One run-down piece of the opening's set: how it goes when its repair comes, and how it stands until then.
+USTRUCT()
+struct FOpeningBit
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Part;
+    FVector Spot=FVector::ZeroVector;
+    FRotator Turn=FRotator::ZeroRotator;
+    FVector Size=FVector::OneVector;
+    int32 Item=0;
+    // One of OpeningWay in Opening.cpp.
+    uint8 Way=0;
+};
+
 // The opening cinematic's set (Opening.cpp). Empty except while it plays.
 USTRUCT()
 struct FOpeningSet
@@ -147,6 +161,11 @@ struct FOpeningSet
     UPROPERTY() TObjectPtr<USceneComponent> Weed;
     // One group for each repair the time-lapse makes, in OpeningWreck's order.
     UPROPERTY() TObjectPtr<USceneComponent> Wreck[10];
+    UPROPERTY() TArray<FOpeningBit> Bits;
+    // How far each repair was when its pieces were last moved, 0 to 1.
+    double Fixed[10]={};
+    // Dust where a repair lands. Two repairs' worth, because one is still settling when the next begins.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Puffs[28];
     // What moves in the wind: the for-sale board on its chains, the sign's O on its wire, and the two planks that slip.
     UPROPERTY() TObjectPtr<USceneComponent> Board;
     UPROPERTY() TObjectPtr<USceneComponent> Letter;
@@ -332,6 +351,7 @@ private:
     void TickOpening(float DeltaSeconds);
     void MoveOpening();
     void MoveOpeningLoose();
+    void MoveOpeningRepairs();
     void ShowGameAgain();
     // The game's daylight, which the cinematic moves and then puts back.
     static constexpr float SunStrength=6.f;
