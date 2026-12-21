@@ -193,7 +193,7 @@ Once the motel has made a name for itself, strange and notable people start to t
 - **It can always be done:** a VIP only comes when the motel can grant the wish that day. Pip waits until a room has a theme, and the Gravel Saints until you have a working drinks machine. A room at the lowest rate the desk allows is always fine by Marge.
 - **With staff:** your clerk only gives a VIP a room that suits them, and otherwise leaves them for you. Your housekeeper gets a suitable room ready next, after a regular's. Towels and the drinks machine are still up to you.
 
-A VIP nobody checks in waits overnight for one more try, or drives on if the motel can't suit them that day. Your save remembers who has stayed and who is waiting.
+A VIP nobody checks in waits in the lot, day after day, until you check them in, or drives on if the motel can't suit them that day. Your save remembers who has stayed and who is waiting.
 
 ## Guest hall of fame
 
