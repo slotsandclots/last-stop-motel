@@ -71,6 +71,16 @@ void AMotelSite::PlayOpening()
     for(auto& Card:MachineCards) Hide(Card);
     for(auto& Suite:Fixtures) Hide(Suite.Sign);
     for(auto& Rail:FrontFence) Hide(Rail);
+    // Nobody is staying: the station wagon outside Room 104 goes. Its parts hang straight off the motel and nothing
+    // else stands in that stall, so where a part is says whether it belongs to the car.
+    TArray<UStaticMeshComponent*> Shapes;
+    GetComponents(Shapes);
+    for(UStaticMeshComponent* C:Shapes)
+    {
+        if(C->GetAttachParent()!=GetRootComponent()) continue;
+        const FVector P=C->GetRelativeLocation();
+        if(P.X>-815 && P.X<-335 && P.Y>1390 && P.Y<1595 && P.Z>25 && P.Z<170) Hide(C);
+    }
     // The power is off until the last repair.
     TArray<UPointLightComponent*> Lamps;
     GetComponents(Lamps);
