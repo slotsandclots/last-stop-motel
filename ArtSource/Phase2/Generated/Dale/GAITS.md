@@ -10,8 +10,8 @@ Measured on the final clips in `Dale.blend` (same data as the FBX files in `anim
 
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.94 m (median per frame 2.94 m), per foot {'l': 4.009, 'r': 4.009} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.10× the authored playback rate (cadence 147–180 steps/min).
 - **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.534 m.
-- A_Hurry: pelvis X range [0.0066, 0.0066] m (first = last), head height [1.562, 1.593] m, head tilt [2.4, 2.4]°, bag bottom [0.259, 0.299] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Brisk: pelvis X range [0.0066, 0.0066] m (first = last), head height [1.647, 1.682] m, head tilt [-0.4, 0.6]°, bag bottom [0.339, 0.386] m, loop seam 0.0 mm, lowest shoe point -0.0007 m.
-- A_Idle: pelvis X range [-0.0358, -0.0336] m (first = last), head height [1.633, 1.65] m, head tilt [-2.0, 2.5]°, bag bottom [0.33, 0.349] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_Hurry: pelvis X range [0.0066, 0.0066] m (first = last), head height [1.562, 1.593] m, head tilt [2.4, 2.4]°, bag bottom [0.222, 0.262] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Brisk: pelvis X range [0.0066, 0.0066] m (first = last), head height [1.647, 1.682] m, head tilt [-0.4, 0.6]°, bag bottom [0.301, 0.349] m, loop seam 0.0 mm, lowest shoe point -0.0007 m.
+- A_Idle: pelvis X range [-0.0358, -0.0336] m (first = last), head height [1.671, 1.687] m, head tilt [-2.0, 2.5]°, bag bottom [0.326, 0.344] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 
 Per-frame planted slide speeds are in `build/Dale/work/gaits.json`.
