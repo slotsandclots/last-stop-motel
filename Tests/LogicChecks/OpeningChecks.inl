@@ -4,8 +4,8 @@ static void OpeningChecks()
     Section("Opening cinematic");
     using P = FOpeningPlan;
     bool InOrder = true;
-    for (int32 I = 0; I < OpeningShot::Count; ++I) InOrder &= P::Start(I + 1) - P::Start(I) >= 2.;
-    CHECK(InOrder && P::Start(0) == 0 && P::Start(OpeningShot::Count) == P::Length, "Every shot lasts at least two seconds and they fill the whole length");
+    for (int32 I = 0; I < OpeningShot::Count; ++I) InOrder &= P::Start(I + 1) - P::Start(I) >= 1.5;
+    CHECK(InOrder && P::Start(0) == 0 && P::Start(OpeningShot::Count) == P::Length, "Every shot lasts at least a second and a half and they fill the whole length");
     CHECK(P::Length <= 60, "The cinematic is a minute at most");
 
     // The pickup only ever rolls forward, never jumps, and stops before the driver gets out.
@@ -26,22 +26,24 @@ static void OpeningChecks()
         const FOpeningPose A = P::Owner(T - .01), B = P::Owner(T);
         if (P::ShotAt(T) == P::ShotAt(T - .01) && P::ShotAt(T) >= OpeningShot::Boots && P::ShotAt(T) < OpeningShot::FixUp)
             Steady &= FVector::Dist({A.X, A.Y, A.Z}, {B.X, B.Y, B.Z}) < 5;
-        if (P::ShotAt(T) == P::ShotAt(T - .01) || P::ShotAt(T) == OpeningShot::Title)
+        if (P::ViewAt(T) == P::ViewAt(T - .01))
             Held &= FVector::Dist(P::Camera(T, Eye, Look, 90).Eye, P::Camera(T - .01, Eye, Look, 90).Eye) < 12;
     }
     CHECK(Steady, "The new owner never jumps during a shot");
     // The modelled owner's clips: always one that exists, never past its end, and one take from boots to walk.
     bool Known = true, OneTake = true;
-    for (double T = 0; T < P::Start(OpeningShot::Title); T += .01)
+    for (double T = 0; T < P::Length; T += .01)
     {
         const FOpeningAct Act = P::Act(T);
         const FString Clip(Act.Clip);
-        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 25.8 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .5 :
-            Clip == TEXT("A_Pull") ? .8 : Clip == TEXT("A_Cheer") ? .6 : -1.;
+        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 23.3 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .5 :
+            Clip == TEXT("A_Pull") ? .8 : Clip == TEXT("A_Pry") ? .72 : Clip == TEXT("A_Cheer") ? 2.4 : -1.;
         Known &= Act.Time >= 0 && Act.Time <= Long;
         if (T >= P::Start(OpeningShot::Boots) && T < P::Start(OpeningShot::FixUp)) OneTake &= Clip == TEXT("A_Arrive") && FMath::Abs(Act.Time - T + P::Start(OpeningShot::Boots)) < 1e-6;
     }
     CHECK(Known && OneTake, "The modelled owner always has a clip to play, in step with the shots");
+    CHECK(P::ViewAt(P::Length) == P::ViewAt(P::Start(OpeningShot::Title) - .01) && P::OwnerHere(P::Start(OpeningShot::Title) + 1) && !P::OwnerHere(P::Length),
+        "The title carries on without a cut, and the owner is gone before the camera reaches them");
     CHECK(Held, "The camera only jumps at a cut, and the title carries on from the time-lapse");
 
     const FOpeningCamera End = P::Camera(P::Length, Eye, Look, 90);

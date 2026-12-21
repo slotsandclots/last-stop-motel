@@ -58,7 +58,7 @@ void AMotelSite::PlayOpening()
     if(InOpening() || Working() || FameCardUp()) return;
     OpeningSet.Root=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     // Put away what the game shows on its first morning, and remember exactly what was put away.
-    auto Hide=[this](USceneComponent* C)
+    auto Hide=[this](USceneComponent* C,bool bLabel=false)
     {
         if(!C) return;
         TArray<USceneComponent*> Parts;
@@ -68,7 +68,7 @@ void AMotelSite::PlayOpening()
             if(!Each->bHiddenInGame)
             {
                 Each->SetHiddenInGame(true);
-                OpeningSet.Hidden.Add(Each);
+                (bLabel?OpeningSet.HiddenLabels:OpeningSet.Hidden).Add(Each);
             }
     };
     for(auto& Rig:Figures) Hide(Rig.Body);
@@ -77,9 +77,9 @@ void AMotelSite::PlayOpening()
     Hide(RunnerRig.Body);
     Hide(HandyRig.Body);
     for(auto& Rig:ParcelRigs) Hide(Rig.Root);
-    for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I]); Hide(WorkDone[I]); }
-    for(auto& Card:MachineCards) Hide(Card);
-    for(auto& Suite:Fixtures) Hide(Suite.Sign);
+    for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I],true); Hide(WorkDone[I],true); }
+    for(auto& Card:MachineCards) Hide(Card,true);
+    for(auto& Suite:Fixtures) Hide(Suite.Sign,true);
     for(auto& Rail:FrontFence) Hide(Rail);
     // Nobody is staying: the station wagon outside Room 104 goes. Its parts hang straight off the motel and nothing
     // else stands in that stall, so where a part is says whether it belongs to the car.
@@ -255,7 +255,7 @@ bool AMotelSite::DressOpeningOwner()
     if(bShowPlaceholders) return false;
     USkeletalMesh* Mesh=OpeningAsset<USkeletalMesh>(TEXT(""),TEXT("SK_Owner"));
     if(!Mesh) return false;
-    for(const TCHAR* Name:{TEXT("A_Drive"),TEXT("A_Arrive"),TEXT("A_Hammer"),TEXT("A_Ladder"),TEXT("A_Pull"),TEXT("A_Cheer")})
+    for(const TCHAR* Name:{TEXT("A_Drive"),TEXT("A_Arrive"),TEXT("A_Hammer"),TEXT("A_Ladder"),TEXT("A_Pull"),TEXT("A_Pry"),TEXT("A_Cheer")})
     {
         UAnimSequence* Clip=OpeningAsset<UAnimSequence>(TEXT("Anims/"),Name);
         if(!Clip)
@@ -304,6 +304,8 @@ void AMotelSite::MoveOpeningActor(const FOpeningTruck& Car)
 
 void AMotelSite::BuildOpeningOwner()
 {
+    OpeningSet.Fill=Glow({FOpeningPlan::StandX+190,FOpeningPlan::StandY+30,175},0,520,FColor(255,214,170));
+    OpeningSet.Fill->AttachToComponent(OpeningSet.Root,FAttachmentTransformRules::KeepRelativeTransform);
     if(DressOpeningOwner()) return;
     auto& Set=OpeningSet;
     // Work clothes and a cap pulled low: this is the player, so the face stays in the shade of the brim.
@@ -618,8 +620,9 @@ void AMotelSite::TickOpening(float Dt)
         OpeningSet.Sound=UGameplayStatics::SpawnSound2D(this,Wave,.8f);
     }
     OpeningTime+=FMath::Clamp(Dt,.001f,.1f);
-    // The game's own first morning is back in place as the power comes on.
-    if(OpeningTime>=FOpeningPlan::FixedAt(OpeningWreck::Power)) ShowGameAgain();
+    // The game's own first morning is back in place on the cut to the finished motel, and its boards and prices
+    // once the bars open.
+    if(OpeningTime>=FOpeningPlan::Start(OpeningShot::FixUp)+OpeningWreck::Power*FOpeningPlan::Beat) ShowGameAgain(OpeningTime<FOpeningPlan::Length-1.3);
     if(OpeningTime>=FOpeningPlan::Length) EndOpening(); else MoveOpening();
 }
 
@@ -639,7 +642,7 @@ void AMotelSite::MoveOpening()
     Set.Truck->SetVisibility(FOpeningPlan::TruckHere(T),true);
     Set.Truck->SetRelativeLocationAndRotation(Car.Spot,FRotator(0,Car.Yaw,0));
     const double Rattle=Car.Rolled<0?.7*FMath::Sin(Car.Rolled*.07):0.;
-    Set.TruckBody->SetRelativeLocationAndRotation({0,0,48+Rattle},FRotator(-Car.Dip,0,Rattle*.35));
+    Set.TruckBody->SetRelativeLocationAndRotation({0,0,48+Rattle},FRotator(-Car.Dip,0,Rattle*.35+Car.Rock));
     Set.Door->SetRelativeRotation(FRotator(0,Car.Door,0));
     for(int32 I=0;I<4;++I)
     {
@@ -665,6 +668,9 @@ void AMotelSite::MoveOpening()
         const double Wide=(.45+1.25*Old+.35*Odd)*FMath::Sqrt(FMath::Max(Up,.0001));
         Set.Dust[I]->SetRelativeScale3D({Wide*1.3,Wide,FMath::Max(.44*Up*(.7+.6*Odd),.004)});
     }
+    // A soft warm light on the owner's face while they make up their mind, as if off the motel's front.
+    const bool bHero=FOpeningPlan::ShotAt(T)==OpeningShot::Hero;
+    Set.Fill->SetIntensity(bHero?1500.f:0.f);
     // Owner.
     const FOpeningPose Who=FOpeningPlan::Owner(T);
     Set.Owner->SetVisibility(FOpeningPlan::OwnerHere(T),true);
@@ -726,7 +732,7 @@ void AMotelSite::MoveOpeningLoose()
     const double Since=T-FOpeningPlan::Start(OpeningShot::Sign);
     double Flash=0, Kick=0;
     int32 I=0;
-    for(double At:{.45,.62,1.65})
+    for(double At:{.45,.62,1.2})
     {
         const double Age=Since-At, Life=.5;
         const bool bOn=Age>=0 && Age<Life;
@@ -840,10 +846,13 @@ void AMotelSite::MoveOpeningRepairs()
     }
 }
 
-void AMotelSite::ShowGameAgain()
+void AMotelSite::ShowGameAgain(bool bKeepLabels)
 {
     for(auto& C:OpeningSet.Hidden) if(C) C->SetHiddenInGame(false);
     OpeningSet.Hidden.Reset();
+    if(bKeepLabels) return;
+    for(auto& C:OpeningSet.HiddenLabels) if(C) C->SetHiddenInGame(false);
+    OpeningSet.HiddenLabels.Reset();
 }
 
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.

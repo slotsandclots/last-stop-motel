@@ -28,7 +28,7 @@ struct FOpeningSound
         {
             const double T = double(I) / Rate;
             const double Gust = .5 + .5 * FMath::Sin(T * .55 + 1.3) * FMath::Sin(T * .23);
-            const double Calm = 1. - .75 * FOpeningPlan::Ease(35, 37, T);
+            const double Calm = 1. - .75 * FOpeningPlan::Ease(FOpeningPlan::Start(OpeningShot::FixUp) - 1, FOpeningPlan::Start(OpeningShot::FixUp) + 1, T);
             const double Wind = (.06 + .1 * Gust) * Calm * FOpeningPlan::Ease(0, 1.5, T) * (1. - FOpeningPlan::Ease(FOpeningPlan::Length - 2, FOpeningPlan::Length, T));
             const double Tone = .012 + .03 * Gust;
             const double Speed = T < FOpeningPlan::Stopped ? (FOpeningPlan::ToGo(T) - FOpeningPlan::ToGo(T + .02)) / .02 : 0.;
@@ -81,8 +81,8 @@ struct FOpeningSound
         Hit(10.0, .10, 900, 500, .16, .8, .5);
         Hit(10.88, .22, 320, 180, .07, .6, .5);
         for (int32 I = 0; I < 9; ++I) Hit(10.98 + I * .058, .05, 410 + (I % 3) * 46, 470 + (I % 2) * 60, .05, .25, .6);
-        Hit(13.82, .75, 92, 48, .28, .45, .2);
-        Hit(13.84, .20, 700, 300, .09, .7, .6);
+        Hit(FOpeningPlan::Shuts - .02, .75, 92, 48, .28, .45, .2);
+        Hit(FOpeningPlan::Shuts, .20, 700, 300, .09, .7, .6);
         // Boots down, then every step they walk.
         auto Boot = [&](double At, double Level)
         {
@@ -102,11 +102,17 @@ struct FOpeningSound
             Walked -= 72;
             Boot(T, FOpeningPlan::ShotAt(T) == OpeningShot::WalkIn ? .3 : .2);
         }
-        // A plank groans in the wind, and the for-sale board squeaks.
-        Hit(23.3, .06, 190, 240, .5, .1, .3);
-        Hit(24.4, .05, 260, 200, .4, .1, .3);
-        Hit(25.9, .05, 610, 720, .3, .05, .3);
-        Hit(26.7, .04, 700, 590, .3, .05, .3);
+        // Reception's plank drops, the sign spits, Room 101's plank lets go, and the for-sale board squeaks.
+        const double Sign = FOpeningPlan::Start(OpeningShot::Sign), Boards = FOpeningPlan::Start(OpeningShot::Boards), Sale = FOpeningPlan::Start(OpeningShot::ForSale);
+        Hit(Sign - .98, .2, 170, 110, .12, .5, .3);
+        for (const double At : {.45, .62, 1.2}) Hit(Sign + At, .12, 0, 0, .16, 1., .9);
+        Hit(Boards + .2, .06, 190, 240, .4, .1, .3);
+        Hit(Boards + .62, .16, 240, 150, .1, .5, .4);
+        Hit(Sale + .3, .05, 610, 720, .3, .05, .3);
+        Hit(Sale + 1.1, .04, 700, 590, .3, .05, .3);
+        // The toolbox comes up off the ground with a rattle.
+        const double Lift = FOpeningPlan::Start(OpeningShot::WalkIn) + .35;
+        for (int32 I = 0; I < 4; ++I) Hit(Lift + I * .07, .1 - .018 * I, 1150 + 260 * (I % 3), 900, .06, .45, .7);
 
         // A plucked string: noise in a loop as long as one wave, dulled a little each time round.
         TArray<float> Loop;
@@ -148,7 +154,7 @@ struct FOpeningSound
             {1.6, 0, .30, 5, 0}, {2.3, 19, .20, 3.5, .06}, {3.3, 22, .20, 3, .06}, {4.0, 19, .16, 3, 0}, {4.8, 15, .20, 4, .06},
             {7.0, 8, .24, 4, 0}, {7.9, 15, .16, 3, .05}, {8.9, 12, .18, 3.5, .05},
             {14.3, 0, .30, 5, 0}, {15.2, 19, .20, 3.5, .06}, {16.1, 22, .20, 3, .06}, {16.9, 24, .20, 3.5, .06}, {18.3, 19, .18, 3.5, .06},
-            {20.3, 5, .24, 4, 0}, {21.2, 17, .16, 3, .05}, {22.8, 8, .24, 4, 0}, {23.8, 15, .16, 3, .05}, {25.3, 10, .24, 4, 0}, {26.3, 14, .16, 3, .05}
+            {20.3, 5, .24, 4, 0}, {21.2, 17, .16, 3, .05}, {22.0, 8, .24, 4, 0}, {22.8, 15, .16, 3, .05}, {23.7, 10, .24, 4, 0}, {24.5, 14, .16, 3, .05}
         };
         for (const FNote& N : Lonely) Pluck(N.At, Note(N.Half), N.Level, N.Ring, N.Slide);
         auto Strum = [&](double At, int32 Root, bool Minor, double Level, double Ring)
@@ -163,14 +169,16 @@ struct FOpeningSound
         Pluck(Resolve + 1.4, Note(24), .18, 3, .06);
         const double Go = FOpeningPlan::Start(OpeningShot::FixUp), Beat = FOpeningPlan::Beat;
         const int32 Steps[8] = {3, 10, 15, 10, 8, 15, 20, 15};
-        for (int32 I = 0; I < 8; ++I) Pluck(Go - (8 - I) * Beat, Note(Steps[I]), .2 + .012 * I, 1.6);
+        for (int32 I = 0; I < 8; ++I) Pluck(Go - (8 - I) * Beat / 2, Note(Steps[I]), .2 + .012 * I, 1.6);
         // The time-lapse: G, D, C, D and home to G, a chord a repair and a hammer on the beat.
         const int32 Roots[OpeningWreck::Count] = {3, 3, 10, 10, 8, 8, 3, 3, 10, 10};
         for (int32 I = 0; I < OpeningWreck::Count; ++I)
         {
             const double At = FOpeningPlan::FixedAt(I);
             Strum(At, Roots[I], false, .24, .9);
-            Pluck(At + Beat / 2, Note(Roots[I] + 12), .16, .5);
+            Pluck(At + Beat / 4, Note(Roots[I] + 12), .13, .5);
+            Pluck(At + Beat / 2, Note(Roots[I] + 19), .16, .5);
+            Pluck(At + Beat * .75, Note(Roots[I] + 12), .13, .5);
             if (I == OpeningWreck::Power) continue;
             Hit(At, .34, 240, 150, .07, .5, .5);
             Hit(At + Beat / 2, .16, 300, 190, .05, .5, .6);
@@ -179,8 +187,8 @@ struct FOpeningSound
         const double Lit = FOpeningPlan::FixedAt(OpeningWreck::Power);
         Hit(Lit, .5, 70, 44, .3, .3, .2);
         Strum(Lit + Beat, 3, false, .34, 4.5);
-        Pluck(Lit + 3 * Beat, Note(22), .2, 3, .06);
-        Pluck(Lit + 4 * Beat, Note(27), .22, 3.5, .06);
+        Pluck(Lit + 2 * Beat, Note(22), .2, 3, .06);
+        Pluck(Lit + 2.5 * Beat, Note(27), .22, 3.5, .06);
 
         TArray<int16> Track;
         Track.SetNumZeroed(Total);

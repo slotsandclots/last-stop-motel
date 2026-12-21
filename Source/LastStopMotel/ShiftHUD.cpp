@@ -66,8 +66,13 @@ void AShiftHUD::DrawHUD()
         const float Title=float(FOpeningPlan::Title(T));
         if(Title>.01f)
         {
-            Shadowed(TEXT("LAST STOP MOTEL"),H*.62f,64,FLinearColor(Gold.R,Gold.G,Gold.B,Title));
-            Shadowed(TEXT("Opening day"),H*.62f+70,29,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            // Up in the open sky, between two gold rules that draw themselves outward.
+            const float Top=Bar+H*.035f, Rule=300*Title;
+            const FLinearColor Paint(Gold.R,Gold.G,Gold.B,Title);
+            Shadowed(TEXT("L A S T   S T O P   M O T E L"),Top,62,Paint);
+            Panel(W/2-Rule-90,Top+92,Rule,2,Paint);
+            Panel(W/2+90,Top+92,Rule,2,Paint);
+            Shadowed(TEXT("Opening day"),Top+78,27,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
         }
         const float Dark=float(FOpeningPlan::Fade(T));
         if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));

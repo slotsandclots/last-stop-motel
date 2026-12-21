@@ -32,7 +32,8 @@ struct FOpeningTruck
     FVector Spot;
     double Yaw = 0;
     // Nose-down angle under braking, how far it has rolled, the front wheels' angle and the open door's.
-    double Dip = 0, Rolled = 0, Steer = 0, Door = 0;
+    // Rock is the body's lean to the right on its springs.
+    double Dip = 0, Rock = 0, Rolled = 0, Steer = 0, Door = 0;
     bool Lights = true;
 };
 
@@ -59,10 +60,10 @@ struct FOpeningAct
 
 struct FOpeningPlan
 {
-    static constexpr double Length = 45.5;
+    static constexpr double Length = 46.8;
     static constexpr double Start(int32 Shot)
     {
-        constexpr double At[OpeningShot::Count + 1] = {0, 6, 10.4, 14, 20, 22.6, 25.2, 27.6, 32.4, 36, 41, Length};
+        constexpr double At[OpeningShot::Count + 1] = {0, 6, 10.4, 14, 20, 21.9, 23.6, 25.4, 30.2, 33.6, 41.4, Length};
         return At[Shot];
     }
     static int32 ShotAt(double T)
@@ -83,7 +84,7 @@ struct FOpeningPlan
     static FVector Mix(const FVector& A, const FVector& B, double Alpha) { return A + (B - A) * Alpha; }
 
     // ---- Fixing up ---------------------------------------------------------------------------------
-    static constexpr double Beat = .44;
+    static constexpr double Beat = .72;
     // When a run-down piece is put right. Half a beat in, so the first cut has time to read.
     static constexpr double FixedAt(int32 Item) { return Start(OpeningShot::FixUp) + .3 + Item * Beat; }
     // 1 while it is still broken, then quickly down to 0 as it goes.
@@ -98,7 +99,7 @@ struct FOpeningPlan
 
     // ---- The pickup --------------------------------------------------------------------------------
     // It drives south in the lane nearest the motel, turns right through the gap in the fence and stops.
-    static constexpr double ParkX = -1000, ParkY = 90, Turn = 650, Straight = 395, Stopped = 9.7;
+    static constexpr double ParkX = -1000, ParkY = 90, Turn = 650, Straight = 395, Stopped = 9.7, Shuts = 13.9;
     static double ToGo(double T)
     {
         // Distance still to drive, easing from highway speed to the turn and then to a stop.
@@ -131,21 +132,29 @@ struct FOpeningPlan
         }
         P.Steer = 24. * Ease(Straight - 150, Straight + 120, S) * (1. - Ease(Straight + Arc - 60, Straight + Arc + 220, S));
         // The nose dips as it brakes and rocks back once it stops.
-        P.Dip = T < Stopped ? 1.7 * Ease(Stopped - 1.6, Stopped - .1, T) :
-            1.7 * FMath::Cos((T - Stopped) * 9.) * FMath::Exp(-(T - Stopped) * 3.5);
+        P.Dip = T < Stopped ? 2.6 * Ease(Stopped - 1.3, Stopped - .1, T) :
+            2.6 * FMath::Cos((T - Stopped) * 9.) * FMath::Exp(-(T - Stopped) * 3.);
+        // It leans to the driver's side as they climb out, springs back, and shivers when the door slams.
+        const double Off = T - 12.35, Slam = T - Shuts;
+        P.Rock = -1.5 * Ease(11.5, 12.3, T) * (Off < 0 ? 1. : FMath::Cos(Off * 10.) * FMath::Exp(-Off * 3.4));
+        if (Slam > 0) P.Rock += 1.1 * FMath::Sin(Slam * 17.) * FMath::Exp(-Slam * 5.);
+        // The tyres press into whatever is under them: the road is a little lower than the lot.
+        P.Spot.Z = Mix(-7, -3, Ease(-2000, -1780, P.Spot.X));
         // Pushed open, then swung shut, picking up speed until it slams. A_Arrive's hands follow the same swing.
-        const double Shut = Clamp01((T - 13.5) / .36);
+        const double Shut = Clamp01((T - Shuts + .5) / .5);
         P.Door = 58. * Ease(10.9, 11.6, T) * (1. - FMath::Pow(Shut, 1.8));
         P.Lights = T < 10.8;
         return P;
     }
-    // The pickup is parked round the back once the first repair is done.
-    static bool TruckHere(double T) { return T < FixedAt(OpeningWreck::Entrance); }
+    // The pickup goes round the back while the camera is close on Room 101.
+    static bool TruckHere(double T) { return T < Start(OpeningShot::FixUp) + OpeningWreck::Room101 * Beat; }
 
     // ---- The new owner -----------------------------------------------------------------------------
     // The driver's seat, from the middle of the pickup.
     static constexpr double SeatX = 12, SeatY = -42;
     static constexpr double StandX = -960, StandY = -150;
+    // The top of the lot, where they stand, and where the game puts the player's eyes at the start.
+    static constexpr double LotZ = -2, HomeX = -1110, HomeY = -195, HomeZ = 161;
     static void Walk(FOpeningPose& P, FVector From, FVector To, double Begin, double End, double T)
     {
         const double Alpha = Ease(Begin, End, T), Span = FVector::Dist(From, To);
@@ -237,7 +246,7 @@ struct FOpeningPlan
         {
             // X, Y, Z, yaw, arms raised
             {-705, -585, 0, -12, 58}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 640, 0, 0, 105}, {-85, 1190, 0, 0, 105},
-            {-600, 250, 0, 40, 50}, {-430, 700, 0, 70, 66}, {-318, 330, 118, 0, 118}, {-352, -440, 118, 0, 118}, {-560, -300, 0, 0, 150}
+            {-600, 250, 0, 40, 50}, {-430, 700, 0, 70, 66}, {-318, 330, 118, 0, 118}, {-352, -440, 118, 0, 118}, {HomeX, HomeY, LotZ, 14, 150}
         };
         const int32 At = JobAt(T);
         P.X = Spots[At][0]; P.Y = Spots[At][1]; P.Z = Spots[At][2]; P.Yaw = Spots[At][3];
@@ -255,7 +264,8 @@ struct FOpeningPlan
     }
     // The same story for the modelled owner. The clips are made in Blender on this clock: A_Drive in the
     // pickup's space, A_Arrive in the set's, and the rest as short loops at each job.
-    static constexpr double WalkOff = 31.55, WalkEnds = 36.9;
+    static constexpr double WalkOff = 31.1, WalkEnds = 35.6;
+    static constexpr double CheerLength = 2.4;
     static FOpeningAct Act(double T)
     {
         FOpeningAct A;
@@ -269,17 +279,26 @@ struct FOpeningPlan
         {
             A.Clip = TEXT("A_Arrive");
             A.Time = T - Start(OpeningShot::Boots);
+            A.Mark.Z = LotZ;
             return A;
         }
         const FOpeningPose At = Owner(T);
         A.Mark = FVector(At.X, At.Y, At.Z);
         A.Yaw = At.Yaw;
+        const int32 Job = JobAt(T);
+        if (Job == OpeningWreck::Power)
+        {
+            // Played once, on into the title, and held at its end until the camera reaches them.
+            A.Clip = TEXT("A_Cheer");
+            A.Time = FMath::Min(T - Start(OpeningShot::FixUp) - Job * Beat, CheerLength);
+            return A;
+        }
         double Loop = .5;
-        switch (JobAt(T))
+        switch (Job)
         {
         case OpeningWreck::SaleBoard: case OpeningWreck::Weeds: case OpeningWreck::Junk: A.Clip = TEXT("A_Pull"); Loop = .8; break;
         case OpeningWreck::Gutter: case OpeningWreck::Letters: A.Clip = TEXT("A_Ladder"); A.Hammer = true; break;
-        case OpeningWreck::Power: A.Clip = TEXT("A_Cheer"); Loop = .6; break;
+        case OpeningWreck::Entrance: case OpeningWreck::Room101: A.Clip = TEXT("A_Pry"); Loop = .72; break;
         default: A.Clip = TEXT("A_Hammer"); A.Hammer = true; break;
         }
         A.Time = FMath::Fmod(T - Start(OpeningShot::FixUp), Loop);
@@ -290,7 +309,11 @@ struct FOpeningPlan
         const int32 Job = int32((T - Start(OpeningShot::FixUp)) / Beat);
         return Job < 0 ? 0 : Job >= OpeningWreck::Count ? int32(OpeningWreck::Count) - 1 : Job;
     }
-    static bool OwnerHere(double T) { return T < Start(OpeningShot::Title); }
+    // Until the camera is about to go in through the back of their head.
+    static bool OwnerHere(double T)
+    {
+        return T < Start(OpeningShot::Title) || (1. - Gliding(T)) * FVector::Dist(Wide(1), FVector(HomeX, HomeY, HomeZ)) > 70.;
+    }
     static bool Toolbox(double T) { return ShotAt(T) == OpeningShot::WalkIn; }
     static bool Ladder(double T)
     {
@@ -318,64 +341,88 @@ struct FOpeningPlan
         switch (Shot)
         {
         case OpeningShot::Road:
-            // The verge across the road, with the motel asleep behind it. The pickup comes down the highway.
-            C.Eye = Mix(FVector(-2640, -980, 95), FVector(-2600, -860, 120), A);
-            C.Look = Mix(FVector(-1500, 1300, 190), Car + FVector(300, 0, 110), Ease(.45, 1., A));
-            C.Fov = 60;
+            // Low on the shoulder with a long lens: only desert, road and a pickup coming straight at us.
+            C.Eye = Mix(FVector(-2270, -120, 34), FVector(-2262, -60, 46), A);
+            C.Look = Car + FVector(-20 - 60 * A, 0, Mix(120, 98, Soft));
+            C.Fov = Mix(19, 27, Soft);
             break;
         case OpeningShot::TurnIn:
-            C.Eye = Mix(FVector(-470, 600, 62), FVector(-520, 540, 80), Soft);
-            C.Look = Mix(FVector(-1900, 560, 90), FVector(ParkX, ParkY + 10, 105), Ease(.05, .8, A));
+            // From the driver's side, so the pickup and the owner both face the same way as in the next shot.
+            C.Eye = Mix(FVector(-520, -380, 58), FVector(-600, -330, 84), Soft);
+            C.Look = Mix(FVector(-1900, 560, 90), FVector(ParkX + 10, ParkY - 10, 100), Ease(.05, .8, A));
             C.Fov = 54;
             break;
         case OpeningShot::Boots:
-            C.Eye = Mix(FVector(-1190, -235, 20), FVector(-1200, -250, 34), Soft);
-            C.Look = Mix(FVector(-985, -30, 42), FVector(-1035, -55, 92), Ease(.5, 1., A));
-            C.Fov = 52;
+        {
+            // Starts on the boots, then backs off and tilts up until the whole of them is in the picture.
+            const double Rise = Ease(11.9, 13., T);
+            C.Eye = Mix(FVector(-1165, -235, 22), FVector(-1345, -335, 96), Rise);
+            C.Look = Mix(FVector(-985, -28, 46), FVector(-1010, -60, 97), Rise);
+            C.Fov = Mix(50, 56, Rise);
             break;
+        }
         case OpeningShot::Look:
-            C.Eye = Mix(FVector(-1530, -400, 128), FVector(-1290, -285, 188), Soft);
-            C.Look = Mix(FVector(-300, -90, 178), FVector(0, 40, 182), Soft);
-            C.Fov = 66;
+            C.Eye = Mix(FVector(-1690, -330, 112), FVector(-1530, -300, 118), Soft);
+            C.Look = C.Eye + FVector(1000, 105, 62);
+            C.Fov = 62;
             break;
         case OpeningShot::Sign:
-            C.Eye = Mix(FVector(-690, -680, 150), FVector(-640, -650, 172), A);
-            C.Look = FVector(-264, -486, 352);
-            C.Fov = 56;
+            C.Eye = Mix(FVector(-700, -690, 150), FVector(-655, -662, 166), A);
+            C.Look = FVector(-264, -486, 348);
+            C.Fov = 62;
             break;
         case OpeningShot::Boards:
-            C.Eye = Mix(FVector(-430, 40, 128), FVector(-430, 420, 138), A);
-            C.Look = Mix(FVector(0, 200, 132), FVector(0, 600, 132), A);
-            C.Fov = 66;
+            C.Eye = Mix(FVector(-400, 200, 120), FVector(-372, 236, 124), A);
+            C.Look = FVector(0, 325, 136);
+            C.Fov = 60;
             break;
         case OpeningShot::ForSale:
-            C.Eye = Mix(FVector(-935, -720, 44), FVector(-900, -700, 58), A);
-            C.Look = FVector(-560, -555, 112);
-            C.Fov = 50;
+            C.Eye = Mix(FVector(-905, -705, 52), FVector(-880, -695, 60), A);
+            C.Look = FVector(-600, -585, 124);
+            C.Fov = 56;
             break;
         case OpeningShot::Hero:
-            C.Eye = Mix(FVector(-625, -258, 120), FVector(-690, -236, 134), Soft);
-            C.Look = Mix(FVector(StandX, StandY, 131), FVector(StandX, StandY, 138), Soft);
-            C.Fov = 43;
+            // From chest up to nearly a close-up, with the road and the sky behind them.
+            C.Eye = Mix(FVector(-690, -30, 118), FVector(-752, -64, 134), Soft);
+            C.Look = Mix(FVector(StandX, StandY, 134), FVector(StandX, StandY, 146), Soft);
+            C.Fov = 40;
             break;
         case OpeningShot::WalkIn:
         {
-            const FVector Who = Mix(FVector(StandX, StandY, 0), FVector(-390, -335, 0), Clamp01((T - WalkOff) / (WalkEnds - WalkOff)));
-            C.Eye = Mix(FVector(-420, 250, 44), FVector(-430, 215, 60), A);
-            C.Look = FVector(Who.X, Who.Y, 116);
-            C.Fov = 50;
+            // Down by the toolbox as it leaves the ground, then after it toward reception.
+            const double Going = Clamp01((T - WalkOff) / (WalkEnds - WalkOff)), Up = Ease(.12, .5, A);
+            const FVector Who = Mix(FVector(StandX, StandY, 0), FVector(-390, -335, 0), Going);
+            const FVector Ahead(.951, -.309, 0), Right(.309, .951, 0);
+            C.Eye = FVector(StandX, StandY, 0) + Ahead * (-215. + 390. * Going) + Right * 34. + FVector(0, 0, Mix(38, 62, Up));
+            C.Look = Who + Ahead * Mix(0, 120, Up) + Right * Mix(14, 6, Up) + FVector(0, 0, Mix(40, 112, Up));
+            C.Fov = 58;
             break;
         }
         case OpeningShot::FixUp:
-            C.Eye = Mix(FVector(-1470, -400, 262), FVector(-1440, -385, 252), A);
-            C.Look = C.Eye + FVector(1000, 250, -70);
-            C.Fov = 78;
+            switch (JobAt(T))
+            {
+            case OpeningWreck::Room101:
+                C.Eye = FVector(-318, 118, 104);
+                C.Look = FVector(-30, 292, 138);
+                C.Fov = 62;
+                break;
+            case OpeningWreck::Letters:
+                C.Eye = FVector(-640, -300, 60);
+                C.Look = FVector(-300, -480, 262);
+                C.Fov = 66;
+                break;
+            default:
+                C.Eye = Wide(A);
+                C.Look = C.Eye + FVector(1000, 250, -70);
+                C.Fov = 78;
+                break;
+            }
             break;
         default:
         {
             // One move from the time-lapse's last frame into the owner's own eyes, settling before the end.
-            const FVector Eye(-1440, -385, 252), Aim = FVector(1000, 250, -70);
-            const double Glide = Ease(.25, .86, A);
+            const FVector Eye = Wide(1), Aim = FVector(1000, 250, -70);
+            const double Glide = Gliding(T);
             C.Eye = Mix(Eye, HomeEye, Glide);
             C.Look = C.Eye + Mix(Aim, (HomeLook - HomeEye).GetSafeNormal() * Aim.Size(), Glide);
             C.Fov = Mix(78, HomeFov, Glide);
@@ -385,6 +432,19 @@ struct FOpeningPlan
         // A breath of hand-held movement, never enough to notice.
         C.Look = C.Look + FVector(0, 1.6 * FMath::Sin(T * 1.1), 1.2 * FMath::Sin(T * 1.7 + 1.));
         return C;
+    }
+    // The time-lapse's wide view, which the title carries on from.
+    static FVector Wide(double A) { return Mix(FVector(-1470, -400, 262), FVector(-1440, -385, 252), A); }
+    // How far the title shot has gone from there to the owner's own eyes, 0 to 1.
+    static double Gliding(double T) { return Ease(.25, .86, (T - Start(OpeningShot::Title)) / (Length - Start(OpeningShot::Title))); }
+    // Which set-up the camera is on. It cuts whenever this changes: at every shot but the title, and for the
+    // time-lapse's two close views.
+    static int32 ViewAt(double T)
+    {
+        const int32 Shot = ShotAt(T);
+        if (Shot < OpeningShot::FixUp) return Shot;
+        const int32 Job = Shot == OpeningShot::FixUp ? JobAt(T) : int32(OpeningWreck::Power);
+        return OpeningShot::Count + (Job < OpeningWreck::Room101 ? 0 : Job == OpeningWreck::Room101 ? 1 : Job < OpeningWreck::Letters ? 2 : Job == OpeningWreck::Letters ? 3 : 4);
     }
 
     // ---- Light -------------------------------------------------------------------------------------

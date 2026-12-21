@@ -176,9 +176,12 @@ struct FOpeningSet
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Sparks[12];
     UPROPERTY() TObjectPtr<UPointLightComponent> SparkGlow;
     UPROPERTY() TObjectPtr<UPointLightComponent> SignGlow;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Fill;
     UPROPERTY() TObjectPtr<UAudioComponent> Sound;
     // What the game was showing before the cinematic put it away.
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> Hidden;
+    // Its boards, prices and notices, which stay away until the bars open.
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> HiddenLabels;
     bool SignWhole=true;
 };
 
@@ -352,7 +355,7 @@ private:
     void MoveOpening();
     void MoveOpeningLoose();
     void MoveOpeningRepairs();
-    void ShowGameAgain();
+    void ShowGameAgain(bool bKeepLabels=false);
     // The game's daylight, which the cinematic moves and then puts back.
     static constexpr float SunStrength=6.f;
     static constexpr float SkyStrength=1.4f;

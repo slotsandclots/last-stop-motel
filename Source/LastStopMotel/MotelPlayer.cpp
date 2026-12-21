@@ -160,11 +160,11 @@ void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
         View.FOV=Shot.Fov;
         View.AspectRatioAxisConstraint=AspectRatio_MaintainXFOV;
         View.bConstrainAspectRatio=false;
-        if(const int32 Now=FOpeningPlan::ShotAt(T); Now!=LastShot)
+        if(const int32 Now=FOpeningPlan::ViewAt(T); Now!=LastShot)
         {
             // The title shot carries on from the time-lapse without a cut.
             auto* PC=Cast<APlayerController>(Controller);
-            if(PC && PC->PlayerCameraManager && Now!=OpeningShot::Title) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+            if(PC && PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
             LastShot=Now;
         }
         return;
