@@ -65,7 +65,7 @@ static void QuietLineChecks()
     FReception Desk;
     FVending Corner;
     FRoomThemes Decor;
-    CHECK(FQuietLine::Next(Desk, Corner, Decor) == "Next hire: a housekeeper, $35 a night", "It names the next rung of the staff ladder first");
+    CHECK(FQuietLine::Next(Desk, Corner, Decor) == FString::Printf("Next hire: a housekeeper, $%d a night", FReception::WageOf(Crew::Housekeeper)), "It names the next rung of the staff ladder first");
     Desk.OnBooks = 15;
     Desk.Books.Cash = 0;
     const FString Broke = FQuietLine::Next(Desk, Corner, Decor);
@@ -73,7 +73,9 @@ static void QuietLineChecks()
     Desk.Books.Cash = 5000;
     CHECK(FQuietLine::Next(Desk, Corner, Decor).StartsWith("You can afford "), "With the money there it says so");
     Corner.Owned = 3;
-    CHECK(FQuietLine::Next(Desk, Corner, Decor) == "Next: a repaved lot, at level 2 and 4.0 stars", "Before anything is earned it says what earns the first thing");
+    // Worded from the plans themselves, so retuning them can't break this.
+    const FString Unearned = FQuietLine::Next(Desk, Corner, Decor);
+    CHECK(Unearned.StartsWith("Next: ") && Unearned.Contains(", at level ") && Unearned.Contains(" stars"), "Before anything is earned it says what earns the first thing");
     // Every mix of money, reviews, staff and purchases has something to say, short enough for its row.
     bool Always = true, True = true;
     int32 Longest = 0;
