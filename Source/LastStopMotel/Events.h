@@ -216,8 +216,8 @@ struct FMotelEvents
         const FMotelEventPlan& Now = Plan(Which);
         if (Booked())
         {
-            if (Desk.Day == Date) News.Add(FString::Printf(TEXT("Today is the %s! It is judged when you close the night."), Now.Short));
-            else if (Desk.Day == Date - 1) News.Add(FString::Printf(TEXT("The %s is tomorrow. Tab shows what is left to do."), Now.Short));
+            if (Desk.Day == Date) News.Add(FString::Printf(TEXT("Today is the %s!  /  Closing the night ends it"), Now.Short));
+            else if (Desk.Day == Date - 1) News.Add(FString::Printf(TEXT("The %s is tomorrow  /  Tab shows what is left"), Now.Short));
             return;
         }
         if (Offered())
@@ -243,7 +243,7 @@ struct FMotelEvents
         Date = Desk.Day + Lead;
         Until = Desk.Day + OfferDays - 1;
         Done = 0;
-        News.Add(FString::Printf(TEXT("%s left an offer on the events board: a %s on day %d."), Plan(Pick).Organiser, Plan(Pick).Short, Date));
+        News.Add(FString::Printf(TEXT("Events board  /  %s offers a %s on day %d"), Plan(Pick).Organiser, Plan(Pick).Short, Date));
     }
     // Pays the money up front and books the event. It leaves in the till what any big purchase does.
     bool CanPay(const FReception& Desk) const { return Plan(Which).UpFront <= Desk.ProjectBudget(); }
@@ -420,7 +420,7 @@ struct FMotelEvents
     FString ToDo(const FMotelEventView& V) const
     {
         const FMotelEventPlan& P = Plan(Which);
-        if (Offered()) return TEXT("Answer the events board  /  Or advance to morning");
+        if (Offered()) return TEXT("Events board has an offer  /  Or end the day");
         if (!Booked()) return {};
         if (Today(V.Desk))
         {
@@ -438,8 +438,8 @@ struct FMotelEvents
                 }
             }
         }
-        else if (Done != AllSpots) return FString::Printf(TEXT("Set up the %s for day %d  /  Or advance"), P.Short, Date);
-        return Today(V.Desk) ? FString::Printf(TEXT("All set for the %s  /  Advance to morning"), P.Short) : FString();
+        else if (Done != AllSpots) return FString::Printf(TEXT("Event set-up by day %d  /  Or end the day"), Date);
+        return Today(V.Desk) ? FString(TEXT("All set  /  Advance to morning at the desk")) : FString();
     }
     // The money line of the day summary.
     static FString Money(const FMotelEventResult& R)

@@ -20,6 +20,7 @@
 #include "HallOfFame.h"
 #include "Fame.h"
 #include "StockRunner.h"
+#include "Events.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -254,6 +255,11 @@ public:
     const FVips& VipBook() const { return Vips; }
     // Signed photos of happy VIPs on the lobby wall.
     const FHallOfFame& FameWall() const { return Hall; }
+    // Weekend events (Events.h): the offer or booking, and what its checklist looks at.
+    const FMotelEvents& EventBook() const { return Events; }
+    FMotelEventView EventView() const { return FMotelEventView{Register,Rooms,Vending,Repairs,Store}; }
+    // The scripted playtest's way to see an event's day. Does nothing in the real game.
+    bool StageEvent(int32 Kind);
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
@@ -520,6 +526,31 @@ private:
     void StartFameShow();
     void NoteFame();
     bool TickFame(float DeltaSeconds);
+    // Weekend events (Events.cpp): the board by the lobby, the crates to set up out in the lot, what stands there once
+    // they are, what only the day itself brings, and the heaps of cans the convention leaves.
+    FMotelEvents Events;
+    UPROPERTY() TObjectPtr<USceneComponent> EventPlaques;
+    // Three lines on each face of the board, and one on each face of a crate's card.
+    UPROPERTY() TObjectPtr<UTextRenderComponent> EventBoardText[6];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> EventCrateText[FMotelEvents::Spots*2];
+    UPROPERTY() TObjectPtr<USceneComponent> EventCrates[FMotelEvents::Spots];
+    UPROPERTY() TObjectPtr<USceneComponent> EventHeaps[FMotelEvents::Spots];
+    // Each kind's three set-ups: kind * Spots + spot.
+    UPROPERTY() TObjectPtr<USceneComponent> EventSets[FMotelEvents::Count*FMotelEvents::Spots];
+    UPROPERTY() TObjectPtr<USceneComponent> EventDays[FMotelEvents::Count];
+    UPROPERTY() TObjectPtr<USceneComponent> EventBunting;
+    void BuildEvents();
+    void BuildEventBoard();
+    void BuildEventSets();
+    void BuildEventDays();
+    // Brings the board and the lot in line with the event on offer, booked or on today.
+    void ShowEvents();
+    FString EventPrompt(const FString& Tag) const;
+    FString EventUse(const FString& Tag);
+    // As at the other boards, the first press asks and a second a moment later answers: 1 yes, 2 no.
+    int32 EventAnswer=0;
+    double EventConfirmUntil=0;
+    double EventConfirmFrom=0;
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();

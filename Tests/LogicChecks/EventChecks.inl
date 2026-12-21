@@ -106,7 +106,7 @@ static void EventChecks()
     Section("Weekend events: offers");
     {
         bool Plans = true;
-        int32 LongLine = 0, LongPitch = 0, LongReview = 0;
+        int32 LongLine = 0, LongPitch = 0, LongReview = 0, LongToDo = 0;
         for (int32 K = 0; K < E::Count; ++K)
         {
             const FMotelEventPlan& P = E::Plan(K);
@@ -123,14 +123,14 @@ static void EventChecks()
             {
                 for (int32 I = 0; I < P.Needs; ++I) LongLine = FMath::Max(LongLine, W.Events.Line(I, W.View()).Len());
                 LongLine = FMath::Max(LongLine, W.Events.Terms(W.Desk).Len());
-                LongLine = FMath::Max(LongLine, W.Events.ToDo(W.View()).Len());
+                LongToDo = FMath::Max(LongToDo, W.Events.ToDo(W.View()).Len());
                 W.Faults.Break(Fault::DrinksMachine, W.Desk, W.Machines);
                 W.Shelf = FSupplyStock{{0, 0, 0}, {0, 0, 0}};
             }
         }
         CHECK(Plans, "Every event has a list without repeats that the motel can manage, costs more than a poor one pays back, and less than a fair one does");
-        if (LongLine > 50 || LongPitch > 50 || LongReview > 60) std::printf("        (longest %d, %d, %d)\n", LongLine, LongPitch, LongReview);
-        CHECK(LongLine <= 50 && LongPitch <= 50 && LongReview <= 60, "Every line fits its panel");
+        if (LongToDo > 44 || LongLine > 50 || LongPitch > 50 || LongReview > 60) std::printf("        (longest %d, %d, %d, %d)\n", LongToDo, LongLine, LongPitch, LongReview);
+        CHECK(LongToDo <= 44 && LongLine <= 50 && LongPitch <= 50 && LongReview <= 60, "Every line fits its panel");
 
         // The gate, each part just missed.
         FEventWorld W;

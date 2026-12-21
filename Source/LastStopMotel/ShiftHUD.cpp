@@ -199,16 +199,17 @@ void AShiftHUD::DrawHUD()
                 {
                     return FString::Printf(TEXT("%s$%d"),Amount<0?TEXT("-"):Signed&&Amount>0?TEXT("+"):TEXT(""),FMath::Abs(Amount));
                 };
-                // What day-trippers paid for donut souvenirs. Once there are any, their row goes in after the
-                // vending one, and the seven money rows close up to make room for it.
-                const int32 Gifts=B.DayTotal(Closed,ELedger::Souvenirs);
+                // What day-trippers paid for donut souvenirs, and what a weekend event cost or brought in. When there
+                // is any, their rows go in after the vending one, and the seven money rows close up to make room.
+                const int32 Gifts=B.DayTotal(Closed,ELedger::Souvenirs), Hosted=B.DayTotal(Closed,ELedger::Events);
+                const int32 Extra=(Gifts?1:0)+(Hosted?1:0), Step=Extra>1?17:19;
                 auto Row=[&](const TCHAR* Label,FString Value,float Y,FLinearColor Tint,float Size=20)
                 {
-                    if(Gifts && Y<-20)
+                    if(Extra && Y<-20)
                     {
                         const int32 Place=FMath::RoundToInt((Y+169)/22);
-                        Y=-169+19*(Place>2?Place+1:Place);
-                        Size=17;
+                        Y=-169+Step*(Place>2?Place+Extra:Place);
+                        Size=Step-2;
                     }
                     Line(Label,L+15,CY+Y,Size,Tint);
                     Line(Value,L+452,CY+Y,Size,Tint,true);
@@ -224,8 +225,19 @@ void AShiftHUD::DrawHUD()
                 if(Gifts)
                 {
                     const FString GiftLabel=FString::Printf(TEXT("Donut souvenirs  /  %d day-trippers"),Gifts/FSiteWorks::SouvenirPrice);
-                    Line(GiftLabel,L+15,CY-112,17,Mint);
-                    Line(Money(Gifts),L+452,CY-112,17,Mint,true);
+                    Line(GiftLabel,L+15,CY-169+Step*3,Step-2,Mint);
+                    Line(Money(Gifts),L+452,CY-169+Step*3,Step-2,Mint,true);
+                }
+                const FMotelEventResult& Party=Site.EventBook().Last;
+                if(Hosted)
+                {
+                    // An event's own day names it. Before that it is the money up front, and the day after the
+                    // convention it is the deposit on its cans.
+                    const FString HostLabel=Party.Day==Closed?FString(FMotelEvents::Title(Party.Which,Party.Before)):
+                        Hosted<0?FString(TEXT("Event booked, paid up front")):FString(TEXT("Deposit on the convention's cans"));
+                    const float HostY=CY-169+Step*(Gifts?4:3);
+                    Line(HostLabel,L+15,HostY,Step-2,Hosted<0?Cream:Mint);
+                    Line(Money(Hosted),L+452,HostY,Step-2,Hosted<0?Cream:Mint,true);
                 }
                 Row(TEXT("Supplies ordered"),Money(Stock),-103,Stock?Cream:Muted,19);
                 Row(TEXT("Upgrades and rooms"),Money(Bought),-81,Bought?Cream:Muted,19);
@@ -335,6 +347,29 @@ void AShiftHUD::DrawHUD()
                 Line(TEXT("THIS MORNING'S ROAD REPORT"),L+15,CY+196,13,Muted);
                 Line(Radio.Headline,L+15,CY+213,15,Plain?Muted:Cream);
                 Line(D.RoadEffect(),L+15,CY+233,15,Plain?Muted:Gold);
+                // How yesterday's weekend event went, above where a critic's column goes (Events.h).
+                const FMotelEventResult& Party=Site.EventBook().Last;
+                if(Party.Day==Closed)
+                {
+                    const FMotelEventPlan& Plan=FMotelEvents::Plan(Party.Which);
+                    const float EX=Centre.X-576, EY=CY-309;
+                    Panel(EX,EY,539,187,Navy);
+                    Panel(EX,EY,5,187,Party.Grade==2?Mint:Gold);
+                    Line(FString(FMotelEvents::Title(Party.Which,Party.Before)).ToUpper(),EX+23,EY+12,16,Gold);
+                    Line(FMotelEvents::GradeName(Party.Grade),EX+23,EY+34,26,White);
+                    Line(FString::Printf(TEXT("\"%s\""),Plan.Review[FMath::Clamp(Party.Grade,0,2)]),EX+23,EY+68,16,Cream);
+                    // Every line of its checklist, green if it was done.
+                    for(int32 I=0;I<Plan.Needs;++I)
+                    {
+                        const bool Did=((Party.Marks>>I)&1)!=0;
+                        const float TX=EX+23+(I%3)*170, TY=EY+94+(I/3)*21;
+                        Panel(TX,TY+4,9,9,Did?Mint:Gold);
+                        if(!Did) Panel(TX+2,TY+6,5,5,Navy);
+                        Line(FMotelEvents::Word(Plan.List[I]),TX+17,TY,15,Did?Mint:Muted);
+                    }
+                    Line(FMotelEvents::Money(Party),EX+23,EY+139,17,Mint);
+                    Line(FMotelEvents::After(Party),EX+23,EY+162,15,Muted);
+                }
                 // The morning after an undercover critic checked out, their column lies beside the summary (Critics.h).
                 const int32 Printed=FCritics::Column(D,Closed);
                 if(Printed!=INDEX_NONE)
@@ -1072,6 +1107,36 @@ void AShiftHUD::DrawHUD()
         Line(Site.Famed().Famous()?FString::Printf(TEXT("FAMOUS SINCE DAY %d"),Site.Famed().Day):FString(TEXT("ROAD TO FIVE STARS")),Left+21,Road+10,17,Gold);
         Line(FFame::RoadLine(Site.Desk()),Left+21,Road+34,16,Cream);
         Line(FFame::HoldLine(Site.Desk()),Left+21,Road+57,16,Muted);
+    }
+    // A weekend event's checklist (Events.h): under the road to five stars while Tab is open, and under the find's
+    // card while the owner looks at the events board.
+    const FMotelEvents& Party=Site.EventBook();
+    const FName Aimed=P->Focus();
+    const bool AtBoard=Aimed==FName(TEXT("EventBoard")) || Aimed==FName(TEXT("EventYes")) || Aimed==FName(TEXT("EventNo"));
+    if((Party.Offered() || Party.Booked()) && (P->InventoryOpen || AtBoard))
+    {
+        const FMotelEventPlan& Plan=FMotelEvents::Plan(Party.Which);
+        const FMotelEventView View=Site.EventView();
+        const float EX=P->InventoryOpen?Left:W/2-204, EY=P->InventoryOpen?27+Height+104:176;
+        const float Tall=62.f+Plan.Needs*18+(Party.Offered()?18:0);
+        Panel(EX,EY,408,Tall,Navy);
+        Panel(EX,EY,5,Tall,Gold);
+        Line(FString::Printf(TEXT("%s    /    DAY %d"),*FString(Party.Name()).ToUpper(),Party.Date),EX+21,EY+9,15,Gold);
+        float RowY=EY+30;
+        if(Party.Offered())
+        {
+            Line(Plan.Pitch,EX+21,RowY,15,Cream);
+            RowY+=18;
+        }
+        Line(Party.Offered()?Party.Terms(Site.Desk()):FString(TEXT("Judged when you close that night")),EX+21,RowY,15,Party.Offered()?Mint:Cream);
+        RowY+=22;
+        for(int32 I=0;I<Plan.Needs;++I,RowY+=18)
+        {
+            const bool Did=Party.Met(I,View);
+            Panel(EX+21,RowY+4,9,9,Did?Mint:Gold);
+            if(!Did) Panel(EX+23,RowY+6,5,5,Navy);
+            Line(Party.Line(I,View),EX+39,RowY,15,Did?Mint:White);
+        }
     }
     if(Site.Started() || Site.Supplies().Full())
     {
