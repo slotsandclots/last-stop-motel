@@ -158,6 +158,8 @@ FString AMotelSite::DeskClick(int32 Button)
         Vips.Dusk(D,Vending);
         // A dripping tap runs up the water bill overnight.
         Repairs.PayDrips(D);
+        // Today's weekend event is over: it is judged on what was done and pays before the bills are due.
+        Events.Dusk(D,Rooms,Vending,Repairs,Store);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
         if(!Vending.CloseNight(D)) return {};
         // Anyone the till couldn't pay tonight has gone home.
@@ -179,6 +181,10 @@ FString AMotelSite::DeskClick(int32 Button)
         Regulars.Morning(D);
         // Now and then someone notable comes too. Their notices take turns with the regulars'.
         Vips.Morning(D,Vending,Regulars.News);
+        // An organiser may leave an offer, and yesterday's event leaves the lot. None comes during the scripted
+        // playtest, which counts cash.
+        if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) Events.Morning(D,Vending,Regulars.News);
+        ShowEvents();
         ShowCustomer();
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};

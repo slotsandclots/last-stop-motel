@@ -1254,6 +1254,30 @@ void ACaretaker::RunCheck()
         }
         Photo("HauntedSuite");
         break;
+    // Weekend events, staged: no organiser calls during the playtest.
+    case 140:
+        Expect(!Site->EventBook().Offered() && !Site->EventBook().Booked() && Site->EventBook().Last.Day==0,TEXT("The playtest's own shift has no weekend event"));
+        Expect(Site->StageEvent(MotelEvent::Wedding) && Site->EventBook().Today(D),TEXT("A wedding takes over the lot"));
+        Move(-850,250,{-1000,250,40});
+        break;
+    case 141:
+        Try("Event0");
+        Expect(Site->EventBook().SpotsDone()==1 && Site->EventBook().SetUpDone(0),TEXT("One press sets up the flower arch"));
+        Move(-440,-258,{-292,-258,90});
+        break;
+    case 142:
+    {
+        const int32 Cash=D.Books.Cash;
+        Try("EventBoard");
+        Expect(D.Books.Cash==Cash && Site->EventBook().Booked(),TEXT("The events board says what is on and charges nothing"));
+        Move(-700,700,{-1400,700,120});
+        break;
+    }
+    case 143: Photo("EventWedding"); break;
+    case 144:
+        Expect(Site->StageEvent(MotelEvent::CarShow),TEXT("The car show takes its place"));
+        break;
+    case 145: Photo("EventCarShow"); break;
     default:
         // Steps 131 to 139 belong to other parts of the walkthrough and may be missing.
         if(CheckStep<=140) break;

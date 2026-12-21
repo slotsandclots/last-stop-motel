@@ -127,6 +127,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildRepairs();
     BuildWorks();
     BuildFame();
+    BuildEvents();
     BuildHandyExtras();
 }
 

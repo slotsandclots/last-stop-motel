@@ -42,6 +42,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Hall=Hall;
     S.Fame=Fame;
     S.Fame.Unread=FameCardDue;
+    S.Events=Events;
     // A box in the owner's or the runner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
@@ -173,6 +174,11 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<SiteWork::Count;++I) WorkConfirmUntil[I]=WorkConfirmFrom[I]=0;
     ShowWing();
     ShowWorks();
+    // The board and the lot show whatever event the save had.
+    Events=S.Events;
+    EventAnswer=0;
+    EventConfirmUntil=EventConfirmFrom=0;
+    ShowEvents();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);

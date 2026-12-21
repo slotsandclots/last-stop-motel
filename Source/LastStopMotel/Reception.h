@@ -161,6 +161,8 @@ struct FReception
     int32 ExtraIn(int32 Room) const { return Room>=0 && Room<MaxRooms?SuiteExtra[Room]:0; }
     // The highest nightly rate the desk allows for a room, before the refurbished bonus.
     int32 TopRate(int32 Room) const { return MaxRate+ExtraIn(Room); }
+    // Dollars every guest hopes to pay on top for a few days after a great weekend event (set by Events.h).
+    int32 Acclaim=0;
     // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
     bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
@@ -380,7 +382,7 @@ struct FReception
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz();
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz()+Acclaim;
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
     // The same for one room: a themed suite is worth more to everyone. With no room it is the usual budget.
