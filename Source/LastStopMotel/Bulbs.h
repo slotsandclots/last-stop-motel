@@ -18,7 +18,7 @@ struct FLampBulbs
     // A guest who stays up late blows the bulb one time in Odds.
     static constexpr int32 Odds = 3;
     // Days from one blown bulb until another can go.
-    static constexpr int32 QuietDays = 4;
+    static constexpr int32 QuietDays = 5;
     // At most this many lamps are dark at once.
     static constexpr int32 MostDark = 2;
 
