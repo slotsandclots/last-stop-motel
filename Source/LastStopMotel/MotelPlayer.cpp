@@ -1,5 +1,6 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -32,6 +33,7 @@ void AMotelMode::InitGame(const FString& Map,const FString& Options,FString& Err
         GetWorld()->SpawnActor<AMotelSite>();
     if (!UGameplayStatics::GetActorOfClass(this,APlayerStart::StaticClass()))
         GetWorld()->SpawnActor<APlayerStart>(FVector(-1110,-195,100),FRotator(0,14,0));
+    GetWorld()->SpawnActor<AMotelSound>();
 }
 
 ACaretaker::ACaretaker()
@@ -139,6 +141,7 @@ void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
     Button(EKeys::S,&ACaretaker::SaveDemo,true);
     Button(EKeys::L,&ACaretaker::LoadDemo,true);
     Button(EKeys::N,&ACaretaker::StartOverDemo,true);
+    Button(EKeys::M,&ACaretaker::StepSound,true);
     Subsystem->AddMappingContext(Mapping,0);
 }
 
@@ -238,6 +241,13 @@ void ACaretaker::StartOverDemo()
     Site->DeleteSave();
     UGameplayStatics::OpenLevel(this,FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }
+// Steps the sound through off, low, medium and high on the pause screen.
+void ACaretaker::StepSound()
+{
+    if(!Paused) return;
+    ConfirmLoad=ConfirmStartOver=false;
+    PauseNote=AMotelSound::StepVolume(this);
+}
 void ACaretaker::QuitDemo()
 {
     if(Paused) UKismetSystemLibrary::QuitGame(this,Cast<APlayerController>(GetController()),EQuitPreference::Quit,false);
@@ -276,11 +286,13 @@ void ACaretaker::Feedback(FString Result)
 {
     // A long line gets longer on screen, so it can be read.
     const float Seconds=Result.Len()>44?4.5f:1.95f;
-    if(!Result.IsEmpty()) Announce(MoveTemp(Result),Seconds);
+    if(!Result.IsEmpty()) Announce(MoveTemp(Result),Seconds,false);
 }
 
-void ACaretaker::Announce(FString Text,float Seconds)
+void ACaretaker::Announce(FString Text,float Seconds,bool Chime)
 {
+    // A notice that comes back after being cut short has already had its chime.
+    if(Chime && Text!=Notice) AMotelSound::Play(this,EMotelSound::Notice);
     Notice=MoveTemp(Text);
     NoticeEnd=GetWorld()->GetTimeSeconds()+Seconds;
 }

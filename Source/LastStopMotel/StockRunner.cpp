@@ -1,5 +1,6 @@
 #include "StockRunner.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -222,6 +223,9 @@ bool AMotelSite::TickRunner(float Dt)
                 ShowMachines();
                 if(RunnerNews.IsEmpty()) RunnerNews=FString::Printf(TEXT("Runner filled the drinks machine  /  %d"),Vending.Stock);
             }
+            const FVector ArmSpot=Root->GetRelativeLocation()+FVector(0,0,100);
+            if(Task.Job==ERunnerJob::Load) AMotelSound::PlayAt(this,EMotelSound::Can,ArmSpot);
+            else if(Task.Job==ERunnerJob::Shelve || Task.Job==ERunnerJob::PutDown) AMotelSound::PlayAt(this,EMotelSound::BoxDown,ArmSpot);
             DisplayStock();
             ShowParcels();
             ShowRunnerBox();
@@ -248,7 +252,9 @@ bool AMotelSite::TickRunner(float Dt)
         const bool Turning=!Dir.IsNearlyZero(.1) && FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
         const float Travel=Turning?0.f:(Holding?FStockRunner::CarrySpeed:FStockRunner::JogSpeed)*Dt;
         const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
+        const float PaceWas=RunnerPace;
         RunnerPace+=Travel*UE_PI/88.f;
+        AMotelSound::Walk(this,PaceWas,RunnerPace,Pos);
         Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,4*FMath::Abs(FMath::Sin(RunnerPace))),Facing);
         for(int32 J=0;J<2;++J)
         {

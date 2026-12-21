@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
@@ -178,7 +179,11 @@ FString AMotelSite::WorkClick(int32 I)
     }
     if(!Vending.WorkReady(I)) return TEXT("Drivers stop for a cold can  /  Buy the drinks machine first");
     const FString Short=FString::Printf(TEXT("%s costs $%d  /  You can spend $%d"),Plan.Short,Plan.Price,Register.ProjectBudget());
-    if(Register.ProjectBudget()<Plan.Price) return Short;
+    if(Register.ProjectBudget()<Plan.Price)
+    {
+        AMotelSound::Play(this,EMotelSound::Refused);
+        return Short;
+    }
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     // As with the wing: the first press names the price, and a second one a moment later pays.
     if(Now>=WorkConfirmUntil[I] || Now<WorkConfirmFrom[I])
@@ -189,6 +194,7 @@ FString AMotelSite::WorkClick(int32 I)
     }
     WorkConfirmUntil[I]=0;
     if(!Vending.BuyWork(I,Register)) return Short;
+    AMotelSound::Play(this,EMotelSound::Purchase);
     ShowWorks();
     // The donut can bring one more walk-in the moment it is up, so put them at the counter.
     if(!Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();

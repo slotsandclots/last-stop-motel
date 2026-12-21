@@ -2,6 +2,7 @@
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "MotelSound.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -1278,8 +1279,27 @@ void ACaretaker::RunCheck()
         Expect(Site->StageEvent(MotelEvent::CarShow),TEXT("The car show takes its place"));
         break;
     case 145: Photo("EventCarShow"); break;
+    // The sound setting on the pause screen. The playtest itself never plays a sound.
+    case 131:
+    {
+        const int32 Cash=D.Books.Cash, Was=AMotelSound::VolumeLevel(this);
+        StepSound();
+        Expect(!Paused && AMotelSound::VolumeLevel(this)==Was,TEXT("M does nothing outside the pause screen"));
+        PauseDemo();
+        bool Steps=Paused;
+        for(int32 I=1;I<=FSoundVolume::Count;++I)
+        {
+            StepSound();
+            const int32 Now=AMotelSound::VolumeLevel(this);
+            Steps&=Now==(Was+I)%FSoundVolume::Count && AMotelSound::StoredLevel()==Now && PauseNote.StartsWith(TEXT("Sound: "));
+        }
+        PauseDemo();
+        Expect(Steps && !Paused,TEXT("M steps the sound through off, low, medium and high, and it is remembered"));
+        Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
+        break;
+    }
     default:
-        // Steps 131 to 139 belong to other parts of the walkthrough and may be missing.
+        // The walkthrough leaves some step numbers unused.
         if(CheckStep<=140) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

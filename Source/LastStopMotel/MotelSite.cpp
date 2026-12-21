@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
@@ -478,7 +479,12 @@ void AMotelSite::Tick(float Dt)
     {
         auto& D=Doors[i];
         float Goal=D.Open?1.f:0.f;
+        const float Was=D.Time;
         D.Time=FMath::FInterpConstantTo(D.Time,Goal,Dt,1.f/FMath::Max(.1f,DoorSeconds));
+        // Whoever moves it, a door slides as it sets off from one end and bumps when it comes home.
+        const FVector DoorSpot(-2,MotelPlan::DoorY(i),110);
+        if(Was!=Goal && (Was==0.f || Was==1.f)) AMotelSound::PlayAt(this,EMotelSound::DoorSlide,DoorSpot);
+        if(Was>0.f && D.Time==0.f) AMotelSound::PlayAt(this,EMotelSound::DoorShut,DoorSpot);
         float Alpha=FMath::SmoothStep(0.f,1.f,D.Time);
         Pivots[i]->SetRelativeLocation({-2,MotelPlan::DoorY(i)+125*Alpha,0});
         Moving |= D.Time!=Goal;

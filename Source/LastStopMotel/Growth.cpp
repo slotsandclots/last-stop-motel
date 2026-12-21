@@ -1,5 +1,6 @@
 #include "Growth.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 
 // Motel levels (Growth.h): tells the owner once when the motel reaches a new level and who it brings.
 void AMotelSite::NoteLevel()
@@ -39,6 +40,7 @@ FString AMotelSite::TakeLevelNews()
 {
     FString News=LevelNews;
     LevelNews.Empty();
+    if(!News.IsEmpty()) AMotelSound::Play(this,EMotelSound::LevelUp);
     return News;
 }
 

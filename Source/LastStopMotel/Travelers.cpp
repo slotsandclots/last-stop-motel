@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 
 namespace
@@ -131,6 +132,7 @@ void AMotelSite::BuildGuests()
 
 void AMotelSite::ShowCustomer()
 {
+    const int32 Before=VisibleGuest;
     if(VisibleGuest!=INDEX_NONE)
     {
         Figures[VisibleGuest].Body->SetVisibility(false,true);
@@ -138,6 +140,12 @@ void AMotelSite::ShowCustomer()
     }
     VisibleGuest=Register.Customer();
     if(VisibleGuest==INDEX_NONE) return;
+    // Someone new at the counter rings the bell. Someone notable gets a little more.
+    if(VisibleGuest!=Before)
+    {
+        if(VisibleGuest==Register.Vip) AMotelSound::Play(this,EMotelSound::VipArrival);
+        else AMotelSound::PlayAt(this,EMotelSound::DeskBell,Counter+FVector(80,0,110));
+    }
     auto& Rig=Figures[VisibleGuest];
     Rig.Body->SetRelativeLocationAndRotation(Counter,FRotator::ZeroRotator);
     for(int J=0;J<2;++J)
@@ -181,8 +189,10 @@ bool AMotelSite::WalkGuest(float Dt)
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
     const float Speed=Destination<0?265.f:204.f;
     const float Travel=Turning?0.f:Speed*Dt;
+    const float PaceWas=Pace;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
     Pace+=Travel*UE_PI/79.f;
+    AMotelSound::Walk(this,PaceWas,Pace,Pos);
     // The placeholder bobs as it swings its limbs; a skinned character's walk has its own rise and fall.
     Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
     Stride(Rig,Pace*79.f/UE_PI);

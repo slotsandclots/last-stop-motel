@@ -1,10 +1,17 @@
 #include "Reception.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+namespace
+{
+    // The bell, the till and the phone on the front desk, where the desk's sounds come from.
+    const FVector DeskTop(212,-310+FReception::DeskShift,110);
+}
 
 const FTraveler& FReception::Profile(int32 Index)
 {
@@ -186,6 +193,9 @@ FString AMotelSite::DeskClick(int32 Button)
         if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) Events.Morning(D,Vending,Regulars.News);
         ShowEvents();
         ShowCustomer();
+        AMotelSound::Play(this,EMotelSound::NightClose);
+        // Cans the machine sold overnight, dropping one after another somewhere outside.
+        if(Vending.Last.Night==D.Report && Vending.Last.Items>0) AMotelSound::Play(this,EMotelSound::Can,1.6f);
         // Keep the pointer away from the payment button as the page changes.
         Hands.Cursor={0,0};
         // Every closed night is saved, so the next session can carry on from this morning.
@@ -243,6 +253,10 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     if(!ByClerk) PutAway();
     SendGuest(INDEX_NONE);
     const auto& Bill=D.Receipts.Last();
+    // The till, then what the guest thought of the stay. A critic showing who they are says more than either.
+    AMotelSound::PlayAt(this,EMotelSound::Register,DeskTop);
+    if(!Unmasked.IsEmpty()) AMotelSound::Play(this,EMotelSound::CriticReveal,.9f);
+    else if(const EMotelSound Mood=FSoundBook::Review(Bill.Stars); Mood!=EMotelSound::Count) AMotelSound::PlayAt(this,Mood,DeskTop,.8f);
     const FString Why=FReception::Reasons(Bill);
     const FString Paid=Bill.Tip?FString::Printf(TEXT("%d paid $%d with a $%d tip   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Tip,Bill.Stars):
         FString::Printf(TEXT("%d paid $%d   /   %d of 5 stars"),101+Due,Bill.Amount,Bill.Stars);
@@ -270,6 +284,7 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
     Refresh(I);
     if(!ByClerk) PutAway();
     SendGuest(I);
+    AMotelSound::PlayAt(this,EMotelSound::CheckIn,DeskTop);
     if(!Vip.IsEmpty()) return FString::Printf(TEXT("%s  /  Room %d  /  %s"),FReception::Profile(D.Stays[I].Visitor).Name,101+I,*Vip);
     return FString::Printf(TEXT("%s  /  Room %d"),FReception::Profile(D.Stays[I].Visitor).Name,101+I);
 }

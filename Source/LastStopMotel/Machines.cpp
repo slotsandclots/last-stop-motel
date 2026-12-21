@@ -1,5 +1,6 @@
 #include "Machines.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
@@ -165,5 +166,6 @@ FString AMotelSite::UseMachine(int32 I)
     HeldParcel=INDEX_NONE;
     ShowParcels();
     ShowMachines();
+    AMotelSound::Play(this,EMotelSound::Can);
     return FString::Printf(TEXT("Drinks machine stocked  /  %d of %d"),Vending.Stock,FVending::Capacity);
 }

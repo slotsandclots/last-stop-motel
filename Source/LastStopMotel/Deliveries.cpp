@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
@@ -272,6 +273,7 @@ void AMotelSite::Deliver()
         ++Delivered;
         LastDelivery=Count;
         ShowParcels();
+        AMotelSound::PlayAt(this,EMotelSound::Delivery,DropZone[0]);
     }
     ScheduleDelivery();
 }
@@ -282,6 +284,7 @@ FString AMotelSite::PickUp(int32 Index)
     if(Index<0 || Index>=MaxParcels || Parcels[Index].Item==INDEX_NONE || Index==Runner.Carry) return {};
     HeldParcel=Index;
     ShowParcels();
+    AMotelSound::Play(this,EMotelSound::BoxLift);
     return FString::Printf(TEXT("Picked up %s"),FSupplier::Title(Parcels[Index].Item));
 }
 
@@ -297,6 +300,7 @@ FString AMotelSite::ShelveParcel()
     HeldParcel=INDEX_NONE;
     ShowParcels();
     DisplayStock();
+    AMotelSound::Play(this,EMotelSound::BoxDown);
     return FString::Printf(TEXT("%s carton restocked  /  +%d"),FSupplyStock::Name(Item),FSupplyStock::Limit);
 }
 
@@ -333,5 +337,6 @@ FString AMotelSite::DropParcel(const AActor* Who,FRotator Facing)
     P.Yaw=Dir.Rotation().Yaw-GetActorRotation().Yaw;
     HeldParcel=INDEX_NONE;
     ShowParcels();
+    AMotelSound::Play(this,EMotelSound::BoxDown);
     return TEXT("Box put down");
 }

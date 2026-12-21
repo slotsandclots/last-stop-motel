@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -323,7 +324,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     {
         if(Walking()) return DeskStatus();
         // Coming to the desk wakes a napping clerk; the next press opens the desk as usual.
-        if(Clerk.Wake()) return TEXT("You tap the bell  /  The clerk jolts awake");
+        if(Clerk.Wake())
+        {
+            AMotelSound::Play(this,EMotelSound::DeskBell);
+            return TEXT("You tap the bell  /  The clerk jolts awake");
+        }
         if(!HasKey)
         {
             HasKey=true;
@@ -359,6 +364,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(!Bag.Towels) return TEXT("No towel sets in your bag  /  Fill bag at the shelf");
         if(!Register.Answer(I,GuestAsk::Towels)) return {};
         --Bag.Towels;
+        AMotelSound::Play(this,EMotelSound::Pat);
+        AMotelSound::Play(this,EMotelSound::Happy,.35f);
         return FString::Printf(TEXT("Towels handed over  /  %d"),101+I);
     }
     // With a clerk selling rooms, the owner can be caught inside one as its guest arrives. They can
@@ -392,6 +399,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         auto& F=Fixtures[I];
         const bool On=!F.Lamp->IsVisible();
         F.Lamp->SetVisibility(On);
+        AMotelSound::Play(this,EMotelSound::Lamp);
         SetShade(F,On?TEXT("FFDC81"):TEXT("BBBBA4"));
         return On?TEXT("Lamp on"):TEXT("Lamp off");
     }
@@ -401,6 +409,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(!R.Inspect()) return TEXT("Complete the remaining chores first");
         RevealFind(I,0);
         ++OwnerInspections;
+        AMotelSound::Play(this,EMotelSound::Inspected);
         Refresh(I);
         return FString::Printf(TEXT("Room %d is ready for a guest"),101+I);
     }

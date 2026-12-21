@@ -1,5 +1,6 @@
 #include "HandWork.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 
 namespace
@@ -76,6 +77,11 @@ FString AMotelSite::FinishWork()
         case Chore::Towels: --Bag.Towels; Message=TEXT("Fresh towels and soap set out"); break;
         case Chore::Sink: --Bag.Cleaner; Message=TEXT("Sink and mirror cleaned"); break;
         }
+        AMotelSound::Play(this,EMotelSound::ChoreDone);
+        // The last of something in the whole motel: a nudge to order more.
+        const int32 Used=Task==Chore::Bed?0:Task==Chore::Sink?1:Task==Chore::Towels?2:INDEX_NONE;
+        if(Used!=INDEX_NONE && FSoundBook::RunningLow(Bag.Item(Used)+Store.Rack[Used]+Store.Cases[Used],BoxesOf(Used)))
+            AMotelSound::Play(this,EMotelSound::LowStock,.7f);
         RevealFind(I,Task);
     }
     PutAway();
@@ -157,6 +163,7 @@ void AMotelSite::Toss(int32 Item)
     H.Flight[Item]=0;
     Partial[H.Room].Collected|=1<<Item;
     H.Grab=INDEX_NONE;
+    AMotelSound::Play(this,EMotelSound::Toss);
     UpdateGuide();
     SetActorTickEnabled(true);
 }
@@ -181,7 +188,11 @@ FString AMotelSite::Grip(bool Pressed)
     {
         const int32 Button=FReception::Button(H.Cursor,Register.Rooms());
         if(Pressed) H.Grab=Button;
-        else if(H.Grab!=INDEX_NONE && Button==H.Grab) return DeskClick(Button);
+        else if(H.Grab!=INDEX_NONE && Button==H.Grab)
+        {
+            AMotelSound::Play(this,EMotelSound::Click);
+            return DeskClick(Button);
+        }
         return {};
     }
     if(H.Task==Chore::Computer)
@@ -191,7 +202,10 @@ FString AMotelSite::Grip(bool Pressed)
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
         {
             H.Grab=INDEX_NONE;
-            return ShopClick(Button);
+            const int32 Cash=Register.Books.Cash;
+            const FString Reply=ShopClick(Button);
+            AMotelSound::Play(this,FSoundBook::Press(Cash,Register.Books.Cash,Supplier.Note));
+            return Reply;
         }
         return {};
     }
@@ -203,7 +217,10 @@ FString AMotelSite::Grip(bool Pressed)
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
         {
             H.Grab=INDEX_NONE;
-            return FindsClick(Button);
+            const int32 Cash=Register.Books.Cash;
+            const FString Reply=FindsClick(Button);
+            AMotelSound::Play(this,FSoundBook::Press(Cash,Register.Books.Cash,FindsNote));
+            return Reply;
         }
         return {};
     }
@@ -264,6 +281,7 @@ FString AMotelSite::MoveTool(FVector2D Delta)
     if(H.Holding && H.Task==Chore::Sink)
     {
         Wipe(Previous,H.Cursor);
+        if((Previous-H.Cursor).Size()>4.) AMotelSound::Play(this,EMotelSound::Wipe);
         if(P.Wiped.Num()==H.Spots) return FinishWork();
     }
     else if(H.Grab!=INDEX_NONE)
@@ -276,7 +294,9 @@ FString AMotelSite::MoveTool(FVector2D Delta)
             const double Distance=Bed?
                 (H.Project({263,317,86})-H.Project({427,317,85})).Size():100.;
             const float Pull=(H.Cursor.Y-H.Down.Y)*(Strip?1:-1)/Distance;
+            const float Before=Amount;
             Amount=FMath::Clamp(H.StartAmount+Pull,0.f,1.f);
+            if(FMath::Abs(Amount-Before)>.004f) AMotelSound::Play(this,EMotelSound::Rustle);
             if(Amount>=.89f)
             {
                 Amount=1;
@@ -296,6 +316,7 @@ FString AMotelSite::MoveTool(FVector2D Delta)
             else if(DistanceToStroke(Target,Previous,H.Cursor)<62)
             {
                 P.Placed|=1<<H.Grab;
+                AMotelSound::Play(this,EMotelSound::Pat);
                 H.Grab=INDEX_NONE;
                 if(P.Placed==3) return FinishWork();
             }

@@ -1,5 +1,6 @@
 #include "Handyman.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -180,7 +181,10 @@ bool AMotelSite::TickHandyman(float Dt)
     const bool Busy=Handyman.State==EHandyState::Mending;
     const FRotator Turn=(FHandyman::Facing(HandyGoal)-FHandyman::Spot(HandyGoal)).Rotation();
     Root->SetRelativeLocationAndRotation(Here,FMath::RInterpConstantTo(Root->GetRelativeRotation(),Turn,Dt,300));
+    const float PaceWas=HandyPace;
     HandyPace=Busy?HandyPace+Dt*7.f:0.f;
+    // One tap for each full swing of the wrench.
+    if(Busy && FFootfall::Landed(PaceWas*.5f,HandyPace*.5f)) AMotelSound::PlayAt(this,EMotelSound::RepairTap,Here+FVector(0,0,100));
     for(int32 J=0;J<2;++J) HandyRig.Legs[J]->SetRelativeRotation(FRotator::ZeroRotator);
     HandyRig.Arms[0]->SetRelativeRotation(FRotator::ZeroRotator);
     HandyRig.Arms[1]->SetRelativeRotation(Busy?FRotator(-55+18*FMath::Sin(HandyPace),0,0):FRotator::ZeroRotator);
