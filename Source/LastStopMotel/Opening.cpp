@@ -191,7 +191,7 @@ void AMotelSite::BuildOpeningTruck()
         Beam->AttachToComponent(Set.Truck,FAttachmentTransformRules::KeepRelativeTransform);
         Set.Beams[I]=Beam;
     }
-    for(int32 I=0;I<DustPuffs;++I) Set.Dust[I]=Box({0,0,-200},{40,40,30},TEXT("C9A277"),NAME_None,Set.Root,Ball,false);
+    for(int32 I=0;I<DustPuffs;++I) Set.Dust[I]=Box({0,0,-200},{40,40,10},I%3==0?TEXT("CDAE84"):I%3==1?TEXT("D6BA93"):TEXT("C4A177"),NAME_None,Set.Root,Ball,false);
     for(auto& Puff:Set.Dust) Puff->SetCastShadow(false);
 }
 
@@ -564,18 +564,22 @@ void AMotelSite::MoveOpening()
         Set.Spins[I]->SetRelativeRotation(FRotator(-FMath::Fmod(Car.Rolled/37.*180./UE_PI,360.),0,0));
     }
     for(auto& Beam:Set.Beams) Beam->SetVisibility(Car.Lights);
-    // Dust kicked up behind the back wheels, each puff left where it was made.
+    // Dust kicked up behind the back wheels: wide, flat puffs that overlap into a low trail. Each one is left where
+    // it was made, spreads, drifts off with the wind and sinks back into the ground.
     for(int32 I=0;I<DustPuffs;++I)
     {
-        const double Life=1.5, Age=FMath::Fmod(T+I*Life/DustPuffs,Life), Born=T-Age;
+        const double Life=1.5, Age=FMath::Fmod(T+I*Life/DustPuffs,Life), Born=T-Age, Old=Age/Life;
         const FOpeningTruck Then=FOpeningPlan::Truck(Born);
         const double Speed=(FOpeningPlan::ToGo(Born)-FOpeningPlan::ToGo(Born+.05))/.05;
-        // Only off the tarmac or on the verge, and none once it has stopped.
-        const double Size=Born>0?FMath::Clamp(Speed/900.,0.,1.)*FMath::Sin(Age/Life*UE_PI):0.;
-        const FVector Behind=FRotator(0,Then.Yaw,0).RotateVector({-235,I%2?74.:-74.,0});
-        Set.Dust[I]->SetVisibility(Size>.03);
-        Set.Dust[I]->SetRelativeLocation(Then.Spot+Behind+FVector(0,0,8+34*Age));
-        Set.Dust[I]->SetRelativeScale3D(FVector(.62,.62,.46)*FMath::Max(Size,.01));
+        // Only a little off the tarmac, more from the verge on, and none once it has stopped.
+        const double Thick=Born>0?FMath::Clamp(Speed/420.,0.,1.)*(Then.Spot.X<-1950?.45:1.):0.;
+        const double Up=Thick*FOpeningPlan::Ease(0,.16,Old)*(1.-FOpeningPlan::Ease(.4,1.,Old));
+        const double Odd=FMath::Frac(I*.61803);
+        const FVector Behind=FRotator(0,Then.Yaw,0).RotateVector({-205.-40.*Odd,(I%2?74.:-74.)+50.*(Odd-.5),0});
+        Set.Dust[I]->SetVisibility(Up>.02);
+        Set.Dust[I]->SetRelativeLocationAndRotation(Then.Spot+Behind+FVector(12.*Age,46.*Age,1.),FRotator(0,Odd*180.,0));
+        const double Wide=(.45+1.25*Old+.35*Odd)*FMath::Sqrt(FMath::Max(Up,.0001));
+        Set.Dust[I]->SetRelativeScale3D({Wide*1.3,Wide,FMath::Max(.44*Up*(.7+.6*Odd),.004)});
     }
     // Owner.
     const FOpeningPose Who=FOpeningPlan::Owner(T);

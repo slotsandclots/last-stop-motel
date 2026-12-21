@@ -130,7 +130,7 @@ struct FOpeningSet
     UPROPERTY() TObjectPtr<USceneComponent> Wheels[4];
     UPROPERTY() TObjectPtr<USceneComponent> Spins[4];
     UPROPERTY() TObjectPtr<UPointLightComponent> Beams[2];
-    UPROPERTY() TObjectPtr<UStaticMeshComponent> Dust[14];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Dust[40];
     // The modelled owner and their clips. Without them the owner is built from plain shapes, as below.
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Actor;
     UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> Clips;
@@ -312,7 +312,7 @@ public:
 private:
     double OpeningTime=-1;
     UPROPERTY() FOpeningSet OpeningSet;
-    static constexpr int32 DustPuffs=14;
+    static constexpr int32 DustPuffs=40;
     USceneComponent* SetPiece(FVector Pos, USceneComponent* Parent=nullptr);
     void BuildOpeningTruck();
     bool DressOpeningTruck();
