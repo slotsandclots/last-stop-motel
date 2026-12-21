@@ -452,7 +452,7 @@ struct FReception
         if(Job<0 || Job>=Crew::Count || Employs(Job) || !WageOf(Job)) return false;
         const bool PaidToday=(Worked>>Job)&1;
         // Anyone who went home short is paid what they are still owed before they come back.
-        const int32 Back=BackPayFor(Job);
+        const int32 Back=BackPayOf(Job);
         if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
         if(Back)
         {
@@ -480,7 +480,7 @@ struct FReception
     int32 BackPay=0;
     // The same for the stock runner, who is owed separately.
     int32 RunnerBackPay=0;
-    int32 BackPayFor(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Runner?RunnerBackPay:BackPay; }
+    int32 BackPayOf(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Runner?RunnerBackPay:BackPay; }
     // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
     // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;

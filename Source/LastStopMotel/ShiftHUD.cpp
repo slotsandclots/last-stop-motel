@@ -607,7 +607,7 @@ void AShiftHUD::DrawHUD()
                 const FStockRunner& Runner=Site.StockRunner();
                 const FReception& Desk=Site.Desk();
                 Line("Hire help   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
-                const FLinearColor Vest=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E07A2C")));
+                const FLinearColor Vest=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E3C52B")));
                 const bool Hired=Runner.Hired(), Offered=Site.CanHireRunner();
                 const int32 Wage=FStockRunner::Wage, Back=Hired?0:Desk.RunnerBackPay;
                 const bool Afford=Hired || (Offered && Back+(((Desk.Worked>>Crew::Runner)&1)?0:Wage)<=Cash);

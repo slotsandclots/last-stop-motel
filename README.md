@@ -232,7 +232,7 @@ If the till can't cover the clerk's whole wage when you end the night, they take
 
 Once a front desk clerk is on staff, the **Staff** tab offers a **stock runner** for $30 a night. Click **Stock runner >** at the top of the page to open their sheet. Today's wage is kept in the till like the others', and is paid when you end the night.
 
-The runner waits by the lobby door in an orange vest and a sweatband, and looks after the stock:
+The runner waits by the lobby door in a bright yellow vest and a sweatband, and looks after the stock:
 
 - **Boxes:** they pick up each delivered box, jog it to the supply shelf and slot it in as that product's carton. The product with the least on the shelf comes first. A carton still has to be empty before a new box goes in, so they move what's left in it up to the shelf first. If that doesn't fit, the box waits where it is.
 - **The shelf:** when a product is down to two on the shelf, they top it up from its carton.

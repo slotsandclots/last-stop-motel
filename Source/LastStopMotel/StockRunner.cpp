@@ -39,7 +39,7 @@ namespace
 
 void AMotelSite::BuildRunner()
 {
-    const FString Skin=TEXT("8A5638"), Hair=TEXT("1F1A1C"), Vest=TEXT("E07A2C"), Shirt=TEXT("2C4A7A"), Shorts=TEXT("4A4F57");
+    const FString Skin=TEXT("8A5638"), Hair=TEXT("1F1A1C"), Vest=TEXT("E3C52B"), Shirt=TEXT("2C4A7A"), Shorts=TEXT("4A4F57");
     auto* Body=Part(NewObject<USceneComponent>(this),RunnerHome);
     RunnerRig.Body=Body;
     auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
@@ -50,8 +50,8 @@ void AMotelSite::BuildRunner()
     {
         return Box(P,D,Tint,NAME_None,Parent?Parent:Body,nullptr,false);
     };
-    // An orange work vest over a blue shirt, grey shorts and a cream sweatband, so the runner never reads as
-    // a guest, the housekeeper in teal or the clerk in burgundy.
+    // A bright yellow work vest over a blue shirt, grey shorts and a cream sweatband, so the runner never reads as
+    // a guest, one of the other staff.
     Round({0,0,111},{34,50,68},Vest);
     Round({0,0,89},{31,45,31},Shorts);
     Trim({16.5,0,112},{2,36,5},"FFF1CA");
