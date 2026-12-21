@@ -14,6 +14,7 @@ class UMaterialInstanceDynamic;
 class UTextRenderComponent;
 class UMaterialInterface;
 class UPrimitiveComponent;
+class USkeletalMeshComponent;
 
 USTRUCT()
 struct FTravelerRig
@@ -23,6 +24,13 @@ struct FTravelerRig
     UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
     UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Hit;
+    // Production character (ArtSlots.cpp): a skinned mesh riding on Body, with the placeholder parts hidden.
+    // Walking poses come from Gait, scrubbed by distance: one loop of it covers Cycle cm of ground.
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> Mesh;
+    FName Playing;
+    FName Gait;
+    float Cycle=192.f;
+    float Length=0.f;
 };
 
 USTRUCT()
@@ -87,6 +95,9 @@ public:
     // Show the placeholder shapes instead of the imported art, to check collision and close-up framing.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel|Art")
     bool bShowPlaceholders = false;
+    // Turns the imported characters about their feet, in case an import faces them the wrong way.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel|Art")
+    float CharacterYaw = 0.f;
     FString Objective(int32 Inside) const;
     FString Prompt(FName Target) const;
     FString Use(FName Target, FVector Visitor);
@@ -252,6 +263,8 @@ private:
     UStaticMeshComponent* Dress(const TCHAR* Slot, FVector Pivot, int32 From, USceneComponent* Group=nullptr);
     void SetShade(FRoomFixtures& Room, const FString& Hex);
     void SetBoard(FRoomFixtures& Room, const FString& Hex);
+    void DressFigure(FTravelerRig& Rig, const TCHAR* Name, int32 From, bool bStaff);
+    void Animate(FTravelerRig& Rig, FName Anim, float Rate=1.f);
     USceneComponent* Part(USceneComponent* Component, FVector Pos, USceneComponent* Parent = nullptr);
     UStaticMeshComponent* Box(FVector Pos, FVector Dimensions, FString Hex, FName Tag=NAME_None,
         USceneComponent* Parent=nullptr, UStaticMesh* Shape=nullptr, bool Solid=true);
