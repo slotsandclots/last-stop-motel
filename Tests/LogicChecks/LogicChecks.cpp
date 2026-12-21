@@ -1729,6 +1729,9 @@ static void RepairChecks()
 }
 
 #include "CriticChecks.inl"
+// VIP guests have their own file too.
+#include "VipChecks.inl"
+#include "FameChecks.inl"
 
 int main()
 {
@@ -1760,6 +1763,8 @@ int main()
     ClerkChecks();
     RepairChecks();
     ClerkRegularChecks();
+    VipChecks();
+    FameChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

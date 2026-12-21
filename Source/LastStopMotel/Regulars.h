@@ -66,7 +66,7 @@ struct FRegulars
     }
 
     // Which regular a guest is, or INDEX_NONE for an ordinary walk-in.
-    static constexpr int32 Of(int32 Visitor) { return Visitor >= FReception::Count && Visitor < FReception::Everyone ? Visitor - FReception::Count : INDEX_NONE; }
+    static constexpr int32 Of(int32 Visitor) { return Visitor >= FReception::Count && Visitor < FReception::FirstVip ? Visitor - FReception::Count : INDEX_NONE; }
     static constexpr int32 Visitor(int32 R) { return FReception::Count + R; }
     static const TCHAR* FirstName(int32 R) { return R == Dale ? TEXT("Dale") : R == Vern ? TEXT("Vern") : TEXT("Dot"); }
     int32 Goodwill(int32 R) const { return R < 0 || R >= Count ? 0 : Memory[R].Fond * FondDollars; }

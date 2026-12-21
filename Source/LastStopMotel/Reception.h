@@ -37,7 +37,7 @@ struct FTraveler
     uint8 Turnover;
     bool Quiet;
     uint8 Ask;
-    // Regulars only: what their review says when their wish was missed (see Regulars.h).
+    // Regulars and VIPs only: what their review says when their wish was missed (see Regulars.h and Vip.h).
     const TCHAR* Gripe=nullptr;
 };
 
@@ -66,7 +66,7 @@ struct FReceipt
     bool Noisy=false;
     int32 Over=0;
     uint8 Missed=0;
-    // A regular who didn't get their wish, which cost a star (see Regulars.h).
+    // A regular or a VIP who didn't get their wish, which cost a star (see Regulars.h and Vip.h).
     bool Snubbed=false;
     // An undercover critic's review: 0 for everyone else, otherwise CriticNote bits. It counts CriticWeight
     // times in the rating.
@@ -81,7 +81,10 @@ struct FReception
     // Regulars sit after the walk-ins in the guest table. They come back by name (see Regulars.h)
     // and are never part of the walk-in rotation.
     static constexpr int32 Regulars=3;
-    static constexpr int32 Everyone=Count+Regulars;
+    // Then the VIPs, who come once the motel is well known (see Vip.h).
+    static constexpr int32 FirstVip=Count+Regulars;
+    static constexpr int32 Vips=7;
+    static constexpr int32 Everyone=FirstVip+Vips;
     // The counter sits 1 m from Room 101's wall, leaving walkways at both ends.
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
@@ -122,6 +125,16 @@ struct FReception
     // their memory of earlier stays adds to (or takes off) what they hope to pay. Both are set by Regulars.h.
     int32 Caller=INDEX_NONE;
     int32 Goodwill=0;
+    // A VIP who is here today and comes after the regular, or INDEX_NONE, and one bit for each room wearing a
+    // decor theme, which some of them ask for. Both are set by Vip.h.
+    int32 Vip=INDEX_NONE;
+    uint8 Decor=0;
+    // Signed photos on the lobby wall (HallOfFame.h keeps the count). Each one adds PhotoBudget dollars to
+    // what every guest hopes to pay.
+    static constexpr int32 PhotoBudget=1;
+    int32 Photos=0;
+    // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
+    bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
     static constexpr int32 RefurbPrice=90;
     static constexpr int32 RefurbBonus=10;
@@ -176,7 +189,7 @@ struct FReception
         const int32 I=Due();
         if(I!=INDEX_NONE) return Stays[I].Visitor;
         // A regular who is back comes before whoever the road report sends.
-        return Staying()>=Rooms() || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:Favored(Next);
+        return Staying()>=Rooms() || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:VipNext()?Vip:Favored(Next);
     }
     // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews. A critic's
     // review fills CriticWeight places, or the one place left at the far end of the window. So eight new
@@ -339,7 +352,7 @@ struct FReception
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Buzz();
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz();
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
     // Building works bought out on the property (Growth.h): one bit for each SiteWork.
@@ -455,6 +468,11 @@ struct FReception
         {
             Caller=INDEX_NONE;
             Goodwill=0;
+            return true;
+        }
+        if(Who==Vip)
+        {
+            Vip=INDEX_NONE;
             return true;
         }
         // The usual order moves on past anyone now staying, through the travelers this level brings. A guest

@@ -1093,6 +1093,19 @@ void ACaretaker::RunCheck()
     case 121:
         LeaveWork();
         Expect(!Site->Working(),TEXT("Right mouse leaves the lost and found"));
+        // VIPs wait for a motel with a name (Vip.h), so none can turn up during this playtest.
+        Expect(D.Vip==INDEX_NONE && Site->VipBook().Next==FVips::FirstDay,TEXT("No VIP finds a brand new motel"));
+        break;
+    // The hall of fame beside the case: seven empty frames in a new motel.
+    case 122: Move(276,-85,{276,-10,150}); break;
+    case 123:
+        Try("Fame");
+        Expect(Site->Working() && Site->Work().Fame && Site->FameWall().Photos()==0 && D.Photos==0,TEXT("The hall of fame opens from the lobby wall, still empty"));
+        break;
+    case 124: Photo("HallOfFame"); break;
+    case 125:
+        LeaveWork();
+        Expect(!Site->Working(),TEXT("Right mouse leaves the hall of fame"));
         break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));

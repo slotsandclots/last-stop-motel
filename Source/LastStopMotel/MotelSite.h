@@ -15,6 +15,8 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Vip.h"
+#include "HallOfFame.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -181,6 +183,10 @@ public:
     FString LevelStatus() const;
     // Regulars and what they remember of earlier stays.
     const FRegulars& Guestbook() const { return Regulars; }
+    // VIP guests and how their stays went.
+    const FVips& VipBook() const { return Vips; }
+    // Signed photos of happy VIPs on the lobby wall.
+    const FHallOfFame& FameWall() const { return Hall; }
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
@@ -199,7 +205,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> Pivots[MotelPlan::MaxRooms];
     bool HasKey = false;
     FReception Register;
-    // One figure for each walk-in and each regular.
+    // One figure for each walk-in, regular and VIP.
     static constexpr int32 GuestFigures=FReception::Everyone;
     UPROPERTY() FTravelerRig Figures[GuestFigures];
     int32 VisibleGuest=INDEX_NONE;
@@ -305,6 +311,14 @@ private:
     void BuildKeeper();
     FLostAndFound Finds;
     FRegulars Regulars;
+    // VIP guests: who has stayed and when the next may come (Vip.h).
+    FVips Vips;
+    FHallOfFame Hall;
+    // Each VIP's signed photo (HallOfFame.cpp), hidden while its frame is empty.
+    UPROPERTY() TObjectPtr<USceneComponent> FamePhotos[FHallOfFame::Count];
+    void BuildFame();
+    void ShowFame();
+    void OpenFame();
     FString FindsNote;
     FString FindNews;
     // The level the owner has been told about, and the news waiting to be shown when it rises.

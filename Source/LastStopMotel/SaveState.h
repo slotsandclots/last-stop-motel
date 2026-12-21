@@ -11,6 +11,8 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Vip.h"
+#include "HallOfFame.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -123,6 +125,10 @@ struct FMotelSnapshot
     FLostAndFound Finds;
     // Regulars and what they remember of earlier stays.
     FRegulars Regulars;
+    // VIP guests: who has stayed and when the next may come.
+    FVips Vips;
+    // Signed photos on the lobby wall.
+    FHallOfFame Hall;
     // The decor theme each room wears.
     FRoomThemes Themes;
 
@@ -261,6 +267,8 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
         }
         Regulars.Write(S, Desk);
+        Vips.Write(S, Desk);
+        Hall.Write(S);
         return S.ToText();
     }
 
@@ -320,12 +328,13 @@ struct FMotelSnapshot
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
                 S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
-                // A tip can be a thank-you for an answered call plus one from a guest who loved the room's theme.
-                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip + FRoomThemes::BestTip)};
+                // A tip can be a thank-you for an answered call plus one from a guest who loved the room's theme,
+                // or a VIP's.
+                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip + FRoomThemes::BestTip + FVips::BestTip)};
             Bill.Noisy = S.Get(Key(TEXT("receipt"), I, TEXT("noisy")), 0) != 0;
             Bill.Over = S.Get(Key(TEXT("receipt"), I, TEXT("over")), 0, 0, Big);
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
-            // Only a regular's review can say their wish was missed.
+            // Only a regular's or a VIP's review can say their wish was missed.
             Bill.Snubbed = Bill.Visitor >= FReception::Count && S.Get(Key(TEXT("receipt"), I, TEXT("snubbed")), 0) != 0;
             // Only an ordinary walk-in is ever a critic.
             const int32 Critic = S.Get(Key(TEXT("receipt"), I, TEXT("critic")), 0, 0, CriticNote::All);
@@ -379,6 +388,7 @@ struct FMotelSnapshot
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, (1 << FReception::FirstRooms) - 1));
         Out.Themes.Load(S);
+        D.Decor = FVips::Decor(Out.Themes);
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;
         V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));
@@ -484,6 +494,8 @@ struct FMotelSnapshot
         }
         // Regulars last, once the day and the stays are known.
         Out.Regulars.Read(S, D);
+        Out.Vips.Read(S, D, Out.Regulars.News);
+        Out.Hall.Read(S, D, Out.Vips);
         *this = Out;
         return true;
     }

@@ -147,7 +147,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, which VIPs have stayed and their signed photos, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -178,6 +178,39 @@ Regulars remember how you treated them:
 - A wish can always be granted: clean the room they want, or take the rate down. If you have a housekeeper, the room a regular needs is the next one they start. A regular never stops coming, however the last visit went.
 
 Each regular says something at the counter in the morning and something more on the way out, and their jokes move on from visit to visit. The parting line shows as a notice once you step back from the desk. Grant Dale's or Dot's wish three times, or let Vern finish every room, and the joke pays off. What each regular remembers is kept in your save. A save from before regulars carries on normally. If it is already past day 10, the three arrive on three mornings in a row.
+
+## VIP guests
+
+Once the motel has made a name for itself, strange and notable people start to turn up. They don't come for luxury. They come because the place is charming and odd, or because nobody would look for them here. Each one has a single odd request and leaves a big tip if you see to it.
+
+| VIP | Who they are | What they want | Tip |
+| --- | --- | --- | --- |
+| Rusty Dial | regional radio DJ | a wake-up call | $25 |
+| Marge Pettibone | county fair pie champion | a room at $70 or less | $30 |
+| Buck the Jackalope | minor league mascot, in costume | extra towels | $25 |
+| The Gravel Saints | one-hit wonders on a comeback tour | 6 or more in a working drinks machine when the night ends | $60 |
+| Pip Larkin | travel vlogger | a room with any theme | $45 |
+| Ghost O'Clock | ghost-hunting TV crew | a quiet room: 103 and up, or any refurbished room | $50 |
+| Lorenzo Dashwell | film star, definitely called Norman | the farthest room: 104, or 106 once the wing is open | $80 |
+
+- **When they come:** the first three (locally famous) need 3.0 stars and motel level 2. The next three (quirky famous) need 4.0 stars and level 3. Lorenzo needs 4.7 stars and level 4. Nobody famous comes before day 7. After that there's a VIP every 3 to 5 days, as long as someone who hasn't stayed lately is ready to come.
+- **Whose place they take:** a VIP takes the place of one ordinary walk-in. A regular still goes first, and the VIP is next. On a day too slow to leave an ordinary walk-in as well, no VIP comes.
+- **What they want:** a notice in the morning says who is in the lot. At the desk their card says **VIP**, and the line under the room list gives the wish and the tip. Click a room to see whether it suits them. Rusty and Buck ask at the counter, so you can book the call or hand over the towels as soon as they're in.
+- **Wish granted:** the tip is added to their bill, and they have something to say on the way out. They won't be back for about 40 days.
+- **Wish missed:** one star off and no big tip, and the review says why. They give the place another chance after about 12 days.
+- **It can always be done:** a VIP only comes when the motel can grant the wish that day. Pip waits until a room has a theme, and the Gravel Saints until you have a working drinks machine. A room at the lowest rate the desk allows is always fine by Marge.
+- **With staff:** your clerk only gives a VIP a room that suits them, and otherwise leaves them for you. Your housekeeper gets a suitable room ready next, after a regular's. Towels and the drinks machine are still up to you.
+
+A VIP nobody checks in waits in the lot, day after day, until you check them in, or drives on if the motel can't suit them that day. Your save remembers who has stayed and who is waiting.
+
+## Guest hall of fame
+
+The wall beside the lost and found case has seven frames, one for each VIP. A VIP who checks out with their wish granted leaves a **signed photo** in theirs, the first time only. Until then the frame is an empty outline.
+
+- Press **E** on the wall to see the list: who signed, on which day and what they wrote. An empty frame tells you the star rating and motel level its guest is waiting for, but not who it is.
+- Guests love the wall. Each photo adds $1 to what every guest hopes to pay, so a full wall is worth $7 a guest. Raise your room rates to collect it.
+
+Photos are kept in your save, and nothing takes one down. If a VIP left happy before the motel had this wall, their photo is already up.
 
 ## When money is tight
 
