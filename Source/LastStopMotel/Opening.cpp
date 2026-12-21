@@ -55,7 +55,7 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:ParcelRigs) Hide(Rig.Root);
     for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I]); Hide(WorkDone[I]); }
     for(auto& Card:MachineCards) Hide(Card);
-    for(auto& Room:Fixtures) Hide(Room.Sign);
+    for(auto& Suite:Fixtures) Hide(Suite.Sign);
     for(auto& Rail:FrontFence) Hide(Rail);
     // The power is off until the last repair.
     TArray<UPointLightComponent*> Lamps;
