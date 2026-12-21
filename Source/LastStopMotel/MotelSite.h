@@ -17,6 +17,7 @@
 #include "Themes.h"
 #include "Vip.h"
 #include "HallOfFame.h"
+#include "Fame.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -181,6 +182,14 @@ public:
     FString TakeLevelNews();
     // One line on the motel's level and what the next one needs, for the Tab panel.
     FString LevelStatus() const;
+    // The five-star ending (Fame.h, Fame.cpp): the day it happened, and the run's story for its card.
+    const FFame& Famed() const { return Fame; }
+    const FFameStory& FameTale() const { return FameStory; }
+    bool FameCardUp() const;
+    // Puts the card away once it has been up a moment. Returns a line for the owner, or nothing.
+    FString CloseFameCard();
+    // The scripted playtest's way to see the ending. Does nothing in the real game or a second time.
+    bool StageFame();
     // Regulars and what they remember of earlier stays.
     const FRegulars& Guestbook() const { return Regulars; }
     // VIP guests and how their stays went.
@@ -384,6 +393,25 @@ private:
     void ShowThemes();
     void ThemeClick(int32 Theme);
     void BuildRefurb(int32 Room);
+    // The five-star ending (Fame.cpp).
+    static constexpr int32 FameShells=4, ShellSparks=16, ConfettiPieces=48;
+    FFame Fame;
+    FFameStory FameStory;
+    // Seconds since the celebration began, seconds left once the card is closed, and seconds the card has been up.
+    float FameClock=0;
+    float FameLeft=0;
+    float FameShown=0;
+    bool FameCardDue=false;
+    UPROPERTY() TObjectPtr<USceneComponent> FameBanner;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FameSparks;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FameConfetti;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SignBulbs;
+    UPROPERTY() TObjectPtr<UPointLightComponent> FameGlow[FameShells];
+    void BuildFame();
+    void EndFameShow();
+    void StartFameShow();
+    void NoteFame();
+    bool TickFame(float DeltaSeconds);
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();

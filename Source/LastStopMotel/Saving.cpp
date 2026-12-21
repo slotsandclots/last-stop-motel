@@ -37,6 +37,8 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Regulars=Regulars;
     S.Vips=Vips;
     S.Hall=Hall;
+    S.Fame=Fame;
+    S.Fame.Unread=FameCardDue;
     // A box in the owner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
@@ -96,6 +98,9 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Vips=S.Vips;
     Hall=S.Hall;
     ShowFame();
+    // A famous motel has its banner back, without celebrating again (unless the card was never read: see below).
+    Fame=S.Fame;
+    EndFameShow();
     Staff=FHousekeeper{};
     if(S.Hired)
     {
@@ -156,6 +161,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);
+    // Saved before the five-star card was closed: show it now that everything its story counts is loaded.
+    if(Fame.Unread) StartFameShow();
 }
 
 void AMotelSite::ReadSlot()

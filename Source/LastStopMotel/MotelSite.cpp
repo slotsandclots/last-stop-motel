@@ -118,6 +118,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildMachines();
     BuildRepairs();
     BuildWorks();
+    BuildFame();
 }
 
 // The front of the motel faces -X. Dimensions are in centimetres.
@@ -201,9 +202,10 @@ void AMotelSite::Grounds()
     Label("LAST STOP",{-286,-493,411},47,"FFF5C8");
     SignLetters=Label("MOTEL",{-286,-493,337},72,"FFEEB3");
     Box({-264,-493,227},{33,226,56},"164850");
+    SignBulbs.Reset();
     for(double Y:{-627.,-359.})
         for(int i=0;i<7;i++)
-            Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball);
+            SignBulbs.Add(Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball));
     Label("VACANCY",{-282,-493,227},33,"FFDF84");
     // Building slab, back wall, roof and canopy run from the office end wall, over the drinks corner,
     // to the far end of the wing.
@@ -424,6 +426,7 @@ void AMotelSite::Tick(float Dt)
     Moving|=TickStaff(Dt);
     Moving|=TickClerk(Dt);
     Moving|=TickSign(Dt);
+    Moving|=TickFame(Dt);
     for(int32 i=0;i<MotelPlan::MaxRooms;i++)
     {
         auto& D=Doors[i];

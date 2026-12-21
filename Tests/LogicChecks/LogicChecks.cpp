@@ -1013,6 +1013,7 @@ static void FindsChecks()
 #include "RegularChecks.inl"
 // Room themes have their own file, so their checks stay together.
 #include "ThemeChecks.h"
+#include "FameChecks.h"
 
 // Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
 static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true, FRegulars* Book = nullptr)
@@ -1754,6 +1755,7 @@ int main()
     DonutChecks();
     RegularChecks();
     ThemeChecks();
+    FameChecks();
     RoadReportChecks();
     CriticArrivalChecks();
     CriticJudgeChecks();

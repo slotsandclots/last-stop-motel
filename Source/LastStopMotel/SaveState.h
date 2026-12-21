@@ -13,6 +13,7 @@
 #include "Themes.h"
 #include "Vip.h"
 #include "HallOfFame.h"
+#include "Fame.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -131,6 +132,8 @@ struct FMotelSnapshot
     FHallOfFame Hall;
     // The decor theme each room wears.
     FRoomThemes Themes;
+    // The day the motel reached five stars, if it has (Fame.h).
+    FFame Fame;
 
     FString Write() const
     {
@@ -269,6 +272,7 @@ struct FMotelSnapshot
         Regulars.Write(S, Desk);
         Vips.Write(S, Desk);
         Hall.Write(S);
+        Fame.Save(S);
         return S.ToText();
     }
 
@@ -496,6 +500,8 @@ struct FMotelSnapshot
         Out.Regulars.Read(S, D);
         Out.Vips.Read(S, D, Out.Regulars.News);
         Out.Hall.Read(S, D, Out.Vips);
+        // A motel that was famous when it was saved stays famous, and never celebrates again.
+        Out.Fame.Load(S, D);
         *this = Out;
         return true;
     }

@@ -1107,6 +1107,24 @@ void ACaretaker::RunCheck()
         LeaveWork();
         Expect(!Site->Working(),TEXT("Right mouse leaves the hall of fame"));
         break;
+    // The five-star ending, staged: a short playtest can't earn it.
+    case 122:
+        Expect(!Site->Famed().Famous() && !FFame::Reached(D) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
+        Expect(Site->StageFame() && Site->Famed().Day==D.Day,TEXT("The five-star ending starts"));
+        WaitChecks=0;
+        break;
+    case 123:
+        if(!Site->FameCardUp() && ++WaitChecks<12) { --CheckStep; break; }
+        Expect(Site->FameCardUp() && Site->FameTale().Guests==D.Receipts.Num() && Site->FameTale().Cash==D.Books.Cash,
+            TEXT("The five-star card comes up with the desk's own numbers"));
+        break;
+    case 124: Photo("FiveStarCard"); break;
+    case 125:
+        Use();
+        Expect(!Site->FameCardUp() && Site->Famed().Famous() && !Site->StageFame(),TEXT("E closes the card and it doesn't come back"));
+        Move(-1000,-250,{-300,-300,420});
+        break;
+    case 126: Photo("FiveStarLot"); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
