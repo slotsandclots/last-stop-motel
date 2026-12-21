@@ -344,7 +344,7 @@ struct FOpeningPlan
             // Low on the shoulder with a long lens: only desert, road and a pickup coming straight at us.
             C.Eye = Mix(FVector(-2270, -120, 34), FVector(-2262, -60, 46), A);
             C.Look = Car + FVector(-20 - 60 * A, 0, Mix(120, 98, Soft));
-            C.Fov = Mix(19, 27, Soft);
+            C.Fov = Mix(19, 33, A * A);
             break;
         case OpeningShot::TurnIn:
             // From the driver's side, so the pickup and the owner both face the same way as in the next shot.
@@ -363,13 +363,13 @@ struct FOpeningPlan
         }
         case OpeningShot::Look:
             C.Eye = Mix(FVector(-1690, -330, 112), FVector(-1530, -300, 118), Soft);
-            C.Look = C.Eye + FVector(1000, 105, 62);
-            C.Fov = 62;
+            C.Look = C.Eye + FVector(1000, 80, 62);
+            C.Fov = 58;
             break;
         case OpeningShot::Sign:
             C.Eye = Mix(FVector(-700, -690, 150), FVector(-655, -662, 166), A);
-            C.Look = FVector(-264, -486, 348);
-            C.Fov = 62;
+            C.Look = FVector(-264, -486, 364);
+            C.Fov = 66;
             break;
         case OpeningShot::Boards:
             C.Eye = Mix(FVector(-400, 200, 120), FVector(-372, 236, 124), A);
@@ -377,13 +377,13 @@ struct FOpeningPlan
             C.Fov = 60;
             break;
         case OpeningShot::ForSale:
-            C.Eye = Mix(FVector(-905, -705, 52), FVector(-880, -695, 60), A);
-            C.Look = FVector(-600, -585, 124);
+            C.Eye = Mix(FVector(-945, -440, 40), FVector(-915, -452, 48), A);
+            C.Look = FVector(-620, -604, 126);
             C.Fov = 56;
             break;
         case OpeningShot::Hero:
             // From chest up to nearly a close-up, with the road and the sky behind them.
-            C.Eye = Mix(FVector(-690, -30, 118), FVector(-752, -64, 134), Soft);
+            C.Eye = Mix(FVector(-690, 5, 118), FVector(-752, -42, 134), Soft);
             C.Look = Mix(FVector(StandX, StandY, 134), FVector(StandX, StandY, 146), Soft);
             C.Fov = 40;
             break;
@@ -408,7 +408,7 @@ struct FOpeningPlan
                 break;
             case OpeningWreck::Letters:
                 C.Eye = FVector(-640, -300, 60);
-                C.Look = FVector(-300, -480, 262);
+                C.Look = FVector(-300, -480, 285);
                 C.Fov = 66;
                 break;
             default:
@@ -477,7 +477,7 @@ struct FOpeningPlan
         if (Night) Angle += 180;
         S.Pitch = Angle;
         const double Rise = Ease(0, .3, Height);
-        S.Strength = Strength * (Night ? .6 * Rise : Mix(.25, 1., Rise));
+        S.Strength = Strength * (Night ? .85 * Rise : Mix(.25, 1., Rise));
         S.Sky = Sky * (Night ? 1.15 : Mix(.62, 1., Rise));
         S.Tint = Night ? Moon : Blend(Dawn, Day, Rise);
         if (Night) S.SkyTint = FLinearColor(.42f, .55f, 1.f);

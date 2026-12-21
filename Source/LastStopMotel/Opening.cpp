@@ -670,7 +670,7 @@ void AMotelSite::MoveOpening()
     }
     // A soft warm light on the owner's face while they make up their mind, as if off the motel's front.
     const bool bHero=FOpeningPlan::ShotAt(T)==OpeningShot::Hero;
-    Set.Fill->SetIntensity(bHero?1500.f:0.f);
+    Set.Fill->SetIntensity(bHero?2200.f:0.f);
     // Owner.
     const FOpeningPose Who=FOpeningPlan::Owner(T);
     Set.Owner->SetVisibility(FOpeningPlan::OwnerHere(T),true);
