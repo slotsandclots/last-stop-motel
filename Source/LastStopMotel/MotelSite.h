@@ -313,7 +313,7 @@ private:
     FHallOfFame Hall;
     // Each VIP's signed photo (HallOfFame.cpp), hidden while its frame is empty.
     UPROPERTY() TObjectPtr<USceneComponent> FamePhotos[FHallOfFame::Count];
-    void BuildFame();
+    void BuildHall();
     void ShowFame();
     void OpenFame();
     FString FindsNote;

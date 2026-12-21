@@ -14,7 +14,7 @@ namespace
     }
 }
 
-void AMotelSite::BuildFame()
+void AMotelSite::BuildHall()
 {
     const FName Tag(TEXT("Fame"));
     // One solid board takes the aim for everything on it.
