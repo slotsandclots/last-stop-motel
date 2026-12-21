@@ -185,6 +185,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     Finds.Leave(Due,D.Receipts.Last().Visitor,D.Receipts.Num()-1,D.Day,Rooms[Due].Left());
     // Every review's stars count toward the motel's level.
     NoteLevel();
+    // The morning's last bill can be the one that makes the motel famous.
+    NoteFame();
     Partial[Due]=FWorkProgress{};
     Fixtures[Due].Lamp->SetVisibility(false);
     Fixtures[Due].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));

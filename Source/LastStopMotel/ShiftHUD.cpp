@@ -37,6 +37,30 @@ void AShiftHUD::DrawHUD()
         if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+151,22,FLinearColor(.32f,.93f,.68f),true);
         return;
     }
+    // The five-star ending's card covers everything until E closes it (Fame.h). Other notices wait behind it.
+    if(P->Site->FameCardUp())
+    {
+        P->InventoryOpen=false;
+        const FFameStory& Run=P->Site->FameTale();
+        const float Now=GetWorld()->GetTimeSeconds();
+        Panel(0,0,W,H,FLinearColor(.01f,.018f,.025f,.62f));
+        const FLinearColor Paper[3]={Gold,FLinearColor(.95f,.12f,.4f),FLinearColor(.1f,.75f,.6f)};
+        for(int32 I=0;I<60;++I)
+            Panel(W*FMath::Frac(I*.618f)+12*FMath::Sin(Now*2+I),(H+20)*FMath::Frac(I*.755f+Now*(.08f+.05f*FMath::Frac(I*.37f)))-20,8,I%2?5:11,Paper[I%3]);
+        const float X=W/2-380, Y=H/2-265;
+        Panel(X,Y,760,530,FLinearColor(.008f,.027f,.035f,.97f));
+        Panel(X,Y,760,6,Gold);
+        Panel(X,Y+524,760,6,Gold);
+        Line(TEXT("FIVE STARS"),W/2,Y+30,26,Gold,true);
+        Line(TEXT("Last Stop Motel is famous"),W/2,Y+68,46,Cream,true);
+        Line(FString::Printf(TEXT("It happened on day %d"),Run.Day),W/2,Y+128,22,White,true);
+        Panel(W/2-150,Y+168,300,1,Gold);
+        const TArray<FString> Tale=FFame::Lines(Run);
+        for(int32 I=0;I<Tale.Num();++I) Line(Tale[I],W/2,Y+190+I*36,20,White,true);
+        Line(FFame::Closing(Run.Day),W/2,Y+424,21,Gold,true);
+        Line(FString::Printf(TEXT("%s   Keep running the motel"),*P->UseKey.GetDisplayName().ToString()),W/2,Y+480,20,FLinearColor(.32f,.93f,.68f),true);
+        return;
+    }
     // Said once, after the game carried on from a save.
     const FString Welcome=P->Site->TakeWelcome();
     if(!Welcome.IsEmpty()) P->Announce(Welcome,6.f);
@@ -883,6 +907,16 @@ void AShiftHUD::DrawHUD()
         Panel(Left+22,211,365,1,Muted);
         Line(Site.Status(Inside).CanInspect()?"Final inspection due":"Inspection pending",Left+22,222,19,Gold);
         Line("By the exit",Left+241,222,18,Muted);
+    }
+    // The road to five stars, under the day's panel while Tab is open (Fame.h).
+    if(P->InventoryOpen)
+    {
+        const float Road=27+Height+10;
+        Panel(Left,Road,408,84,Navy);
+        Panel(Left,Road,5,84,Gold);
+        Line(Site.Famed().Famous()?FString::Printf(TEXT("FAMOUS SINCE DAY %d"),Site.Famed().Day):FString(TEXT("ROAD TO FIVE STARS")),Left+21,Road+10,17,Gold);
+        Line(FFame::RoadLine(Site.Desk()),Left+21,Road+34,16,Cream);
+        Line(FFame::HoldLine(Site.Desk()),Left+21,Road+57,16,Muted);
     }
     if(Site.Started() || Site.Supplies().Full())
     {
