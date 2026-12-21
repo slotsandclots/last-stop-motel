@@ -58,6 +58,8 @@ struct FFame
 
     // The day the motel became famous, or 0 while it is still on its way.
     int32 Day = 0;
+    // The card hasn't been read and closed yet. Saved, so quitting before reading it doesn't lose the story.
+    bool Unread = false;
     bool Famous() const { return Day > 0; }
 
     // Five stars: a full window of reviews, every one of them at five stars, at a motel of the gate's level.
@@ -198,12 +200,17 @@ struct FFame
     }
 
     // Saving. TSave is FSaveText (SaveState.h); a template so this header doesn't need that one.
-    template <typename TSave> void Save(TSave& S) const { S.Set(TEXT("fame.day"), Day); }
+    template <typename TSave> void Save(TSave& S) const 
+    {
+        S.Set(TEXT("fame.day"), Day);
+        S.Set(TEXT("fame.unread"), Unread);
+    }
     // A day after the save's own day can't have happened yet, and a motel can only be famous if its saved
     // reviews ever filled a window. Anything else reads as not famous yet.
     template <typename TSave> void Load(const TSave& S, const FReception& Desk)
     {
         Day = S.Get(TEXT("fame.day"), 0, 0, Desk.Day);
         if (Desk.Receipts.Num() < FReception::ReviewWindow) Day = 0;
+        Unread = Famous() && S.Get(TEXT("fame.unread"), 0, 0, 1) != 0;
     }
 };

@@ -286,4 +286,21 @@ static void FameChecks()
             }
         CHECK(Fits, "The road to five stars always fits its two lines on the Tab panel");
     }
+    {
+        FReception Desk = FameDesk(40, {5, 5, 5, 5, 5, 5, 5, 5});
+        FFame Fame, Back, Old;
+        Fame.Day = Desk.Day;
+        Fame.Unread = true;
+        FSaveText Open, Closed, Before;
+        Fame.Save(Open);
+        Back.Load(Open, Desk);
+        Fame.Unread = false;
+        Fame.Save(Closed);
+        FFame Read;
+        Read.Load(Closed, Desk);
+        Before.Set(TEXT("fame.unread"), 1);
+        Old.Load(Before, Desk);
+        CHECK(Back.Famous() && Back.Unread && Read.Famous() && !Read.Unread && !Old.Unread,
+            "A card that was never closed comes back on loading, a closed one doesn't, and only a famous motel has one");
+    }
 }

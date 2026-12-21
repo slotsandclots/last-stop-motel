@@ -35,6 +35,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Finds=Finds;
     S.Regulars=Regulars;
     S.Fame=Fame;
+    S.Fame.Unread=FameCardDue;
     // A box in the owner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
@@ -91,7 +92,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowFindCase();
     // Regulars pick up where the save left them. Reading the save drops old notices and says again who is waiting.
     Regulars=S.Regulars;
-    // A famous motel has its banner back, without celebrating again.
+    // A famous motel has its banner back, without celebrating again (unless the card was never read: see below).
     Fame=S.Fame;
     EndFameShow();
     Staff=FHousekeeper{};
@@ -153,6 +154,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);
+    // Saved before the five-star card was closed: show it now that everything its story counts is loaded.
+    if(Fame.Unread) StartFameShow();
 }
 
 void AMotelSite::ReadSlot()

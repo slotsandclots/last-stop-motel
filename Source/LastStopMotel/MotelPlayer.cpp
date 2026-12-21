@@ -161,7 +161,7 @@ void ACaretaker::ToggleInventory() { if(Site && !Site->Working() && !Paused) Inv
 void ACaretaker::ReleaseTool() { if(Site && !Paused) Feedback(Site->Grip(false)); }
 void ACaretaker::LeaveWork()
 {
-    if(!Site || Paused) return;
+    if(!Site || Paused || Site->FameCardUp()) return;
     if(Site->Working()) Site->PutAway();
     else if(Site->Carrying()!=INDEX_NONE) Feedback(Site->DropParcel(this,GetControlRotation()));
     RefreshCarry();
