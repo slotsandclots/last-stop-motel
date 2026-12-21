@@ -237,7 +237,12 @@ struct FReception
         return N;
     }
     // What today's road report means at the desk, in plain words.
-    FString RoadEffect() const { return Road().Effect(UsualArrivals(),Rooms()); }
+    FString RoadEffect() const
+    {
+        const FString News=Road().Effect(UsualArrivals(),Rooms());
+        // The news can say one fewer on a day the donut wins that guest back.
+        return RoadArrivals()<UsualArrivals() && DonutDrew()>0?News+TEXT(" The donut brings one back."):News;
+    }
     // Why nobody else is walking in once today's guests are all in.
     const TCHAR* NoMoreWhy() const
     {

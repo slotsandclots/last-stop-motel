@@ -190,5 +190,7 @@ FString AMotelSite::WorkClick(int32 I)
     WorkConfirmUntil[I]=0;
     if(!Vending.BuyWork(I,Register)) return Short;
     ShowWorks();
+    // The donut can bring one more walk-in the moment it is up, so put them at the counter.
+    if(!Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
     return Plan.Done;
 }
