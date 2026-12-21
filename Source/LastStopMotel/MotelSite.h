@@ -33,17 +33,20 @@ struct FTravelerRig
     UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Hit;
     // Production character (ArtSlots.cpp): a skinned mesh riding on Body, with the placeholder parts hidden.
-    // Walking poses come from Gait, scrubbed by distance: one loop of it covers Cycle cm of ground.
+    // Walking poses come from Gait, scrubbed by distance: one loop of it covers Cycle cm of ground, or, when
+    // Cycle is 0, the clip's length in seconds times GaitSpeed.
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Mesh;
+    // Not saved with the map, so the pose always starts afresh in game.
     FName Playing;
-    FName Gait;
-    float Cycle=192.f;
+    UPROPERTY() FName Gait;
+    UPROPERTY() float Cycle=192.f;
+    UPROPERTY() float GaitSpeed=0.f;
     float Length=0.f;
     // What the character does when standing, also shown in place of a clip that was never imported (Missing).
-    FName Idle;
+    UPROPERTY() FName Idle;
     FName Missing;
     // Folder the clips come from. Phase 2 characters each have their own; Phase 1 characters share one.
-    FString AnimRoot;
+    UPROPERTY() FString AnimRoot;
 };
 
 USTRUCT()

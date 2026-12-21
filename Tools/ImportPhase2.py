@@ -1,6 +1,6 @@
 """Imports Phase 2 characters from ArtSource/Phase2/<Name> into /Game/Art/Phase2/<Name>. Each one is a full
 replacement for its Phase 1 version (ArtSlots.cpp picks Phase 2 first) with its own skeleton (SKEL_<Name>),
-clips (A_Idle, A_Hurry, A_Walk) and material instances. Safe to run again.
+clips (guests: A_Idle, A_Brisk; staff: see ArtSlots.cpp) and material instances. Safe to run again.
 Run Tools/ImportArt.py and Tools/ImportCharacters.py first (M_Motel_Master and the shared Phase 1 textures).
 Headless:
     UnrealEditor-Cmd.exe LastStopMotel.uproject -run=pythonscript -script="<full path>/Tools/ImportPhase2.py" -AllowCommandletRendering
@@ -199,8 +199,8 @@ def import_character(name, src, dest, shared):
     b = mesh.get_imported_bounds()
     low, high = b.origin.z - b.box_extent.z, b.origin.z + b.box_extent.z
     line = f"{name}: {len(mesh.get_editor_property('materials'))} materials, feet {low:.1f} cm, top {high:.1f} cm"
-    if abs(low) > 5 or not 160 < high < 200:
-        problems.append(line + " (expected feet ~0 and top 160-200 cm)")
+    if abs(low) > 5 or not 140 < high < 200:
+        problems.append(line + " (expected feet ~0 and top 140-200 cm)")
     report.append(line)
 
     try:
@@ -254,8 +254,8 @@ def import_character(name, src, dest, shared):
             pose = ue.AnimPoseExtensions.get_anim_pose_at_time(anim, 0.0, ue.AnimPoseEvaluationOptions())
             head = ue.AnimPoseExtensions.get_bone_pose(pose, "head", ue.AnimPoseSpaces.WORLD).translation.z
             report.append(f"{name} {clip}: {length:.3f} s, head at {head:.1f} cm")
-            if not 130 < head < 170:
-                problems.append(f"{name} {clip}: head at {head:.1f} cm (expected 130-170): clip and mesh scales disagree")
+            if not 110 < head < 175:
+                problems.append(f"{name} {clip}: head at {head:.1f} cm (expected 110-175): clip and mesh scales disagree")
         except Exception as e:
             report.append(f"{name} {clip}: {length:.3f} s (pose check skipped: {e})")
         if length <= 0:

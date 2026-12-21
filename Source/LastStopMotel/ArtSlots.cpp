@@ -35,15 +35,11 @@ namespace
         return H?*H:1.f;
     }
 
-    // Ground covered by one loop of the walk in cm, as measured on the clips (GAITS.md beside each character).
-    // Guests hurry with their bags (A_Hurry); the housekeeper walks briskly (A_Walk).
-    constexpr float HousekeeperWalk=150.1f;
-    constexpr float GuestHurry=294.5f;
-    float GaitCycle(const FString& Look, bool bStaff)
-    {
-        if(bStaff) return HousekeeperWalk;
-        return Look==TEXT("Ben")?294.9f:GuestHurry;
-    }
+    // Speed in cm/s that the Phase 2 walks were animated for, measured on the clips (GAITS.md beside each
+    // character). One loop covers this times the clip's length, so everyone keeps their own stride. The game
+    // moves guests at 204 arriving and 265 leaving, and the housekeeper at 210.
+    constexpr float GuestWalkSpeed=230.f;
+    constexpr float HousekeeperWalkSpeed=210.f;
 
     void Hide(UPrimitiveComponent* Part)
     {
@@ -121,7 +117,9 @@ void AMotelSite::DressFigure(FTravelerRig& Rig, const FString& Look, int32 From,
         if(!Mesh) continue;
         // Modelled at the person's real height, so these need no extra scale.
         Rig.AnimRoot=Folder+TEXT("/Anims");
-        Rig.Cycle=GaitCycle(Look,bStaff);
+        if(!bStaff) Rig.Gait=TEXT("A_Brisk");
+        Rig.Cycle=0.f;
+        Rig.GaitSpeed=bStaff?HousekeeperWalkSpeed:GuestWalkSpeed;
         break;
     }
     float Scale=1.f;
@@ -184,5 +182,7 @@ void AMotelSite::Stride(FTravelerRig& Rig, float Distance)
 {
     if(!Rig.Mesh) return;
     Animate(Rig,Rig.Gait,0.f);
-    if(Rig.Playing==Rig.Gait) Rig.Mesh->SetPosition(FMath::Frac(Distance/Rig.Cycle)*Rig.Length,false);
+    if(Rig.Playing!=Rig.Gait) return;
+    const float Cycle=Rig.Cycle>0.f?Rig.Cycle:Rig.GaitSpeed*Rig.Length;
+    if(Cycle>0.f) Rig.Mesh->SetPosition(FMath::Frac(Distance/Cycle)*Rig.Length,false);
 }
