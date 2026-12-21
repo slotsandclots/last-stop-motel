@@ -10,6 +10,7 @@
 #include "Clerk.h"
 #include "Repairs.h"
 #include "Critics.h"
+#include "Bulbs.h"
 #include "Handyman.h"
 #include "SaveState.h"
 #include "Machines.h"
@@ -92,6 +93,8 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<USceneComponent> Tray;
     UPROPERTY() TObjectPtr<UPointLightComponent> Lamp;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Shade;
+    // The spare bulb on the nightstand, shown only while the owner fits it (Bulbs.h).
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Bulb;
     UPROPERTY() TObjectPtr<UTextRenderComponent> Sign;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Board;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
@@ -230,6 +233,11 @@ public:
     FString RunnerStatus() const;
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
+    // Lamps with a blown bulb (Bulbs.h), and whether a room's lamp is lit now.
+    const FLampBulbs& LampBulbs() const { return Bulbs; }
+    bool LampLit(int32 Room) const;
+    // The scripted playtest's blown bulb in Room 101. Does nothing in the real game.
+    bool StageBulb();
     // The undercover critic (Critics.h). Only the guest card's small tell and the reviews may show who it is.
     const FCritics& CriticBook() const { return Critics; }
     // What broke overnight, given once, then empty.
@@ -310,7 +318,7 @@ private:
     FHandWork Hands;
     FWorkProgress Partial[MotelPlan::MaxRooms];
     UPROPERTY() TObjectPtr<USceneComponent> Cloth;
-    void BeginWork(int32 Index, uint8 Task);
+    void BeginWork(int32 Index, uint16 Task);
     void UpdateTools(int32 Index);
     void UpdateGuide();
     void Toss(int32 Item);
@@ -426,6 +434,15 @@ private:
     void ShowKeeper(bool Visible);
     FRepairs Repairs;
     FCritics Critics;
+    // Blown lamp bulbs (Bulbs.cpp).
+    FLampBulbs Bulbs;
+    // Puts a room's lamp out if its bulb has blown.
+    void ShowBulb(int32 Room);
+    // A guest has just left the room: now and then one who stays up late has blown the bulb.
+    void LateNight(int32 Room, int32 Visitor);
+    FString FitBulb();
+    // The line pointing at a dark lamp the owner can see to now, or nothing.
+    FString BulbLine() const;
     // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
     UPROPERTY() TObjectPtr<USceneComponent> DripRigs[MotelPlan::MaxRooms];
     // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.

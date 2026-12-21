@@ -9,6 +9,9 @@ namespace
     const FVector Litter[2]={{198,345,11},{97,345,9}};
     const FVector OnTray[2]={{300,82,76},{380,82,76}};
     const FVector OnShelf[2]={{310,28,112},{372,28,112}};
+    // The spare bulb standing on the nightstand, and the lamp's socket up inside the shade.
+    const FVector SpareBulb(440,145,81.5);
+    const FVector Socket(457,173,120);
     int32 CountPair(uint8 Flags) { return (Flags&1)+((Flags>>1)&1); }
 
     double DistanceToStroke(FVector2D P,FVector2D A,FVector2D B)
@@ -19,7 +22,7 @@ namespace
     }
 }
 
-void AMotelSite::BeginWork(int32 I,uint8 Task)
+void AMotelSite::BeginWork(int32 I,uint16 Task)
 {
     Hands=FHandWork{};
     Hands.Room=I;
@@ -40,6 +43,11 @@ void AMotelSite::BeginWork(int32 I,uint8 Task)
     {
         Hands.Frame({148,210,178},{148,378,45},775);
         Hands.Title=TEXT("WASTE BIN");
+    }
+    else if(Task==Chore::Bulb)
+    {
+        Hands.Frame({318,128,168},{452,166,104},760);
+        Hands.Title=TEXT("BEDSIDE LAMP");
     }
     else
     {
@@ -66,7 +74,7 @@ void AMotelSite::PutAway()
 FString AMotelSite::FinishWork()
 {
     const int32 I=Hands.Room;
-    const uint8 Task=Hands.Task;
+    const uint8 Task=uint8(Hands.Task);
     FString Message;
     if(Rooms[I].Complete(Task))
     {
@@ -118,6 +126,14 @@ void AMotelSite::UpdateGuide()
         const FVector2D Head=H.Project({427,317,85}),Foot=H.Project({263,317,86});
         const FVector2D Handle=Strip?FMath::Lerp(Head,Foot,P.Strip):FMath::Lerp(Foot,Head,P.Spread);
         H.Guides.Add({Handle,Strip?Foot:Head,Strip?TEXT("Pull down"):TEXT("Pull up"),88,0});
+        return;
+    }
+    if(H.Task==Chore::Bulb)
+    {
+        H.Hint=TEXT("Drag the new bulb from the nightstand up into the lamp");
+        H.Meter=FString::Printf(TEXT("New bulb  /  %s"),*FLampBulbs::CostText(Register));
+        H.Fraction=0;
+        H.Guides.Add({H.Project(SpareBulb),H.Project(Socket),TEXT("New bulb"),80,0});
         return;
     }
     const bool Trash=H.Task==Chore::Trash;
@@ -286,7 +302,11 @@ FString AMotelSite::MoveTool(FVector2D Delta)
     }
     else if(H.Grab!=INDEX_NONE)
     {
-        if(H.Task==Chore::Bed || (H.Task==Chore::Trash && H.Grab==2))
+        if(H.Task==Chore::Bulb)
+        {
+            if(DistanceToStroke(H.Project(Socket),Previous,H.Cursor)<45) return FitBulb();
+        }
+        else if(H.Task==Chore::Bed || (H.Task==Chore::Trash && H.Grab==2))
         {
             const bool Bed=H.Task==Chore::Bed;
             const bool Strip=Bed && P.Strip<1;
@@ -338,6 +358,20 @@ void AMotelSite::UpdateTools(int32 I)
     // The desk, computer and shelf also use room 0; only a hands-on chore counts as working in a room.
     const uint8 Task=(I==H.Room && !(H.Task&~Chore::Full))?H.Task:0;
     const bool Idle=Task==0;
+    // The spare bulb is only there while the owner is fitting it. It moves back toward the socket as it rises.
+    const bool Fitting=I==H.Room && H.Task==Chore::Bulb;
+    F.Bulb->SetVisibility(Fitting);
+    if(Fitting)
+    {
+        FVector At=SpareBulb;
+        if(H.Grab==0)
+        {
+            const FVector2D Start=H.Project(SpareBulb),Up=H.Project(Socket)-Start;
+            const double Along=FMath::Clamp(FVector2D::DotProduct(H.Cursor-Start,Up)/FMath::Max(1.,Up.SizeSquared()),0.,1.);
+            At=H.AtDepth(H.Cursor,FMath::Lerp(SpareBulb,Socket,Along));
+        }
+        F.Bulb->SetRelativeLocation(Origin+At);
+    }
     if(Idle || Task==Chore::Sink)
     {
         const auto& Marks=F.Grime->GetAttachChildren();

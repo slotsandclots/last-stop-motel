@@ -247,6 +247,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     Partial[Due]=FWorkProgress{};
     Fixtures[Due].Lamp->SetVisibility(false);
     SetShade(Fixtures[Due],TEXT("BBBBA4"));
+    // A guest who stayed up late may have blown the lamp's bulb.
+    LateNight(Due,D.Receipts.Last().Visitor);
     Doors[Due].Open=false;
     Refresh(Due);
     // The owner steps back from the desk; when the clerk did it, the owner is busy somewhere else.
@@ -279,7 +281,7 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
     const FString Vip=Vips.Seat(D,I);
     D.Selected=INDEX_NONE;
     // Any walk-in may be the critic, whoever checks them in. Nothing at the desk says so.
-    Critics.Seat(D,I,Repairs);
+    Critics.Seat(D,I,Repairs,Bulbs.Overdue(I,D.Day));
     Doors[I].Open=false;
     Refresh(I);
     if(!ByClerk) PutAway();

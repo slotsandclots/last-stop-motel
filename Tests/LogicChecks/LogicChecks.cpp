@@ -1742,6 +1742,7 @@ static void RepairChecks()
 #include "EventChecks.inl"
 #include "SoundChecks.inl"
 #include "PolishChecks.inl"
+#include "BulbChecks.inl"
 // The whole economy, day 1 to the ending.
 #include "PacingChecks.inl"
 
@@ -1788,6 +1789,7 @@ int main()
     QuietLineChecks();
     LobbyWayChecks();
     RoadSignChecks();
+    BulbChecks();
     PacingChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
