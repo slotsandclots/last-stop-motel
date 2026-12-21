@@ -1,11 +1,12 @@
 #include "MotelSite.h"
+#include "LobbyWay.h"
 #include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 
 namespace
 {
     // Guests wait in front of the counter, in line with the lobby entrance.
-    const FVector Counter(144,-281+FReception::DeskShift,0);
+    const FVector Counter=FLobbyWay::Guest();
 }
 
 void AMotelSite::BuildGuests()

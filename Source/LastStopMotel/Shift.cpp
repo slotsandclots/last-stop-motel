@@ -1,5 +1,6 @@
 #include "MotelSite.h"
 #include "MotelSound.h"
+#include "QuietLine.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -211,7 +212,6 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(M)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
     }
-    if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     if(Vending.Has(Machine::Vending) && !Vending.Stock)
     {
         if(Runner.Bringing(Parcels)==FVending::BoxItem) return TEXT("The runner is taking cans to the drinks machine");
@@ -219,7 +219,10 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
     }
-    return {};
+    // The staff have the rest in hand: say who is busy with what, and what the motel could go for next.
+    const FString Busy=KeeperRoom!=INDEX_NONE?FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom):
+        DeskCovered?TEXT("Clerk: ")+ClerkStatus():FString(TEXT("Everything is in hand"));
+    return Busy+TEXT("  /  ")+FQuietLine::Next(Register,Vending,Themes);
 }
 
 FString AMotelSite::MendLine(bool Urgent) const

@@ -116,6 +116,14 @@ struct FMath
     static bool IsNearlyZero(double A, double Tolerance = 1e-8) { return std::fabs(A) <= Tolerance; }
 };
 
+// Unreal's colour in linear light.
+struct FLinearColor
+{
+    float R = 0, G = 0, B = 0, A = 1;
+    FLinearColor() = default;
+    FLinearColor(float InR, float InG, float InB, float InA = 1.f) : R(InR), G(InG), B(InB), A(InA) {}
+};
+
 struct FVector2D
 {
     double X = 0, Y = 0;

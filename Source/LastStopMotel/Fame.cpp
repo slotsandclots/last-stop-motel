@@ -1,6 +1,7 @@
 #include "Fame.h"
 #include "MotelSite.h"
 #include "MotelSound.h"
+#include "RoadSigns.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -27,8 +28,8 @@ namespace
 
 void AMotelSite::BuildFame()
 {
-    // The banner stands on the canopy's edge over Room 101: the pylon sign would hide it straight above the
-    // lobby door, and the giant donut's billing hangs over the lobby windows. A string of five gold stars hangs over the lobby door itself, under RECEPTION.
+    // The banner stands on top of the roadside sign, lettered on both faces, and a string of five gold stars hangs
+    // over the lobby door, under RECEPTION. RoadSigns.h says why there.
     FameBanner=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     auto Piece=[this](FVector P,FVector D,const TCHAR* Hex)
     {
@@ -41,15 +42,17 @@ void AMotelSite::BuildFame()
         Piece(P,{4,Size,Size},TEXT("FFC93C"));
         Piece(P,{5,Size,Size},TEXT("FFC93C"))->SetRelativeRotation(FRotator(0,0,45));
     };
-    for(double Y:{112.,368.}) Piece({-226,Y,340},{8,8,76},TEXT("704335"));
-    Piece({-228,240,338},{6,264,62},TEXT("FFF0D0"));
-    Piece({-229,240,338},{6,254,52},TEXT("B93F29"));
-    Label(TEXT("FIVE STARS"),{-234,240,338},38,TEXT("FFF5C8"),180,FameBanner);
-    Piece({-34,-380,198},{3,196,2},TEXT("704335"));
-    for(int32 I=0;I<5;++I)
+    const FRoadSigns::FBoard Banner=FRoadSigns::Banner(), Wire=FRoadSigns::DoorString();
+    for(int32 I=0;I<2;++I) Piece(FRoadSigns::BannerPost(I).Middle,FRoadSigns::BannerPost(I).Size,TEXT("704335"));
+    Piece(Banner.Middle,Banner.Size,TEXT("FFF0D0"));
+    Piece(Banner.Middle,Banner.Size+FVector(2,-10,-10),TEXT("B93F29"));
+    Label(TEXT("FIVE STARS"),Banner.Middle-FVector(5.5,0,0),38,TEXT("FFF5C8"),180,FameBanner);
+    Label(TEXT("FIVE STARS"),Banner.Middle+FVector(5.5,0,0),38,TEXT("FFF5C8"),0,FameBanner);
+    Piece(Wire.Middle,Wire.Size,TEXT("704335"));
+    for(int32 I=0;I<FRoadSigns::Stars;++I)
     {
-        Star({-228,140.+I*50,384},22);
-        Star({-38,-456.+I*38,198},13);
+        Star(FRoadSigns::BannerStarAt(I),FRoadSigns::BannerStar);
+        Star(FRoadSigns::DoorStarAt(I),FRoadSigns::DoorStar);
     }
     // Fireworks and confetti, hidden until the day.
     FameSparks.Reset();

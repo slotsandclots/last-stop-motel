@@ -1,5 +1,6 @@
 #include "Staff.h"
 #include "MotelSite.h"
+#include "LobbyWay.h"
 #include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -10,9 +11,9 @@ namespace
 {
     // The housekeeper waits beside the cleaning cart spot, clear of the shelf and the desk walkway.
     const FVector Home(300,-680,0);
-    // Lobby side of the entrance and the walkway in front of the rooms, as the guests use them.
-    const FVector LobbyDoor(150,-381,0);
-    const FVector Outside(-100,-381,0);
+    // Lobby side of the entrance and the walkway in front of the rooms, clear of a guest at the front desk.
+    const FVector LobbyDoor=FLobbyWay::DoorIn();
+    const FVector Outside=FLobbyWay::DoorOut();
     double DoorY(int32 Room) { return MotelPlan::DoorY(Room); }
     // Inside a room, between the door and the foot of the bed.
     FVector WorkSpot(int32 Room) { return {190,MotelPlan::RoomY(Room)+170,0}; }
