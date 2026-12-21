@@ -25,11 +25,11 @@ namespace
     }
 }
 
-void AMotelSite::BuildKeeper()
+void AMotelSite::BuildStaffFigure(FTravelerRig& Rig,const FVector& Spot,const FStaffLook& Look)
 {
-    const FString Skin=TEXT("C98B62"), Hair=TEXT("3A2A25"), Tunic=TEXT("1F6E73"), Trousers=TEXT("2A3A44");
-    auto* Body=Part(NewObject<USceneComponent>(this),Home);
-    KeeperRig.Body=Body;
+    const FString Skin=Look.Skin, Hair=Look.Hair, Tunic=Look.Top, Trousers=Look.Trousers, Apron=Look.Apron, Cap=Look.Cap;
+    auto* Body=Part(NewObject<USceneComponent>(this),Spot);
+    Rig.Body=Body;
     auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
     {
         return Box(P,D,Tint,NAME_None,Parent?Parent:Body,Ball,false);
@@ -38,18 +38,18 @@ void AMotelSite::BuildKeeper()
     {
         return Box(P,D,Tint,NAME_None,Parent?Parent:Body,nullptr,false);
     };
-    // Teal tunic with a cream apron and a gold cap, so the housekeeper never reads as a guest.
+    // Work clothes with an apron and a cap, so staff never read as guests.
     Round({0,0,111},{34,50,68},Tunic);
     Round({0,0,89},{31,45,31},Trousers);
-    Trim({16.5,0,104},{2,32,44},"F4E9D2");
-    Trim({16.5,0,127},{1.5,20,3},"F4E9D2");
+    Trim({16.5,0,104},{2,32,44},Apron);
+    Trim({16.5,0,127},{1.5,20,3},Apron);
     Trim({17.6,-10,124},{1,9,4},"FFF1CA");
     Round({0,0,140},{18,19,25},Skin);
     Round({0,0,157},{36,40,44},Skin);
     Round({-5,0,166},{36,43,30},Hair);
     Round({-14,0,155},{20,40,34},Hair);
-    Round({-1,0,175},{36,41,15},"D9A13B");
-    Trim({15,0,171},{16,32,3},"D9A13B");
+    Round({-1,0,175},{36,41,15},Cap);
+    Trim({15,0,171},{16,32,3},Cap);
     for(int32 J=0;J<2;++J)
     {
         const double Side=J?1.:-1.;
@@ -57,25 +57,51 @@ void AMotelSite::BuildKeeper()
         Round({16.4,Side*7.3,157},{3.8,4.6,6.1},"25202A");
         Round({18.2,Side*7.3-.4,158.1},{.9,1.4,1.5},"FFF8DC");
         auto* Leg=Part(NewObject<USceneComponent>(this),{0,Side*10,86},Body);
-        KeeperRig.Legs[J]=Leg;
+        Rig.Legs[J]=Leg;
         Round({0,0,-21},{20,20,54},Trousers,Leg);
         Round({-.5,0,-57},{16,16,51},Trousers,Leg);
         Round({5,0,-79},{29,17,14},"2B2B2E",Leg);
         auto* Arm=Part(NewObject<USceneComponent>(this),{0,Side*23,130},Body);
-        KeeperRig.Arms[J]=Arm;
+        Rig.Arms[J]=Arm;
         Round({0,0,-15},{17,16,44},Tunic,Arm);
         Round({2,0,-41},{14,14,36},Skin,Arm)->SetRelativeRotation({12,0,0});
         Round({6,0,-60},{12,11,17},Skin,Arm);
-        // A spray bottle in the right hand.
-        if(J==1)
-        {
-            Box({8,0,-72},{7,7,17},"278C9A",NAME_None,Arm,Tube,false);
-            Box({8,0,-62},{4,4,5},"F5CC6A",NAME_None,Arm,Tube,false);
-        }
     }
     Round({18,0,152},{6,5,5},Skin);
     Round({15.65,0,146.3},{2,5,1.5},"783B34");
     Body->SetVisibility(false,true);
+}
+
+void AMotelSite::BuildKeeper()
+{
+    // Teal tunic with a cream apron and a gold cap.
+    BuildStaffFigure(KeeperRig,Home,{TEXT("C98B62"),TEXT("3A2A25"),TEXT("1F6E73"),TEXT("2A3A44"),TEXT("F4E9D2"),TEXT("D9A13B")});
+    // A spray bottle in the right hand.
+    Box({8,0,-72},{7,7,17},"278C9A",NAME_None,KeeperRig.Arms[1],Tube,false);
+    Box({8,0,-62},{4,4,5},"F5CC6A",NAME_None,KeeperRig.Arms[1],Tube,false);
+    KeeperRig.Body->SetVisibility(false,true);
+}
+
+FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Stride,float Dt)
+{
+    auto* Root=Rig.Body.Get();
+    const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
+    if(Path.IsEmpty()) return Here;
+    const FVector Dir=Path[0]-Here;
+    const FRotator Facing=FMath::RInterpConstantTo(Root->GetRelativeRotation(),Dir.Rotation(),Dt,440);
+    const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
+    const float Travel=Turning?0.f:210.f*Dt;
+    const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
+    Stride+=Travel*UE_PI/79.f;
+    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Stride))),Facing);
+    for(int32 J=0;J<2;++J)
+    {
+        const float Swing=(J?1.f:-1.f)*FMath::Sin(Stride);
+        Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
+        Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*16,0,0));
+    }
+    if(Pos.Equals(Path[0],.1)) Path.RemoveAt(0);
+    return Pos;
 }
 
 void AMotelSite::ShowKeeper(bool Visible)
@@ -173,19 +199,7 @@ bool AMotelSite::TickStaff(float Dt)
     const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
     if(KeeperRoute.Num())
     {
-        const FVector Dir=KeeperRoute[0]-Here;
-        const FRotator Facing=FMath::RInterpConstantTo(Root->GetRelativeRotation(),Dir.Rotation(),Dt,440);
-        const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
-        const float Travel=Turning?0.f:210.f*Dt;
-        const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
-        KeeperPace+=Travel*UE_PI/79.f;
-        Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(KeeperPace))),Facing);
-        for(int32 J=0;J<2;++J)
-        {
-            const float Swing=(J?1.f:-1.f)*FMath::Sin(KeeperPace);
-            KeeperRig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
-            KeeperRig.Arms[J]->SetRelativeRotation(FRotator(-Swing*16,0,0));
-        }
+        const FVector Pos=WalkStaff(KeeperRig,KeeperRoute,KeeperPace,Dt);
         // Open the door of the room being entered or left, as the guests do. Doors passed on the walkway stay shut.
         for(int32 I=0;I<Open;++I)
             if((I==KeeperGoal || I==RoomAt(Pos)) && Pos.X>-110 && Pos.X<140 && FMath::Abs(Pos.Y-DoorY(I))<95 &&
@@ -197,7 +211,6 @@ bool AMotelSite::TickStaff(float Dt)
             if(KeeperExit!=OwnerRoom) Doors[KeeperExit].Open=false;
             KeeperExit=INDEX_NONE;
         }
-        if(Pos.Equals(KeeperRoute[0],.1)) KeeperRoute.RemoveAt(0);
         return true;
     }
     // Standing still: face the work, and scrub with the right arm while a chore is under way.

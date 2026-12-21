@@ -764,6 +764,18 @@ void ACaretaker::RunCheck()
                 Toolbox.Fix(Fault::Tap+1,Till,NoMachines)==FRepairs::EFix::Mended && !Toolbox.Count() &&
                 Till.Books.Cash==FLedger::StartingCash-FRepairs::DripCost-FRepairs::Parts(Fault::Tap+1),TEXT("Three goes with the toolbox mend it for the price of the parts"));
             Expect(!Site->Faults().Count(),TEXT("Nothing breaks during the scripted playtest"));
+            // The handyman's rules: hired after the clerk, they mend a dripping tap alone and buy the parts once.
+            FHandyman Fixer;
+            FRoomTurnover TapRooms[MotelPlan::MaxRooms];
+            const int32 Cash=Till.Books.Cash;
+            Toolbox.Break(Fault::Tap+1,Till,NoMachines);
+            Expect(Till.Employ(Crew::Handyman) && Till.WagesDue==FHandyman::Wage,TEXT("Hiring a handyman holds their wage back for tonight"));
+            Fixer.Hire();
+            int32 Fixed=0;
+            for(int32 J=0;J<60;++J)
+                Fixed+=Fixer.Work(1.f,Till,NoMachines,Toolbox,TapRooms,INDEX_NONE,Fixer.Thing!=INDEX_NONE).Mended==Fault::Tap+1;
+            Expect(Fixed==1 && !Toolbox.Count() && Till.Books.Cash==Cash-FRepairs::Parts(Fault::Tap+1),TEXT("A handyman left alone mends a tap for the price of the parts"));
+            Expect(!Site->Fixer().Hired() && !Site->CanHireHandyman(),TEXT("The handyman's job stays closed until a clerk is on staff"));
         }
         LeaveWork();
         Move(380,-237,{236,-237,140});

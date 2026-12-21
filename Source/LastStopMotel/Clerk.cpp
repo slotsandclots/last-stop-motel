@@ -170,6 +170,11 @@ FString AMotelSite::TakeDeskNews()
 
 void AMotelSite::SendHome(uint8 Jobs)
 {
+    if((Jobs>>Crew::Handyman)&1)
+    {
+        Handyman.LetGo();
+        ShowHandyman(false);
+    }
     if((Jobs>>Crew::Clerk)&1)
     {
         Clerk.LetGo();

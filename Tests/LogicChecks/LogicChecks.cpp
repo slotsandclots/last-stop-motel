@@ -19,6 +19,7 @@
 #include "SaveState.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Handyman.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
 #include "GuestProfiles.inl"
@@ -1431,17 +1432,17 @@ static void ClerkChecks()
         CHECK(Loaded.Read(LetGo) && !Loaded.Hired && Loaded.Desk.Payroll == 0 && Loaded.Desk.WagesDue == 35,
             "An older save where the housekeeper was let go today still owes that day's wage");
         const FString Damaged = TEXT("version=1\nday=4\ncrew=99\nworked=0\nhired=1\n");
-        CHECK(Loaded.Read(Damaged) && Loaded.Desk.OnBooks <= 3 && (Loaded.Desk.Worked & Loaded.Desk.OnBooks) == Loaded.Desk.OnBooks &&
+        CHECK(Loaded.Read(Damaged) && Loaded.Desk.OnBooks < 1 << Crew::Count && (Loaded.Desk.Worked & Loaded.Desk.OnBooks) == Loaded.Desk.OnBooks &&
             Loaded.Desk.Payroll == R::Wages(Loaded.Desk.OnBooks) && Loaded.Desk.WagesDue == R::Wages(Loaded.Desk.Worked),
             "A damaged save can't leave wages out of step with who is on the books");
     }
     {
-        // The store page's two staff buttons.
+        // The store page's staff buttons, from the top. HandymanChecks.inl checks the row below.
         FSupplier Shop;
         Shop.StaffPage = true;
         CHECK(Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop}) == FSupplier::StaffButton &&
-            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep}) == FSupplier::ClerkButton &&
-            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep / 2}) == INDEX_NONE &&
+            Shop.Button({FSupplier::BuyX, FSupplier::StaffRowY(Crew::Clerk)}) == FSupplier::ClerkButton &&
+            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::StaffStep / 2}) == INDEX_NONE &&
             Shop.Button({0, FSupplier::UpgradeTop}) == INDEX_NONE, "The Staff page has a button for each hire and nothing between them");
     }
     {
@@ -1727,6 +1728,8 @@ static void RepairChecks()
     }
 }
 
+#include "HandymanChecks.inl"
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -1752,6 +1755,7 @@ int main()
     ClerkChecks();
     RepairChecks();
     ClerkRegularChecks();
+    HandymanChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");
