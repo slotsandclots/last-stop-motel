@@ -6,6 +6,7 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Handyman.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Regulars.h"
@@ -112,6 +113,9 @@ struct FMotelSnapshot
     uint32 ClerkSeed = FDeskClerk{}.Seed;
     // What is broken around the motel, and where the breakdown dice left off.
     FRepairs Repairs;
+    // The handyman is on staff when the desk's books say so. Kept: what they have mended and improved, and
+    // where their dice left off. They start again from the drinks corner.
+    FHandyman Handyman;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -147,6 +151,14 @@ struct FMotelSnapshot
         S.Set(TEXT("clerk.slot"), ClerkSlot);
         S.Set(TEXT("clerk.seed.hi"), int32(ClerkSeed >> 16));
         S.Set(TEXT("clerk.seed.lo"), int32(ClerkSeed & 0xFFFF));
+        S.Set(TEXT("handyman.backpay"), Desk.HandymanBackPay);
+        S.Set(TEXT("handyman.today"), Desk.StaffMends);
+        S.Set(TEXT("handyman.closed"), Desk.StaffMendsClosed);
+        S.Set(TEXT("handyman.mends"), Handyman.Mends);
+        S.Set(TEXT("handyman.slot"), Handyman.Slot);
+        S.Set(TEXT("handyman.improved"), Handyman.Improved);
+        S.Set(TEXT("handyman.seed.hi"), int32(Handyman.Seed >> 16));
+        S.Set(TEXT("handyman.seed.lo"), int32(Handyman.Seed & 0xFFFF));
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
@@ -287,6 +299,9 @@ struct FMotelSnapshot
         D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
         D.BackPay = S.Get(TEXT("backpay"), 0, 0, Big);
+        D.HandymanBackPay = S.Get(TEXT("handyman.backpay"), 0, 0, Big);
+        D.StaffMends = S.Get(TEXT("handyman.today"), 0, 0, Big);
+        D.StaffMendsClosed = S.Get(TEXT("handyman.closed"), 0, 0, Big);
         D.DeskServed = S.Get(TEXT("deskserved"), 0, 0, Big);
         D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
@@ -411,6 +426,16 @@ struct FMotelSnapshot
         const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
         if (FixDice) Fix.Seed = FixDice;
         Fix.Tell(D, V);
+        // Older saves have no handyman and nothing improved. Only things that are there can wear an improvement.
+        FHandyman& H = Out.Handyman;
+        H.Mends = S.Get(TEXT("handyman.mends"), 0, 0, Big);
+        H.Slot = S.Get(TEXT("handyman.slot"), 0, 0, FHandyman::ImproveOdds - 1);
+        const int32 Extras = S.Get(TEXT("handyman.improved"), 0, 0, (1 << Fault::Count) - 1);
+        for (int32 I = 0; I < Fault::Count; ++I)
+            if (((Extras >> I) & 1) && FRepairs::Exists(I, D, V)) H.Improved = uint16(H.Improved | (1 << I));
+        const uint32 HandyDice = (uint32(S.Get(TEXT("handyman.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("handyman.seed.lo"), 0, 0, 0xFFFF));
+        if (HandyDice) H.Seed = HandyDice;
+        if (D.Employs(Crew::Handyman)) H.Hire();
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
         Out.Hired = D.Employs(Crew::Housekeeper);
         Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;
