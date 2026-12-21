@@ -456,7 +456,7 @@ void AShiftHUD::DrawHUD()
             // With no guest staying, supplies may use the power and water money, so say what the figure is for.
             const bool Reserve=SuppliesPage && Cash>Site.Desk().Spendable();
             // Under the header bar, at the right, clear of the page tabs.
-            Line(FString::Printf(Reserve?TEXT("Supplies budget $%d"):TEXT("You can spend $%d"),Cash),CX+430,CY-220,21,Brand,true);
+            Line(Reserve?FString::Printf(TEXT("Supplies budget $%d"),Cash):FString::Printf(TEXT("You can spend $%d"),Cash),CX+430,CY-220,21,Brand,true);
             // Page tabs. The open page's tab joins the page below it.
             const int32 OpenTab=Shop.ThemesPage?5:Shop.MachinesPage?4:Shop.RoomsPage?3:Shop.StaffPage?2:Shop.UpgradesPage?1:0;
             static const TCHAR* TabNames[6]={TEXT("Supplies"),TEXT("Tools"),TEXT("Staff"),TEXT("Rooms"),TEXT("Machines"),TEXT("Themes")};

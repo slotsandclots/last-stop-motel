@@ -1,0 +1,46 @@
+; Last Stop Motel - PROPOSED renderer settings (Phase 0 lighting). Not applied. Replace the
+; [/Script/Engine.RendererSettings] section of Config/DefaultEngine.ini with this after review.
+; The other sections of DefaultEngine.ini (GameMapsSettings, WindowsTargetSettings DX12) stay as they are.
+; Low/Medium fall back to no Lumen / no VSM through Config/DefaultScalability.ini (see LIGHTING.md section 7).
+
+[/Script/Engine.RendererSettings]
+; --- Exposure: fixed. The look is set per preset by a Manual-metering post-process volume (EV100 4 day, 3.5 night).
+r.DefaultFeature.AutoExposure=False
+r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True
+r.DefaultFeature.AutoExposure.Method=2
+; --- Light units: candela for point/spot/rect lights. Glow() must still call SetIntensityUnits(Candelas) explicitly.
+r.DefaultFeature.LightUnits=1
+; --- Post defaults (volumes override them)
+r.DefaultFeature.MotionBlur=False
+r.DefaultFeature.Bloom=True
+r.DefaultFeature.AmbientOcclusion=True
+r.DefaultFeature.AmbientOcclusionStaticFraction=False
+r.DefaultFeature.LensFlare=False
+r.DefaultFeature.LocalExposure.HighlightContrastScale=0.8
+r.DefaultFeature.LocalExposure.ShadowContrastScale=0.85
+; --- Anti-aliasing: TSR on High/Epic; DefaultScalability sets TAA (2) at AntiAliasingQuality 0-1 for GTX 1050 class.
+r.AntiAliasingMethod=4
+r.Tonemapper.Sharpen=0.4
+; --- GI and reflections: software Lumen (needs mesh distance fields). Scalability turns it off on Low/Medium.
+r.DynamicGlobalIlluminationMethod=1
+r.ReflectionMethod=1
+r.Lumen.HardwareRayTracing=False
+r.Lumen.TraceMeshSDFs=1
+r.GenerateMeshDistanceFields=True
+r.DistanceFields.DefaultVoxelDensity=0.2
+r.RayTracing=False
+; --- Shadows: virtual shadow maps on High/Epic, cascaded shadow maps on Low/Medium (scalability).
+r.Shadow.Virtual.Enable=1
+r.Shadow.UnbuiltPreviewInGame=False
+; --- Fully dynamic project (scene is built at runtime in C++)
+r.AllowStaticLighting=False
+r.ReflectionCaptureResolution=128
+; --- Sky and fog
+r.SupportSkyAtmosphere=True
+r.SupportSkyAtmosphereAffectsHeightFog=True
+r.SkyAtmosphere.FastSkyLUT=1
+r.VolumetricFog=True
+; --- Interaction outline (custom depth + stencil) for highlighting usable props
+r.CustomDepth=3
+; --- Not needed for this content: props are 0.3k-15k tris
+r.Nanite.ProjectEnabled=False

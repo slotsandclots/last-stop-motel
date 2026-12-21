@@ -1,0 +1,41 @@
+{
+ "name": "Ben",
+ "tris": 18740,
+ "tris_body": 17368,
+ "tris_prop": 1372,
+ "slots": [
+  "char_atlas",
+  "denim__303C4D",
+  "fabric_twill__217578",
+  "hair__272629",
+  "plastic_char__D9A12B",
+  "skin__B77455"
+ ],
+ "rigid": [
+  "head",
+  "prop_r",
+  "spine_02"
+ ],
+ "rigid_parts": [
+  "bridge->head",
+  "brow->head",
+  "bump->prop_r",
+  "button->spine_02",
+  "case->prop_r",
+  "ear->head",
+  "eye->head",
+  "handle->prop_r",
+  "lash->head",
+  "latch->prop_r",
+  "latch2->prop_r",
+  "lid_lo->head",
+  "lid_up->head",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "rim->head",
+  "temple->head"
+ ],
+ "check_rig": "OK",
+ "verts": 9897
+}

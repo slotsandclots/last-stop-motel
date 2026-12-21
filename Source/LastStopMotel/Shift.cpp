@@ -81,14 +81,14 @@ void AMotelSite::Refresh(int32 I)
     {
         F.Sign->SetText(FText::FromString(TEXT("CLOSED")));
         F.Sign->SetTextRenderColor(FColor(190,186,170));
-        F.Board->SetMaterial(0,Color("5B5F63"));
+        SetBoard(F,TEXT("5B5F63"));
         F.Privacy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         return;
     }
     F.Sign->SetText(FText::FromString(StatusText(I).ToUpper()));
     F.Sign->SetTextRenderColor(R.Available()?FColor(110,248,185):
         R.State()==ERoomState::Occupied?FColor(255,169,141):FColor(255,212,115));
-    F.Board->SetMaterial(0,Color(R.Available()?"167658":"DA7E37"));
+    SetBoard(F,R.Available()?TEXT("167658"):TEXT("DA7E37"));
     F.Privacy->SetCollisionEnabled(R.State()==ERoomState::Occupied ?
         ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
 }
@@ -367,7 +367,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         auto& F=Fixtures[I];
         const bool On=!F.Lamp->IsVisible();
         F.Lamp->SetVisibility(On);
-        F.Shade->SetMaterial(0,Color(On?"FFDC81":"BBBBA4"));
+        SetShade(F,On?TEXT("FFDC81"):TEXT("BBBBA4"));
         return On?TEXT("Lamp on"):TEXT("Lamp off");
     }
     if(S.Action=="Inspect")

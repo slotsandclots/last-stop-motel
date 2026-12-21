@@ -1,3 +1,4 @@
+#include "Staff.h"
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -28,6 +29,7 @@ namespace
 void AMotelSite::BuildKeeper()
 {
     const FString Skin=TEXT("C98B62"), Hair=TEXT("3A2A25"), Tunic=TEXT("1F6E73"), Trousers=TEXT("2A3A44");
+    const int32 Mark=BuiltParts.Num();
     auto* Body=Part(NewObject<USceneComponent>(this),Home);
     KeeperRig.Body=Body;
     auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
@@ -75,6 +77,7 @@ void AMotelSite::BuildKeeper()
     }
     Round({18,0,152},{6,5,5},Skin);
     Round({15.65,0,146.3},{2,5,1.5},"783B34");
+    DressFigure(KeeperRig,TEXT("Dot"),Mark,true);
     Body->SetVisibility(false,true);
 }
 
@@ -179,7 +182,8 @@ bool AMotelSite::TickStaff(float Dt)
         const float Travel=Turning?0.f:210.f*Dt;
         const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
         KeeperPace+=Travel*UE_PI/79.f;
-        Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(KeeperPace))),Facing);
+        Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,KeeperRig.Mesh?0.:2*FMath::Abs(FMath::Sin(KeeperPace))),Facing);
+        Stride(KeeperRig,KeeperPace*79.f/UE_PI);
         for(int32 J=0;J<2;++J)
         {
             const float Swing=(J?1.f:-1.f)*FMath::Sin(KeeperPace);
@@ -205,6 +209,7 @@ bool AMotelSite::TickStaff(float Dt)
     const FRotator Goal=Staff.Room==INDEX_NONE?FRotator(0,120,0):WorkFacing(Staff.Room);
     Root->SetRelativeLocationAndRotation(Here,FMath::RInterpConstantTo(Root->GetRelativeRotation(),Goal,Dt,300));
     KeeperPace=Busy?KeeperPace+Dt*7.f:0.f;
+    Animate(KeeperRig,Busy?FName(TEXT("A_Clean")):KeeperRig.Idle);
     for(int32 J=0;J<2;++J) KeeperRig.Legs[J]->SetRelativeRotation(FRotator::ZeroRotator);
     KeeperRig.Arms[0]->SetRelativeRotation(FRotator::ZeroRotator);
     KeeperRig.Arms[1]->SetRelativeRotation(Busy?FRotator(-55+18*FMath::Sin(KeeperPace),0,0):FRotator::ZeroRotator);

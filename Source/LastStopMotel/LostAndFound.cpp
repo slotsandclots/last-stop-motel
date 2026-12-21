@@ -71,22 +71,22 @@ void AMotelSite::FindsNight()
 {
     int32 KeptBefore = 0;
     for (const FFind& F : Finds.Finds) KeptBefore += F.State == EFindState::Unclaimed;
-    const TArray<FLostAndFound::FCall> Calls = Finds.Night(Register, Register.Report);
+    const TArray<FLostAndFound::FCall> Night = Finds.Night(Register, Register.Report);
     int32 KeptAfter = 0, Newest = INDEX_NONE;
     for (int32 I = 0; I < Finds.Finds.Num(); ++I)
         if (Finds.Finds[I].State == EFindState::Unclaimed) { ++KeptAfter; Newest = I; }
-    if (Calls.Num() == 1)
+    if (Night.Num() == 1)
     {
-        const FFind& F = Finds.Finds[Calls[0].Find];
+        const FFind& F = Finds.Finds[Night[0].Find];
         const FString Who = F.Guest == INDEX_NONE ? FString(TEXT("A past guest")) : FString(FReception::Profile(F.Guest).Name);
         FindNews = FString::Printf(TEXT("%s called about the %s  /  Sent back: +$%d tip and a star"),
-            *Who, FLostAndFound::Item(F.Item).Name, Calls[0].Tip);
+            *Who, FLostAndFound::Item(F.Item).Name, Night[0].Tip);
     }
-    else if (Calls.Num() > 1)
+    else if (Night.Num() > 1)
     {
         int32 Tips = 0;
-        for (const auto& Call : Calls) Tips += Call.Tip;
-        FindNews = FString::Printf(TEXT("%d guests called for their things  /  Sent back: +$%d in tips"), Calls.Num(), Tips);
+        for (const auto& Call : Night) Tips += Call.Tip;
+        FindNews = FString::Printf(TEXT("%d guests called for their things  /  Sent back: +$%d in tips"), Night.Num(), Tips);
     }
     else if (KeptAfter > KeptBefore && Newest != INDEX_NONE)
         FindNews = FString::Printf(TEXT("Nobody called for the %s  /  Display it or sell it at the lost and found"),

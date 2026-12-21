@@ -13,6 +13,7 @@ void AMotelSite::BuildGuests()
     {
         auto& Rig=Figures[I];
         const FTraveler& Data=FReception::Profile(I);
+        const int32 Mark=BuiltParts.Num();
         const FString Skin=Data.Skin, Hair=Data.Hair, Coat=Data.Coat;
         // The regulars: Dale (9) in a trucker cap, Vern (10) in glasses, Dot (11) with long grey hair and glasses.
         const bool LongHair=I==0 || I==2 || I==4 || I==8 || I==11;
@@ -123,6 +124,7 @@ void AMotelSite::BuildGuests()
         Rig.Hit->ComponentTags.Add("Desk");
         Rig.Hit->SetCollisionResponseToAllChannels(ECR_Ignore);
         Rig.Hit->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+        DressFigure(Rig,GuestLook(I),Mark,false);
         Body->SetVisibility(false,true);
     }
 }
@@ -145,6 +147,7 @@ void AMotelSite::ShowCustomer()
     }
     Rig.Body->SetVisibility(true,true);
     Rig.Hit->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Animate(Rig,Rig.Idle);
 }
 
 void AMotelSite::SendGuest(int32 Room)
@@ -180,7 +183,9 @@ bool AMotelSite::WalkGuest(float Dt)
     const float Travel=Turning?0.f:Speed*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
     Pace+=Travel*UE_PI/79.f;
-    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Pace))),Facing);
+    // The placeholder bobs as it swings its limbs; a skinned character's walk has its own rise and fall.
+    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
+    Stride(Rig,Pace*79.f/UE_PI);
     for(int J=0;J<2;++J)
     {
         const float Swing=(J?1.f:-1.f)*FMath::Sin(Pace);

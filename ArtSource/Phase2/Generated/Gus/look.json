@@ -1,0 +1,118 @@
+{
+ "name": "Gus",
+ "seed": "brief",
+ "sub_seed": 660902,
+ "attempt": 0,
+ "sex": "m",
+ "age": 50,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.847,
+  "african": 0.055,
+  "asian": 0.098
+ },
+ "height_m": 1.7652,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.692,
+  "muscle": 0.395,
+  "weight": 0.6,
+  "height": 0.5,
+  "proportions": 0.689,
+  "race": {
+   "caucasian": 0.847,
+   "african": 0.055,
+   "asian": 0.098
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.249,
+  "r-eye-scale-incr": 0.249,
+  "mouth-angles-up": 1.0,
+  "head-invertedtriangular": 0.238,
+  "l-ear-flap-incr": 0.231,
+  "r-ear-flap-incr": 0.231,
+  "nose-flaring-incr": 0.257,
+  "chin-height-incr": 0.205,
+  "nose-volume-decr": 0.093,
+  "nose-hump-incr": 0.265,
+  "head-age-incr": 0.293,
+  "l-eye-bag-incr": 0.274,
+  "r-eye-bag-incr": 0.274,
+  "mouth-laugh-lines-out": 0.274,
+  "l-cheek-volume-incr": 0.178,
+  "r-cheek-volume-incr": 0.178,
+  "eyebrows-angle-down": 0.5
+ },
+ "look": "blazer",
+ "assets": {
+  "skin": "middleage_caucasian_male",
+  "beard": "beard",
+  "eyes": "brown",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes01",
+  "hair": "short01",
+  "receding": 0.0,
+  "garments": [
+   "toigo_male_suit_tie_and_jacket"
+  ],
+  "shoes": "shoes04",
+  "glasses": null,
+  "hat": "jujube_newsboy_cap",
+  "earrings": false,
+  "bag": "Phase 1 Ben_Prop (plastic_char)"
+ },
+ "colours": {
+  "skin": "C98F6B",
+  "brows": "2B2422",
+  "hair": "2B2422",
+  "toigo_male_suit_tie_and_jacket:0": "brief 8E2F3C",
+  "toigo_male_suit_tie_and_jacket:1": "char_atlas:cream",
+  "toigo_male_suit_tie_and_jacket:2": "char_atlas:tie_mustard",
+  "toigo_male_suit_tie_and_jacket:3": "brief 36373C",
+  "shoes": "2A2624",
+  "hat": "3A3F45",
+  "bag": "plastic_char__2E3034"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow001_eyelashes01_browlash__312927",
+  "gen_eyes_brown__FFFFFF",
+  "gen_hat_jujube_newsboy_cap__41474D",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__3D3F44",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__9F3644",
+  "gen_shoes_shoes04__35302E",
+  "gen_short01_hair__312927",
+  "gen_skin_middleage_caucasian_male_beard__EBA87E",
+  "plastic_char__2E3034"
+ ],
+ "tris": 26891,
+ "hurry_cycle_m": 2.94,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 1
+  },
+  "inward_area_fraction": {
+   "body": 0.084,
+   "hat": 0.0045,
+   "outfit": 0.0197,
+   "scalp": 0.0,
+   "shoes": 0.1009
+  },
+  "rejected_attempts": []
+ },
+ "who": "Gus Novak, touring accordionist"
+}
