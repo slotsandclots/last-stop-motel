@@ -189,10 +189,6 @@ struct FRoomThemes
     }
     bool Built(int32 S) const { return RoomOf(S) != INDEX_NONE; }
     bool PlayingUp(int32 S) const { return S >= 0 && S < Suite::Count && (Quirks >> S) & 1 && Built(S); }
-    static bool Earned(int32 S, const FReception& Desk)
-    {
-        return S >= 0 && S < Suite::Count && Desk.Level() >= FSuites::Plan(S).Level && Desk.Rating() >= FSuites::Plan(S).Rating;
-    }
     // What the button charges: the price, or the fee for moving a suite the motel already has.
     int32 SuiteCost(int32 S) const { return Built(S) ? FSuites::MoveFee : FSuites::Plan(S).Price; }
 

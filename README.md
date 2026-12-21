@@ -20,7 +20,7 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Room rates and reviews
 
-Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, up to $120 a night ($10 more for a refurbished room). The lowest rate is $55, or $70 while a housekeeper is on the books: enough for one room to pay a night's power, the wages and its own supplies, so a motel selling one cheap room a night never runs out of money to restock. Every guest will take a room at its lowest rate. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
+Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, up to $120 a night ($10 more for a refurbished room, and $30 to $60 more for a themed suite). The lowest rate is $55, or $70 while a housekeeper is on the books: enough for one room to pay a night's power, the wages and its own supplies, so a motel selling one cheap room a night never runs out of money to restock. Every guest will take a room at its lowest rate. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
 
 The guest at the counter shows what they hope to pay. When you click a room, the line under the room list tells you how it will go:
 
@@ -29,7 +29,7 @@ The guest at the counter shows what they hope to pay. When you click a room, the
 - **More than $20 over:** they won't take it. Lower the rate or pick another room.
 - **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
 - **A guest call nobody answered:** one star off (see Guest calls).
-- **A room whose theme the guest loves:** a tip, and one star for noise or an unanswered call is forgiven (see Room themes).
+- **A room whose theme the guest loves:** a tip, and one star for noise or an unanswered call is forgiven (see Room themes and Themed suites).
 
 Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
 
@@ -60,8 +60,8 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
 | 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) |
-| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) and a neon sign can go up (see Fixing up the place) |
-| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The World's Largest Donut can go up on the lobby roof (see Fixing up the place) |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) and a neon sign can go up (see Fixing up the place). The cowboy suite is for sale (see Themed suites) |
+| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The World's Largest Donut can go up on the lobby roof (see Fixing up the place). The haunted and UFO suites are for sale (see Themed suites) |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
@@ -162,7 +162,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -204,7 +204,7 @@ Once the motel has made a name for itself, strange and notable people start to t
 | Marge Pettibone | county fair pie champion | a room at $70 or less | $30 |
 | Buck the Jackalope | minor league mascot, in costume | extra towels | $25 |
 | The Gravel Saints | one-hit wonders on a comeback tour | 6 or more in a working drinks machine when the night ends | $60 |
-| Pip Larkin | travel vlogger | a room with any theme | $45 |
+| Pip Larkin | travel vlogger | a room with any theme or suite | $45 |
 | Ghost O'Clock | ghost-hunting TV crew | a quiet room: 103 and up, or any refurbished room | $50 |
 | Lorenzo Dashwell | film star, definitely called Norman | the farthest room: 104, or 106 once the wing is open | $80 |
 
@@ -247,6 +247,28 @@ The computer's **Themes** tab sells four decor kits. Click a room along the top 
 A guest who stays in a room whose theme they love adds a tip to their bill: $5 for Flamingo and Fishin', $6 for the Parlor and $10 for Atomic. They also forgive one star they would have taken off for office noise or, if there was no noise, for a call nobody answered. A star lost to a rate over their budget is never forgiven. A ready room's row at the desk shows its theme and whether it is quiet or hears the office, and when you click a room for a guest who loves it, the line under the room list says so. The Collect button and the morning's bills include the tip, and the checkout notice says when a theme earned one or won a star back, for example *Fishing fan: +$5, star back*.
 
 A room wears one theme at a time. Buying another replaces it at the full price, and you can't redecorate a room while a guest is staying in it. Themes work in refurbished rooms too. Like other upgrades, they keep the night's power, water and wages in the till, show under **Upgrades and rooms** in the day's summary and are kept in your save.
+
+## Themed suites
+
+The three big makeovers, sold on the computer's **Themes** tab behind the **Themed suites >** button. They are savings goals: with a full motel, each costs days of takings.
+
+| Suite | Price | Needs | Every guest pays up to | Fans tip | Who loves it |
+|---|---|---|---|---|---|
+| Cowboy | $1200 | level 3 and 4.3 stars | $30 more | $15 | June, Ria, Lena, Dale and Marge Pettibone |
+| Haunted | $1800 | level 4 and 4.5 stars | $40 more | $20 | Maya, Sam, Gus, Vern and the Ghost O'Clock crew |
+| UFO | $2500 | level 4 and 4.7 stars | $60 more | $25 | Ben, Cal, Opal, Rusty Dial and Pip Larkin |
+
+Pick a room along the top, then click **Build**. The first click says what it costs and what goes with it, and a second one pays. If you can't have one yet, the row says the one thing that is missing. A suite leaves tonight's power, water and wages in the till, and a case of each supply too if nobody is staying.
+
+- **What it replaces:** the room's kit, for good and with no refund. A refurbished room keeps its curtains, its quiet and its $10, and Rooms 101 to 104 can still be refurbished later. A kit can't go over a suite.
+- **Changing your mind:** there is one of each suite and no refund, but a suite can move to another empty room for $150. The room it leaves is plain again.
+- **Which rooms:** any room without a guest, Rooms 105 and 106 included once the wing is open. Two suites can't share a room.
+- **The rate:** every guest hopes to pay more for that room, whether they love it or not, so its rate goes up by the same amount when the suite is built and its top rate rises too: $150, $160 or $180 instead of $120. The lowest rate doesn't change, so a suite can always be sold, and Dot's book and Marge's prize money can still be met there. With a suite selected, the guest's card shows what they would pay for it.
+- **Fans:** guests who love a suite tip and forgive a star the way a kit's fans do. A VIP's missed wish is still a missed wish.
+
+Each suite has a centrepiece on the luggage rack, and **once in every five stays it plays up**: Sheriff Prickles loses his hat, Gerald the bedsheet turns to face the wall, or the model saucer takes off. A notice says which room. Go in once the guest has left and press **E** on it. Until you do, the room sells as usual, but its fans keep their tip and forgive nothing. The housekeeper won't touch it.
+
+From the lot, a suite has its name along the canopy, a landmark on the roof and a plaque by the door.
 
 ## Hiring a housekeeper
 
@@ -392,3 +414,4 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.
+- The three themed suites come from the same script, which also writes Source/LastStopMotel/SuiteData.h; `--suite-previews SomeFolder` renders them, playing up included. Suites.cpp builds each one once, hidden, and moves it to the room that has it. Prices, gates and lines are in Source/LastStopMotel/Suites.h, and buying, fans and centrepieces in Themes.h.
