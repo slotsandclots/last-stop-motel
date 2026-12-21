@@ -4,9 +4,13 @@
 #include "Components/AudioComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundWaveProcedural.h"
 
@@ -24,6 +28,14 @@ namespace
     const TCHAR* Dark=TEXT("23262B");
     const TCHAR* Wood=TEXT("8A5634");
     const TCHAR* OldWood=TEXT("7B6A58");
+
+    // The modelled pickup and owner. Tools/ImportOpening.py imports ArtSource/Opening into /Game/Art/Opening.
+    template<class T> T* OpeningAsset(const TCHAR* Folder, const TCHAR* Name)
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Art/Opening/%s%s.%s"),Folder,Name,Name);
+        if(T* Loaded=FindObject<T>(nullptr,*Path)) return Loaded;
+        return LoadObject<T>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet);
+    }
 }
 
 USceneComponent* AMotelSite::SetPiece(FVector P, USceneComponent* Parent)
@@ -74,99 +86,102 @@ void AMotelSite::BuildOpeningTruck()
     auto& Set=OpeningSet;
     Set.Truck=SetPiece(FVector::ZeroVector);
     USceneComponent* Body=Set.TruckBody=SetPiece({0,0,48},Set.Truck);
-    auto Slab=[&](FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,USceneComponent* Parent=nullptr)
+    if(!DressOpeningTruck())
     {
-        // Heights are from the ground, so the body's own lift comes off.
-        auto* C=Box(Parent?P:P-FVector(0,0,48),D,Hex,NAME_None,Parent?Parent:Body,nullptr,false);
-        C->SetRelativeRotation(R);
-        return C;
-    };
-    auto Round=[&](FVector P,FVector D,const TCHAR* Hex,UStaticMesh* Shape,FRotator R=FRotator::ZeroRotator)
-    {
-        auto* C=Box(P-FVector(0,0,48),D,Hex,NAME_None,Body,Shape,false);
-        C->SetRelativeRotation(R);
-        return C;
-    };
-    // An old two-tone pickup: teal over cream, with one replacement fender in primer and rusty sills.
-    Slab({0,0,46},{488,150,16},Dark);
-    Slab({172,0,82},{150,176,46},Teal);
-    Slab({168,0,107},{146,160,8},Teal);
-    Slab({172,0,112},{120,60,4},Teal);
-    Slab({172,0,66},{152,180,16},Cream);
-    // The cab is open behind the driver's door, down to a dark floor.
-    Slab({26,38,72},{146,104,46},Teal);
-    Slab({26,39,62},{148,106,14},Cream);
-    Slab({26,-50,53},{146,76,8},TEXT("2B2523"));
-    for(double X:{93.,-42.}) Slab({X,-87,78},{X>0?12.:10.,8,50},Teal);
-    Slab({26,0,51},{146,182,6},Rust);
-    Slab({12,38,98},{116,96,10},Teal);
-    // Cab: roof, pillars and glass. The windscreen is left open so the driver can be seen.
-    Slab({6,0,194},{128,168,9},Cream);
-    Slab({4,0,200},{104,146,6},Cream);
-    for(double Side:{-1.,1.})
-    {
-        Slab({82,Side*80,147},{9,8,100},Teal,FRotator(18,0,0));
-        Slab({-53,Side*80,146},{10,9,96},Teal);
-        Slab({98,Side*98,118},{8,16,12},Chrome);
-        // Fenders over the wheels, bed walls and the chrome strip along the side.
-        Slab({168,Side*89,88},{112,8,20},Side>0?TEXT("8D8A84"):Teal);
-        Slab({-150,Side*88,86},{198,8,46},Teal);
-        Slab({-150,Side*88,66},{198,10,12},Cream);
-        Slab({-150,Side*88,111},{200,12,5},Chrome);
-        Slab({-88,Side*91,60},{48,6,9},Rust);
-        Round({250,Side*62,86},{8,26,26},TEXT("FFF2C4"),Ball);
-        Round({246,Side*62,86},{31,31,7},Chrome,Tube,FRotator(90,0,0));
-        Slab({-251,Side*76,80},{5,15,20},TEXT("B3261E"));
-    }
-    Slab({-57,0,122},{8,164,48},Teal);
-    Slab({-55,0,166},{3,150,44},TEXT("35505C"));
-    Slab({-20,0,76},{52,160,14},TEXT("6B4130"));
-    Slab({-46,0,112},{12,160,52},TEXT("6B4130"));
-    Slab({78,0,116},{22,164,24},TEXT("3A2C26"));
-    Round({58,-42,128},{38,38,4},Dark,Tube,FRotator(-62,0,0));
-    // Grille, bumpers and plates.
-    Slab({248,0,86},{5,92,26},Dark);
-    for(int32 I=0;I<4;++I) Slab({251,0,77.+I*6},{4,90,2.4},Chrome);
-    Slab({256,0,58},{12,184,14},Chrome);
-    Slab({-256,0,56},{11,180,12},Chrome);
-    Slab({-263,0,72},{2,32,15},TEXT("F7C064"));
-    Slab({-250,0,86},{6,170,44},Teal);
-    Slab({-150,0,64},{196,168,6},TEXT("5B5F62"));
-    // The driver's door is its own piece, hinged at the front.
-    Set.Door=SetPiece({86,-90,0},Body);
-    Slab({-62,0,34},{122,8,46},Teal,FRotator::ZeroRotator,Set.Door);
-    Slab({-62,-1,16},{122,9,14},Cream,FRotator::ZeroRotator,Set.Door);
-    Slab({-62,0,56},{122,6,4},Chrome,FRotator::ZeroRotator,Set.Door);
-    Slab({-104,-6,42},{16,4,4},Chrome,FRotator::ZeroRotator,Set.Door);
-    Slab({-122,0,96},{5,6,80},Teal,FRotator::ZeroRotator,Set.Door);
-    // Everything they own, in the back: ladder, mattress, paint, a rolled rug and a cactus in a pot.
-    // The cactus ends up by the reception door.
-    Slab({-150,46,118},{188,20,96},TEXT("D9CDB4"),FRotator(0,0,12));
-    for(int32 I=0;I<4;++I) Slab({-218.+I*46,38,120},{5,22,97},TEXT("B9A98A"),FRotator(0,0,12));
-    for(double Side:{-13.,13.}) Slab({-120,-58+Side,132},{290,5,8},TEXT("F3AD3A"),FRotator(9,0,0));
-    for(int32 I=0;I<8;++I) Slab({-242.+I*35,-58,112.5+I*5.6},{5,26,4},TEXT("F3AD3A"),FRotator(9,0,0));
-    Round({-226,-12,80},{26,26,30},Cream,Tube);
-    Round({-226,-12,96},{27,27,3},TEXT("1D8283"),Tube);
-    Round({-196,-20,80},{26,26,30},Cream,Tube);
-    Round({-196,-20,96},{27,27,3},TEXT("CD7342"),Tube);
-    Round({-140,-4,80},{24,24,150},TEXT("B93F29"),Tube,FRotator(86,0,0));
-    Round({-90,-22,84},{34,34,36},TEXT("B5603C"),Tube);
-    Round({-90,-22,124},{17,17,62},TEXT("5E8C5A"),Tube);
-    Round({-90,-22,155},{17,17,14},TEXT("6E9C66"),Ball);
-    Round({-90,-4,128},{9,9,26},TEXT("5E8C5A"),Tube);
-    Round({-90,-10,118},{9,9,14},TEXT("5E8C5A"),Tube,FRotator(0,0,90));
-    // Wheels: 0 and 1 at the front turn with the steering.
-    for(int32 I=0;I<4;++I)
-    {
-        const double Side=I%2?1.:-1.;
-        USceneComponent* Hub=SetPiece({I<2?166.:-152.,Side*76,37},Set.Truck);
-        Set.Wheels[I]=Hub;
-        USceneComponent* Spin=SetPiece(FVector::ZeroVector,Hub);
-        Set.Spins[I]=Spin;
-        Box({0,0,0},{74,74,24},TEXT("1E1F22"),NAME_None,Spin,Tube,false)->SetRelativeRotation(FRotator(0,0,90));
-        Box({0,Side*3,0},{44,44,22},Chrome,NAME_None,Spin,Tube,false)->SetRelativeRotation(FRotator(0,0,90));
-        for(int32 K=0;K<3;++K)
-            Box({0,Side*14,0},{40,2,6},TEXT("8D8A84"),NAME_None,Spin,nullptr,false)->SetRelativeRotation(FRotator(K*60,0,0));
+        auto Slab=[&](FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,USceneComponent* Parent=nullptr)
+        {
+            // Heights are from the ground, so the body's own lift comes off.
+            auto* C=Box(Parent?P:P-FVector(0,0,48),D,Hex,NAME_None,Parent?Parent:Body,nullptr,false);
+            C->SetRelativeRotation(R);
+            return C;
+        };
+        auto Round=[&](FVector P,FVector D,const TCHAR* Hex,UStaticMesh* Shape,FRotator R=FRotator::ZeroRotator)
+        {
+            auto* C=Box(P-FVector(0,0,48),D,Hex,NAME_None,Body,Shape,false);
+            C->SetRelativeRotation(R);
+            return C;
+        };
+        // An old two-tone pickup: teal over cream, with one replacement fender in primer and rusty sills.
+        Slab({0,0,46},{488,150,16},Dark);
+        Slab({172,0,82},{150,176,46},Teal);
+        Slab({168,0,107},{146,160,8},Teal);
+        Slab({172,0,112},{120,60,4},Teal);
+        Slab({172,0,66},{152,180,16},Cream);
+        // The cab is open behind the driver's door, down to a dark floor.
+        Slab({26,38,72},{146,104,46},Teal);
+        Slab({26,39,62},{148,106,14},Cream);
+        Slab({26,-50,53},{146,76,8},TEXT("2B2523"));
+        for(double X:{93.,-42.}) Slab({X,-87,78},{X>0?12.:10.,8,50},Teal);
+        Slab({26,0,51},{146,182,6},Rust);
+        Slab({12,38,98},{116,96,10},Teal);
+        // Cab: roof, pillars and glass. The windscreen is left open so the driver can be seen.
+        Slab({6,0,194},{128,168,9},Cream);
+        Slab({4,0,200},{104,146,6},Cream);
+        for(double Side:{-1.,1.})
+        {
+            Slab({82,Side*80,147},{9,8,100},Teal,FRotator(18,0,0));
+            Slab({-53,Side*80,146},{10,9,96},Teal);
+            Slab({98,Side*98,118},{8,16,12},Chrome);
+            // Fenders over the wheels, bed walls and the chrome strip along the side.
+            Slab({168,Side*89,88},{112,8,20},Side>0?TEXT("8D8A84"):Teal);
+            Slab({-150,Side*88,86},{198,8,46},Teal);
+            Slab({-150,Side*88,66},{198,10,12},Cream);
+            Slab({-150,Side*88,111},{200,12,5},Chrome);
+            Slab({-88,Side*91,60},{48,6,9},Rust);
+            Round({250,Side*62,86},{8,26,26},TEXT("FFF2C4"),Ball);
+            Round({246,Side*62,86},{31,31,7},Chrome,Tube,FRotator(90,0,0));
+            Slab({-251,Side*76,80},{5,15,20},TEXT("B3261E"));
+        }
+        Slab({-57,0,122},{8,164,48},Teal);
+        Slab({-55,0,166},{3,150,44},TEXT("35505C"));
+        Slab({-20,0,76},{52,160,14},TEXT("6B4130"));
+        Slab({-46,0,112},{12,160,52},TEXT("6B4130"));
+        Slab({78,0,116},{22,164,24},TEXT("3A2C26"));
+        Round({58,-42,128},{38,38,4},Dark,Tube,FRotator(-62,0,0));
+        // Grille, bumpers and plates.
+        Slab({248,0,86},{5,92,26},Dark);
+        for(int32 I=0;I<4;++I) Slab({251,0,77.+I*6},{4,90,2.4},Chrome);
+        Slab({256,0,58},{12,184,14},Chrome);
+        Slab({-256,0,56},{11,180,12},Chrome);
+        Slab({-263,0,72},{2,32,15},TEXT("F7C064"));
+        Slab({-250,0,86},{6,170,44},Teal);
+        Slab({-150,0,64},{196,168,6},TEXT("5B5F62"));
+        // The driver's door is its own piece, hinged at the front.
+        Set.Door=SetPiece({86,-90,0},Body);
+        Slab({-62,0,34},{122,8,46},Teal,FRotator::ZeroRotator,Set.Door);
+        Slab({-62,-1,16},{122,9,14},Cream,FRotator::ZeroRotator,Set.Door);
+        Slab({-62,0,56},{122,6,4},Chrome,FRotator::ZeroRotator,Set.Door);
+        Slab({-104,-6,42},{16,4,4},Chrome,FRotator::ZeroRotator,Set.Door);
+        Slab({-122,0,96},{5,6,80},Teal,FRotator::ZeroRotator,Set.Door);
+        // Everything they own, in the back: ladder, mattress, paint, a rolled rug and a cactus in a pot.
+        // The cactus ends up by the reception door.
+        Slab({-150,46,118},{188,20,96},TEXT("D9CDB4"),FRotator(0,0,12));
+        for(int32 I=0;I<4;++I) Slab({-218.+I*46,38,120},{5,22,97},TEXT("B9A98A"),FRotator(0,0,12));
+        for(double Side:{-13.,13.}) Slab({-120,-58+Side,132},{290,5,8},TEXT("F3AD3A"),FRotator(9,0,0));
+        for(int32 I=0;I<8;++I) Slab({-242.+I*35,-58,112.5+I*5.6},{5,26,4},TEXT("F3AD3A"),FRotator(9,0,0));
+        Round({-226,-12,80},{26,26,30},Cream,Tube);
+        Round({-226,-12,96},{27,27,3},TEXT("1D8283"),Tube);
+        Round({-196,-20,80},{26,26,30},Cream,Tube);
+        Round({-196,-20,96},{27,27,3},TEXT("CD7342"),Tube);
+        Round({-140,-4,80},{24,24,150},TEXT("B93F29"),Tube,FRotator(86,0,0));
+        Round({-90,-22,84},{34,34,36},TEXT("B5603C"),Tube);
+        Round({-90,-22,124},{17,17,62},TEXT("5E8C5A"),Tube);
+        Round({-90,-22,155},{17,17,14},TEXT("6E9C66"),Ball);
+        Round({-90,-4,128},{9,9,26},TEXT("5E8C5A"),Tube);
+        Round({-90,-10,118},{9,9,14},TEXT("5E8C5A"),Tube,FRotator(0,0,90));
+        // Wheels: 0 and 1 at the front turn with the steering.
+        for(int32 I=0;I<4;++I)
+        {
+            const double Side=I%2?1.:-1.;
+            USceneComponent* Hub=SetPiece({I<2?166.:-152.,Side*76,37},Set.Truck);
+            Set.Wheels[I]=Hub;
+            USceneComponent* Spin=SetPiece(FVector::ZeroVector,Hub);
+            Set.Spins[I]=Spin;
+            Box({0,0,0},{74,74,24},TEXT("1E1F22"),NAME_None,Spin,Tube,false)->SetRelativeRotation(FRotator(0,0,90));
+            Box({0,Side*3,0},{44,44,22},Chrome,NAME_None,Spin,Tube,false)->SetRelativeRotation(FRotator(0,0,90));
+            for(int32 K=0;K<3;++K)
+                Box({0,Side*14,0},{40,2,6},TEXT("8D8A84"),NAME_None,Spin,nullptr,false)->SetRelativeRotation(FRotator(K*60,0,0));
+        }
     }
     for(int32 I=0;I<2;++I)
     {
@@ -178,8 +193,96 @@ void AMotelSite::BuildOpeningTruck()
     for(auto& Puff:Set.Dust) Puff->SetCastShadow(false);
 }
 
+// The modelled pickup, on the same moving parts as the plain one. False when it was never imported.
+bool AMotelSite::DressOpeningTruck()
+{
+    auto& Set=OpeningSet;
+    UStaticMesh* Meshes[5];
+    const TCHAR* Names[5]={TEXT("SM_PickupBody"),TEXT("SM_PickupDoor"),TEXT("SM_PickupWheel"),TEXT("SM_PickupCargo"),TEXT("SM_Cactus")};
+    if(bShowPlaceholders) return false;
+    for(int32 I=0;I<5;++I)
+        if(!(Meshes[I]=OpeningAsset<UStaticMesh>(TEXT(""),Names[I]))) return false;
+    auto Add=[this](UStaticMesh* Mesh,FVector P,USceneComponent* On,double Yaw=0)
+    {
+        auto* C=NewObject<UStaticMeshComponent>(this);
+        C->SetStaticMesh(Mesh);
+        C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part(C,P,On);
+        C->SetRelativeRotation(FRotator(0,Yaw,0));
+    };
+    // The models stand on the ground, so the body's own lift comes off.
+    Add(Meshes[0],{0,0,-48},Set.TruckBody);
+    Add(Meshes[3],{0,0,-48},Set.TruckBody);
+    Add(Meshes[4],{-96,-45,20},Set.TruckBody,35);
+    Set.Door=SetPiece({86,-90,0},Set.TruckBody);
+    Add(Meshes[1],{0,0,-48},Set.Door);
+    for(int32 I=0;I<4;++I)
+    {
+        const bool Right=I%2==1;
+        Set.Wheels[I]=SetPiece({I<2?166.:-152.,Right?76.:-76.,37},Set.Truck);
+        Set.Spins[I]=SetPiece(FVector::ZeroVector,Set.Wheels[I]);
+        Add(Meshes[2],FVector::ZeroVector,Set.Spins[I],Right?0:180);
+    }
+    return true;
+}
+
+// The modelled owner, who plays clips made for this scene. False when they were never imported.
+bool AMotelSite::DressOpeningOwner()
+{
+    auto& Set=OpeningSet;
+    if(bShowPlaceholders) return false;
+    USkeletalMesh* Mesh=OpeningAsset<USkeletalMesh>(TEXT(""),TEXT("SK_Owner"));
+    if(!Mesh) return false;
+    for(const TCHAR* Name:{TEXT("A_Drive"),TEXT("A_Arrive"),TEXT("A_Hammer"),TEXT("A_Ladder"),TEXT("A_Pull"),TEXT("A_Cheer")})
+    {
+        UAnimSequence* Clip=OpeningAsset<UAnimSequence>(TEXT("Anims/"),Name);
+        if(!Clip)
+        {
+            Set.Clips.Empty();
+            return false;
+        }
+        Set.Clips.Add(FName(Name),Clip);
+    }
+    auto* Art=NewObject<USkeletalMeshComponent>(this);
+    Art->SetSkeletalMeshAsset(Mesh);
+    Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Art->SetGenerateOverlapEvents(false);
+    Art->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    // A_Arrive walks up to ten metres from its origin, so the owner must not be culled by where they started.
+    Art->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    Art->SetBoundsScale(14.f);
+    Set.Owner=SetPiece(FVector::ZeroVector);
+    Part(Art,FVector::ZeroVector,Set.Owner);
+    Set.Actor=Art;
+    return true;
+}
+
+void AMotelSite::MoveOpeningActor(const FOpeningTruck& Car)
+{
+    auto& Set=OpeningSet;
+    const FOpeningAct Act=FOpeningPlan::Act(OpeningTime);
+    if(Act.Riding) Set.Owner->SetRelativeLocationAndRotation(Car.Spot,FRotator(-Car.Dip,Car.Yaw,0));
+    else Set.Owner->SetRelativeLocationAndRotation(Act.Mark,FRotator(0,Act.Yaw,0));
+    const FName Clip(Act.Clip);
+    if(Set.Playing!=Clip)
+    {
+        Set.Actor->PlayAnimation(*Set.Clips.Find(Clip),false);
+        Set.Actor->SetPlayRate(0.f);
+        Set.Playing=Clip;
+    }
+    Set.Actor->SetPosition(float(Act.Time),false);
+    // Whatever isn't in their hand is folded away with its bone.
+    auto Hold=[&](const TCHAR* Bone,bool bShow)
+    {
+        if(bShow) Set.Actor->UnHideBoneByName(Bone); else Set.Actor->HideBoneByName(Bone,PBO_None);
+    };
+    Hold(TEXT("toolbox"),FOpeningPlan::Toolbox(OpeningTime));
+    Hold(TEXT("hammer"),Act.Hammer);
+}
+
 void AMotelSite::BuildOpeningOwner()
 {
+    if(DressOpeningOwner()) return;
     auto& Set=OpeningSet;
     // Work clothes and a cap pulled low: this is the player, so the face stays in the shade of the brim.
     const TCHAR* Skin=TEXT("B9805A");
@@ -475,19 +578,23 @@ void AMotelSite::MoveOpening()
     // Owner.
     const FOpeningPose Who=FOpeningPlan::Owner(T);
     Set.Owner->SetVisibility(FOpeningPlan::OwnerHere(T),true);
-    Set.Owner->SetRelativeLocationAndRotation({Who.X,Who.Y,Who.Z},FRotator(0,Who.Yaw,0));
-    Set.Torso->SetRelativeRotation(FRotator(-Who.Lean,0,0));
-    Set.Head->SetRelativeRotation(FRotator(-Who.HeadDown,Who.HeadTurn,0));
-    for(int32 J=0;J<2;++J)
+    if(Set.Actor) MoveOpeningActor(Car);
+    else
     {
-        const double Side=J?1.:-1.;
-        Set.Arms[J]->SetRelativeRotation(FRotator(Who.Arm[J],0,-Side*Who.Out[J]));
-        Set.Fores[J]->SetRelativeRotation(FRotator(Who.Elbow[J],0,Side*Who.In[J]));
-        Set.Legs[J]->SetRelativeRotation(FRotator(Who.Leg[J],0,0));
-        Set.Shins[J]->SetRelativeRotation(FRotator(Who.Knee[J],0,0));
+        Set.Owner->SetRelativeLocationAndRotation({Who.X,Who.Y,Who.Z},FRotator(0,Who.Yaw,0));
+        Set.Torso->SetRelativeRotation(FRotator(-Who.Lean,0,0));
+        Set.Head->SetRelativeRotation(FRotator(-Who.HeadDown,Who.HeadTurn,0));
+        for(int32 J=0;J<2;++J)
+        {
+            const double Side=J?1.:-1.;
+            Set.Arms[J]->SetRelativeRotation(FRotator(Who.Arm[J],0,-Side*Who.Out[J]));
+            Set.Fores[J]->SetRelativeRotation(FRotator(Who.Elbow[J],0,Side*Who.In[J]));
+            Set.Legs[J]->SetRelativeRotation(FRotator(Who.Leg[J],0,0));
+            Set.Shins[J]->SetRelativeRotation(FRotator(Who.Knee[J],0,0));
+        }
+        Set.Toolbox->SetVisibility(FOpeningPlan::Toolbox(T),true);
+        Set.Toolbox->SetRelativeRotation(FRotator(-Who.Arm[1]-Who.Elbow[1]+Who.Lean,0,0));
     }
-    Set.Toolbox->SetVisibility(FOpeningPlan::Toolbox(T),true);
-    Set.Toolbox->SetRelativeRotation(FRotator(-Who.Arm[1]-Who.Elbow[1]+Who.Lean,0,0));
     Set.Ladder->SetVisibility(FOpeningPlan::Ladder(T),true);
     Set.Ladder->SetRelativeLocationAndRotation({Who.X+(Who.Z>0?30.:0.),Who.Y,0},FRotator(-7,0,0));
     // Run-down pieces go one by one.

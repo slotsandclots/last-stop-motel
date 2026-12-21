@@ -26,6 +26,8 @@ class UTextRenderComponent;
 class UMaterialInterface;
 class UPrimitiveComponent;
 class USkeletalMeshComponent;
+class UAnimSequence;
+struct FOpeningTruck;
 
 USTRUCT()
 struct FTravelerRig
@@ -112,6 +114,10 @@ struct FOpeningSet
     UPROPERTY() TObjectPtr<USceneComponent> Spins[4];
     UPROPERTY() TObjectPtr<UPointLightComponent> Beams[2];
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Dust[14];
+    // The modelled owner and their clips. Without them the owner is built from plain shapes, as below.
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> Actor;
+    UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> Clips;
+    FName Playing;
     UPROPERTY() TObjectPtr<USceneComponent> Owner;
     UPROPERTY() TObjectPtr<USceneComponent> Torso;
     UPROPERTY() TObjectPtr<USceneComponent> Head;
@@ -260,6 +266,9 @@ private:
     static constexpr int32 DustPuffs=14;
     USceneComponent* SetPiece(FVector Pos, USceneComponent* Parent=nullptr);
     void BuildOpeningTruck();
+    bool DressOpeningTruck();
+    bool DressOpeningOwner();
+    void MoveOpeningActor(const FOpeningTruck& Car);
     void BuildOpeningOwner();
     void BuildOpeningWreck();
     void TickOpening(float DeltaSeconds);

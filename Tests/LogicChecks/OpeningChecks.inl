@@ -16,7 +16,7 @@ static void OpeningChecks()
         Smooth &= FVector::Dist(P::Truck(T).Spot, P::Truck(T - .01).Spot) < 25;
     }
     CHECK(Forward && Smooth, "The pickup drives in without jumping or rolling back");
-    CHECK(P::ToGo(P::Stopped) == 0 && P::Truck(P::Stopped).Door == 0 && P::Truck(12).Door > 60 && P::Truck(14).Door == 0, "It stops, the door opens, and the door is shut again");
+    CHECK(P::ToGo(P::Stopped) == 0 && P::Truck(P::Stopped).Door == 0 && P::Truck(12).Door > 50 && P::Truck(14).Door == 0, "It stops, the door opens, and the door is shut again");
 
     // Within a shot, nobody and nothing teleports. The time-lapse is meant to.
     bool Steady = true, Held = true;
@@ -30,6 +30,18 @@ static void OpeningChecks()
             Held &= FVector::Dist(P::Camera(T, Eye, Look, 90).Eye, P::Camera(T - .01, Eye, Look, 90).Eye) < 12;
     }
     CHECK(Steady, "The new owner never jumps during a shot");
+    // The modelled owner's clips: always one that exists, never past its end, and one take from boots to walk.
+    bool Known = true, OneTake = true;
+    for (double T = 0; T < P::Start(OpeningShot::Title); T += .01)
+    {
+        const FOpeningAct Act = P::Act(T);
+        const FString Clip(Act.Clip);
+        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 25.8 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .5 :
+            Clip == TEXT("A_Pull") ? .8 : Clip == TEXT("A_Cheer") ? .6 : -1.;
+        Known &= Act.Time >= 0 && Act.Time <= Long;
+        if (T >= P::Start(OpeningShot::Boots) && T < P::Start(OpeningShot::FixUp)) OneTake &= Clip == TEXT("A_Arrive") && FMath::Abs(Act.Time - T + P::Start(OpeningShot::Boots)) < 1e-6;
+    }
+    CHECK(Known && OneTake, "The modelled owner always has a clip to play, in step with the shots");
     CHECK(Held, "The camera only jumps at a cut, and the title carries on from the time-lapse");
 
     const FOpeningCamera End = P::Camera(P::Length, Eye, Look, 90);

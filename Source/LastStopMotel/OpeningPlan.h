@@ -45,6 +45,18 @@ struct FOpeningPose
     double Leg[2] = {0, 0}, Knee[2] = {0, 0};
 };
 
+// What the modelled owner is doing: which clip, how far into it, and where the clip's own origin stands.
+struct FOpeningAct
+{
+    const TCHAR* Clip = TEXT("A_Drive");
+    double Time = 0;
+    FVector Mark = FVector(0, 0, 0);
+    double Yaw = 0;
+    // Riding in the pickup, so the mark is the pickup itself.
+    bool Riding = false;
+    bool Hammer = false;
+};
+
 struct FOpeningPlan
 {
     static constexpr double Length = 45.5;
@@ -121,7 +133,9 @@ struct FOpeningPlan
         // The nose dips as it brakes and rocks back once it stops.
         P.Dip = T < Stopped ? 1.7 * Ease(Stopped - 1.6, Stopped - .1, T) :
             1.7 * FMath::Cos((T - Stopped) * 9.) * FMath::Exp(-(T - Stopped) * 3.5);
-        P.Door = 64. * Ease(10.9, 11.6, T) * (1. - Ease(13.55, 13.85, T));
+        // Pushed open, then swung shut, picking up speed until it slams. A_Arrive's hands follow the same swing.
+        const double Shut = Clamp01((T - 13.5) / .36);
+        P.Door = 58. * Ease(10.9, 11.6, T) * (1. - FMath::Pow(Shut, 1.8));
         P.Lights = T < 10.8;
         return P;
     }
@@ -239,6 +253,38 @@ struct FOpeningPlan
         if (P.Z > 0) { P.Leg[0] = 26; P.Knee[0] = -40; }
         return P;
     }
+    // The same story for the modelled owner. The clips are made in Blender on this clock: A_Drive in the
+    // pickup's space, A_Arrive in the set's, and the rest as short loops at each job.
+    static constexpr double WalkOff = 31.55, WalkEnds = 36.9;
+    static FOpeningAct Act(double T)
+    {
+        FOpeningAct A;
+        if (T < Start(OpeningShot::Boots))
+        {
+            A.Time = T;
+            A.Riding = true;
+            return A;
+        }
+        if (T < Start(OpeningShot::FixUp))
+        {
+            A.Clip = TEXT("A_Arrive");
+            A.Time = T - Start(OpeningShot::Boots);
+            return A;
+        }
+        const FOpeningPose At = Owner(T);
+        A.Mark = FVector(At.X, At.Y, At.Z);
+        A.Yaw = At.Yaw;
+        double Loop = .5;
+        switch (JobAt(T))
+        {
+        case OpeningWreck::SaleBoard: case OpeningWreck::Weeds: case OpeningWreck::Junk: A.Clip = TEXT("A_Pull"); Loop = .8; break;
+        case OpeningWreck::Gutter: case OpeningWreck::Letters: A.Clip = TEXT("A_Ladder"); A.Hammer = true; break;
+        case OpeningWreck::Power: A.Clip = TEXT("A_Cheer"); Loop = .6; break;
+        default: A.Clip = TEXT("A_Hammer"); A.Hammer = true; break;
+        }
+        A.Time = FMath::Fmod(T - Start(OpeningShot::FixUp), Loop);
+        return A;
+    }
     static int32 JobAt(double T)
     {
         const int32 Job = int32((T - Start(OpeningShot::FixUp)) / Beat);
@@ -309,12 +355,12 @@ struct FOpeningPlan
             break;
         case OpeningShot::Hero:
             C.Eye = Mix(FVector(-625, -258, 120), FVector(-690, -236, 134), Soft);
-            C.Look = Mix(FVector(StandX, StandY, 140), FVector(StandX, StandY, 149), Soft);
-            C.Fov = 40;
+            C.Look = Mix(FVector(StandX, StandY, 131), FVector(StandX, StandY, 138), Soft);
+            C.Fov = 43;
             break;
         case OpeningShot::WalkIn:
         {
-            const FOpeningPose Who = Owner(T);
+            const FVector Who = Mix(FVector(StandX, StandY, 0), FVector(-390, -335, 0), Clamp01((T - WalkOff) / (WalkEnds - WalkOff)));
             C.Eye = Mix(FVector(-420, 250, 44), FVector(-430, 215, 60), A);
             C.Look = FVector(Who.X, Who.Y, 116);
             C.Fov = 50;
