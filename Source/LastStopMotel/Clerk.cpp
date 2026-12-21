@@ -1,3 +1,4 @@
+#include "Clerk.h"
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -16,6 +17,7 @@ namespace
 void AMotelSite::BuildClerk()
 {
     const FString Skin=TEXT("D9A37C"), Hair=TEXT("5A3B2A"), Vest=TEXT("8E2F3A"), Shirt=TEXT("F4E9D2"), Trousers=TEXT("2B2F3A");
+    const int32 Mark=BuiltParts.Num();
     auto* Body=Part(NewObject<USceneComponent>(this),ClerkPost);
     ClerkRig.Body=Body;
     Body->SetRelativeRotation(ClerkFacing);
@@ -61,6 +63,8 @@ void AMotelSite::BuildClerk()
     }
     Round({18,0,12},{6,5,5},Skin,Head);
     Round({15.65,0,6.3},{2,5,1.5},"783B34",Head);
+    // Before the label below, which stays on show over the finished character.
+    DressFigure(ClerkRig,TEXT("Clerk"),Mark,true);
     // Shown over the clerk's head during a nap. The text faces the lobby, as the clerk does.
     ClerkSnore=Label(TEXT("z z z"),{6,0,196},13,"FFF2CB",0,Body);
     Body->SetVisibility(false,true);
@@ -79,6 +83,7 @@ void AMotelSite::ShowClerk(bool Visible)
     ClerkHead->SetRelativeRotation(FRotator::ZeroRotator);
     ClerkRig.Body->SetVisibility(Visible,true);
     ClerkSnore->SetVisibility(false);
+    Animate(ClerkRig,ClerkRig.Idle);
 }
 
 int32 AMotelSite::OwnerDoorway() const
@@ -145,6 +150,7 @@ bool AMotelSite::TickClerk(float Dt)
     const bool Napping=Clerk.State==EClerkState::Napping;
     const bool Busy=Clerk.State==EClerkState::Serving && Free;
     ClerkPace=Busy||Napping?ClerkPace+Dt*(Napping?1.6f:6.f):0.f;
+    Animate(ClerkRig,Napping?FName(TEXT("A_Nap")):Busy?FName(TEXT("A_Serve")):ClerkRig.Idle);
     ClerkHead->SetRelativeRotation(FMath::RInterpConstantTo(ClerkHead->GetRelativeRotation(),
         FRotator(Napping?-34.f+3.f*FMath::Sin(ClerkPace):0.f,0,0),Dt,90));
     ClerkSnore->SetVisibility(Napping);

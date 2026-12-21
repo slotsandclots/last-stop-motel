@@ -1,3 +1,4 @@
+#include "Staff.h"
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -75,14 +76,16 @@ void AMotelSite::BuildStaffFigure(FTravelerRig& Rig,const FVector& Spot,const FS
 void AMotelSite::BuildKeeper()
 {
     // Teal tunic with a cream apron and a gold cap.
+    const int32 Mark=BuiltParts.Num();
     BuildStaffFigure(KeeperRig,Home,{TEXT("C98B62"),TEXT("3A2A25"),TEXT("1F6E73"),TEXT("2A3A44"),TEXT("F4E9D2"),TEXT("D9A13B")});
     // A spray bottle in the right hand.
     Box({8,0,-72},{7,7,17},"278C9A",NAME_None,KeeperRig.Arms[1],Tube,false);
     Box({8,0,-62},{4,4,5},"F5CC6A",NAME_None,KeeperRig.Arms[1],Tube,false);
+    DressFigure(KeeperRig,TEXT("Dot"),Mark,true);
     KeeperRig.Body->SetVisibility(false,true);
 }
 
-FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Stride,float Dt)
+FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Pace,float Dt)
 {
     auto* Root=Rig.Body.Get();
     const FVector Here=Root->GetRelativeLocation()*FVector(1,1,0);
@@ -92,11 +95,12 @@ FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Str
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
     const float Travel=Turning?0.f:210.f*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
-    Stride+=Travel*UE_PI/79.f;
-    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Stride))),Facing);
+    Pace+=Travel*UE_PI/79.f;
+    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
+    AMotelSite::Stride(Rig,Pace*79.f/UE_PI);
     for(int32 J=0;J<2;++J)
     {
-        const float Swing=(J?1.f:-1.f)*FMath::Sin(Stride);
+        const float Swing=(J?1.f:-1.f)*FMath::Sin(Pace);
         Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
         Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*16,0,0));
     }
@@ -220,6 +224,7 @@ bool AMotelSite::TickStaff(float Dt)
     const FRotator Goal=Staff.Room==INDEX_NONE?FRotator(0,120,0):WorkFacing(Staff.Room);
     Root->SetRelativeLocationAndRotation(Here,FMath::RInterpConstantTo(Root->GetRelativeRotation(),Goal,Dt,300));
     KeeperPace=Busy?KeeperPace+Dt*7.f:0.f;
+    Animate(KeeperRig,Busy?FName(TEXT("A_Clean")):KeeperRig.Idle);
     for(int32 J=0;J<2;++J) KeeperRig.Legs[J]->SetRelativeRotation(FRotator::ZeroRotator);
     KeeperRig.Arms[0]->SetRelativeRotation(FRotator::ZeroRotator);
     KeeperRig.Arms[1]->SetRelativeRotation(Busy?FRotator(-55+18*FMath::Sin(KeeperPace),0,0):FRotator::ZeroRotator);

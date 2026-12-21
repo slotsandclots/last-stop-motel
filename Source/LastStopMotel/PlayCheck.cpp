@@ -164,7 +164,7 @@ void ACaretaker::RunCheck()
                 FCollisionShape::MakeCapsule(30,90),FCollisionQueryParams(SCENE_QUERY_STAT(MotelWalk),false,this));
         };
         Expect(Clear({-150,-380,94},{100,-380,94}),TEXT("Lobby entrance is open"));
-        Expect(Clear({100,-80,94},{360,-80,94}) && Clear({360,-80,94},{360,-420,94}),
+        Expect(Clear({100,-93,94},{360,-93,94}) && Clear({360,-93,94},{360,-420,94}),
             TEXT("Walkway behind the counter by Room 101"));
         Expect(Clear({100,-560,94},{360,-560,94}) && Clear({360,-560,94},{360,-420,94}),
             TEXT("Walkway behind the counter from the lobby"));

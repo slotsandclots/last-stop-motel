@@ -222,7 +222,7 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     NoteFame();
     Partial[Due]=FWorkProgress{};
     Fixtures[Due].Lamp->SetVisibility(false);
-    Fixtures[Due].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
+    SetShade(Fixtures[Due],TEXT("BBBBA4"));
     Doors[Due].Open=false;
     Refresh(Due);
     // The owner steps back from the desk; when the clerk did it, the owner is busy somewhere else.

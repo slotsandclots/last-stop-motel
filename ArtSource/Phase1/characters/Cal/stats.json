@@ -1,0 +1,45 @@
+{
+ "name": "Cal",
+ "tris": 18954,
+ "tris_body": 17870,
+ "tris_prop": 1084,
+ "slots": [
+  "char_atlas",
+  "denim__3A4658",
+  "fabric_twill__2E3034",
+  "fabric_twill__445B83",
+  "hair__814324",
+  "skin__E3AE86"
+ ],
+ "rigid": [
+  "head",
+  "prop_r",
+  "spine_03"
+ ],
+ "rigid_parts": [
+  "brim->head",
+  "brow->head",
+  "cam->spine_03",
+  "camtop->spine_03",
+  "case->prop_r",
+  "crown->head",
+  "ear->head",
+  "eye->head",
+  "glass->spine_03",
+  "hatband->head",
+  "hdl->prop_r",
+  "label->prop_r",
+  "lash->head",
+  "lens->spine_03",
+  "lensring->spine_03",
+  "lid_lo->head",
+  "lid_up->head",
+  "lidzip->prop_r",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "pocket->prop_r"
+ ],
+ "check_rig": "OK",
+ "verts": 9929
+}

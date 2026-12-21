@@ -1,0 +1,923 @@
+{
+ "units": "cm, Unreal world space; Room 101 shown (other rooms add 460 cm in Y per index)",
+ "axes": "Unreal: +X into the building (front wall X 0, back wall X ~500), +Z up. Blender: X=UE X, Y=-UE Y, Z=Z, metres.",
+ "slots": {
+  "Room_Bed_Frame": {
+   "pivot": [
+    368,
+    317,
+    22
+   ],
+   "tag": "Bed0",
+   "parts": [
+    {
+     "center": [
+      368,
+      317,
+      22
+     ],
+     "size": [
+      228,
+      178,
+      40
+     ]
+    },
+    {
+     "center": [
+      368,
+      317,
+      55
+     ],
+     "size": [
+      225,
+      180,
+      31
+     ]
+    }
+   ],
+   "note": "Bed base and mattress. Head end faces +X (back wall). Mattress top at Z 70.5; clean covers rest on it."
+  },
+  "Room_Bed_Headboard": {
+   "pivot": [
+    493,
+    317,
+    75
+   ],
+   "tag": null,
+   "parts": [
+    {
+     "center": [
+      493,
+      317,
+      75
+     ],
+     "size": [
+      10,
+      208,
+      148
+     ]
+    }
+   ],
+   "note": "Flat to back wall (X 498). Quilted or panelled headboard."
+  },
+  "Room_Bed_CleanCovers": {
+   "pivot": [
+    367,
+    317,
+    72
+   ],
+   "tag": "Bed0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      348,
+      317,
+      72
+     ],
+     "size": [
+      195,
+      187,
+      13
+     ]
+    },
+    {
+     "center": [
+      348,
+      317,
+      61
+     ],
+     "size": [
+      195,
+      187,
+      18
+     ]
+    },
+    {
+     "center": [
+      303,
+      317,
+      73
+     ],
+     "size": [
+      50,
+      189,
+      17
+     ]
+    },
+    {
+     "center": [
+      447,
+      273,
+      82
+     ],
+     "size": [
+      52,
+      82,
+      22
+     ]
+    },
+    {
+     "center": [
+      447,
+      361,
+      82
+     ],
+     "size": [
+      52,
+      82,
+      22
+     ]
+    }
+   ],
+   "note": "Made bed: bedspread, folded-back sheet band, throw across foot, 2 pillows at +X end. Whole group is pulled down/up by the bed chore, so it must be one mesh with pivot at the group origin."
+  },
+  "Room_Bed_Laundry": {
+   "pivot": [
+    349,
+    317,
+    74
+   ],
+   "tag": "Bed0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      380,
+      317,
+      74
+     ],
+     "size": [
+      205,
+      160,
+      35
+     ]
+    }
+   ],
+   "note": "Crumpled used sheets heaped on the mattress, shown when the room is dirty. Loose fit."
+  },
+  "Room_Nightstand": {
+   "pivot": [
+    457,
+    173,
+    36
+   ],
+   "tag": "Lamp0",
+   "parts": [
+    {
+     "center": [
+      457,
+      173,
+      36
+     ],
+     "size": [
+      69,
+      79,
+      69
+     ]
+    },
+    {
+     "center": [
+      457,
+      173,
+      73
+     ],
+     "size": [
+      77,
+      85,
+      6
+     ]
+    }
+   ],
+   "note": "Two drawers facing -X (into room). Top surface at Z 76."
+  },
+  "Room_Lamp_Base": {
+   "pivot": [
+    457,
+    173,
+    79
+   ],
+   "tag": "Lamp0",
+   "parts": [
+    {
+     "center": [
+      457,
+      173,
+      79
+     ],
+     "size": [
+      30,
+      30,
+      6
+     ]
+    },
+    {
+     "center": [
+      457,
+      173,
+      103
+     ],
+     "size": [
+      7,
+      7,
+      46
+     ]
+    }
+   ],
+   "note": "Ceramic or brass lamp body sitting at Z 76."
+  },
+  "Room_Lamp_Shade": {
+   "pivot": [
+    457,
+    173,
+    131
+   ],
+   "tag": "Lamp0",
+   "parts": [
+    {
+     "center": [
+      457,
+      173,
+      131
+     ],
+     "size": [
+      42,
+      42,
+      34
+     ]
+    }
+   ],
+   "note": "Drum shade, separate mesh so its material can glow when the lamp is on (material param Glow 0..1)."
+  },
+  "Room_TV": {
+   "pivot": [
+    24,
+    320,
+    152
+   ],
+   "tag": null,
+   "parts": [
+    {
+     "center": [
+      24,
+      320,
+      152
+     ],
+     "size": [
+      10,
+      152,
+      90
+     ]
+    }
+   ],
+   "note": "Wall-mounted flat TV on the front wall, screen faces +X."
+  },
+  "Room_WallPrint": {
+   "pivot": [
+    491,
+    317,
+    209
+   ],
+   "tag": null,
+   "parts": [
+    {
+     "center": [
+      491,
+      317,
+      209
+     ],
+     "size": [
+      7,
+      136,
+      87
+     ]
+    }
+   ],
+   "note": "Framed desert print above the headboard, faces -X. Unique texture."
+  },
+  "Room_Clipboard": {
+   "pivot": [
+    19,
+    215,
+    144
+   ],
+   "tag": "Inspect0",
+   "parts": [
+    {
+     "center": [
+      19,
+      215,
+      144
+     ],
+     "size": [
+      9,
+      48,
+      68
+     ]
+    }
+   ],
+   "note": "Hangs on front wall by the door, faces +X. Board colour shows status (material param StatusTint)."
+  },
+  "Room_TrashBin": {
+   "pivot": [
+    148,
+    412,
+    27
+   ],
+   "tag": "Trash0",
+   "parts": [
+    {
+     "center": [
+      148,
+      412,
+      27
+     ],
+     "size": [
+      48,
+      48,
+      51
+     ]
+    },
+    {
+     "center": [
+      148,
+      412,
+      53
+     ],
+     "size": [
+      51,
+      51,
+      6
+     ]
+    }
+   ],
+   "note": "Round plastic bin with rim at Z 56."
+  },
+  "Room_TrashLiner": {
+   "pivot": [
+    148,
+    412,
+    0
+   ],
+   "tag": "Trash0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      148,
+      412,
+      36
+     ],
+     "size": [
+      41,
+      41,
+      46
+     ]
+    },
+    {
+     "center": [
+      148,
+      412,
+      62
+     ],
+     "size": [
+      44,
+      44,
+      14
+     ]
+    }
+   ],
+   "note": "Full bin liner with crumpled paper on top; lifted out in the chore."
+  },
+  "Room_SodaCan": {
+   "pivot": [
+    198,
+    345,
+    11
+   ],
+   "tag": "Trash0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      198,
+      345,
+      11
+     ],
+     "size": [
+      30,
+      17,
+      17
+     ]
+    }
+   ],
+   "note": "Crushed soda can lying on its side along X. Oversized for readability (keep the fit box)."
+  },
+  "Room_TakeoutCarton": {
+   "pivot": [
+    97,
+    345,
+    9
+   ],
+   "tag": "Trash0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      97,
+      345,
+      10
+     ],
+     "size": [
+      31,
+      25,
+      14
+     ]
+    }
+   ],
+   "note": "Takeout box on the floor."
+  },
+  "Room_Vanity": {
+   "pivot": [
+    464,
+    68,
+    45
+   ],
+   "tag": "Sink0",
+   "parts": [
+    {
+     "center": [
+      464,
+      68,
+      45
+     ],
+     "size": [
+      59,
+      116,
+      88
+     ]
+    },
+    {
+     "center": [
+      461,
+      68,
+      91
+     ],
+     "size": [
+      68,
+      122,
+      8
+     ]
+    },
+    {
+     "center": [
+      492,
+      68,
+      161
+     ],
+     "size": [
+      6,
+      121,
+      132
+     ]
+    },
+    {
+     "center": [
+      485,
+      68,
+      220
+     ],
+     "size": [
+      8,
+      94,
+      6
+     ]
+    }
+   ],
+   "note": "Cabinet with 2 doors facing -X, counter, inset basin, faucet, framed mirror, light bar. HARD RULES: counter top surface at Z 95.0; mirror glass face is the plane X 486.0 facing -X, glass area Y 14..122, Z 109.5..218.5. Grime decals sit on those surfaces."
+  },
+  "Room_Vanity_Mirror": {
+   "pivot": [
+    488,
+    68,
+    164
+   ],
+   "tag": "Sink0",
+   "parts": [
+    {
+     "center": [
+      488,
+      68,
+      164
+     ],
+     "size": [
+      4,
+      108,
+      109
+     ]
+    }
+   ],
+   "note": "Mirror glass only, separate mesh for the mirror material."
+  },
+  "Room_TowelShelf": {
+   "pivot": [
+    340,
+    11,
+    136
+   ],
+   "tag": "Towels0",
+   "parts": [
+    {
+     "center": [
+      340,
+      11,
+      136
+     ],
+     "size": [
+      132,
+      9,
+      111
+     ]
+    },
+    {
+     "center": [
+      340,
+      28,
+      88
+     ],
+     "size": [
+      139,
+      45,
+      6
+     ]
+    },
+    {
+     "center": [
+      340,
+      28,
+      147
+     ],
+     "size": [
+      139,
+      45,
+      6
+     ]
+    },
+    {
+     "center": [
+      340,
+      28,
+      191
+     ],
+     "size": [
+      139,
+      45,
+      6
+     ]
+    }
+   ],
+   "note": "Wall shelf on the side wall (Y 6.5), shelves stick out toward +Y. Shelf tops at Z 91, 150, 194 must stay."
+  },
+  "Room_TowelStack": {
+   "pivot": [
+    310,
+    28,
+    112
+   ],
+   "tag": "Towels0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      310,
+      28,
+      112
+     ],
+     "size": [
+      57,
+      39,
+      41
+     ]
+    }
+   ],
+   "note": "Three folded towels stacked (white, teal, white). Moved to the tray in the chore."
+  },
+  "Room_SoapPair": {
+   "pivot": [
+    372,
+    28,
+    112
+   ],
+   "tag": "Towels0",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      372,
+      28,
+      112
+     ],
+     "size": [
+      38,
+      18,
+      40
+     ]
+    }
+   ],
+   "note": "Two pump soap bottles at local X -11 and +11 (teal and gold)."
+  },
+  "Room_Tray": {
+   "pivot": [
+    340,
+    81,
+    53
+   ],
+   "tag": null,
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      340,
+      81,
+      56
+     ],
+     "size": [
+      146,
+      53,
+      11
+     ]
+    }
+   ],
+   "note": "Housekeeping tray shown in the close-up."
+  },
+  "Room_Cloth": {
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "tag": null,
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      -1,
+      1,
+      0
+     ],
+     "size": [
+      3,
+      24,
+      21
+     ]
+    }
+   ],
+   "note": "Folded microfibre cloth held in the wipe chore. Local X is the surface normal."
+  },
+  "Lobby_Desk_Counter": {
+   "pivot": [
+    240,
+    -317,
+    50
+   ],
+   "tag": "Desk",
+   "parts": [
+    {
+     "center": [
+      240,
+      -317,
+      50
+     ],
+     "size": [
+      77,
+      316,
+      100
+     ]
+    },
+    {
+     "center": [
+      240,
+      -317,
+      103
+     ],
+     "size": [
+      93,
+      332,
+      9
+     ]
+    },
+    {
+     "center": [
+      194,
+      -317,
+      63
+     ],
+     "size": [
+      5,
+      148,
+      45
+     ]
+    }
+   ],
+   "note": "Retro wood-panel counter. Guest side faces -X and carries a FRONT DESK plaque; owner side +X. Top surface at Z 107.5 (props sit on it)."
+  },
+  "Lobby_Desk_Computer": {
+   "pivot": [
+    231,
+    -237,
+    139
+   ],
+   "tag": "Computer",
+   "parts": [
+    {
+     "center": [
+      231,
+      -237,
+      139
+     ],
+     "size": [
+      10,
+      77,
+      49
+     ]
+    },
+    {
+     "center": [
+      235,
+      -237,
+      112
+     ],
+     "size": [
+      17,
+      18,
+      10
+     ]
+    },
+    {
+     "center": [
+      237,
+      -237,
+      104
+     ],
+     "size": [
+      26,
+      30,
+      3
+     ]
+    }
+   ],
+   "note": "Period monitor on a stand; screen faces +X (staff side). Keep a flat screen surface 70 x 42 at X 236.5 for the live website."
+  },
+  "Lobby_Desk_Keyboard": {
+   "pivot": [
+    263,
+    -237,
+    108.5
+   ],
+   "tag": "Computer",
+   "parts": [
+    {
+     "center": [
+      263,
+      -237,
+      108.5
+     ],
+     "size": [
+      17,
+      46,
+      2
+     ]
+    }
+   ],
+   "note": "Keyboard on the counter."
+  },
+  "Lobby_Desk_Mouse": {
+   "pivot": [
+    264,
+    -201,
+    109
+   ],
+   "tag": "Computer",
+   "parts": [
+    {
+     "center": [
+      264,
+      -201,
+      109
+     ],
+     "size": [
+      10,
+      6,
+      3.5
+     ]
+    },
+    {
+     "center": [
+      264,
+      -201,
+      108
+     ],
+     "size": [
+      18,
+      22,
+      0.6
+     ]
+    }
+   ],
+   "note": "Mouse and pad."
+  },
+  "Lobby_Desk_Register": {
+   "pivot": [
+    216,
+    -330,
+    109
+   ],
+   "tag": "Desk",
+   "parts": [
+    {
+     "center": [
+      216,
+      -330,
+      109
+     ],
+     "size": [
+      32,
+      56,
+      3
+     ]
+    }
+   ],
+   "note": "Open guest register / ledger with ruled lines."
+  },
+  "Lobby_Desk_Key": {
+   "pivot": [
+    215,
+    -324,
+    112
+   ],
+   "tag": "Desk",
+   "moves": true,
+   "parts": [
+    {
+     "center": [
+      215,
+      -328,
+      112
+     ],
+     "size": [
+      15,
+      21,
+      3
+     ]
+    }
+   ],
+   "note": "Room key on a diamond fob stamped 101. Hidden when taken."
+  },
+  "Lobby_Desk_Bell": {
+   "pivot": [
+    212,
+    -410,
+    110
+   ],
+   "tag": "Desk",
+   "parts": [
+    {
+     "center": [
+      212,
+      -410,
+      114
+     ],
+     "size": [
+      19,
+      19,
+      12
+     ]
+    }
+   ],
+   "note": "Brass service bell, hero prop, slightly oversized."
+  },
+  "Lobby_Stool": {
+   "pivot": [
+    450,
+    -210,
+    32
+   ],
+   "tag": null,
+   "parts": [
+    {
+     "center": [
+      450,
+      -210,
+      36
+     ],
+     "size": [
+      44,
+      44,
+      72
+     ]
+    }
+   ],
+   "note": "Staff bar stool, red vinyl seat."
+  }
+ }
+}
