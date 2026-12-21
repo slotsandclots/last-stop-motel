@@ -45,7 +45,7 @@ USceneComponent* AMotelSite::SetPiece(FVector P, USceneComponent* Parent)
 
 void AMotelSite::PlayOpening()
 {
-    if(InOpening() || Working()) return;
+    if(InOpening() || Working() || FameCardUp()) return;
     OpeningSet.Root=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     // Put away what the game shows on its first morning, and remember exactly what was put away.
     auto Hide=[this](USceneComponent* C)
@@ -64,6 +64,8 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:Figures) Hide(Rig.Body);
     Hide(KeeperRig.Body);
     Hide(ClerkRig.Body);
+    Hide(RunnerRig.Body);
+    Hide(HandyRig.Body);
     for(auto& Rig:ParcelRigs) Hide(Rig.Root);
     for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I]); Hide(WorkDone[I]); }
     for(auto& Card:MachineCards) Hide(Card);

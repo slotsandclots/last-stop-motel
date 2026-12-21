@@ -12,6 +12,7 @@
 typedef int32_t int32; typedef uint8_t uint8; typedef int64_t int64; typedef uint16_t uint16; typedef uint32_t uint32; typedef wchar_t TCHAR;
 #define TEXT(x) L##x
 #define INDEX_NONE (-1)
+#define UE_ARRAY_COUNT(Array) (sizeof(Array) / sizeof((Array)[0]))
 struct FString {
   std::wstring S; FString(){} FString(const TCHAR* c):S(c?c:L""){} FString(std::wstring s):S(s){}
   const TCHAR* operator*() const { return S.c_str(); }

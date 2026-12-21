@@ -68,8 +68,8 @@ static void RegularChecks()
     using G = FRegulars;
     Section("Regulars");
 
-    bool Table = FReception::Everyone == FReception::Count + G::Count && G::Count == 3;
-    for (int32 I = 0; I < FReception::Everyone; ++I)
+    bool Table = FReception::FirstVip == FReception::Count + G::Count && G::Count == 3;
+    for (int32 I = 0; I < FReception::FirstVip; ++I)
     {
         const FTraveler& T = FReception::Profile(I);
         Table &= T.Name && *T.Name && T.Request && *T.Request && T.Budget >= FReception::Rate(0);

@@ -3,7 +3,8 @@
 
 // Machines is what guests spent at the ice and vending machines overnight.
 // LostAndFound: tips from guests whose things went back to them, and sales of things nobody claimed.
-enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines, LostAndFound };
+// Souvenirs: what day-trippers paid for souvenirs of the giant donut.
+enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines, LostAndFound, Souvenirs };
 
 struct FLedgerEntry
 {

@@ -9,11 +9,17 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Critics.h"
+#include "Handyman.h"
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Vip.h"
+#include "HallOfFame.h"
+#include "Fame.h"
+#include "StockRunner.h"
 #include "MotelSite.generated.h"
 
 class UAudioComponent;
@@ -52,6 +58,17 @@ struct FTravelerRig
     FName Missing;
     // Folder the clips come from. Phase 2 characters each have their own; Phase 1 characters share one.
     UPROPERTY() FString AnimRoot;
+};
+
+// Hex colours for a member of staff who walks the property (Staff.cpp). Everyone shares one figure.
+struct FStaffLook
+{
+    const TCHAR* Skin;
+    const TCHAR* Hair;
+    const TCHAR* Top;
+    const TCHAR* Trousers;
+    const TCHAR* Apron;
+    const TCHAR* Cap;
 };
 
 USTRUCT()
@@ -230,8 +247,28 @@ public:
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
     FString TakeDeskNews();
+    // The handyman, the third hire on the Staff page (Handyman.h).
+    const FHandyman& Fixer() const { return Handyman; }
+    // Seconds the handyman takes over each of a repair's three goes with the toolbox.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
+    float HandymanStepSeconds = 8.f;
+    // The handyman opens once a clerk is on staff, the rung below on the staff ladder. One let go earlier
+    // today can always come back, since their day is already being paid for.
+    bool CanHireHandyman() const { return Clerk.Hired() || Handyman.Hired() || ((Register.Worked>>Crew::Handyman)&1)!=0; }
+    // One line on what the handyman is doing, for the HUD and the Staff page.
+    FString HandymanStatus() const;
+    // What the handyman just mended, given once, then empty.
+    FString TakeHandymanNews();
+    // The stock runner, hired on the Staff page's second sheet (StockRunner.h).
+    const FStockRunner& StockRunner() const { return Runner; }
+    // A runner let go earlier today can always come back, since their day is already being paid for.
+    bool CanHireRunner() const { return FStockRunner::Offered(Register) || Runner.Hired() || ((Register.Worked>>Crew::Runner)&1)!=0; }
+    // One line on what the runner is doing, for the HUD and the Staff page.
+    FString RunnerStatus() const;
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
+    // The undercover critic (Critics.h). Only the guest card's small tell and the reviews may show who it is.
+    const FCritics& CriticBook() const { return Critics; }
     // What broke overnight, given once, then empty.
     FString TakeRepairNews();
     // Things guests left behind, the lost and found box and the display case.
@@ -244,13 +281,25 @@ public:
     FString TakeLevelNews();
     // One line on the motel's level and what the next one needs, for the Tab panel.
     FString LevelStatus() const;
+    // The five-star ending (Fame.h, Fame.cpp): the day it happened, and the run's story for its card.
+    const FFame& Famed() const { return Fame; }
+    const FFameStory& FameTale() const { return FameStory; }
+    bool FameCardUp() const;
+    // Puts the card away once it has been up a moment. Returns a line for the owner, or nothing.
+    FString CloseFameCard();
+    // The scripted playtest's way to see the ending. Does nothing in the real game or a second time.
+    bool StageFame();
     // Regulars and what they remember of earlier stays.
     const FRegulars& Guestbook() const { return Regulars; }
+    // VIP guests and how their stays went.
+    const FVips& VipBook() const { return Vips; }
+    // Signed photos of happy VIPs on the lobby wall.
+    const FHallOfFame& FameWall() const { return Hall; }
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
     {
-        return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working());
+        return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working() && !FameCardUp());
     }
 
     // The opening cinematic (Opening.cpp): plays before the first shift, and again from the pause screen.
@@ -291,7 +340,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> Pivots[MotelPlan::MaxRooms];
     bool HasKey = false;
     FReception Register;
-    // One figure for each walk-in and each regular.
+    // One figure for each walk-in, regular and VIP.
     static constexpr int32 GuestFigures=FReception::Everyone;
     UPROPERTY() FTravelerRig Figures[GuestFigures];
     int32 VisibleGuest=INDEX_NONE;
@@ -394,9 +443,22 @@ private:
     void ContinueSaved();
     FString Welcome;
     float KeeperPace=0;
+    // The figure and the walk shared by the staff who move about the property (Staff.cpp).
+    void BuildStaffFigure(FTravelerRig& Rig, const FVector& Spot, const FStaffLook& Look);
+    // Walks a figure one tick toward the first point of its path, and drops the point once it is there.
+    // Returns where the figure now stands, on the ground.
+    FVector WalkStaff(FTravelerRig& Rig, TArray<FVector>& Path, float& Steps, float DeltaSeconds);
     void BuildKeeper();
     FLostAndFound Finds;
     FRegulars Regulars;
+    // VIP guests: who has stayed and when the next may come (Vip.h).
+    FVips Vips;
+    FHallOfFame Hall;
+    // Each VIP's signed photo (HallOfFame.cpp), hidden while its frame is empty.
+    UPROPERTY() TObjectPtr<USceneComponent> FamePhotos[FHallOfFame::Count];
+    void BuildHall();
+    void ShowFame();
+    void OpenFame();
     FString FindsNote;
     FString FindNews;
     // The level the owner has been told about, and the news waiting to be shown when it rises.
@@ -415,6 +477,7 @@ private:
     void FindsNight();
     void ShowKeeper(bool Visible);
     FRepairs Repairs;
+    FCritics Critics;
     // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
     UPROPERTY() TObjectPtr<USceneComponent> DripRigs[MotelPlan::MaxRooms];
     // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.
@@ -432,8 +495,36 @@ private:
     bool TickSign(float DeltaSeconds);
     // One go with the toolbox at a broken thing. Returns the line to show the owner.
     FString Mend(int32 Thing);
+    // Brings the world in line with a thing that was just mended, by the owner or the handyman.
+    void ShowMended(int32 Thing);
     // After a night closes: now and then something new gives out.
     void RepairsNight();
+    // The stock runner (StockRunner.cpp).
+    FStockRunner Runner;
+    UPROPERTY() FTravelerRig RunnerRig;
+    // The box in the runner's arms, with its two coloured stripes.
+    UPROPERTY() TObjectPtr<USceneComponent> RunnerBox;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> RunnerStripes[2];
+    TArray<FVector> RunnerRoute;
+    // Where the figure is heading or standing: the goal, and the exact place it stood for when they set off.
+    ERunnerGoal RunnerGoal=ERunnerGoal::Home;
+    FVector RunnerAim=FVector::ZeroVector;
+    float RunnerPace=0;
+    FString RunnerNews;
+    // Cases ordered and dollars spent since the owner was last told.
+    int32 RunnerCases=0;
+    int32 RunnerSpent=0;
+    void BuildRunner();
+    void ShowRunner(bool Visible);
+    // Shows the carried box, in its product's colour, or empty hands.
+    void ShowRunnerBox();
+    FRunnerView RunnerView() const;
+    FVector RunnerPlace() const;
+    void RouteRunner();
+    bool TickRunner(float DeltaSeconds);
+    void RunnerClick(int32 Button);
+    void SendRunnerHome();
+    FString TakeRunnerNews();
     FDeskClerk Clerk;
     UPROPERTY() FTravelerRig ClerkRig;
     // The clerk's head nods forward for a nap, under a small "z z z".
@@ -448,6 +539,23 @@ private:
     int32 OwnerDoorway() const;
     bool TickClerk(float DeltaSeconds);
     void ClerkClick();
+    FHandyman Handyman;
+    UPROPERTY() FTravelerRig HandyRig;
+    TArray<FVector> HandyRoute;
+    // The broken thing the figure is heading for or standing at; INDEX_NONE is its spot in the drinks corner.
+    int32 HandyGoal=INDEX_NONE;
+    // The room the handyman is walking out of, so its door can be shut behind them.
+    int32 HandyExit=INDEX_NONE;
+    float HandyPace=0;
+    TArray<FString> HandyNews;
+    // The comic extras the handyman leaves on things, one hidden group for each thing that can break.
+    UPROPERTY() TObjectPtr<USceneComponent> HandyExtras[Fault::Count];
+    void BuildHandyman();
+    void BuildHandyExtras();
+    void ShowHandyExtras();
+    void ShowHandyman(bool Visible);
+    bool TickHandyman(float DeltaSeconds);
+    void HandymanClick();
     // Staff the till couldn't pay when the night closed leave the building.
     void SendHome(uint8 Jobs);
     void RouteKeeper(int32 Goal);
@@ -461,6 +569,25 @@ private:
     void ShowThemes();
     void ThemeClick(int32 Theme);
     void BuildRefurb(int32 Room);
+    // The five-star ending (Fame.cpp).
+    static constexpr int32 FameShells=4, ShellSparks=16, ConfettiPieces=48;
+    FFame Fame;
+    FFameStory FameStory;
+    // Seconds since the celebration began, seconds left once the card is closed, and seconds the card has been up.
+    float FameClock=0;
+    float FameLeft=0;
+    float FameShown=0;
+    bool FameCardDue=false;
+    UPROPERTY() TObjectPtr<USceneComponent> FameBanner;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FameSparks;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FameConfetti;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SignBulbs;
+    UPROPERTY() TObjectPtr<UPointLightComponent> FameGlow[FameShells];
+    void BuildFame();
+    void EndFameShow();
+    void StartFameShow();
+    void NoteFame();
+    bool TickFame(float DeltaSeconds);
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();
@@ -475,6 +602,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> WorkDone[SiteWork::Count];
     UPROPERTY() TObjectPtr<UPointLightComponent> NeonGlow;
     void BuildWorks();
+    void BuildDonut();
     void ShowWorks();
     FString WorkPrompt(int32 Work) const;
     FString WorkClick(int32 Work);

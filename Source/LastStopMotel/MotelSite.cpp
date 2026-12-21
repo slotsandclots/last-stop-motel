@@ -114,6 +114,8 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildGuests();
     BuildKeeper();
     BuildClerk();
+    BuildHandyman();
+    BuildRunner();
     for(int32 i=0;i<MotelPlan::MaxRooms;++i)
     {
         Room(i);
@@ -125,6 +127,8 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildMachines();
     BuildRepairs();
     BuildWorks();
+    BuildFame();
+    BuildHandyExtras();
 }
 
 // The front of the motel faces -X. Dimensions are in centimetres.
@@ -208,9 +212,10 @@ void AMotelSite::Grounds()
     Label("LAST STOP",{-286,-493,411},47,"FFF5C8");
     SignLetters=Label("MOTEL",{-286,-493,337},72,"FFEEB3");
     Box({-264,-493,227},{33,226,56},"164850");
+    SignBulbs.Reset();
     for(double Y:{-627.,-359.})
         for(int i=0;i<7;i++)
-            Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball);
+            SignBulbs.Add(Box({-288,Y,296.+i*26},{10,10,10},"FFDC82",NAME_None,nullptr,Ball));
     Label("VACANCY",{-282,-493,227},33,"FFDF84");
     // Building slab, back wall, roof and canopy run from the office end wall, over the drinks corner,
     // to the far end of the wing.
@@ -340,6 +345,7 @@ void AMotelSite::Office()
     BuildShelves();
     BuildCart();
     BuildFindCase();
+    BuildHall();
     Glow({119,-347+FSupplyStock::ShelfShift,171},360,228,FColor(255,239,214));
     Glow({159,-240+D,214},2200,500,FColor(255,228,183));
     Glow({330,-640,240},1500,480,FColor(255,228,190));
@@ -466,7 +472,10 @@ void AMotelSite::Tick(float Dt)
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);
     Moving|=TickClerk(Dt);
+    Moving|=TickHandyman(Dt);
+    Moving|=TickRunner(Dt);
     Moving|=TickSign(Dt);
+    Moving|=TickFame(Dt);
     for(int32 i=0;i<MotelPlan::MaxRooms;i++)
     {
         auto& D=Doors[i];

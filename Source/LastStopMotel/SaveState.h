@@ -6,10 +6,16 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Critics.h"
+#include "Handyman.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "Vip.h"
+#include "HallOfFame.h"
+#include "Fame.h"
+#include "StockRunner.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -110,8 +116,16 @@ struct FMotelSnapshot
     int32 ClerkDays = 0;
     int32 ClerkSlot = 0;
     uint32 ClerkSeed = FDeskClerk{}.Seed;
+    // The stock runner's day, dice and order switch, the same way. Whether they are hired is in the desk's
+    // books, and a box in their hands is among Boxes at the spot it was picked up from.
+    FStockRunner Runner;
     // What is broken around the motel, and where the breakdown dice left off.
     FRepairs Repairs;
+    // The undercover critic: when the next may come, and a visit in progress.
+    FCritics Critics;
+    // The handyman is on staff when the desk's books say so. Kept: what they have mended and improved, and
+    // where their dice left off. They start again from the drinks corner.
+    FHandyman Handyman;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -120,8 +134,14 @@ struct FMotelSnapshot
     FLostAndFound Finds;
     // Regulars and what they remember of earlier stays.
     FRegulars Regulars;
+    // VIP guests: who has stayed and when the next may come.
+    FVips Vips;
+    // Signed photos on the lobby wall.
+    FHallOfFame Hall;
     // The decor theme each room wears.
     FRoomThemes Themes;
+    // The day the motel reached five stars, if it has (Fame.h).
+    FFame Fame;
 
     FString Write() const
     {
@@ -147,6 +167,25 @@ struct FMotelSnapshot
         S.Set(TEXT("clerk.slot"), ClerkSlot);
         S.Set(TEXT("clerk.seed.hi"), int32(ClerkSeed >> 16));
         S.Set(TEXT("clerk.seed.lo"), int32(ClerkSeed & 0xFFFF));
+        S.Set(TEXT("handyman.backpay"), Desk.HandymanBackPay);
+        S.Set(TEXT("handyman.today"), Desk.StaffMends);
+        S.Set(TEXT("handyman.closed"), Desk.StaffMendsClosed);
+        S.Set(TEXT("handyman.mends"), Handyman.Mends);
+        S.Set(TEXT("handyman.slot"), Handyman.Slot);
+        S.Set(TEXT("handyman.improved"), Handyman.Improved);
+        S.Set(TEXT("handyman.seed.hi"), int32(Handyman.Seed >> 16));
+        S.Set(TEXT("handyman.seed.lo"), int32(Handyman.Seed & 0xFFFF));
+        S.Set(TEXT("runner.backpay"), Desk.RunnerBackPay);
+        S.Set(TEXT("runner.boxes"), Desk.BoxesRun);
+        S.Set(TEXT("runner.boxesclosed"), Desk.BoxesRunClosed);
+        S.Set(TEXT("runner.orders"), Runner.Orders);
+        S.Set(TEXT("runner.moved"), Runner.Moved);
+        S.Set(TEXT("runner.lapday"), Runner.LapDay);
+        S.Set(TEXT("runner.lapped"), Runner.Lapped);
+        S.Set(TEXT("runner.days"), Runner.Days);
+        S.Set(TEXT("runner.slot"), Runner.Slot);
+        S.Set(TEXT("runner.seed.hi"), int32(Runner.Seed >> 16));
+        S.Set(TEXT("runner.seed.lo"), int32(Runner.Seed & 0xFFFF));
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
@@ -174,6 +213,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("over")), R.Over);
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
             S.Set(Key(TEXT("receipt"), I, TEXT("snubbed")), R.Snubbed);
+            if (R.Critic) S.Set(Key(TEXT("receipt"), I, TEXT("critic")), R.Critic);
         }
         // A closed wing has nothing to keep, so its rooms are written only once it is open.
         for (int32 I = 0; I < Desk.Rooms(); ++I)
@@ -219,6 +259,7 @@ struct FMotelSnapshot
         S.Set(TEXT("repairs.dripbill"), Repairs.DripBill);
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
         S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
+        Critics.Write(S);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -256,6 +297,9 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("find"), I, TEXT("settled")), F.Settled);
         }
         Regulars.Write(S, Desk);
+        Vips.Write(S, Desk);
+        Hall.Write(S);
+        Fame.Save(S);
         return S.ToText();
     }
 
@@ -275,11 +319,12 @@ struct FMotelSnapshot
         D.Next = S.Get(TEXT("next"), 0, 0, FReception::Count - 1);
         // Who is on the books and who is owed for today. Saves from before the clerk only say whether
         // the housekeeper was hired and what was due. Wages always follow from the two lists.
-        constexpr int32 Everyone = (1 << Crew::Count) - 1;
+        int32 Everyone = 0;
+        for (int32 J = 0; J < Crew::Count; ++J) if (FReception::WageOf(J)) Everyone |= 1 << J;
         const bool Keeper = S.Get(TEXT("hired"), 0) != 0 && S.Get(TEXT("payroll"), 0) > 0;
-        D.OnBooks = uint8(S.Get(TEXT("crew"), Keeper ? 1 << Crew::Housekeeper : 0, 0, Everyone));
+        D.OnBooks = uint8(S.Get(TEXT("crew"), Keeper ? 1 << Crew::Housekeeper : 0, 0, (1 << Crew::Count) - 1) & Everyone);
         if (S.Get(TEXT("hired"), 0) == 0) D.OnBooks &= uint8(~(1 << Crew::Housekeeper));
-        D.Worked = uint8(S.Get(TEXT("worked"), S.Get(TEXT("wagesdue"), 0) > 0 ? 1 << Crew::Housekeeper : 0, 0, Everyone)) | D.OnBooks;
+        D.Worked = uint8(S.Get(TEXT("worked"), S.Get(TEXT("wagesdue"), 0) > 0 ? 1 << Crew::Housekeeper : 0, 0, (1 << Crew::Count) - 1) & Everyone) | D.OnBooks;
         D.Payroll = FReception::Wages(D.OnBooks);
         D.WagesDue = FReception::Wages(D.Worked);
         D.OwedPower = S.Get(TEXT("owedpower"), 0, 0, FReception::NightlyCost);
@@ -287,6 +332,9 @@ struct FMotelSnapshot
         D.StaffRooms = S.Get(TEXT("staffrooms"), 0, 0, Big);
         D.StaffRoomsClosed = S.Get(TEXT("staffroomsclosed"), 0, 0, Big);
         D.BackPay = S.Get(TEXT("backpay"), 0, 0, Big);
+        D.HandymanBackPay = S.Get(TEXT("handyman.backpay"), 0, 0, Big);
+        D.StaffMends = S.Get(TEXT("handyman.today"), 0, 0, Big);
+        D.StaffMendsClosed = S.Get(TEXT("handyman.closed"), 0, 0, Big);
         D.DeskServed = S.Get(TEXT("deskserved"), 0, 0, Big);
         D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
@@ -302,7 +350,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::LostAndFound)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::Souvenirs)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -315,13 +363,17 @@ struct FMotelSnapshot
                 S.Get(Key(TEXT("receipt"), I, TEXT("amount")), 0, 0, Big),
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
                 S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
-                // A tip can be a thank-you for an answered call plus one from a guest who loved the room's theme.
-                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip + FRoomThemes::BestTip)};
+                // A tip can be a thank-you for an answered call plus one from a guest who loved the room's theme,
+                // or a VIP's.
+                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip + FRoomThemes::BestTip + FVips::BestTip)};
             Bill.Noisy = S.Get(Key(TEXT("receipt"), I, TEXT("noisy")), 0) != 0;
             Bill.Over = S.Get(Key(TEXT("receipt"), I, TEXT("over")), 0, 0, Big);
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
-            // Only a regular's review can say their wish was missed.
+            // Only a regular's or a VIP's review can say their wish was missed.
             Bill.Snubbed = Bill.Visitor >= FReception::Count && S.Get(Key(TEXT("receipt"), I, TEXT("snubbed")), 0) != 0;
+            // Only an ordinary walk-in is ever a critic.
+            const int32 Critic = S.Get(Key(TEXT("receipt"), I, TEXT("critic")), 0, 0, CriticNote::All);
+            if (Bill.Visitor < FReception::Count && (Critic & CriticNote::Seen)) Bill.Critic = uint8(Critic);
             D.Receipts.Add(Bill);
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
@@ -371,6 +423,7 @@ struct FMotelSnapshot
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, (1 << FReception::FirstRooms) - 1));
         Out.Themes.Load(S);
+        D.Decor = FVips::Decor(Out.Themes);
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;
         V.Owned = uint8(S.Get(TEXT("machines"), 0, 0, (1 << FVending::Count) - 1));
@@ -411,6 +464,18 @@ struct FMotelSnapshot
         const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
         if (FixDice) Fix.Seed = FixDice;
         Fix.Tell(D, V);
+        // The critic too: whoever they are must still be an ordinary walk-in in that room.
+        Out.Critics.Read(S, D);
+        // Older saves have no handyman and nothing improved. Only things that are there can wear an improvement.
+        FHandyman& H = Out.Handyman;
+        H.Mends = S.Get(TEXT("handyman.mends"), 0, 0, Big);
+        H.Slot = S.Get(TEXT("handyman.slot"), 0, 0, FHandyman::ImproveOdds - 1);
+        const int32 Extras = S.Get(TEXT("handyman.improved"), 0, 0, (1 << Fault::Count) - 1);
+        for (int32 I = 0; I < Fault::Count; ++I)
+            if (((Extras >> I) & 1) && FRepairs::Exists(I, D, V)) H.Improved = uint16(H.Improved | (1 << I));
+        const uint32 HandyDice = (uint32(S.Get(TEXT("handyman.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("handyman.seed.lo"), 0, 0, 0xFFFF));
+        if (HandyDice) H.Seed = HandyDice;
+        if (D.Employs(Crew::Handyman)) H.Hire();
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
         Out.Hired = D.Employs(Crew::Housekeeper);
         Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;
@@ -419,6 +484,19 @@ struct FMotelSnapshot
         Out.ClerkSlot = S.Get(TEXT("clerk.slot"), 0, 0, FDeskClerk::NapOdds - 1);
         const uint32 Dice = (uint32(S.Get(TEXT("clerk.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("clerk.seed.lo"), 0, 0, 0xFFFF));
         if (Dice) Out.ClerkSeed = Dice;
+        // Older saves have no runner: nobody hired, nothing owed and automatic orders on for when one is.
+        D.RunnerBackPay = S.Get(TEXT("runner.backpay"), 0, 0, Big);
+        D.BoxesRun = S.Get(TEXT("runner.boxes"), 0, 0, Big);
+        D.BoxesRunClosed = S.Get(TEXT("runner.boxesclosed"), 0, 0, Big);
+        FStockRunner& Run = Out.Runner;
+        Run.Orders = S.Get(TEXT("runner.orders"), 1) != 0;
+        Run.Moved = S.Get(TEXT("runner.moved"), 0, 0, Big);
+        Run.LapDay = S.Get(TEXT("runner.lapday"), 0) != 0;
+        Run.Lapped = S.Get(TEXT("runner.lapped"), 0) != 0;
+        Run.Days = S.Get(TEXT("runner.days"), 0, 0, Big);
+        Run.Slot = S.Get(TEXT("runner.slot"), 0, 0, FStockRunner::LapOdds - 1);
+        const uint32 RunDice = (uint32(S.Get(TEXT("runner.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("runner.seed.lo"), 0, 0, 0xFFFF));
+        if (RunDice) Run.Seed = RunDice;
         Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);
         Out.OwnerInspections = S.Get(TEXT("inspections"), 0, 0, Big);
         // Boxes: at most four of each product and two vending cases waiting or on the way, as the store allows.
@@ -474,6 +552,10 @@ struct FMotelSnapshot
         }
         // Regulars last, once the day and the stays are known.
         Out.Regulars.Read(S, D);
+        Out.Vips.Read(S, D, Out.Regulars.News);
+        Out.Hall.Read(S, D, Out.Vips);
+        // A motel that was famous when it was saved stays famous, and never celebrates again.
+        Out.Fame.Load(S, D);
         *this = Out;
         return true;
     }

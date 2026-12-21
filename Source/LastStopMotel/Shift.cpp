@@ -113,6 +113,7 @@ FString AMotelSite::Objective(int32 Inside) const
             const uint8 Need=I==0?Chore::Bed:I==1?Chore::Sink:Chore::Towels;
             if(!R.Needs(Need) || Bag.Item(I) || Store.Rack[I] || Store.Cases[I]) continue;
             const FString What=FString(FSupplyStock::Name(I)).ToLower();
+            if(Runner.Bringing(Parcels)==I) return FString::Printf(TEXT("The runner is bringing the %s box"),*What);
             if(BoxesOf(I,false)) return FString::Printf(TEXT("Stock the %s box from the entrance"),*What);
             if(BoxesOf(I)) return FString::Printf(TEXT("More %s is on the way"),*What);
             return FString::Printf(TEXT("Out of %s  /  Order on the desk computer"),*What);
@@ -145,7 +146,7 @@ FString AMotelSite::Objective(int32 Inside) const
     }
     // A regular is waiting for the room they wish for and none of those is left to clean: the owner decides.
     if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
-        Regulars.RoomToReady(Register,Rooms)==INDEX_NONE)
+        Regulars.RoomToReady(Register,Rooms)==INDEX_NONE && FVips::RoomToReady(Register,Rooms)==INDEX_NONE)
         return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
     // When the clerk is only waiting for a room, the cleaning steps below say what to do.
     if(!DeskCovered && Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
@@ -155,7 +156,7 @@ FString AMotelSite::Objective(int32 Inside) const
     if(DeskCovered)
     {
         Call=INDEX_NONE;
-        for(int32 I=3;I>=0;--I) if(Register.Asking(I,GuestAsk::Towels)) Call=I;
+        for(int32 I=Register.Rooms()-1;I>=0;--I) if(Register.Asking(I,GuestAsk::Towels)) Call=I;
     }
     if(Call!=INDEX_NONE)
     {
@@ -174,9 +175,13 @@ FString AMotelSite::Objective(int32 Inside) const
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
     {
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
+        if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
+        // The same goes for the giant donut, the biggest building work of all.
+        if(!Register.HasWork(SiteWork::Donut) && Register.WorkEarned(SiteWork::Donut) && Register.ProjectBudget()>=FSiteWorks::Plan(SiteWork::Donut).Price)
+            return FString::Printf(TEXT("Advance to morning  /  Or raise the giant donut by the lobby: $%d"),FSiteWorks::Plan(SiteWork::Donut).Price);
         return TEXT("Advance to morning at the desk");
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
@@ -197,6 +202,7 @@ FString AMotelSite::Objective(int32 Inside) const
         const int32 M=Staff.Missing;
         const FString What=FString(FSupplyStock::Name(M)).ToLower();
         if(Bag.Item(M)) return FString::Printf(TEXT("Housekeeper is out of %s  /  Put one from your bag on the shelf"),*What);
+        if(Runner.Bringing(Parcels)==M) return FString::Printf(TEXT("The runner is bringing the %s box"),*What);
         if(BoxesOf(M,false)) return FString::Printf(TEXT("Shelve the %s box for the housekeeper"),*What);
         if(BoxesOf(M)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
@@ -204,6 +210,7 @@ FString AMotelSite::Objective(int32 Inside) const
     if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     if(Vending.Has(Machine::Vending) && !Vending.Stock)
     {
+        if(Runner.Bringing(Parcels)==FVending::BoxItem) return TEXT("The runner is taking cans to the drinks machine");
         if(BoxesOf(FVending::BoxItem,false)) return TEXT("Take the cans and snacks box to the drinks machine");
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
@@ -213,6 +220,8 @@ FString AMotelSite::Objective(int32 Inside) const
 
 FString AMotelSite::MendLine(bool Urgent) const
 {
+    // A handyman on staff walks to anything this line would point at.
+    if(Handyman.Hired()) return {};
     for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3,Fault::WingTap,Fault::WingTap+1})
     {
         if(!Repairs.IsBroken(Thing) || FRepairs::IsTap(Thing)==Urgent) continue;
@@ -253,6 +262,7 @@ FString AMotelSite::Prompt(FName T) const
         const int32 InBox=Finds.Box().Num();
         return InBox?FString::Printf(TEXT("Lost and found  /  %d in the box"),InBox):FString(TEXT("Lost and found"));
     }
+    if(T=="Fame") return FString::Printf(TEXT("Guest hall of fame  /  %d of %d"),Hall.Photos(),FHallOfFame::Count);
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
     // Everything about a boarded-up wing room is the offer to open the wing.
@@ -320,6 +330,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(T=="Finds")
     {
         OpenFinds();
+        return {};
+    }
+    if(T=="Fame")
+    {
+        OpenFame();
         return {};
     }
     if(T=="Sign") return Mend(Fault::Sign);

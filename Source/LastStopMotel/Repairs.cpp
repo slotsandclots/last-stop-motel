@@ -68,13 +68,23 @@ FString AMotelSite::Mend(int32 Thing)
         return Step?FString(FRepairs::StepLine(Thing,Step)):
             FString::Printf(TEXT("%s  /  $%d parts"),FRepairs::StepLine(Thing,0),FRepairs::Parts(Thing));
     case FRepairs::EFix::Mended:
-        ShowRepairs();
-        // A mended sign can bring one more walk-in today: show them at the counter.
-        if(Thing==Fault::Sign && !Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
+        ShowMended(Thing);
         return FRepairs::StepLine(Thing,FRepairs::Steps-1);
     default: break;
     }
     return {};
+}
+
+void AMotelSite::ShowMended(int32 Thing)
+{
+    ShowRepairs();
+    // A mended sign can bring one more walk-in today: show them at the counter.
+    if(Thing!=Fault::Sign || VisibleGuest==Register.Customer()) return;
+    // The handyman can mend it while the owner is at the desk. A room picked for whoever stood there before
+    // isn't a choice made for the new guest.
+    Register.Selected=INDEX_NONE;
+    Register.Note.Empty();
+    if(!Walking()) ShowCustomer();
 }
 
 void AMotelSite::RepairsNight()

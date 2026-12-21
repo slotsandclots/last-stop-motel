@@ -12,10 +12,38 @@ namespace GuestAsk
 }
 enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
 
-// The jobs on the staff ladder that can be hired so far, in the order they open up.
+// The jobs on the staff ladder that can be hired so far, in the order they open up. Saves keep one bit for
+// each. Those bits never move.
 namespace Crew
 {
-    constexpr int32 Housekeeper = 0, Clerk = 1, Count = 2;
+    constexpr int32 Housekeeper = 0, Clerk = 1, Handyman = 2, Runner = 3, Count = 4;
+    // What the desk calls each of them.
+    inline const TCHAR* Name(int32 Job)
+    {
+        return Job == Housekeeper ? TEXT("housekeeper") : Job == Clerk ? TEXT("clerk") : Job == Handyman ? TEXT("handyman") : TEXT("stock runner");
+    }
+    // Everyone in a set of jobs, one bit each: "clerk", "clerk and handyman", or "crew" for three or more.
+    inline FString Names(uint8 Jobs)
+    {
+        FString Text;
+        int32 Many = 0;
+        for (int32 J = 0; J < Count; ++J) Many += (Jobs >> J) & 1;
+        if (Many > 2) return TEXT("crew");
+        for (int32 J = 0; J < Count; ++J)
+        {
+            if (!((Jobs >> J) & 1)) continue;
+            if (!Text.IsEmpty()) Text += TEXT(" and ");
+            Text += Name(J);
+        }
+        return Text;
+    }
+}
+
+// What an undercover critic (Critics.h) marks down on top of the usual reasons, as bits of FReceipt::Critic.
+// Seen is on every critic's review. The rest are things the owner left broken or empty.
+namespace CriticNote
+{
+    constexpr uint8 Seen = 1, Sign = 2, Ice = 4, Drinks = 8, Tap = 16, Empty = 32, All = 63;
 }
 
 struct FTraveler
@@ -30,7 +58,7 @@ struct FTraveler
     uint8 Turnover;
     bool Quiet;
     uint8 Ask;
-    // Regulars only: what their review says when their wish was missed (see Regulars.h).
+    // Regulars and VIPs only: what their review says when their wish was missed (see Regulars.h and Vip.h).
     const TCHAR* Gripe=nullptr;
 };
 
@@ -59,8 +87,11 @@ struct FReceipt
     bool Noisy=false;
     int32 Over=0;
     uint8 Missed=0;
-    // A regular who didn't get their wish, which cost a star (see Regulars.h).
+    // A regular or a VIP who didn't get their wish, which cost a star (see Regulars.h and Vip.h).
     bool Snubbed=false;
+    // An undercover critic's review: 0 for everyone else, otherwise CriticNote bits. It counts CriticWeight
+    // times in the rating.
+    uint8 Critic=0;
 };
 
 struct FReception
@@ -71,7 +102,10 @@ struct FReception
     // Regulars sit after the walk-ins in the guest table. They come back by name (see Regulars.h)
     // and are never part of the walk-in rotation.
     static constexpr int32 Regulars=3;
-    static constexpr int32 Everyone=Count+Regulars;
+    // Then the VIPs, who come once the motel is well known (see Vip.h).
+    static constexpr int32 FirstVip=Count+Regulars;
+    static constexpr int32 Vips=7;
+    static constexpr int32 Everyone=FirstVip+Vips;
     // The counter sits 1 m from Room 101's wall, leaving walkways at both ends.
     static constexpr double DeskShift=-100;
     static const FTraveler& Profile(int32 Index);
@@ -91,6 +125,13 @@ struct FReception
     // count as the motel's old reputation.
     static constexpr int32 ReviewWindow=8;
     static constexpr int32 StartingStars=4;
+    // An undercover critic's review takes this many of those places (Critics.h), so the worst one can do is
+    // take a whole star off a 5.0 motel.
+    static constexpr int32 CriticWeight=2;
+    // After a glowing column every guest hopes to pay this much more, for this many days from the morning
+    // it is printed.
+    static constexpr int32 ColumnPay=10;
+    static constexpr int32 ColumnDays=3;
     // Rooms 105 and 106 are the wing: closed until the owner opens it (OpenWing). Every array below has a
     // place for them, and Rooms() is how many rooms are open.
     static constexpr int32 FirstRooms=MotelPlan::FirstRooms;
@@ -105,6 +146,16 @@ struct FReception
     // their memory of earlier stays adds to (or takes off) what they hope to pay. Both are set by Regulars.h.
     int32 Caller=INDEX_NONE;
     int32 Goodwill=0;
+    // A VIP who is here today and comes after the regular, or INDEX_NONE, and one bit for each room wearing a
+    // decor theme, which some of them ask for. Both are set by Vip.h.
+    int32 Vip=INDEX_NONE;
+    uint8 Decor=0;
+    // Signed photos on the lobby wall (HallOfFame.h keeps the count). Each one adds PhotoBudget dollars to
+    // what every guest hopes to pay.
+    static constexpr int32 PhotoBudget=1;
+    int32 Photos=0;
+    // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
+    bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
     static constexpr int32 RefurbPrice=90;
     static constexpr int32 RefurbBonus=10;
@@ -159,15 +210,21 @@ struct FReception
         const int32 I=Due();
         if(I!=INDEX_NONE) return Stays[I].Visitor;
         // A regular who is back comes before whoever the road report sends.
-        return Staying()>=Rooms() || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:Favored(Next);
+        return Staying()>=Rooms() || Walkins>=Arrivals()?INDEX_NONE:Caller!=INDEX_NONE?Caller:VipNext()?Vip:Favored(Next);
     }
-    // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews.
+    // Motel rating in tenths of a star (42 means 4.2), from the last ReviewWindow reviews. A critic's
+    // review fills CriticWeight places, or the one place left at the far end of the window. So eight new
+    // reviews always push any older one out, and 5.0 is every place at five stars, as before.
     int32 Rating() const
     {
-        int32 Sum=0;
-        const int32 First=FMath::Max(0,Receipts.Num()-ReviewWindow);
-        for(int32 I=First;I<Receipts.Num();++I) Sum+=Receipts[I].Stars;
-        Sum+=(ReviewWindow-(Receipts.Num()-First))*StartingStars;
+        int32 Sum=0, Places=0;
+        for(int32 I=Receipts.Num()-1;I>=0 && Places<ReviewWindow;--I)
+        {
+            const int32 Weight=FMath::Min(Receipts[I].Critic?CriticWeight:1,ReviewWindow-Places);
+            Sum+=Receipts[I].Stars*Weight;
+            Places+=Weight;
+        }
+        Sum+=(ReviewWindow-Places)*StartingStars;
         return (Sum*10+ReviewWindow/2)/ReviewWindow;
     }
     // Every star guests have ever left. It only grows, and it sets the motel's level (Growth.h). It is
@@ -212,11 +269,23 @@ struct FReception
     bool SignOut=false;
     // What the road brings before a dead sign has its say.
     int32 RoadArrivals() const { return Road().Walkins(UsualArrivals(),Rooms()); }
-    int32 Arrivals() const
+    // What is left of that when the sign is out.
+    int32 SignedArrivals() const
     {
         const int32 Usual=RoadArrivals();
         return SignOut && Usual>2?Usual-1:Usual;
     }
+    int32 Arrivals() const
+    {
+        const int32 Found=SignedArrivals();
+        // The giant donut (Growth.h) brings one more on top of whatever the road and the sign leave, while
+        // there is a room for them: never more guests than rooms.
+        return HasWork(SiteWork::Donut)?FMath::Min(Found+FSiteWorks::DonutWalkins,Rooms()):Found;
+    }
+    // How many of today's walk-ins came for the giant donut: 0 when every room would have filled anyway.
+    int32 DonutDrew() const { return Arrivals()-SignedArrivals(); }
+    // How many day-trippers stop for a photo with the donut today, each buying one souvenir.
+    int32 DayTrippers() const { return HasWork(SiteWork::Donut)?FSiteWorks::DayTrippersAt(Rating()):0; }
     // Rooms a guest who wants quiet is happy in: the far end, and any room with blackout curtains.
     int32 QuietRooms() const
     {
@@ -225,7 +294,12 @@ struct FReception
         return N;
     }
     // What today's road report means at the desk, in plain words.
-    FString RoadEffect() const { return Road().Effect(UsualArrivals(),Rooms()); }
+    FString RoadEffect() const
+    {
+        const FString News=Road().Effect(UsualArrivals(),Rooms());
+        // The news can say one fewer on a day the donut wins that guest back.
+        return RoadArrivals()<UsualArrivals() && DonutDrew()>0?News+TEXT(" The donut brings one back."):News;
+    }
     // Why nobody else is walking in once today's guests are all in.
     const TCHAR* NoMoreWhy() const
     {
@@ -277,13 +351,29 @@ struct FReception
     // A well-rated motel can ask more: guests add a dollar to their budget for every tenth of a star
     // above 4.0, and take one off for every tenth below.
     static constexpr int32 BudgetShift(int32 Tenths) { return Tenths-StartingStars*10; }
+    // A critic's review with nothing marked down. Its column is what brings in guests who will pay more.
+    static bool Glowing(const FReceipt& Bill)
+    {
+        return Bill.Critic==CriticNote::Seen && Bill.Stars==5 && !Bill.Noisy && !Bill.Over && !Bill.Missed;
+    }
+    // The last day a glowing column still counts. The critic checks out the day after their night, and the
+    // column is printed the morning after that.
+    static constexpr int32 ColumnUntil(int32 Night) { return Night+1+ColumnDays; }
+    // Dollars the latest critic's column adds to every budget today, or 0. It is read from the reviews, so it
+    // needs no place of its own in the save.
+    int32 Buzz() const
+    {
+        for(int32 I=Receipts.Num()-1;I>=0 && ColumnUntil(Receipts[I].Night)>=Day;--I)
+            if(Receipts[I].Critic) return Day>Receipts[I].Night+1 && Glowing(Receipts[I])?ColumnPay:0;
+        return 0;
+    }
     // The road report can add or take a few dollars on top, and so can a regular's memory of earlier stays
     // and a repaved lot. News that tightens budgets never pushes one below the cheapest rate the motel can
     // charge: the owner can't go lower, so that would be a star lost with nothing to do about it. A budget
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0);
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz();
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
     // Building works bought out on the property (Growth.h): one bit for each SiteWork.
@@ -372,7 +462,19 @@ struct FReception
             if(!Text.IsEmpty()) Text+=TEXT(", ");
             Text+=Profile(Bill.Visitor).Gripe;
         }
+        for(int32 Bit=CriticNote::Sign;Bit<CriticNote::All;Bit<<=1)
+        {
+            if(!(Bill.Critic&Bit)) continue;
+            if(!Text.IsEmpty()) Text+=TEXT(", ");
+            Text+=CriticText(Bit);
+        }
         return Text;
+    }
+    // What a critic writes down about something the owner left broken or empty.
+    static const TCHAR* CriticText(int32 Bit)
+    {
+        return Bit==CriticNote::Sign?TEXT("Flickering sign"):Bit==CriticNote::Ice?TEXT("Broken ice machine"):
+            Bit==CriticNote::Drinks?TEXT("Broken drinks machine"):Bit==CriticNote::Tap?TEXT("Dripping tap"):TEXT("Empty drinks machine");
     }
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {
@@ -387,6 +489,11 @@ struct FReception
         {
             Caller=INDEX_NONE;
             Goodwill=0;
+            return true;
+        }
+        if(Who==Vip)
+        {
+            Vip=INDEX_NONE;
             return true;
         }
         // The usual order moves on past anyone now staying, through the travelers this level brings. A guest
@@ -428,7 +535,7 @@ struct FReception
         return true;
     }
     // What each job on the staff ladder is paid for a night.
-    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:0; }
+    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:Job==Crew::Handyman?30:Job==Crew::Runner?30:0; }
     static int32 Wages(uint8 Jobs)
     {
         int32 Sum=0;
@@ -448,15 +555,15 @@ struct FReception
     // water, so hiring needs that much spendable cash unless their day is already being paid for.
     bool Employ(int32 Job)
     {
-        if(Job<0 || Job>=Crew::Count || Employs(Job)) return false;
+        if(Job<0 || Job>=Crew::Count || Employs(Job) || !WageOf(Job)) return false;
         const bool PaidToday=(Worked>>Job)&1;
         // Anyone who went home short is paid what they are still owed before they come back.
-        const int32 Back=Job==Crew::Housekeeper?0:BackPay;
+        const int32 Back=BackPayOf(Job);
         if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
         if(Back)
         {
             Books.Record(Day,ELedger::Wages,-Back);
-            BackPay=0;
+            (Job==Crew::Handyman?HandymanBackPay:Job==Crew::Runner?RunnerBackPay:BackPay)=0;
         }
         OnBooks|=uint8(1<<Job);
         Worked|=uint8(1<<Job);
@@ -477,6 +584,12 @@ struct FReception
     // What the clerk was left short when they went home. It never comes out of the till by itself, so it
     // can't starve the motel of supplies, but it is paid in full before the clerk can be hired again.
     int32 BackPay=0;
+    // The same for the handyman, kept apart so hiring one of them back never means paying off the other.
+    int32 HandymanBackPay=0;
+    // And for the stock runner, who is owed separately too.
+    int32 RunnerBackPay=0;
+    // What someone is owed before they can be hired again.
+    int32 BackPayOf(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Handyman?HandymanBackPay:Job==Crew::Runner?RunnerBackPay:BackPay; }
     // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
     // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
@@ -490,6 +603,12 @@ struct FReception
     // Guests the front desk clerk checked in or out today, and on the day that last closed.
     int32 DeskServed=0;
     int32 DeskServedClosed=0;
+    // Things the handyman mended today, and on the day that last closed.
+    int32 StaffMends=0;
+    int32 StaffMendsClosed=0;
+    // Boxes the stock runner put away today, and on the day that last closed.
+    int32 BoxesRun=0;
+    int32 BoxesRunClosed=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
@@ -546,6 +665,8 @@ struct FReception
         // Guests who never got round to calling won't call now.
         for(FStay& S:Stays)
             if(S.Visitor!=INDEX_NONE && S.AskState==EAskState::Quiet) S.AskState=EAskState::Dropped;
+        // The day's donut souvenirs are counted first, so they can help pay the bills.
+        if(const int32 Trippers=DayTrippers()) Books.Record(Day,ELedger::Souvenirs,Trippers*FSiteWorks::SouvenirPrice);
         // Pay what the till holds now; the rest waits for the morning's first bill.
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);
@@ -563,7 +684,7 @@ struct FReception
             if(!((Worked>>J)&1)) continue;
             const int32 Paid=FMath::Min(WageOf(J),Books.Cash);
             if(Paid) Books.Record(Day,ELedger::Wages,-Paid);
-            BackPay+=WageOf(J)-Paid;
+            (J==Crew::Handyman?HandymanBackPay:J==Crew::Runner?RunnerBackPay:BackPay)+=WageOf(J)-Paid;
             if(Paid<WageOf(J) && Employs(J))
             {
                 Dismiss(J);
@@ -576,6 +697,10 @@ struct FReception
         StaffRooms=0;
         DeskServedClosed=DeskServed;
         DeskServed=0;
+        StaffMendsClosed=StaffMends;
+        StaffMends=0;
+        BoxesRunClosed=BoxesRun;
+        BoxesRun=0;
         Report=Day++;
         Walkins=0;
         ConfirmMorning=false;

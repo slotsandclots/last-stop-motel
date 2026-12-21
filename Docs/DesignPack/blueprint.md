@@ -155,6 +155,8 @@ The player's long-term goal is to make this one motel famous.
 
 **The ending (decided for now):** reaching a 5-star rating is the end of the game. It is a big moment with a celebration that marks the achievement.
 
+**The five-star ending (built as a first answer, not yet decided):** the motel is famous the first time its rating is 5.0 (all of the last 8 reviews at five stars) at motel level 4, once the morning's last bill is in. The level is there because perfect play reaches 5.0 on day 5; with it, the same play gets there on day 31. The celebration is fireworks and confetti over the sign and lot, a FIVE STARS banner on the roof, gold stars over the lobby door, and a full-screen card with the story of the run from the save. The player can keep playing afterwards and the banner stays as a trophy, even if the rating falls. It happens once per save. Tab shows the road to five stars: five-star reviews in the last 8 and what is holding the rating back. Whether day 31 is anywhere near 20 hours of play is not known yet; the gate is one number in Fame.h.
+
 **The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment. The full climb from a new game to 5 stars should take about 20 hours of play, in line with TCG Card Shop Simulator and waterpark management sims.
 
 Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total, plus $140 for the two machines) can be bought within the first few days, and the $600 wing is affordable well before level 3 allows it. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
@@ -162,7 +164,7 @@ Pacing note: as currently built, every upgrade in the game (tools, cart, express
 Open questions, not yet decided:
 
 - Whether anything besides the star rating adds to fame, and how much.
-- Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like.
+- Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like (a first answer to both is built: see above).
 - What milestones mark the path from struggling motel to 5 stars, and what each one unlocks.
 
 **Motel levels (built as a first answer, not yet decided):** the game now has motel levels as milestones. Every star in every review counts toward the level and the count never drops. Each level brings a new kind of guest, and later levels are meant to open the bigger purchases (new rooms and facilities). Levels do not replace the star rating: fame and the ending are still the rating. The level thresholds (60, 200 and 450 stars) are placeholder tuning and come far too fast for a 20-hour climb.
@@ -179,11 +181,16 @@ The climb needs more to buy, chase and protect at the higher ratings. These six 
    - **3 stars, locally famous:** a regional radio DJ, the county fair pie champion, a minor league mascot (in costume).
    - **4 stars, quirky famous:** a one-hit-wonder band on a comeback tour, a travel vlogger, a ghost-hunting TV crew.
    - **Near 5 stars, actually famous:** a real celebrity hiding from photographers, who picked the motel because it is the last place anyone would look.
+   - **(built)** First version, rules in `Source/LastStopMotel/Vip.h`, player guide in the main `README.md` under VIP guests. Seven VIPs, one wish each, all using things the motel already does. Because a new motel counts as 4.0 stars, each tier also needs a motel level: 3.0 stars and level 2, 4.0 and level 3, 4.7 and level 4, never before day 7. One comes every 3 to 5 days in place of an ordinary walk-in, after any regular, and only when the wish can be granted that day. Tips are $25 to $80; a missed wish costs one star. The same VIP returns after 40 days, or 12 if the wish was missed. All of these are tuning data.
 2. **Themed suites.** Expensive room makeovers such as a UFO suite, a "haunted" room or a cowboy room. They soak up money, earn higher rates and give the motel its look. A first, cheaper step is already in the game: four room themes (decor kits of $70 to $120 on the desk computer's Themes page) that earn tips from the guests who love them, who also forgive a star for noise or a missed call. Themed suites should build on those: bigger, dearer makeovers that unlock at a higher rating.
 3. **A roadside attraction.** A big, visible build such as the world's largest donut on the roof, mini golf or a pool slide. It draws in passing road traffic and shows from the road that the motel is on its way to fame.
+
+   **(built as a first answer, not yet decided)** The World's Largest Donut stands on the lobby roof, bought at a sign board like the other building works: $1,200, level 4 and 4.5 stars. It brings one more walk-in a day, never more guests than rooms, so in practice it fills a room on slow days (a motel at 4.5 stars already fills up on ordinary ones). Because of that it also has a steady income: 4 to 10 day-trippers a day, more at a higher rating, each buy a $5 souvenir. It has no upkeep or responsibility yet. In a sixty-day check it brings in about $3,500, nearly three times its price. It is not yet a long savings goal: a well-run six-room motel at level 4 makes over $400 a day in the forty-day check above, so it pays for the donut within days of earning it. Mini golf and a pool slide are not built. All numbers are placeholder tuning.
 4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
 5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so the rating stays at risk on the way up and the top stars are worth protecting.
+   - **(built as a first answer, not yet decided)** From day 10, level 2 and 4.2 stars, one ordinary walk-in every 7 to 10 days is secretly a critic. The only tell is what they carry, on the guest card. They judge price, noise and unanswered calls like anyone, plus one star for things left broken and one for an empty drinks machine, and never anything the owner couldn't have known about or paid for. Their review fills two of the eight places in the rating, so the worst visit costs exactly one star at 5.0. A stay with nothing marked down adds $10 to every budget for three days. A motel under 4.2 is left alone, so there is no spiral. The reveal is at checkout and the column comes with that day's summary. Rules are in `Source/LastStopMotel/Critics.h`; all numbers are placeholder tuning.
 6. **A guest hall of fame.** Signed photos of famous guests hung beside the lost and found case, a collection for the player to fill in.
+   - **(built)** First version, rules in `Source/LastStopMotel/HallOfFame.h`, player guide in the main `README.md` under Guest hall of fame. Seven frames, one for each VIP, filled the first time that VIP leaves with their wish granted. Each photo adds $1 to what every guest hopes to pay. The bonus is tuning data.
 
 These are direction for the later game, not part of the first playable version; build them only after the core loop, staff and star rating work.
 
@@ -260,6 +267,8 @@ Each hire takes one chore off the player's hands, in roughly the order those cho
 5. **Night auditor:** covers late check-ins and the odd guests who turn up at 3 AM.
 6. **Manager:** runs the day for the player once there is a full crew. This is the point where the game becomes mainly about running the business.
 
+**Stock runner (built as a first answer, not yet decided):** rules in `Source/LastStopMotel/StockRunner.h`, player guide in the main `README.md`. $30 a night, offered once the handyman is on staff (`FStockRunner::After`). The runner carries deliveries in, tops up the shelf, loads the drinks machine and orders one case when a supply is down to 4 units, by a rule the player can read and switch off. Automatic orders never use money kept for the night. The lowest room rate still counts only the housekeeper's wage: the runner is paid from the till at night or goes home. Quirk: jogs everywhere, with a harmless ten-second victory lap one day in six. The wage and every number are placeholder tuning.
+
 ### Staff quirks (decided)
 
 Each staff member can have one quirk with an upside and a downside, for comedy. For example, a clerk who is great with guests but naps on slow days, or a handyman who fixes anything but always leaves something "improved."
@@ -267,6 +276,8 @@ Each staff member can have one quirk with an upside and a downside, for comedy. 
 Rule: quirks must be rare. They add comedy without getting in the way of the business gameplay, so a quirk's downside should never block the player or cost much. Exact frequencies are tuning work.
 
 Wages, unlock points and hiring costs for each role are tuning work.
+
+Handyman, first version (built; rules in `Source/LastStopMotel/Handyman.h`, player guide in the main `README.md` under Hiring a handyman): opens once a clerk is on staff and costs $30 a night. They walk to whatever breaks and mend it with the owner's own three steps and parts prices, using only cash the owner could spend. A tap waits for an occupied room or a dirty vanity, as it does for the owner. They do repairs only; inspections are still future work. The quirk's first answer is that about one repair in four, never the first, leaves a small prop on the thing they mended (a rubber duck, a tiny top hat), once per thing. It is only ever something to look at. A handyman the till can't pay in full goes home and is owed back pay, like the clerk, and the lowest room rate stays $70 with all three on staff. The wage, pace and odds are tuning data.
 
 Employee systems should begin simply. A worker has a role, wage, shift or availability, and a set of tasks they can perform. The player assigns or enables duties; the game chooses eligible tasks from a small, understandable queue.
 
