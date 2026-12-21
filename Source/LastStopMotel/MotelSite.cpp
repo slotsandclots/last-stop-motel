@@ -248,6 +248,8 @@ void AMotelSite::Grounds()
     Box({160,500+North/2,-8},{774,2700+North,16},"CAB9A5");
     Box({522,500+North/2,146},{18,2690+North,292},"F0CF9C");
     Box({248,500+North/2,294},{572,2730+North,24},"E8C28F");
+    // Plaster under the roof slab, so rooms don't show the roof's gravel overhead.
+    Box({261,500+North/2,281},{504,2676+North,1.6},"F6DBB3",NAME_None,nullptr,nullptr,false);
     Box({-124,500+North/2,269},{208,2730+North,14},"FFF0D0");
     Box({-222,500+North/2,280},{20,2730+North,45},"1D5557");
     Box({-234,500+North/2,268},{6,2730+North,8},"F7B451");
