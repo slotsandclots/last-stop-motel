@@ -1750,14 +1750,14 @@ int main()
     RegularChecks();
     ThemeChecks();
     RoadReportChecks();
-    CrewChecks();
-    ClerkChecks();
-    RepairChecks();
-    ClerkRegularChecks();
     CriticArrivalChecks();
     CriticJudgeChecks();
     CriticRatingChecks();
     CriticSaveChecks();
+    CrewChecks();
+    ClerkChecks();
+    RepairChecks();
+    ClerkRegularChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

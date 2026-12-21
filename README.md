@@ -139,7 +139,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, any undercover critic and their notes, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -170,25 +170,6 @@ Regulars remember how you treated them:
 - A wish can always be granted: clean the room they want, or take the rate down. If you have a housekeeper, the room a regular needs is the next one they start. A regular never stops coming, however the last visit went.
 
 Each regular says something at the counter in the morning and something more on the way out, and their jokes move on from visit to visit. The parting line shows as a notice once you step back from the desk. Grant Dale's or Dot's wish three times, or let Vern finish every room, and the joke pays off. What each regular remembers is kept in your save. A save from before regulars carries on normally. If it is already past day 10, the three arrive on three mornings in a row.
-
-## Undercover critics
-
-Once the motel is doing well, a critic from the Roadside Gazette checks in now and then without saying so. It takes all three of day 10, motel level 2 and a rating of 4.2 stars or better, and then one comes about every 7 to 10 days. The critic is one of the day's ordinary walk-ins, with the same budget and wishes as always. Nobody is replaced, regulars are never critics, and no notice tells you. The clerk can't tell either.
-
-There is one small clue. From level 2 the guest card says what each walk-in is carrying. Half a sandwich or a kite in pieces means nothing. Something for measuring or taking notes, such as a very small notebook or one white glove, means a critic.
-
-A critic judges what any guest would: a rate over their budget, office noise if they asked for quiet, and a call nobody answered. They also mark down what you left undone that day:
-
-- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before.
-- **An empty drinks machine:** one star if it has nothing in it when you end the night. A motel without one loses nothing.
-
-They never mark down what you couldn't help: a repair or a case of cans the till couldn't pay for, something that broke after you closed, or a rate over their budget that is already the lowest the motel can charge.
-
-The critic gives themselves away at checkout, and a notice says who it was. The review counts as **two of the last 8** in your motel rating, so a one-star visit takes a 5.0 motel down to 4.0 and a three-star visit takes it to 4.5. That is the worst a critic can do, and 8 more reviews clear it like any other. Toward the motel's level it counts once.
-
-When you close that day, the critic's column lies beside the day's summary, with a headline, a verdict and everything they marked down. If they found nothing at all to mark down, it is a **glowing column**: every guest hopes to pay **$10 more** for three days, starting that morning. Raise your rates to collect it, and bring them back down afterwards. **Tab** shows the last critic's visit and how long a glowing column still counts.
-
-A motel below 4.2 stars gets no critics, so one bad column never leads straight to another. Who the critic is and what they have noted so far are kept in your save, so loading brings the same visitor. No critic comes while the scripted playtest runs.
 
 ## When money is tight
 
@@ -258,6 +239,25 @@ From day 3 on, something around the motel gives out every three or four nights. 
 To mend something, walk up to it and press **E** three times: at the room's vanity, at the machine, or at the grey service box on the sign's post. The first press buys the parts ($10 for a tap, $15 for the sign, $20 for a machine), keeping tonight's power, water and wages in the till like any other purchase. The third press mends it. Parts show under **Upgrades and rooms** in the day summary.
 
 A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. What is broken, and how far each repair has got, is kept in your save.
+
+## Undercover critics
+
+Once the motel is doing well, a critic from the Roadside Gazette checks in now and then without saying so. It takes all three of day 10, motel level 2 and a rating of 4.2 stars or better, and then one comes about every 7 to 10 days. The critic is one of the day's ordinary walk-ins, with the same budget and wishes as always. Nobody is replaced, regulars are never critics, and no notice tells you. The clerk can't tell either.
+
+There is one small clue. From level 2 the guest card says what each walk-in is carrying. Half a sandwich or a kite in pieces means nothing. Something for measuring or taking notes, such as a very small notebook or one white glove, means a critic.
+
+A critic judges what any guest would: a rate over their budget, office noise if they asked for quiet, and a call nobody answered. They also mark down what you left undone that day:
+
+- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before.
+- **An empty drinks machine:** one star if it has nothing in it when you end the night. A motel without one loses nothing.
+
+They never mark down what you couldn't help: a repair or a case of cans the till couldn't pay for, something that broke after you closed, or a rate over their budget that is already the lowest the motel can charge.
+
+The critic gives themselves away at checkout, and a notice says who it was. The review counts as **two of the last 8** in your motel rating, so a one-star visit takes a 5.0 motel down to 4.0 and a three-star visit takes it to 4.5. That is the worst a critic can do, and 8 more reviews clear it like any other. Toward the motel's level it counts once.
+
+When you close that day, the critic's column lies beside the day's summary, with a headline, a verdict and everything they marked down. If they found nothing at all to mark down, it is a **glowing column**: every guest hopes to pay **$10 more** for three days, starting that morning. Raise your rates to collect it, and bring them back down afterwards. **Tab** shows the last critic's visit and how long a glowing column still counts.
+
+A motel below 4.2 stars gets no critics, so one bad column never leads straight to another. Who the critic is and what they have noted so far are kept in your save, so loading brings the same visitor. No critic comes while the scripted playtest runs.
 
 ## Ice and drinks machines
 
