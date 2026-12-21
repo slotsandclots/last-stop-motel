@@ -392,7 +392,7 @@ private:
     // The room the handyman is walking out of, so its door can be shut behind them.
     int32 HandyExit=INDEX_NONE;
     float HandyPace=0;
-    FString HandyNews;
+    TArray<FString> HandyNews;
     // The comic extras the handyman leaves on things, one hidden group for each thing that can break.
     UPROPERTY() TObjectPtr<USceneComponent> HandyExtras[Fault::Count];
     void BuildHandyman();
