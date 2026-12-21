@@ -185,6 +185,7 @@ The climb needs more to buy, chase and protect at the higher ratings. These six 
 4. **Big weekend events.** The motel hosts a wedding, a Bigfoot convention or a car show, and the player's staff run it alongside the player.
 5. **Surprise undercover critics.** A critic can check in unannounced and cost the motel a star, so the rating stays at risk on the way up and the top stars are worth protecting.
 6. **A guest hall of fame.** Signed photos of famous guests hung beside the lost and found case, a collection for the player to fill in.
+   - **(built)** First version, rules in `Source/LastStopMotel/HallOfFame.h`, player guide in the main `README.md` under Guest hall of fame. Seven frames, one for each VIP, filled the first time that VIP leaves with their wish granted. Each photo adds $1 to what every guest hopes to pay. The bonus is tuning data.
 
 These are direction for the later game, not part of the first playable version; build them only after the core loop, staff and star rating work.
 

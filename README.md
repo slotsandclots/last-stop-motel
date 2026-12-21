@@ -139,7 +139,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, which VIPs have stayed, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, which VIPs have stayed and their signed photos, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -194,6 +194,15 @@ Once the motel has made a name for itself, strange and notable people start to t
 - **With staff:** your clerk only gives a VIP a room that suits them, and otherwise leaves them for you. Your housekeeper gets a suitable room ready next, after a regular's. Towels and the drinks machine are still up to you.
 
 A VIP nobody checks in waits overnight for one more try, or drives on if the motel can't suit them that day. Your save remembers who has stayed and who is waiting.
+
+## Guest hall of fame
+
+The wall beside the lost and found case has seven frames, one for each VIP. A VIP who checks out with their wish granted leaves a **signed photo** in theirs, the first time only. Until then the frame is an empty outline.
+
+- Press **E** on the wall to see the list: who signed, on which day and what they wrote. An empty frame tells you the star rating and motel level its guest is waiting for, but not who it is.
+- Guests love the wall. Each photo adds $1 to what every guest hopes to pay, so a full wall is worth $7 a guest. Raise your room rates to collect it.
+
+Photos are kept in your save, and nothing takes one down. If a VIP left happy before the motel had this wall, their photo is already up.
 
 ## When money is tight
 
