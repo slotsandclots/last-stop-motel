@@ -272,7 +272,7 @@ struct FRegulars
     {
         const int32 R = Waiting(Desk);
         if (R == INDEX_NONE || !Desk.IsOpen(Room) || Desk.TooDear(Room)) return {};
-        const int32 Over = FMath::Max(0, Desk.Price(Room) - Desk.WillPay(Desk.Caller));
+        const int32 Over = FMath::Max(0, Desk.Price(Room) - Desk.WillPayIn(Desk.Caller, Room));
         const bool Loud = FReception::Profile(Desk.Caller).Quiet && Desk.Noisy(Room);
         const bool Granted = Grants(Desk, R, Room, Desk.Price(Room));
         const int32 Stars = FMath::Min(4, int32(!Granted) + FReception::PriceStars(Over) + int32(Loud));

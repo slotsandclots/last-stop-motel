@@ -339,10 +339,11 @@ struct FMotelSnapshot
         D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
-        // Rates stay on the desk's $5 steps between the lowest and highest rate.
+        // Rates stay on the desk's $5 steps. A suite's room can go above the usual top rate, so the themes, read
+        // further down, bring every rate back to its own room's top.
         for (int32 I = 0; I < FReception::MaxRooms; ++I)
         {
-            const int32 Price = S.Get(Key(TEXT("price"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, FReception::MaxRate);
+            const int32 Price = S.Get(Key(TEXT("price"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, FReception::MaxRate + FSuites::BestExtra);
             D.Prices[I] = FReception::MinRate + (Price - FReception::MinRate) / FReception::RateStep * FReception::RateStep;
         }
         // Cash is never stored: it is the starting cash plus every ledger entry, so the books always reconcile.
@@ -422,7 +423,7 @@ struct FMotelSnapshot
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, (1 << FReception::FirstRooms) - 1));
-        Out.Themes.Load(S);
+        Out.Themes.Load(S, D);
         D.Decor = FVips::Decor(Out.Themes);
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;

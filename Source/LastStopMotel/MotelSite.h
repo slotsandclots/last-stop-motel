@@ -500,6 +500,20 @@ private:
     // Shows the decor of the theme each room wears and hides the rest.
     void ShowThemes();
     void ThemeClick(int32 Theme);
+    // The themed suites (Suites.cpp): one hidden rig each, moved to whichever room has it, with a group in it
+    // for each mood of its centrepiece (MotelSuites::EPieceMood) and a panel to aim at while that plays up.
+    UPROPERTY() TObjectPtr<USceneComponent> SuiteRigs[Suite::Count];
+    UPROPERTY() TObjectPtr<USceneComponent> SuiteGroups[FSuites::Groups];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SuitePanels[Suite::Count];
+    void BuildSuites();
+    void ShowSuites();
+    void SuiteClick(int32 Button);
+    FString SuitePrompt(int32 S) const;
+    FString SettleSuite(int32 S,FVector Visitor);
+    // The to-do line for a centrepiece that needs the owner, or nothing.
+    FString SuiteLine() const;
+    // World time before which a second click on a suite's button is too soon to pay.
+    double SuiteAskFrom=0;
     void BuildRefurb(int32 Room);
     // The five-star ending (Fame.cpp).
     static constexpr int32 FameShells=4, ShellSparks=16, ConfettiPieces=48;

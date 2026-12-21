@@ -87,8 +87,8 @@ FString AMotelSite::DeskClick(int32 Button)
         {
             // A refurbished room's range includes its bonus, so say the prices the desk actually shows.
             const int32 Bonus=D.IsRefurbished(Room)?FReception::RefurbBonus:0;
-            D.Note=D.Payroll||D.WagesDue?FString::Printf(TEXT("Room %d runs from $%d to $%d. The lowest covers power, wages and supplies."),101+Room,D.Lowest(Room),FReception::MaxRate+Bonus):
-                FString::Printf(TEXT("Room %d's rate runs from $%d to $%d a night."),101+Room,D.Lowest(Room),FReception::MaxRate+Bonus);
+            D.Note=D.Payroll||D.WagesDue?FString::Printf(TEXT("Room %d runs from $%d to $%d. The lowest covers power, wages and supplies."),101+Room,D.Lowest(Room),D.TopRate(Room)+Bonus):
+                FString::Printf(TEXT("Room %d's rate runs from $%d to $%d a night."),101+Room,D.Lowest(Room),D.TopRate(Room)+Bonus);
             return {};
         }
         // A guest already in the room keeps the rate they agreed to; the new one is for the next sale.
@@ -99,7 +99,7 @@ FString AMotelSite::DeskClick(int32 Button)
             // A regular's wish comes first; otherwise the usual advice, with a word about the room's theme.
             FString Wish=Regulars.Advice(D,Room);
             if(Wish.IsEmpty()) Wish=FVips::Advice(D,Room);
-            D.Note=Wish.IsEmpty()?Themes.Advice(D,Room):Wish;
+            D.Note=Wish.IsEmpty()?Themes.Advice(D,Room):Themes.FanNote(Wish,D,Room);
         }
         else D.Note.Empty();
         if(D.Selected==Room && D.TooDear(Room)) D.Selected=INDEX_NONE;
@@ -142,7 +142,7 @@ FString AMotelSite::DeskClick(int32 Button)
         // desk's advice, with a word about the room's theme when this guest loves it.
         FString Wish=Regulars.Advice(D,Row);
         if(Wish.IsEmpty()) Wish=FVips::Advice(D,Row);
-        D.Note=Wish.IsEmpty()?Themes.Advice(D,Row):Wish;
+        D.Note=Wish.IsEmpty()?Themes.Advice(D,Row):Themes.FanNote(Wish,D,Row);
         // A guest who won't pay the rate isn't offered the room; lower it with - first.
         if(!D.TooDear(Row)) D.Selected=Row;
         return {};
@@ -201,6 +201,14 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     // A guest who loved the room's theme adds a tip to the bill and forgives a star lost to noise or a missed call.
     FThemeThanks Thanks;
     if(!Themes.Collect(D,Due,Rooms[Due],&Thanks)) return {};
+    if(RoomTheme::SuiteOf(Thanks.Theme)!=Suite::None)
+        if(const TCHAR* Said=FRoomThemes::FanLine(D.Receipts.Last().Visitor)) Regulars.News.Add(FString(Said));
+    // A suite's centrepiece plays up now and then. The room still sells; its fans wait for the owner to see to it.
+    if(Thanks.Quirk!=Suite::None)
+    {
+        Regulars.News.Add(FString::Printf(TEXT("Room %d: %s"),101+Due,FSuites::Plan(Thanks.Quirk).Quirk));
+        ShowSuites();
+    }
     // An undercover critic gives themselves away on the way out. Their notice takes turns with the regulars'.
     const FString Unmasked=Critics.Review(D,Due);
     if(!Unmasked.IsEmpty()) Regulars.News.Add(Unmasked);

@@ -49,25 +49,33 @@ struct FSuites
     static constexpr int32 StaysPerQuirk = 5;
     // The biggest tip on any plan, so a save knows how big a receipt's tip can be.
     static constexpr int32 BestTip = 25;
+    // The same for the biggest Extra, and the top rate it allows.
+    static constexpr int32 BestExtra = 60;
+    // Each suite's scenery comes in three groups: always there, only while its centrepiece behaves, and only
+    // while it plays up (MotelSuites::EPieceMood).
+    static constexpr int32 Moods = 3, Groups = Suite::Count * Moods;
 
     static const FSuitePlan& Plan(int32 S)
     {
         static const FSuitePlan Plans[Suite::Count] = {
             {TEXT("Cowboy suite"), TEXT("Cowboy"), TEXT("Barn walls, a wagon wheel, a cowhide rug and Sheriff Prickles, a cactus with a hat."),
-                TEXT("Road trippers, antique pickers and truckers love it"), TEXT("B23A26"), 900, 3, 43, 25, 15,
+                TEXT("Road trippers, antique pickers, truckers love it"), TEXT("B23A26"), 1200, 3, 43, 30, 15,
                 TEXT("the Sheriff has lost his hat again. It is on the chair."), TEXT("the Sheriff has lost his hat"),
                 TEXT("Give the Sheriff his hat"), TEXT("Hat on  /  Law and order is restored")},
             {TEXT("Haunted suite"), TEXT("Haunted"), TEXT("Purple walls, a full moon, a family portrait and Gerald, who is a bedsheet."),
-                TEXT("Weekend travelers, accordionists and ghost hunters love it"), TEXT("8163B5"), 1500, 4, 45, 35, 20,
+                TEXT("Weekend travelers and ghost enthusiasts love it"), TEXT("8163B5"), 1800, 4, 45, 40, 20,
                 TEXT("Gerald is facing the wall. Nobody has said anything to him."), TEXT("Gerald is facing the wall"),
                 TEXT("Turn Gerald round"), TEXT("Gerald feels better  /  He just needed a minute")},
             {TEXT("UFO suite"), TEXT("UFO"), TEXT("A bridge with a view of Earth, a landing pad and a saucer that mostly stays put."),
-                TEXT("Field engineers, photographers and birdwatchers love it"), TEXT("2FA36B"), 2400, 4, 47, 50, 25,
+                TEXT("Engineers, photographers and birdwatchers love it"), TEXT("2FA36B"), 2500, 4, 47, 60, 25,
                 TEXT("the model saucer has taken off. It is not plugged in."), TEXT("the saucer has taken off"),
                 TEXT("Ask the saucer to land"), TEXT("It lands  /  It was never plugged in")},
         };
         return Plans[S < 0 ? 0 : S >= Suite::Count ? Suite::Count - 1 : S];
     }
+    // What stays true of every suite, shown on the Suites sheet before anyone pays.
+    static FString Terms() { return FString::Printf(TEXT("One of each. No refunds, but a suite can move to another empty room for $%d."), MoveFee); }
+    static const TCHAR* MoreTerms() { return TEXT("It takes the place of the room's kit, for good. A refurbished room keeps its extras."); }
 
     // Whether the centrepiece plays up after a suite's Nth stay. Once in every StaysPerQuirk, never the first
     // stay of a run or the last, so it never happens twice running and never straight after the suite opens.

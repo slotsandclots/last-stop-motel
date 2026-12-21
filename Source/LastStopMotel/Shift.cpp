@@ -165,6 +165,8 @@ FString AMotelSite::Objective(int32 Inside) const
     // A dead sign or machine costs sales today, so it comes before the cleaning. A dripping tap waits
     // until the rooms are done, but comes before ending the night.
     if(const FString Urgent=MendLine(true); !Urgent.IsEmpty()) return Urgent;
+    // A suite playing up costs its fans' tips, and takes one press to put right.
+    if(const FString Odd=SuiteLine(); !Odd.IsEmpty()) return Odd;
     if(Done())
         if(const FString Drip=MendLine(false); !Drip.IsEmpty()) return Drip;
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
@@ -178,6 +180,9 @@ FString AMotelSite::Objective(int32 Inside) const
         // The same goes for the giant donut, the biggest building work of all.
         if(!Register.HasWork(SiteWork::Donut) && Register.WorkEarned(SiteWork::Donut) && Register.ProjectBudget()>=FSiteWorks::Plan(SiteWork::Donut).Price)
             return FString::Printf(TEXT("Advance to morning  /  Or raise the giant donut by the lobby: $%d"),FSiteWorks::Plan(SiteWork::Donut).Price);
+        // And for the next themed suite, sold on the computer.
+        if(const int32 Grand=Themes.ToBuild(Register); Grand!=Suite::None)
+            return FString::Printf(TEXT("Advance to morning  /  Or build the %s on the Themes page: $%d"),FSuites::Plan(Grand).Name,FSuites::Plan(Grand).Price);
         return TEXT("Advance to morning at the desk");
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
@@ -240,6 +245,8 @@ FString AMotelSite::Prompt(FName T) const
         return FString::Printf(TEXT("Pick up %s"),FSupplier::Title(Parcels[I].Item));
     }
     if(Tag.StartsWith(TEXT("Machine"))) return MachinePrompt(FCString::Atoi(*Tag.RightChop(7)));
+    // A suite's centrepiece, while it plays up.
+    if(Tag.StartsWith(TEXT("Suite"))) return HeldParcel==INDEX_NONE?SuitePrompt(FCString::Atoi(*Tag.RightChop(5))):FString();
     // A building work's sign board. Hands full of a box, the owner can't pay for one.
     if(Tag.StartsWith(TEXT("Work"))) return HeldParcel==INDEX_NONE?WorkPrompt(FCString::Atoi(*Tag.RightChop(4))):FString();
     if(HeldParcel!=INDEX_NONE)
@@ -290,6 +297,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const FString Tag=T.ToString();
     if(Tag.StartsWith(TEXT("Parcel"))) return PickUp(FCString::Atoi(*Tag.RightChop(6)));
     if(Tag.StartsWith(TEXT("Machine"))) return UseMachine(FCString::Atoi(*Tag.RightChop(7)));
+    if(Tag.StartsWith(TEXT("Suite")))
+        return HeldParcel==INDEX_NONE?SettleSuite(FCString::Atoi(*Tag.RightChop(5)),Visitor):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(Tag.StartsWith(TEXT("Work")))
         return HeldParcel==INDEX_NONE?WorkClick(FCString::Atoi(*Tag.RightChop(4))):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(HeldParcel!=INDEX_NONE)

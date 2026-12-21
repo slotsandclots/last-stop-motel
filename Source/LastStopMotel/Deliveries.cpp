@@ -92,6 +92,7 @@ void AMotelSite::OpenComputer()
     Hands.Room=0;
     Hands.Task=Chore::Computer;
     Supplier.Note.Empty();
+    Supplier.SuiteAsked=INDEX_NONE;
     // The Themes page offers every open room.
     Supplier.ThemeRooms=Register.Rooms();
     Supplier.ThemeRoom=FMath::Clamp(Supplier.ThemeRoom,0,Supplier.ThemeRooms-1);
@@ -102,12 +103,21 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
+    if(Button==FSupplier::SuitesTab || (Button>=FSupplier::FirstSuite && Button<FSupplier::FirstSuite+Suite::Count))
+    {
+        SuiteClick(Button);
+        return {};
+    }
+    // Anything else calls off a suite that was only asked about.
+    if(S.SuiteAsked!=INDEX_NONE) S.Note.Empty();
+    S.SuiteAsked=INDEX_NONE;
     if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab || Button==FSupplier::RoomsTab ||
         Button==FSupplier::MachinesTab || Button==FSupplier::ThemesTab)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
         S.StaffPage=Button==FSupplier::StaffTab;
         S.RunnerPage=false;
+        S.SuitesPage=false;
         S.RoomsPage=Button==FSupplier::RoomsTab;
         S.MachinesPage=Button==FSupplier::MachinesTab;
         S.ThemesPage=Button==FSupplier::ThemesTab;

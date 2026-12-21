@@ -41,6 +41,7 @@ void AMotelSite::ShowThemes()
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
         for(int32 T=0;T<FRoomThemes::Count;++T)
             if(USceneComponent* G=ThemeRigs[I*FRoomThemes::Count+T]) G->SetVisibility(Themes.In(I)==T,true);
+    ShowSuites();
 }
 
 // A theme row's button on the Themes page: puts that kit up in the room picked at the top of the page.
@@ -63,6 +64,9 @@ void AMotelSite::ThemeClick(int32 T)
         break;
     case EThemeSale::Occupied:
         S.Note=FString::Printf(TEXT("Room %d has a guest. Redecorate after they check out."),101+Room);
+        break;
+    case EThemeSale::Suite:
+        S.Note=FString::Printf(TEXT("Room %d is the %s. Move the suite first, on the Suites sheet."),101+Room,FRoomThemes::Kit(Old).Name);
         break;
     case EThemeSale::Short:
         S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d."),Kit.Price,Register.Spendable());

@@ -292,7 +292,7 @@ struct FVips
     {
         const int32 V = Waiting(Desk);
         if (V == INDEX_NONE || !Desk.IsOpen(Room) || Desk.TooDear(Room)) return {};
-        const int32 Over = FMath::Max(0, Desk.Price(Room) - Desk.WillPay(Desk.Vip));
+        const int32 Over = FMath::Max(0, Desk.Price(Room) - Desk.WillPayIn(Desk.Vip, Room));
         const bool Granted = Grants(Desk, V, Room, Desk.Price(Room));
         const int32 Stars = FMath::Min(4, int32(!Granted) + FReception::PriceStars(Over));
         FString Text = !Granted ? FString::Printf(TEXT("They want %s."), *Wants(Desk, V)) :

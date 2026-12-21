@@ -78,7 +78,8 @@ static void ThemeChecks()
         TopTip = FMath::Max(TopTip, K.Tip);
     }
     CHECK(Sound, "Every theme has a name, a pitch that fits the store page, a price and a smaller tip");
-    CHECK(TopTip == FRoomThemes::BestTip, "BestTip is the largest tip any theme pays, so saves keep every tip");
+    for (int32 T = RoomTheme::FirstSuite; T < RoomTheme::All; ++T) TopTip = FMath::Max(TopTip, FRoomThemes::Kit(T).Tip);
+    CHECK(TopTip == FRoomThemes::BestTip, "BestTip is the largest tip any theme or suite pays, so saves keep every tip");
     bool EveryThemeLoved = true, EveryTasteReal = true;
     for (int32 T = 0; T < FRoomThemes::Count; ++T)
     {
