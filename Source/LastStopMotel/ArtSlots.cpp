@@ -2,6 +2,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSequence.h"
 
 // Production art for the placeholder scenery. Tools/ImportArt.py imports ArtSource/Phase0 into
 // /Game/Art/Phase0; each mesh is modelled around the pivot of the placeholder it replaces.
@@ -12,6 +15,23 @@ namespace
         const FString Path=FString::Printf(TEXT("/Game/Art/Phase0/Meshes/SM_%s.SM_%s"),Slot,Slot);
         if(UStaticMesh* Loaded=FindObject<UStaticMesh>(nullptr,*Path)) return Loaded;
         return LoadObject<UStaticMesh>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet);
+    }
+
+    // Characters: Tools/ImportCharacters.py imports ArtSource/Phase1 into /Game/Art/Phase1. All seven
+    // share one skeleton and one set of animations.
+    template<class T> T* ArtAsset(const FString& Path)
+    {
+        if(T* Loaded=FindObject<T>(nullptr,*Path)) return Loaded;
+        return LoadObject<T>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet);
+    }
+
+    // Small height differences, so the cast doesn't read as one body in seven outfits.
+    float Height(const TCHAR* Name)
+    {
+        static const TMap<FString,float> Heights={{TEXT("June"),.98f},{TEXT("Ben"),1.02f},{TEXT("Maya"),.97f},
+            {TEXT("Ria"),.96f},{TEXT("Cal"),1.f},{TEXT("Sam"),1.03f},{TEXT("Dot"),.95f}};
+        const float* H=Heights.Find(Name);
+        return H?*H:1.f;
     }
 
     void Hide(UPrimitiveComponent* Part)
@@ -66,4 +86,47 @@ void AMotelSite::SetBoard(FRoomFixtures& Room, const FString& Hex)
     if(Slot==INDEX_NONE) return;
     if(auto* MID=Room.BoardArt->CreateDynamicMaterialInstance(Slot))
         MID->SetVectorParameterValue(TEXT("Tint"),FLinearColor::FromSRGBColor(FColor::FromHex(Hex)));
+}
+
+void AMotelSite::DressFigure(FTravelerRig& Rig, const TCHAR* Name, int32 From, bool bStaff)
+{
+    USkeletalMesh* Mesh=bShowPlaceholders?nullptr:
+        ArtAsset<USkeletalMesh>(FString::Printf(TEXT("/Game/Art/Phase1/Characters/SK_%s.SK_%s"),Name,Name));
+    if(!Mesh) return;
+    auto* Art=NewObject<USkeletalMeshComponent>(this);
+    Art->SetSkeletalMeshAsset(Mesh);
+    Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Art->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Art->SetCanEverAffectNavigation(false);
+    Art->SetGenerateOverlapEvents(false);
+    Art->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    Part(Art,FVector::ZeroVector,Rig.Body);
+    Art->SetRelativeRotation(FRotator(0,CharacterYaw,0));
+    Art->SetRelativeScale3D(FVector(Height(Name)));
+    // BuildFigure() has already hidden the figure until it is needed; the art follows suit.
+    Art->SetVisibility(Rig.Body->IsVisible());
+    Rig.Mesh=Art;
+    Rig.Playing=NAME_None;
+    // Guests hurry with their bags; Dot keeps to a brisk walk. Each loop covers two full strides.
+    Rig.Gait=bStaff?FName(TEXT("A_Walk")):FName(TEXT("A_Hurry"));
+    Rig.Cycle=bStaff?192.f:280.f;
+    // The hit proxy stays traceable: it is hidden already, and Hide() leaves collision alone.
+    for(int32 I=From;I<Built.Num();++I)
+        if(UPrimitiveComponent* Placeholder=Built[I]) Hide(Placeholder);
+    Animate(Rig,bStaff?FName(TEXT("A_IdleStaff")):FName(TEXT("A_Idle")));
+}
+
+void AMotelSite::Animate(FTravelerRig& Rig, FName Anim, float Rate)
+{
+    if(!Rig.Mesh) return;
+    if(Rig.Playing!=Anim)
+    {
+        const FString Name=Anim.ToString();
+        UAnimSequence* Clip=ArtAsset<UAnimSequence>(FString::Printf(TEXT("/Game/Art/Phase1/Anims/%s.%s"),*Name,*Name));
+        if(!Clip) return;
+        Rig.Mesh->PlayAnimation(Clip,true);
+        Rig.Playing=Anim;
+        Rig.Length=Clip->GetPlayLength();
+    }
+    Rig.Mesh->SetPlayRate(Rate);
 }

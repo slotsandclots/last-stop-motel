@@ -1,5 +1,6 @@
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 
 namespace
 {
@@ -12,10 +13,14 @@ void AMotelSite::BuildGuests()
     for(int32 I=0;I<FReception::Count;++I)
     {
         const FTraveler& Data=FReception::Profile(I);
+        const int32 Mark=Built.Num();
         BuildFigure(Figures[I],I,Data.Coat,Data.Hair,Data.Skin);
+        DressFigure(Figures[I],*FReception::FirstName(I),Mark,false);
     }
     // Dot, the housekeeper: a teal work smock, an apron and a headscarf. Hidden until hired.
+    const int32 Mark=Built.Num();
     BuildFigure(StaffRig,StaffLook,TEXT("2F7F86"),TEXT("3A2A24"),TEXT("C98B62"));
+    DressFigure(StaffRig,FHousekeeper::Name(),Mark,true);
 }
 
 void AMotelSite::BuildFigure(FTravelerRig& Rig,int32 I,FString Coat,FString Hair,FString Skin)
@@ -153,6 +158,7 @@ void AMotelSite::ShowCustomer()
     }
     Rig.Body->SetVisibility(true,true);
     Rig.Hit->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Animate(Rig,TEXT("A_Idle"));
 }
 
 void AMotelSite::SendGuest(int32 Room)
@@ -186,12 +192,24 @@ bool AMotelSite::StepFigure(FTravelerRig& Rig,TArray<FVector>& Path,float& Strid
     const float Travel=Turning?0.f:Speed*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
     Stride+=Travel*UE_PI/96.f;
-    Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Stride))),Facing);
-    for(int J=0;J<2;++J)
+    if(Rig.Mesh)
     {
-        const float Swing=(J?1.f:-1.f)*FMath::Sin(Stride);
-        Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
-        Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*(J?6:20),0,0));
+        // The skinned walk is scrubbed by distance, so the planted foot stays put on the ground. Stride is
+        // in radians of the old limb swing, where one turn covered 192 cm.
+        Root->SetRelativeLocationAndRotation(Pos,Facing);
+        Animate(Rig,Rig.Gait,0.f);
+        if(Rig.Playing==Rig.Gait)
+            Rig.Mesh->SetPosition(FMath::Frac(Stride*96.f/UE_PI/Rig.Cycle)*Rig.Length,false);
+    }
+    else
+    {
+        Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,2*FMath::Abs(FMath::Sin(Stride))),Facing);
+        for(int J=0;J<2;++J)
+        {
+            const float Swing=(J?1.f:-1.f)*FMath::Sin(Stride);
+            Rig.Legs[J]->SetRelativeRotation(FRotator(26*Swing,0,0));
+            Rig.Arms[J]->SetRelativeRotation(FRotator(-Swing*(J?6:20),0,0));
+        }
     }
     if(Pos.Equals(Goal,.1)) Path.RemoveAt(0);
     return !Path.IsEmpty();

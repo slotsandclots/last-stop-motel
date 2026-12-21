@@ -1,6 +1,7 @@
 #include "Staff.h"
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
@@ -48,6 +49,7 @@ FString AMotelSite::ToggleHire()
         Register.WagesOwed=FHousekeeper::Wage;
         Rig.Body->SetRelativeLocationAndRotation(StaffHome,FRotator(0,180,0));
         Rig.Body->SetVisibility(true,true);
+        Animate(Rig,TEXT("A_IdleStaff"));
         HireCard->SetText(FText::FromString(FString::Printf(TEXT("Dot is on staff  $%d a night"),FHousekeeper::Wage)));
         SetActorTickEnabled(true);
         return FString::Printf(TEXT("Hired Dot  /  $%d a night, paid at each night's close"),FHousekeeper::Wage);
@@ -221,6 +223,7 @@ bool AMotelSite::TickStaff(float Dt)
         break;
     case EStaffState::Idle:
     case EStaffState::Blocked:
+        Animate(StaffRig,TEXT("A_IdleStaff"));
         StaffPickJob();
         break;
     case EStaffState::ToRoom:
@@ -242,8 +245,12 @@ bool AMotelSite::TickStaff(float Dt)
     }
     case EStaffState::Cleaning:
         // A gentle sway while she works, and she waits for the owner to step out of a close-up.
-        StaffRig.Arms[0]->SetRelativeRotation(FRotator(-35+20*FMath::Sin(S.Timer*5),0,0));
-        StaffRig.Arms[1]->SetRelativeRotation(FRotator(-35+20*FMath::Cos(S.Timer*5),0,0));
+        if(StaffRig.Mesh) Animate(StaffRig,TEXT("A_Clean"));
+        else
+        {
+            StaffRig.Arms[0]->SetRelativeRotation(FRotator(-35+20*FMath::Sin(S.Timer*5),0,0));
+            StaffRig.Arms[1]->SetRelativeRotation(FRotator(-35+20*FMath::Cos(S.Timer*5),0,0));
+        }
         S.Timer=FMath::Max(0.f,S.Timer-Dt);
         if(Rooms[S.Room].State()!=ERoomState::Dirty) { S.State=EStaffState::Returning; StaffWalk(false); break; }
         if(S.Timer<=0 && !PlayerWorkingIn(S.Room))
