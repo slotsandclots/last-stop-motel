@@ -65,9 +65,9 @@ namespace MotelPlan
             if (Y >= RoomY(Room) && Y < RoomY(Room) + RoomPitch) return Room;
         return -1;
     }
-    // Opening the wing: the price, and the motel level and rating (in tenths of a star) it needs.
-    constexpr int32 WingPrice = 600;
-    constexpr int32 WingLevel = 3;
+    // Opening the wing, the big goal of level 2: the price, and the motel level and rating (in tenths of a star) it needs.
+    constexpr int32 WingPrice = 1200;
+    constexpr int32 WingLevel = 2;
     constexpr int32 WingRating = 40;
 }
 
@@ -123,11 +123,11 @@ struct FSiteWorks
     {
         static const FSiteWorkPlan Plans[SiteWork::Count] = {
             {TEXT("Repaved parking lot"), TEXT("Lot"), TEXT("Repave the lot"), TEXT("REPAVE THE LOT"), TEXT("Guests will pay $5 more"),
-                TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 40},
+                TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 35},
             {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
                 TEXT("The neon buzzes on  /  Drivers stop for cans at $3 or less"), 350, 3, 43},
             {TEXT("World's Largest Donut"), TEXT("Donut"), TEXT("Raise the donut"), TEXT("A GIANT DONUT"), TEXT("Fills a room on slow days"),
-                TEXT("The donut is up  /  Day-trippers are already taking photos"), 1200, 4, 45},
+                TEXT("The donut is up  /  Day-trippers are already taking photos"), 2400, 3, 40},
         };
         return Plans[Work < 0 ? 0 : Work >= SiteWork::Count ? SiteWork::Count - 1 : Work];
     }
