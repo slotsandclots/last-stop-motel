@@ -14,6 +14,7 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "Themes.h"
+#include "StockRunner.h"
 #include "MotelSite.generated.h"
 
 class UPointLightComponent;
@@ -162,6 +163,12 @@ public:
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
     FString TakeDeskNews();
+    // The stock runner, hired on the Staff page's second sheet (StockRunner.h).
+    const FStockRunner& StockRunner() const { return Runner; }
+    // A runner let go earlier today can always come back, since their day is already being paid for.
+    bool CanHireRunner() const { return FStockRunner::Offered(Register) || Runner.Hired() || ((Register.Worked>>Crew::Runner)&1)!=0; }
+    // One line on what the runner is doing, for the HUD and the Staff page.
+    FString RunnerStatus() const;
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
     // What broke overnight, given once, then empty.
@@ -339,6 +346,32 @@ private:
     FString Mend(int32 Thing);
     // After a night closes: now and then something new gives out.
     void RepairsNight();
+    // The stock runner (StockRunner.cpp).
+    FStockRunner Runner;
+    UPROPERTY() FTravelerRig RunnerRig;
+    // The box in the runner's arms, with its two coloured stripes.
+    UPROPERTY() TObjectPtr<USceneComponent> RunnerBox;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> RunnerStripes[2];
+    TArray<FVector> RunnerRoute;
+    // Where the figure is heading or standing: the goal, and the exact place it stood for when they set off.
+    ERunnerGoal RunnerGoal=ERunnerGoal::Home;
+    FVector RunnerAim=FVector::ZeroVector;
+    float RunnerPace=0;
+    FString RunnerNews;
+    // Cases ordered and dollars spent since the owner was last told.
+    int32 RunnerCases=0;
+    int32 RunnerSpent=0;
+    void BuildRunner();
+    void ShowRunner(bool Visible);
+    // Shows the carried box, in its product's colour, or empty hands.
+    void ShowRunnerBox();
+    FRunnerView RunnerView() const;
+    FVector RunnerPlace() const;
+    void RouteRunner();
+    bool TickRunner(float DeltaSeconds);
+    void RunnerClick(int32 Button);
+    void SendRunnerHome();
+    FString TakeRunnerNews();
     FDeskClerk Clerk;
     UPROPERTY() FTravelerRig ClerkRig;
     // The clerk's head nods forward for a nap, under a small "z z z".

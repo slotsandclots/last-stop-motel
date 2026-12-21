@@ -1013,6 +1013,8 @@ static void FindsChecks()
 // Room themes have their own file, so their checks stay together.
 #include "ThemeChecks.h"
 
+#include "RunnerChecks.inl"
+
 // Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
 static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true, FRegulars* Book = nullptr)
 {
@@ -1431,7 +1433,7 @@ static void ClerkChecks()
         CHECK(Loaded.Read(LetGo) && !Loaded.Hired && Loaded.Desk.Payroll == 0 && Loaded.Desk.WagesDue == 35,
             "An older save where the housekeeper was let go today still owes that day's wage");
         const FString Damaged = TEXT("version=1\nday=4\ncrew=99\nworked=0\nhired=1\n");
-        CHECK(Loaded.Read(Damaged) && Loaded.Desk.OnBooks <= 3 && (Loaded.Desk.Worked & Loaded.Desk.OnBooks) == Loaded.Desk.OnBooks &&
+        CHECK(Loaded.Read(Damaged) && Loaded.Desk.OnBooks < 1 << Crew::Count && (Loaded.Desk.Worked & Loaded.Desk.OnBooks) == Loaded.Desk.OnBooks &&
             Loaded.Desk.Payroll == R::Wages(Loaded.Desk.OnBooks) && Loaded.Desk.WagesDue == R::Wages(Loaded.Desk.Worked),
             "A damaged save can't leave wages out of step with who is on the books");
     }
@@ -1752,6 +1754,7 @@ int main()
     ClerkChecks();
     RepairChecks();
     ClerkRegularChecks();
+    RunnerChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

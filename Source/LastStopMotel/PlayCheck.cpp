@@ -755,6 +755,33 @@ void ACaretaker::RunCheck()
             Expect(Jobs==4 && Front.Staying()==4 && Front.DeskServed==4,TEXT("A clerk left alone checks in every guest"));
         }
         {
+            // The stock runner's rules: one case of towels ordered at the store's price, then the box shelved.
+            FReception Till;
+            FSupplyStock Shelf;
+            FVending NoMachines;
+            FParcel Boxes[1];
+            TArray<FShipment> OnTheWay;
+            const int32 Cart[FSupplier::Products]={0,0,0};
+            FStockRunner Helper;
+            Shelf.Rack[2]=1; Shelf.Cases[2]=0;
+            Expect(Till.Employ(Crew::Runner) && Till.WagesDue==FStockRunner::Wage,TEXT("Hiring a runner holds their wage back for tonight"));
+            Helper.Hire();
+            int32 Ordered=0;
+            for(int32 J=0;J<40;++J)
+            {
+                const FRunnerView View{Till,Shelf,NoMachines,Boxes,1,INDEX_NONE,OnTheWay,Cart,false,false};
+                const FRunnerTask Job=Helper.Work(1.f,View,true);
+                if(Job.Job!=ERunnerJob::None && Helper.Do(Job,Till,Shelf,NoMachines,Boxes,FVector::ZeroVector) && Job.Job==ERunnerJob::Order)
+                {
+                    ++Ordered;
+                    Boxes[0].Item=Job.Item;
+                }
+            }
+            Expect(Ordered==1 && Shelf.Rack[2]==4 && Helper.Bringing(Boxes)==INDEX_NONE && Till.BoxesRun==1 && Till.Books.Cash==FLedger::StartingCash-FSupplier::Price(2),
+                TEXT("A runner orders what is low and shelves the box"));
+            Expect(!Site->StockRunner().Hired(),TEXT("No runner is on staff during the scripted playtest"));
+        }
+        {
             // Breakdowns and repairs, by the rules: a dripping tap costs water until three goes with the toolbox mend it.
             FReception Till;
             FVending NoMachines;

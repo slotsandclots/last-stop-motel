@@ -165,7 +165,8 @@ FString AMotelSite::TakeDeskNews()
 {
     FString Note=DeskNews;
     DeskNews.Empty();
-    return Note;
+    // The runner's news takes its turn after the clerk's.
+    return Note.IsEmpty()?TakeRunnerNews():Note;
 }
 
 void AMotelSite::SendHome(uint8 Jobs)
@@ -175,6 +176,7 @@ void AMotelSite::SendHome(uint8 Jobs)
         Clerk.LetGo();
         ShowClerk(false);
     }
+    if((Jobs>>Crew::Runner)&1) SendRunnerHome();
     if((Jobs>>Crew::Housekeeper)&1)
     {
         Staff.LetGo();

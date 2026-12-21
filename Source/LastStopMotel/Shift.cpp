@@ -109,6 +109,7 @@ FString AMotelSite::Objective(int32 Inside) const
             const uint8 Need=I==0?Chore::Bed:I==1?Chore::Sink:Chore::Towels;
             if(!R.Needs(Need) || Bag.Item(I) || Store.Rack[I] || Store.Cases[I]) continue;
             const FString What=FString(FSupplyStock::Name(I)).ToLower();
+            if(Runner.Bringing(Parcels)==I) return FString::Printf(TEXT("The runner is bringing the %s box"),*What);
             if(BoxesOf(I,false)) return FString::Printf(TEXT("Stock the %s box from the entrance"),*What);
             if(BoxesOf(I)) return FString::Printf(TEXT("More %s is on the way"),*What);
             return FString::Printf(TEXT("Out of %s  /  Order on the desk computer"),*What);
@@ -193,6 +194,7 @@ FString AMotelSite::Objective(int32 Inside) const
         const int32 M=Staff.Missing;
         const FString What=FString(FSupplyStock::Name(M)).ToLower();
         if(Bag.Item(M)) return FString::Printf(TEXT("Housekeeper is out of %s  /  Put one from your bag on the shelf"),*What);
+        if(Runner.Bringing(Parcels)==M) return FString::Printf(TEXT("The runner is bringing the %s box"),*What);
         if(BoxesOf(M,false)) return FString::Printf(TEXT("Shelve the %s box for the housekeeper"),*What);
         if(BoxesOf(M)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
@@ -200,6 +202,7 @@ FString AMotelSite::Objective(int32 Inside) const
     if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     if(Vending.Has(Machine::Vending) && !Vending.Stock)
     {
+        if(Runner.Bringing(Parcels)==FVending::BoxItem) return TEXT("The runner is taking cans to the drinks machine");
         if(BoxesOf(FVending::BoxItem,false)) return TEXT("Take the cans and snacks box to the drinks machine");
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");

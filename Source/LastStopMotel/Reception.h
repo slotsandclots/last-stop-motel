@@ -12,10 +12,11 @@ namespace GuestAsk
 }
 enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
 
-// The jobs on the staff ladder that can be hired so far, in the order they open up.
+// The jobs on the staff ladder that can be hired so far, in the order they open up. Saves keep one bit for
+// each. 2 is left free for the handyman, the rung between the clerk and the runner, so its bit never moves.
 namespace Crew
 {
-    constexpr int32 Housekeeper = 0, Clerk = 1, Count = 2;
+    constexpr int32 Housekeeper = 0, Clerk = 1, Runner = 3, Count = 4;
 }
 
 struct FTraveler
@@ -428,7 +429,7 @@ struct FReception
         return true;
     }
     // What each job on the staff ladder is paid for a night.
-    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:0; }
+    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:Job==Crew::Runner?30:0; }
     static int32 Wages(uint8 Jobs)
     {
         int32 Sum=0;
@@ -448,15 +449,15 @@ struct FReception
     // water, so hiring needs that much spendable cash unless their day is already being paid for.
     bool Employ(int32 Job)
     {
-        if(Job<0 || Job>=Crew::Count || Employs(Job)) return false;
+        if(Job<0 || Job>=Crew::Count || Employs(Job) || !WageOf(Job)) return false;
         const bool PaidToday=(Worked>>Job)&1;
         // Anyone who went home short is paid what they are still owed before they come back.
-        const int32 Back=Job==Crew::Housekeeper?0:BackPay;
+        const int32 Back=BackPayFor(Job);
         if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
         if(Back)
         {
             Books.Record(Day,ELedger::Wages,-Back);
-            BackPay=0;
+            (Job==Crew::Runner?RunnerBackPay:BackPay)=0;
         }
         OnBooks|=uint8(1<<Job);
         Worked|=uint8(1<<Job);
@@ -477,6 +478,9 @@ struct FReception
     // What the clerk was left short when they went home. It never comes out of the till by itself, so it
     // can't starve the motel of supplies, but it is paid in full before the clerk can be hired again.
     int32 BackPay=0;
+    // The same for the stock runner, who is owed separately.
+    int32 RunnerBackPay=0;
+    int32 BackPayFor(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Runner?RunnerBackPay:BackPay; }
     // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
     // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
@@ -490,6 +494,9 @@ struct FReception
     // Guests the front desk clerk checked in or out today, and on the day that last closed.
     int32 DeskServed=0;
     int32 DeskServedClosed=0;
+    // Boxes the stock runner put away today, and on the day that last closed.
+    int32 BoxesRun=0;
+    int32 BoxesRunClosed=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
@@ -563,7 +570,7 @@ struct FReception
             if(!((Worked>>J)&1)) continue;
             const int32 Paid=FMath::Min(WageOf(J),Books.Cash);
             if(Paid) Books.Record(Day,ELedger::Wages,-Paid);
-            BackPay+=WageOf(J)-Paid;
+            (J==Crew::Runner?RunnerBackPay:BackPay)+=WageOf(J)-Paid;
             if(Paid<WageOf(J) && Employs(J))
             {
                 Dismiss(J);
@@ -576,6 +583,8 @@ struct FReception
         StaffRooms=0;
         DeskServedClosed=DeskServed;
         DeskServed=0;
+        BoxesRunClosed=BoxesRun;
+        BoxesRun=0;
         Report=Day++;
         Walkins=0;
         ConfirmMorning=false;

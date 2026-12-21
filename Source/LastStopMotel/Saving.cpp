@@ -32,9 +32,10 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Repairs=Repairs;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
+    S.Runner=Runner;
     S.Finds=Finds;
     S.Regulars=Regulars;
-    // A box in the owner's hands is kept where it was picked up from.
+    // A box in the owner's or the runner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
             S.Boxes.Add({Parcels[I].Item,int32(FMath::RoundToInt(Parcels[I].Spot.X)),int32(FMath::RoundToInt(Parcels[I].Spot.Y)),
@@ -116,6 +117,13 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowRepairs();
     ShowClerk(Clerk.Hired());
     HeldParcel=INDEX_NONE;
+    // The runner starts again by the lobby door with empty hands and the rest of their day as it was saved.
+    Runner=S.Runner;
+    Runner.LetGo();
+    if(Register.Employs(Crew::Runner)) Runner.Hire();
+    RunnerNews.Empty();
+    RunnerCases=RunnerSpent=0;
+    ShowRunner(Runner.Hired());
     for(FParcel& P:Parcels) P=FParcel{};
     for(int32 I=0;I<S.Boxes.Num() && I<MaxParcels;++I)
     {

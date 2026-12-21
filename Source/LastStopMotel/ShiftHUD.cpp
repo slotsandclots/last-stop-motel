@@ -140,7 +140,7 @@ void AShiftHUD::DrawHUD()
                 TEXT("Assign a room"),L,CY-253,34,White);
             const int32 Short=D.OwedPower+D.OwedWages;
             // A clerk the till couldn't pay in full went home when the night closed.
-            const FString Left=!((D.WalkedOut>>Crew::Clerk)&1)?FString():
+            const FString Left=(D.WalkedOut>>Crew::Runner)&1?FStockRunner::LeftNote(D):!((D.WalkedOut>>Crew::Clerk)&1)?FString():
                 Short?FString::Printf(TEXT("Till $%d short: the first bill covers it. The clerk went home unpaid."),Short):
                 FString(TEXT("The till couldn't pay the clerk in full, so they went home."));
             const FString Intro=Closed&&!Left.IsEmpty()?Left:Closed?(Short?FString::Printf(TEXT("The till was $%d short. It comes out of this morning's first bill."),Short):
@@ -187,6 +187,7 @@ void AShiftHUD::DrawHUD()
                 FString WageLabel=TEXT("Staff wages");
                 if(D.StaffRoomsClosed) WageLabel+=FString::Printf(TEXT("  /  %d %s ready"),D.StaffRoomsClosed,D.StaffRoomsClosed==1?TEXT("room"):TEXT("rooms"));
                 if(D.DeskServedClosed) WageLabel+=FString::Printf(TEXT("  /  %d at the desk"),D.DeskServedClosed);
+                if(D.BoxesRunClosed) WageLabel=FStockRunner::WagesLine(D);
                 Row(*WageLabel,Money(Paid),-59,Paid?Cream:Muted,19);
                 // A dripping tap is why the water cost more than usual.
                 const bool Dripped=Site.Faults().DripDay==Closed && Site.Faults().DripBill>0;
@@ -592,6 +593,77 @@ void AShiftHUD::DrawHUD()
                 Panel(Point.X-2,Point.Y-2,4,4,Ink);
                 return;
             }
+            // The button between the Staff page's two sheets, drawn before either of them.
+            if(Shop.StaffPage)
+            {
+                const float BX=CX+FSupplier::RunnerTabX, BY=CY+FSupplier::RunnerTabY;
+                const bool Over=Hot==FSupplier::RunnerTab;
+                Panel(BX-FSupplier::RunnerTabHalfWidth,BY-FSupplier::RunnerTabHalfHeight,2*FSupplier::RunnerTabHalfWidth,
+                    2*FSupplier::RunnerTabHalfHeight,Over?Gold:Key);
+                Line(Shop.RunnerPage?TEXT("<   Rest of the crew"):TEXT("Stock runner   >"),BX,BY-9,17,Ink,true);
+            }
+            if(Shop.StaffPage && Shop.RunnerPage)
+            {
+                const FStockRunner& Runner=Site.StockRunner();
+                const FReception& Desk=Site.Desk();
+                Line("Hire help   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
+                const FLinearColor Vest=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E07A2C")));
+                const bool Hired=Runner.Hired(), Offered=Site.CanHireRunner();
+                const int32 Wage=FStockRunner::Wage, Back=Hired?0:Desk.RunnerBackPay;
+                const bool Afford=Hired || (Offered && Back+(((Desk.Worked>>Crew::Runner)&1)?0:Wage)<=Cash);
+                {
+                    const float Y=CY+FSupplier::UpgradeTop;
+                    const bool Over=Hot==FSupplier::RunnerButton;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,Vest);
+                    Line("Stock runner",CX-495,Y-37,22,Ink);
+                    Line("Brings boxes in, fills the supply shelf and loads the drinks machine.",CX-495,Y-7,17,Soft);
+                    Line("Jogs everywhere. Prone to the odd victory lap.",CX-495,Y+16,17,Brand);
+                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+250,Y-21,23,Ink,true);
+                    Line(Back?*FString::Printf(TEXT("Plus $%d back pay to return"),Back):TEXT("Paid for any day you hire, even late"),CX+250,Y+10,14,Back?Warn:Soft,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Hired?(Over?Gold:FLinearColor(.75f,.92f,.84f)):Afford?(Over?Gold:Brand):Key);
+                    Line(Hired?TEXT("Let go"):TEXT("Hire"),CX+FSupplier::BuyX,Y-13,23,Hired?Brand:Afford?White:Soft,true);
+                }
+                {
+                    // The rule the runner orders by, and its switch.
+                    const float Y=CY+FSupplier::UpgradeTop+FSupplier::UpgradeStep;
+                    const bool Over=Hot==FSupplier::RunnerOrders;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,Runner.Orders?Vest:Key);
+                    Line(FString::Printf(TEXT("Automatic orders   /   %s"),Runner.Orders?TEXT("On"):TEXT("Off")),CX-495,Y-37,22,Ink);
+                    Line(FString::Printf(TEXT("One case when a supply is down to %d units, counting the shelf, carton and every box."),FStockRunner::OrderAt),CX-495,Y-7,17,Soft);
+                    Line(FString::Printf(TEXT("Cans when a case fits and $%d is left over. Never uses money kept for the night."),
+                        FStockRunner::KeptForSupplies),CX-495,Y+16,17,Brand);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Over?Gold:Runner.Orders?FLinearColor(.75f,.92f,.84f):Brand);
+                    Line(Runner.Orders?TEXT("Switch off"):TEXT("Switch on"),CX+FSupplier::BuyX,Y-13,23,Runner.Orders?Brand:White,true);
+                }
+                const float StatusY=CY+FSupplier::UpgradeTop+FSupplier::UpgradeStep+56;
+                Panel(CX-520,StatusY,1040,122,RowTint);
+                Line("RUNNER",CX-495,StatusY+10,14,Soft);
+                Line(Site.RunnerStatus(),CX-360,StatusY+7,19,Runner.NeedsOwner()?Warn:Ink);
+                if(Hired)
+                    Line(FString::Printf(TEXT("Boxes put away since first hired   %d.   Goes home if the till can't pay them at night."),Runner.Moved),CX-360,StatusY+31,16,Soft);
+                else if(!Offered)
+                    Line(FString::Printf(TEXT("Opens once a %s is on staff."),FStockRunner::AfterText()),CX-360,StatusY+31,16,Soft);
+                // What the rule is looking at right now.
+                Line("IN STOCK",CX-495,StatusY+68,14,Soft);
+                FString Have;
+                for(int32 I=0;I<FSupplier::Products;++I)
+                    Have+=FString::Printf(TEXT("%s %d      "),FStockRunner::Short(I),Stock.Rack[I]+Stock.Cases[I]+Site.BoxesOf(I)*FSupplyStock::Limit);
+                if(Site.Machines().Has(Machine::Vending))
+                    Have+=FString::Printf(TEXT("Cans %d of %d"),Site.Machines().Stock,FVending::Capacity);
+                Line(Have,CX-360,StatusY+65,19,Ink);
+                Line("Supplies count the shelf, the carton and four for every box waiting or on the way.",CX-360,StatusY+89,16,Soft);
+                if(!Shop.Note.IsEmpty())
+                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Not enough"))?Warn:Brand);
+                Line("The runner never takes a box you're carrying and never touches your bag.",CX-515,CY+190,17,Soft);
+                Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+                const FVector2D Point=Centre+Job.Cursor;
+                Ring(Job.Cursor,8,Ink);
+                Ring(Job.Cursor,6,White);
+                Panel(Point.X-2,Point.Y-2,4,4,Ink);
+                return;
+            }
             if(Shop.StaffPage)
             {
                 const FHousekeeper& K=Site.Keeper();
@@ -599,7 +671,7 @@ void AShiftHUD::DrawHUD()
                 const FReception& Desk=Site.Desk();
                 Line("Hire help   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
                 // One row per job on the staff ladder, in the order they open up.
-                for(int32 Rung=0;Rung<Crew::Count;++Rung)
+                for(int32 Rung=0;Rung<=Crew::Clerk;++Rung)
                 {
                     const bool IsClerk=Rung==Crew::Clerk;
                     const bool Hired=IsClerk?C.Hired():K.Hired();
@@ -971,6 +1043,16 @@ void AShiftHUD::DrawHUD()
         if(Stuck) Panel(28,Stack,5,39,Gold);
         Line("CLERK",42,Stack+10,17,Gold);
         Line(Site.ClerkStatus(),112,Stack+8,18,Stuck?Gold:Cream);
+        Stack-=49;
+    }
+    if(Site.StockRunner().Hired())
+    {
+        // Gold when a supply is low and only the owner can get it ordered.
+        const bool Stuck=Site.StockRunner().NeedsOwner();
+        Panel(28,Stack,390,39,Navy);
+        if(Stuck) Panel(28,Stack,5,39,Gold);
+        Line("RUNNER",42,Stack+10,17,Gold);
+        Line(Site.RunnerStatus(),112,Stack+9,17,Stuck?Gold:Cream);
         Stack-=49;
     }
     // Sits in the left stack so the carried box in the lower centre stays visible.
