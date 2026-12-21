@@ -33,7 +33,7 @@ The guest at the counter shows what they hope to pay. When you click a room, the
 
 Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
 
-The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). It shows at the top of the desk screen and in the day summary, and it decides two things:
+The **motel rating** is the average of the last 8 reviews (a new motel counts as 4.0 until it has 8). An undercover critic's review counts as two of the eight (see Undercover critics). It shows at the top of the desk screen and in the day summary, and it decides two things:
 
 - **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1 (up to 6 once the wing is open: see The closed wing). The morning road report can add or take away one (see Morning road report). Once today's guests are in, the desk says *No more guests today* and you can close the night.
 - **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
@@ -248,6 +248,25 @@ To mend something, walk up to it and press **E** three times: at the room's vani
 
 A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. What is broken, and how far each repair has got, is kept in your save.
 
+## Undercover critics
+
+Once the motel is doing well, a critic from the Roadside Gazette checks in now and then without saying so. It takes all three of day 10, motel level 2 and a rating of 4.2 stars or better, and then one comes about every 7 to 10 days. The critic is one of the day's ordinary walk-ins, with the same budget and wishes as always. Nobody is replaced, regulars are never critics, and no notice tells you. The clerk can't tell either.
+
+There is one small clue. From level 2 the guest card says what each walk-in is carrying. Half a sandwich or a kite in pieces means nothing. Something for measuring or taking notes, such as a very small notebook or one white glove, means a critic.
+
+A critic judges what any guest would: a rate over their budget, office noise if they asked for quiet, and a call nobody answered. They also mark down what you left undone that day:
+
+- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before.
+- **An empty drinks machine:** one star if it has nothing in it when you end the night. A motel without one loses nothing.
+
+They never mark down what you couldn't help: a repair or a case of cans the till couldn't pay for, something that broke after you closed, or a rate over their budget that is already the lowest the motel can charge.
+
+The critic gives themselves away at checkout, and a notice says who it was. The review counts as **two of the last 8** in your motel rating, so a one-star visit takes a 5.0 motel down to 4.0 and a three-star visit takes it to 4.5. That is the worst a critic can do, and 8 more reviews clear it like any other. Toward the motel's level it counts once.
+
+When you close that day, the critic's column lies beside the day's summary, with a headline, a verdict and everything they marked down. If they found nothing at all to mark down, it is a **glowing column**: every guest hopes to pay **$10 more** for three days, starting that morning. Raise your rates to collect it, and bring them back down afterwards. **Tab** shows the last critic's visit and how long a glowing column still counts.
+
+A motel below 4.2 stars gets no critics, so one bad column never leads straight to another. Who the critic is and what they have noted so far are kept in your save, so loading brings the same visitor. No critic comes while the scripted playtest runs.
+
 ## Ice and drinks machines
 
 The drinks corner past Room 104 has an ice machine and a red drinks machine, both marked **OUT OF ORDER** until you buy them. Open the desk computer and click the **Machines** tab.
@@ -266,7 +285,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - C++ builds the placeholder scenery and handles movement, interaction, prompts and the shift. The scene uses Unreal shapes and materials. Enhanced Input handles the controls.
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
-- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.

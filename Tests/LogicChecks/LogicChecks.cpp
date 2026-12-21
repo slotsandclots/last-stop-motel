@@ -1728,6 +1728,8 @@ static void RepairChecks()
     }
 }
 
+#include "CriticChecks.inl"
+
 int main()
 {
     std::printf("Last Stop Motel logic checks\n");
@@ -1750,6 +1752,10 @@ int main()
     RegularChecks();
     ThemeChecks();
     RoadReportChecks();
+    CriticArrivalChecks();
+    CriticJudgeChecks();
+    CriticRatingChecks();
+    CriticSaveChecks();
     CrewChecks();
     ClerkChecks();
     RepairChecks();

@@ -9,6 +9,7 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Critics.h"
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
@@ -164,6 +165,8 @@ public:
     FString TakeDeskNews();
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
+    // The undercover critic (Critics.h). Only the guest card's small tell and the reviews may show who it is.
+    const FCritics& CriticBook() const { return Critics; }
     // What broke overnight, given once, then empty.
     FString TakeRepairNews();
     // Things guests left behind, the lost and found box and the display case.
@@ -320,6 +323,7 @@ private:
     void FindsNight();
     void ShowKeeper(bool Visible);
     FRepairs Repairs;
+    FCritics Critics;
     // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
     UPROPERTY() TObjectPtr<USceneComponent> DripRigs[MotelPlan::MaxRooms];
     // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.

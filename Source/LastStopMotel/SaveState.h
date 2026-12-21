@@ -6,6 +6,7 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Critics.h"
 #include "Machines.h"
 #include "Finds.h"
 #include "Regulars.h"
@@ -112,6 +113,8 @@ struct FMotelSnapshot
     uint32 ClerkSeed = FDeskClerk{}.Seed;
     // What is broken around the motel, and where the breakdown dice left off.
     FRepairs Repairs;
+    // The undercover critic: when the next may come, and a visit in progress.
+    FCritics Critics;
     TArray<FBoxSpot> Boxes;
     // Boxes still on the way, each with whole seconds until it arrives.
     TArray<int32> ShipItems;
@@ -174,6 +177,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("over")), R.Over);
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
             S.Set(Key(TEXT("receipt"), I, TEXT("snubbed")), R.Snubbed);
+            if (R.Critic) S.Set(Key(TEXT("receipt"), I, TEXT("critic")), R.Critic);
         }
         // A closed wing has nothing to keep, so its rooms are written only once it is open.
         for (int32 I = 0; I < Desk.Rooms(); ++I)
@@ -219,6 +223,7 @@ struct FMotelSnapshot
         S.Set(TEXT("repairs.dripbill"), Repairs.DripBill);
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
         S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
+        Critics.Write(S);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -322,6 +327,9 @@ struct FMotelSnapshot
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));
             // Only a regular's review can say their wish was missed.
             Bill.Snubbed = Bill.Visitor >= FReception::Count && S.Get(Key(TEXT("receipt"), I, TEXT("snubbed")), 0) != 0;
+            // Only an ordinary walk-in is ever a critic.
+            const int32 Critic = S.Get(Key(TEXT("receipt"), I, TEXT("critic")), 0, 0, CriticNote::All);
+            if (Bill.Visitor < FReception::Count && (Critic & CriticNote::Seen)) Bill.Critic = uint8(Critic);
             D.Receipts.Add(Bill);
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
@@ -411,6 +419,8 @@ struct FMotelSnapshot
         const uint32 FixDice = (uint32(S.Get(TEXT("repairs.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("repairs.seed.lo"), 0, 0, 0xFFFF));
         if (FixDice) Fix.Seed = FixDice;
         Fix.Tell(D, V);
+        // The critic too: whoever they are must still be an ordinary walk-in in that room.
+        Out.Critics.Read(S, D);
         Out.HasKey = S.Get(TEXT("haskey"), 0) != 0;
         Out.Hired = D.Employs(Crew::Housekeeper);
         Out.ClerkSleepy = S.Get(TEXT("clerk.sleepy"), 0) != 0;

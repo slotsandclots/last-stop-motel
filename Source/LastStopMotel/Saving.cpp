@@ -30,6 +30,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkNapped=Clerk.Napped;
     S.ClerkSeed=Clerk.Seed;
     S.Repairs=Repairs;
+    S.Critics=Critics;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
     S.Finds=Finds;
@@ -108,6 +109,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ClerkNaps=Clerk.Naps;
     DeskNews.Empty();
     Repairs=S.Repairs;
+    Critics=S.Critics;
     // Say what is still broken, since the notice from the night it broke is gone.
     RepairNews.Empty();
     if(const int32 Thing=Repairs.First(); Thing!=INDEX_NONE)
