@@ -1,5 +1,6 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "LobbyWay.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "MotelSound.h"
@@ -1279,6 +1280,41 @@ void ACaretaker::RunCheck()
         Expect(Site->StageEvent(MotelEvent::CarShow),TEXT("The car show takes its place"));
         break;
     case 145: Photo("EventCarShow"); break;
+    // A grown motel, staged (Staging.cpp): the runner brings a box in past a guest at the desk.
+    case 146:
+        Expect(Site->StageRunner(),TEXT("A guest waits at the desk and a box of towels waits at the door"));
+        Move(80,-120,{120,-470,90});
+        WaitChecks=0;
+        break;
+    case 147:
+    {
+        const double Gap=FVector::Dist2D(Site->RunnerSpot(),FLobbyWay::Guest());
+        if(Gap<FLobbyWay::Clear-2) Expect(false,TEXT("The runner keeps clear of the guest at the desk"));
+        if(WaitChecks<12) Photo(FString::Printf(TEXT("RunnerPass%02d"),WaitChecks));
+        if(!Site->Stock().Rack[2] && ++WaitChecks<30) { --CheckStep; break; }
+        Expect(Site->Stock().Rack[2]>0,TEXT("The runner gets the towels to the shelf without walking through the guest"));
+        break;
+    }
+    // Everyone on staff: the status lines at the bottom left and the to-do line at the top right.
+    case 148:
+        Expect(Site->StageCrew(),TEXT("A full staff turns up"));
+        Move(-440,-300,{0,-380,150});
+        break;
+    case 149:
+        Expect(!Site->Objective(INDEX_NONE).IsEmpty(),TEXT("The to-do line has something to say with a full staff"));
+        Photo("FullStaff");
+        break;
+    case 150: Expect(Site->StageSummary() && Site->Working(),TEXT("The fullest day summary opens")); break;
+    case 151: Photo("FullSummary"); break;
+    // From the far side of the lot: FIVE STARS over the roadside sign, the donut's billing beside it.
+    case 152:
+        LeaveWork();
+        Expect(Site->StageDonut(),TEXT("The giant donut goes up for the picture"));
+        Move(-1650,900,{0,-300,420});
+        break;
+    case 153: Photo("SignsFarSide"); break;
+    case 154: Move(-700,-260,{-38,-300,190}); break;
+    case 155: Photo("DoorStars"); break;
     // The sound setting on the pause screen. The playtest itself never plays a sound.
     case 131:
     {

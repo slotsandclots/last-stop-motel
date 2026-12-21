@@ -1120,8 +1120,8 @@ void AShiftHUD::DrawHUD()
         Snug(ToDo,Left+21,64,FObjectiveLine::Size,FObjectiveLine::Room,White);
     else
     {
-        Snug(ToDoTop,Left+21,59,17,FObjectiveLine::Room,White);
-        Snug(ToDoRest,Left+21,77,16,FObjectiveLine::Room,Cream);
+        Snug(ToDoTop,Left+21,58,17,FObjectiveLine::Room,White);
+        Snug(ToDoRest,Left+21,75,16,FObjectiveLine::Room,Cream);
     }
     if(Working)
     {

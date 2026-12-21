@@ -263,6 +263,13 @@ public:
     FMotelEventView EventView() const { return FMotelEventView{Register,Rooms,Vending,Repairs,Store}; }
     // The scripted playtest's way to see an event's day. Does nothing in the real game.
     bool StageEvent(int32 Kind);
+    // More scenes for the scripted playtest's pictures (Staging.cpp). They do nothing in the real game.
+    bool StageRunner();
+    bool StageCrew();
+    bool StageSummary();
+    bool StageDonut();
+    // Where the stock runner figure stands now, in the site's own space.
+    FVector RunnerSpot() const;
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
