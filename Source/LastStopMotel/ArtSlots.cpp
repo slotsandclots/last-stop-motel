@@ -100,6 +100,8 @@ FString AMotelSite::GuestLook(int32 Guest)
     const FString Name=FReception::Profile(Guest).Name;
     // The regular shares a first name with the housekeeper's art.
     if(Name==TEXT("Dot Kowalski")) return TEXT("DotK");
+    // A trio, whose first word names nothing.
+    if(Name==TEXT("The Gravel Saints")) return TEXT("Saint");
     FString First,Last;
     return Name.Split(TEXT(" "),&First,&Last)?First:Name;
 }
