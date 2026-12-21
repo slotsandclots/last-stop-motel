@@ -145,7 +145,7 @@ USoundWaveProcedural* AMotelSound::NewWave()
 
 USoundAttenuation* AMotelSound::ReachOf(float Reach)
 {
-    const int32 Far=FMath::RoundToInt32(Reach);
+    const int32 Far=FMath::RoundToInt(Reach);
     if(const TObjectPtr<USoundAttenuation>* Found=Reaches.Find(Far)) return *Found;
     auto* Fall=NewObject<USoundAttenuation>(this);
     Fall->Attenuation.bAttenuate=true;

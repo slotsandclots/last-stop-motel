@@ -153,6 +153,25 @@ Everything you find goes into the **lost and found case** in the lobby, against 
 
 Tips and sales go into your cash. The day summary shows them as **Lost and found** on its last line, and they're counted in the day's profit. Finds are kept in your save.
 
+## Sound
+
+The motel has sound. On the pause screen (**Esc**), press **M** to step it through off, low, medium and high. It starts at medium. The game remembers your choice, and saving, loading or starting over doesn't change it. If the PC has no speakers or headphones, the game plays as usual without sound.
+
+What to listen for:
+
+- **The desk bell** rings when someone new is at the counter. A VIP gets a short horn call instead.
+- **The phone** rings at the front desk when a guest calls from their room. You can hear it from the far rooms.
+- **The till** rings when a bill is paid. Then a guest who left five stars goes out on three rising notes, and one who left three stars or fewer on a low droop. An undercover critic has a tune of their own.
+- **Cleaning** answers your hands: the cloth, the sheets, the litter, the towels. Two notes mean a chore is done, and three mean a room passed inspection, whether you or the housekeeper did it.
+- **On the desk computer**, two quick rising notes mean you paid or hired, and two falling ones mean no: not enough cash, already owned or a limit reached.
+- **Two low, level notes** after a chore mean you're down to the last one of something in the whole motel, counting your bag, the shelf and the carton, with no box on the way. The housekeeper running out sounds the same.
+- **A springy clatter** goes with the notice about something that broke overnight. Each go with the toolbox is a tap, and three rising notes mean it is mended.
+- **News** has a soft chime. A new motel level gets a longer run of notes, and the five-star ending has a fanfare and fireworks.
+
+Footsteps, doors and boxes make their own sounds, and the staff and guests can be heard walking when they are close. Behind it all are the highway, a breeze and a couple of crickets, all quieter indoors, and an old radio in the lobby.
+
+Every sound is made by the game itself while it runs. There are no sound files.
+
 ## Saving
 
 The motel saves itself every time you close a night at the desk. When you start the game again it carries on from that save, and a notice says which day it is.
@@ -161,6 +180,7 @@ On the pause screen (**Esc**):
 - **S** saves right now.
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
+- **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 
 A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
@@ -389,6 +409,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.

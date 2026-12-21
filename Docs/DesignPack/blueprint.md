@@ -302,6 +302,7 @@ The economy should be simple enough to understand and deep enough to create deci
 
 ### Core feedback
 
+- **(built)** Sound: first version, rules and recipes in `Source/LastStopMotel/SoundBook.h`, player guide in the main `README.md` under Sound. The game generates every sound itself, soft and in one key, with off, low, medium and high on the pause screen. Loudness and spacing are tuning data.
 At a minimum, the player needs to understand:
 
 - Current cash.
