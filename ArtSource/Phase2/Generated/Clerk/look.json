@@ -1,0 +1,112 @@
+{
+ "name": "Clerk",
+ "seed": "brief",
+ "sub_seed": 660907,
+ "attempt": 0,
+ "sex": "m",
+ "age": 30,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.875,
+  "african": 0.058,
+  "asian": 0.067
+ },
+ "height_m": 1.7636,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.538,
+  "muscle": 0.392,
+  "weight": 0.46,
+  "height": 0.52,
+  "proportions": 0.42,
+  "race": {
+   "caucasian": 0.875,
+   "african": 0.058,
+   "asian": 0.067
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.215,
+  "r-eye-scale-incr": 0.215,
+  "mouth-angles-up": 1.0,
+  "head-rectangular": 0.484,
+  "nose-point-width-decr": 0.182,
+  "mouth-lowerlip-volume-incr": 0.206,
+  "nose-volume-incr": 0.257,
+  "l-cheek-volume-decr": 0.209,
+  "r-cheek-volume-decr": 0.209,
+  "l-ear-flap-incr": 0.263,
+  "r-ear-flap-incr": 0.263,
+  "nose-point-down": 0.227,
+  "nose-scale-horiz-incr": 0.314,
+  "eyebrows-angle-down": 0.5
+ },
+ "look": "waistcoat",
+ "assets": {
+  "skin": "toigo_light_skin_male_bronze",
+  "beard": null,
+  "eyes": "green",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes01",
+  "hair": "short04",
+  "receding": 0.0,
+  "garments": [
+   "clerk_waistcoat"
+  ],
+  "shoes": "shoes04",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": null
+ },
+ "colours": {
+  "skin": "D9A37C",
+  "brows": "4A3024",
+  "hair": "5A3B2A",
+  "clerk_waistcoat:0": "brief 8E2F3A",
+  "clerk_waistcoat:1": "brief F4E9D2",
+  "clerk_waistcoat:2": "char_atlas:canvas_navy",
+  "clerk_waistcoat:3": "brief 2B2F3A",
+  "shoes": "2A2624"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow001_eyelashes01_browlash__533629",
+  "gen_eyes_green__FFFFFF",
+  "gen_outfit_clerk_waistcoat__313642",
+  "gen_outfit_clerk_waistcoat__9F3642",
+  "gen_outfit_clerk_waistcoat__FFFFE8",
+  "gen_shoes_shoes04__35302E",
+  "gen_short04_hair__61402E",
+  "gen_skin_toigo_light_skin_male_bronze__FEBF92"
+ ],
+ "tris": 25675,
+ "hurry_cycle_m": null,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_IdleStaff": -0.0001,
+   "A_Serve": -0.0001,
+   "A_Nap": -0.0
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 6
+  },
+  "inward_area_fraction": {
+   "body": 0.0789,
+   "outfit": 0.0227,
+   "scalp": 0.0,
+   "shoes": 0.1023
+  },
+  "rejected_attempts": []
+ },
+ "who": "front desk clerk"
+}

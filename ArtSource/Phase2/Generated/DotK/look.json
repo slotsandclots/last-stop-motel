@@ -1,0 +1,119 @@
+{
+ "name": "DotK",
+ "seed": "brief",
+ "sub_seed": 660906,
+ "attempt": 0,
+ "sex": "f",
+ "age": 74,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.911,
+  "african": 0.046,
+  "asian": 0.043
+ },
+ "height_m": 1.4461,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.877,
+  "muscle": 0.597,
+  "weight": 0.52,
+  "height": 0.24,
+  "proportions": 0.508,
+  "race": {
+   "caucasian": 0.911,
+   "african": 0.046,
+   "asian": 0.043
+  },
+  "cupsize": 0.462
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.249,
+  "r-eye-scale-incr": 0.249,
+  "mouth-angles-up": 1.0,
+  "head-diamond": 0.333,
+  "chin-width-incr": 0.264,
+  "l-ear-scale-decr": 0.17,
+  "r-ear-scale-decr": 0.17,
+  "l-cheek-bones-decr": 0.348,
+  "r-cheek-bones-decr": 0.348,
+  "nose-hump-decr": 0.226,
+  "l-ear-flap-incr": 0.141,
+  "r-ear-flap-incr": 0.141,
+  "mouth-scale-horiz-incr": 0.154,
+  "head-age-incr": 0.7,
+  "l-eye-bag-incr": 0.6,
+  "r-eye-bag-incr": 0.6,
+  "mouth-laugh-lines-out": 0.6,
+  "l-cheek-volume-incr": 0.36,
+  "r-cheek-volume-incr": 0.36,
+  "eyebrows-angle-down": 0.5
+ },
+ "look": "skirt_suit",
+ "assets": {
+  "skin": "old_caucasian_female",
+  "beard": null,
+  "eyes": "hazel",
+  "eyebrows": "eyebrow011",
+  "eyelashes": "eyelashes02",
+  "hair": "rehmanpolanski_hair_bun_brown",
+  "receding": 0.0,
+  "garments": [
+   "toigo_female_suit"
+  ],
+  "shoes": "toigo_ballet_flats",
+  "glasses": "toigo_round_glasses_leopard",
+  "hat": null,
+  "earrings": true,
+  "bag": "Phase 1 Ria_Prop (leather)"
+ },
+ "colours": {
+  "skin": "D9A583",
+  "brows": "8A837B",
+  "hair": "C9C4BC",
+  "toigo_female_suit:0": "brief A8577E",
+  "toigo_female_suit:1": "brief E6DAC0",
+  "shoes": "2A2624",
+  "bag": "leather__5A3A2C"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow011_eyelashes02_browlash__999188",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_outfit_toigo_female_suit__BB628D",
+  "gen_outfit_toigo_female_suit__FFF5D8",
+  "gen_rehmanpolanski_hair_bun_brown_hair__DED9D0",
+  "gen_shoes_toigo_ballet_flats__302C2A",
+  "gen_skin_old_caucasian_female__FEC29A",
+  "leather__5A3A2C"
+ ],
+ "tris": 25932,
+ "hurry_cycle_m": 2.943,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0001,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.039,
+   "earrings": 0.4847,
+   "glasses": 0.4158,
+   "outfit": 0.0215,
+   "scalp": 0.0,
+   "shoes": 0.0061
+  },
+  "rejected_attempts": []
+ },
+ "who": "Dot Kowalski, retired bookkeeper"
+}

@@ -1,3 +1,4 @@
+#include "Growth.h"
 #include "MotelSite.h"
 
 // Motel levels (Growth.h): tells the owner once when the motel reaches a new level and who it brings.

@@ -1,3 +1,4 @@
+#include "Upgrades.h"
 #include "MotelSite.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"

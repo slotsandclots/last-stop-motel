@@ -38,6 +38,8 @@ USceneComponent* AMotelSite::Part(USceneComponent* C, FVector P, USceneComponent
     C->SetMobility(EComponentMobility::Movable);
     C->SetupAttachment(Parent ? Parent : GetRootComponent());
     C->SetRelativeLocation(P);
+    // Saved with the map: a packaged game loads these parts instead of building them again.
+    BlueprintCreatedComponents.Add(C);
     C->RegisterComponent();
     return C;
 }

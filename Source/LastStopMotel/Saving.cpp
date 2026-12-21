@@ -1,6 +1,7 @@
 #include "MotelSite.h"
 #include "MotelSave.h"
 #include "SaveState.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
