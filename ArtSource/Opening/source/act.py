@@ -3,8 +3,8 @@ A_Drive is in the pickup's space, A_Arrive in the set's space (0 s = 10.4 s on t
 import sys; sys.path[:0]=['/tmp/own','/home/claude/art/scripts/phase2']
 import bpy, math, numpy as np
 from mathutils import Matrix, Vector, Quaternion
-import rig as RG
-bpy.ops.wm.open_mainfile(filepath='/tmp/own/tk/owner_rig.blend')
+import rig as RG, face
+bpy.ops.wm.open_mainfile(filepath='/tmp/own/tk/owner_rig_face.blend')
 arm=bpy.data.objects['Armature']; keep=set(bpy.data.objects)
 R=RG.Rig(arm); src,made=RG.import_ual(); rt=RG.Retarget(R,src)
 rest,rq=R.rest,R.restq; V=Vector; FPS=30
@@ -114,6 +114,52 @@ for s in 'lr':
         if a.z<zmin+.012 and b.z<zmin+.012: v.append(a.x-b.x)
 STRIDE=float(np.median(v))*N; print('walk stride',round(STRIDE,3),'frames',N,'speed',round(STRIDE/N*FPS,2))
 print('idle feet',[tuple(round(c,3) for c in fpos(idle(0),s)) for s in 'lr'],'ankle',ANK)
+def wrist(fr,s):
+    """Degrees the hand is rolled about the forearm, and bent at the wrist, away from its rest."""
+    L=fr['Q'][f'lowerarm_{s}']; n=L@R.rel[f'hand_{s}'].to_quaternion(); d=fr['Q'][f'hand_{s}']@n.inverted()
+    if d.w<0: d=-d
+    a=(L@UY).normalized(); tw=2*math.atan2(V((d.x,d.y,d.z)).dot(a),d.w); tw=(tw+math.pi)%(2*math.pi)-math.pi; sw=d@Quaternion(a,tw).inverted(); sa=sw.angle
+    return math.degrees(tw),math.degrees(min(sa,2*math.pi-sa)),a
+LIM_ROLL,LIM_BEND=70,42
+RAW=[]
+def settle(fr,s):
+    """Keeps a wrist inside what a person can do: the roll is shared with the forearm, the rest is given up."""
+    roll,bend,a=wrist(fr,s); RAW.append((round(NOW,2),s,round(roll),round(bend))); r=max(-LIM_ROLL,min(LIM_ROLL,roll)); L,H=f'lowerarm_{s}',f'hand_{s}'
+    old=fr['Q'][H].copy(); n=fr['Q'][L]@R.rel[H].to_quaternion(); d=old@n.inverted()
+    if d.w<0: d=-d
+    sw=d@Quaternion(a,math.radians(roll)).inverted(); sw=sw if sw.w>=0 else -sw
+    if bend>LIM_BEND: sw=Quaternion().slerp(sw,LIM_BEND/bend)
+    new=sw@Quaternion(a,math.radians(r))@n; fix=new@old.inverted()
+    for b in ARM[s][2:]: fr['Q'][b]=fix@fr['Q'][b]
+    if s=='r': 
+        for b in('toolbox','hammer'): fr['Q'][b]=fix@fr['Q'][b]
+    fr['Q'][L]=Quaternion(a,math.radians(r*.5))@fr['Q'][L]; return roll,bend
+def grip(d,p,s): 
+    """Knuckle line for fingers along d with the palm facing p."""
+    d,p=V(d).normalized(),V(p).normalized(); return p.cross(d) if s=='r' else d.cross(p)
+def hq_of(fr,s): return fr['Q'][f'hand_{s}']@rq[f'hand_{s}'].inverted()
+def put(fr,s,w,pole,d,p,curl=26,thumb=10):
+    """Wrist at w, fingers along d, palm facing p, everything inside what a wrist can do."""
+    arm_to(fr,s,w,pole); d,p=V(d),V(p); hand(fr,s,d,grip(d,p,s),curl,thumb); return settle(fr,s)
+def slerpv(a,b,k): return (a.normalized()*(1-k)+b.normalized()*k).normalized()
+def path(fr,s,ks,t,q,o):
+    """An arm through keys (time, wrist, elbow pole, fingers, palm, curl), all in the frame q about the point o."""
+    g=lambda i:keys([(k[0],k[i]) for k in ks],t); put(fr,s,o+q@g(1),q@g(2),q@g(3).normalized(),q@g(4).normalized(),keys([(k[0],k[5]) for k in ks],t))
+def loose(fr,s,q,k=1,swing=0,out=.085):
+    """An arm that simply hangs: wrist by the thigh, palm in, fingers half curled."""
+    if k<=0: return
+    old=dict(fr['Q']); S=R.fk(fr)[f'upperarm_{s}'].translation; g=SGN[s]; a=math.radians(swing)
+    put(fr,s,S+q@V((.05+.50*math.sin(a),g*out,-.505*math.cos(a)+(.03 if a>0 else 0))),q@V((-.9,g*.35,-.1)),q@V((.22+.6*math.sin(a),-g*.08,-1)),q@V((.12,-g,0)),30,14); soft(fr,old,s,k)
+def breathe(fr,q,t,k=1):
+    """Chest and shoulders rise and fall, a little after each other."""
+    b=math.sin(t*1.75)*k; c=math.sin(t*1.75-.5)*k; turn(fr,'spine_02',rot(q@UY,-.9*b)); turn(fr,'spine_03',rot(q@UY,-1.1*b)); turn(fr,'neck_01',rot(q@UY,1.4*b))
+    for s in 'lr': turn(fr,f'clavicle_{s}',rot(q@UX,SGN[s]*1.6*c))
+def shrug(fr,q,up):
+    for s in 'lr': turn(fr,f'clavicle_{s}',rot(q@UX,SGN[s]*up))
+def weight(fr,q,at,side,feet,sink=.012):
+    """Weight over one leg (-1 right .. 1 left): hips slide and tilt, the shoulders tilt back, feet stay put."""
+    fr['P']+=q@V((0,.042*side,-sink*abs(side))); turn_all(fr,rot(q@UX,-2.6*side)); turn(fr,'spine_01',rot(q@UX,2.4*side)); turn(fr,'spine_03',rot(q@UX,2.6*side)); turn(fr,'neck_01',rot(q@UX,-1.6*side))
+    for s in 'lr': p,h=feet[s]; leg(fr,s,V(at)+q@V((p[0],p[1],ANK+(p[2] if len(p)>2 else 0))),q@rot(UZ,h*.7)@UX,0,q@rot(UZ,h)@UX,.10)
 # ------------------------------------------------------------------ driving, in the pickup's space
 WC=V((.33,.42,1.18)); TL=rot(UY,-58)
 def wheel(a): return WC+TL@V((.20*math.cos(a),.20*math.sin(a),0))
@@ -129,7 +175,7 @@ def on_wheel(fr,s,a,k=1):
     c=wheel(a); tang=TL@V((-math.sin(a),math.cos(a),0)); out=(c-WC).normalized(); nrm=TL@UZ    # nrm points at the driver
     if nrm.x>0: nrm=-nrm
     dr=(-nrm*.55+UZ*.45+V((0,-SGN[s]*.25,0))).normalized(); kn=-out if False else tang*(1 if (tang.z<0) else -1)
-    arm_to(fr,s,c-dr*.085+nrm*.02+out*.01,(-.2,SGN[s]*.8,-1)); hand(fr,s,dr,kn,52,25)
+    arm_to(fr,s,c-dr*.085+nrm*.02+out*.01,(-.2,SGN[s]*.8,-1)); hand(fr,s,dr,kn,52,25); settle(fr,s)
 def cabin_feet(fr,s,gas=0): 
     leg(fr,s,V((.47,.42+SGN[s]*.13,.66)) if s=='r' else V((.42,.42+.16,.645)),UX,22 if s=='r' else 12,knee_out=.35)
 def truck_steer(t):   # degrees the wheel is turned, + is right
@@ -145,7 +191,7 @@ def drive(t):
     follow(fr,['toolbox','hammer']); return fr
 # ------------------------------------------------------------------ arriving, in the set's space
 CAR=V((-10.0,-.90,0))
-def door(t): return 58*ease(10.9,11.6,t)*(1-lin(13.5,13.86,t)**1.8)
+def door(t): return 58*ease(10.9,11.6,t)*(1-lin(13.4,13.9,t)**1.8)
 def edge(t,z,back=.05):   # a point on the door's outside face near its trailing edge
     a=math.radians(door(t)); r=1.24-back; return CAR+V((.86-r*math.cos(a),.90+r*math.sin(a),z))
 def stand(t): 
@@ -161,44 +207,38 @@ def step(ks,t,lift=.09):
     return p,0
 def climb(t):
     """Out of the cab: 10.4 to 14."""
-    C=CAR; yaw=keys([(11.15,0),(11.75,62),(12.15,88),(13.0,86),(13.55,0),(14,2)],t)
-    P=keys([(11.1,SEAT),(11.6,(-.13,.52,.935)),(12.0,(-.05,.70,.91)),(12.35,(.01,.93,.80)),(12.75,(.03,1.17,.90)),(13.02,(.0,1.30,PZ-.01)),(13.55,(-.44,1.745,PZ-.015)),(14,(-.46,1.76,PZ-.005))],t)
-    lean=keys([(11.0,-9),(11.6,2),(12.0,14),(12.35,34),(12.75,17),(13.05,3),(13.4,8),(13.68,17),(13.95,2)],t)
+    C=CAR; yaw=keys([(11.15,0),(11.75,62),(12.15,88),(13.0,86),(13.42,8),(13.74,-20),(14.02,0)],t)
+    P=keys([(11.1,SEAT),(11.6,(-.13,.52,.935)),(11.95,(-.05,.74,.92)),(12.2,(-.01,.93,.83)),(12.42,(.015,1.04,.765)),(12.78,(.03,1.18,.90)),(13.02,(.0,1.30,PZ-.01)),(13.36,(-.27,1.76,PZ-.02)),(13.74,(-.31,1.66,PZ-.035)),(14.02,(-.46,1.755,PZ-.01))],t)
+    lean=keys([(11.0,-9),(11.6,2),(12.0,14),(12.35,34),(12.75,17),(13.05,3),(13.4,2),(13.74,10),(14.02,1)],t)
     s=seated(t); base=idle(max(0,(t-12.6)*FPS)); up=ease(11.4,12.9,t)
     fr={'P':P+C,'Q':dict(blend({'P':V(),'Q':seatedQ},{'P':V(),'Q':base['Q']},up)['Q'])}
     turn_all(fr,rot(UY,lean-(-9*(1-up))) ); turn_all(fr,rot(UZ,yaw))
     f=rot(UZ,yaw)@UX; side=rot(UZ,yaw)@UY
     head_look(fr,keys([(10.4,-8),(10.8,22),(11.4,30),(12.2,6),(13.0,-12),(13.35,24),(13.8,18),(14,4)],t),-lean*.55+keys([(10.4,2),(11.4,10),(12.1,20),(12.9,4),(13.6,8),(14,0)],t),body=.15)
     # boots: over the sill, down, up, then three steps back out of the door's way
-    gl,gr=V((-.08,1.27,ANK)),V((.15,1.25,ANK)); el,er=B0-C+V((0,.10,ANK)),B0-C+V((.03,-.11,ANK))
-    if t<11.95: L=keys([(11.2,(.42,.58,.645)),(11.45,(.36,.74,.80)),(11.7,(.10,1.10,.62)),(11.93,gl)],t); tl=keys([(11.2,12),(11.6,18),(11.93,4)],t)
+    gl,gr=V((-.08,1.27,ANK)),V((.15,1.25,ANK)); el,er=B0-C+V((.10,.20,ANK)),B0-C+V((-.24,-.15,ANK))
+    if t<12.16: L=keys([(11.2,(.42,.58,.645)),(11.45,(.36,.74,.80)),(11.75,(.10,1.02,.66)),(12.15,gl)],t); tl=keys([(11.2,12),(11.7,18),(12.12,4)],t)
     else: L,tl=step([(0,0,gl),(13.2,13.44,el)],t); tl*=-14
-    if t<12.32: Rf=keys([(11.45,(.47,.29,.66)),(11.72,(.44,.62,.82)),(12.02,(.25,1.02,.66)),(12.3,gr)],t); tr=keys([(11.45,22),(12.0,16),(12.3,3)],t)
+    if t<12.45: Rf=keys([(11.45,(.47,.29,.66)),(11.72,(.44,.62,.82)),(12.1,(.25,1.00,.62)),(12.44,gr)],t); tr=keys([(11.45,22),(12.1,16),(12.42,3)],t)
     else: Rf,tr=step([(0,0,gr),(13.0,13.24,(-.26,1.47,ANK)),(13.4,13.6,er)],t); tr*=-14
     heel=ease(12.2,12.5,t)-ease(12.75,13,t)
     fy=lambda a: rot(UZ,a)@UX
     leg(fr,'l',L+C,(f+side*.12).normalized(),tl,fy(keys([(11.3,0),(11.9,92),(13.2,88),(13.44,14)],t)),.2); leg(fr,'r',Rf+C,(f-side*.12).normalized(),tr,fy(keys([(11.5,0),(12.25,84),(13.0,82),(13.24,40),(13.4,34),(13.6,-8)],t)),.2)
     W=R.fk(fr); sh={x:W[f'upperarm_{x}'].translation for x in 'lr'}
     hang={x:sh[x]+rot(UZ,yaw)@V((.05,SGN[x]*.10,-.49)) for x in 'lr'}
-    # left hand: off the wheel, pushes the door open, grips its frame, falls, then swings the door shut
-    pdoor=edge(t,1.02,.42)-C; a=math.radians(door(t)); inn=V((math.sin(a),math.cos(a),0))*-.17
-    wl=wheel(math.radians(62))-V((.03,0,.06)); knee=V((P.x,P.y,0))+rot(UZ,yaw)@V((.30,.17,.86+.0))
-    lt=keys([(10.4,wl),(10.75,edge(10.75,1.02,.42)-C+V((0,-.10,0)))],t)
-    k1=ease(10.7,10.88,t); lt=lt.lerp(pdoor+inn,k1); lt=lt.lerp(knee,ease(11.12,11.5,t)); hz=hang['l']-C; lt=lt.lerp(hz,ease(12.35,12.85,t))
-    pe=edge(t,1.16,.03)-C+V((-.06,.05,0)); push=ease(13.2,13.48,t)*(1-ease(13.74,13.98,t)); shove=push; push=0
-    rt_=keys([(10.4,wheel(math.radians(-62))-V((.03,0,.06))),(11.2,wheel(math.radians(-40))-V((.03,0,.06)))],t); seat=V((-.14,.62,.93)); 
-    rk=V((P.x,P.y,0))+rot(UZ,yaw)@V((.28,-.16,.84)); rt_=rt_.lerp(rk,ease(11.3,11.7,t)); rt_=rt_.lerp(hang['r']-C,ease(12.4,12.95,t))
-    arm_to(fr,'l',lt+C,(rot(UZ,yaw)@V((-.7,.7,-.5)))); arm_to(fr,'r',rt_+C,(rot(UZ,yaw)@V((-.8,-.5,-.5))))
-    dn=max(ease(12.35,12.85,t)*(1-push),0)
-    grab=V((0,0,1)); 
-    lf=blendv(V((.55,.75,.35)),rot(UZ,yaw)@V((.6,0,-.75)),ease(11.1,11.4,t)); lk=blendv(V((.3,-.2,-1)),rot(UZ,yaw)@V((0,.9,-.2)),ease(11.1,11.4,t))
-    lf=blendv(lf,rot(UZ,yaw)@V((.12,0,-1)),dn); lk=blendv(lk,rot(UZ,yaw)@V((-1,.1,0)),dn)
-    lf=blendv(lf,V((.35,-.35,.85)),push); lk=blendv(lk,V((-.5,.7,.3)),push)
-    rf=blendv(V((.7,.3,.4)),rot(UZ,yaw)@V((.6,0,-.75)),ease(11.3,11.6,t)); rk2=blendv(V((.3,-.6,-.6)),rot(UZ,yaw)@V((0,-.9,-.2)),ease(11.3,11.6,t))
-    e=ease(12.4,12.95,t); rf=blendv(rf,rot(UZ,yaw)@V((.12,0,-1)),e); rk2=blendv(rk2,rot(UZ,yaw)@V((-1,-.1,0)),e)
-    hand(fr,'l',lf,lk,22,8); hand(fr,'r',rf,rk2,24,8)
-    if shove>0:
-        old=dict(fr['Q']); arm_to(fr,'l',pe+C,rot(UZ,yaw)@V((-.7,.7,-.5))); hand(fr,'l',V((.35,-.35,.85)),V((-.5,.7,.3)),12,8); soft(fr,old,'l',shove)
+    # left hand: gives the door a shove, then goes back to the seat's edge and takes the weight; right hand: off the wheel, holds the door by its hinge
+    q=rot(UZ,yaw); dq=rot(UZ,-door(t)); SL,SR=sh['l']-C,sh['r']-C; hl=SL+q@V((.05,.085,-.505)); hr=SR+q@V((.05,-.085,-.505))
+    push=edge(t,1.10,.42)-C-dq@UY*.10; wl=wheel(math.radians(62))-V((.03,0,.06)); seat=V((-.30,.60,.99))
+    k0=ease(10.5,10.84,t); k1=ease(11.08,11.5,t); k2=ease(12.15,12.6,t); lt=wl.lerp(push,k0).lerp(seat,k1).lerp(hl,k2)+V((0,.0,.08))*math.sin(math.pi*k1)+q@V((-.02,.09,.02))*math.sin(math.pi*k2)
+    ld=slerpv(slerpv(slerpv(V((.55,0,.8)),V((.35,.35,.85)),k0),q@V((-.15,.35,-.85)),k1),q@V((.22,-.08,-1)),k2); lp=slerpv(slerpv(slerpv(V((.6,-.2,-.5)),dq@UY,k0),q@V((-.5,-.3,-.5)),k1),q@V((.12,-1,0)),k2); lp=lp-ld*lp.dot(ld)
+    put(fr,'l',lt+C,slerpv(slerpv(V((-.3,.7,-1)),q@V((-.7,.7,.1)),k1),q@V((-.9,.35,-.1)),k2),ld,lp,24,14)
+    wr=wheel(math.radians(-62))-V((.03,0,.06)); hold=edge(t,1.20,.86)-C-dq@UY*.05; k1=ease(11.42,11.85,t); k2=ease(12.72,13.08,t); rw=wr.lerp(hold,k1).lerp(hr,k2)+q@V((.10,-.02,.03))*math.sin(math.pi*k2)
+    rd=slerpv(slerpv(V((.55,0,.8)),(dq@V((-.1,.8,.5))),k1),q@V((.22,.08,-1)),k2); rp=slerpv(slerpv(V((.6,.2,-.5)),dq@V((.1,.5,-.8)),k1),q@V((.12,1,0)),k2); rp=rp-rd*rp.dot(rd)
+    put(fr,'r',rw+C,slerpv(slerpv(V((-.3,-.7,-1)),q@V((-.2,-.8,-.7)),k1),q@V((-.9,-.35,-.1)),k2),rd,rp,34,14)
+    sv=ease(13.1,13.36,t)*(1-ease(13.80,14.1,t))
+    if sv>0:
+        old=dict(fr['Q']); n=dq@UY; w=edge(min(t,13.80),1.24,.26)+n*.11; back=q@V((-.05,-.05,-.04))*ease(13.86,14.1,t)
+        put(fr,'r',w+back,q@V((-.5,-.5,-1)),-n+dq@V((.25,0,.12)),V((0,0,-1)),34,12); soft(fr,old,'r',sv)
     follow(fr,['toolbox','hammer']); return fr
 def blendv(a,b,k): return a.normalized().lerp(b.normalized(),k)
 seatedQ=seated(0)['Q']
@@ -214,77 +254,125 @@ def travel(a,b,t0,t1,t,y0,y1,yw,cad0=0):
         return vmax*(x-r0/2)
     x=t-t0; d=dist(x); mv=ease(0,.32,x)*(1-ease(T-.36,T-.02,x)); pos=a.lerp(b,d/span)
     ph=cad0+d/STRIDE*N; w=walk(ph); s=stand(t); fr=blend(s,w,mv); yaw=y0+(yw-y0)*ease(-.12,.3,x); yaw=yaw+(y1-yaw)*ease(T-.5,T+.05,x)
-    fr=place(fr,pos,yaw); fr['mv']=mv; return fr
+    fr=place(fr,pos,yaw); q=rot(UZ,yaw); g=2*math.pi*ph/N
+    for sd in 'lr':
+        ft=R.fk(fr); sw=(q.inverted()@(ft['foot_l'].translation-ft['foot_r'].translation)).x; loose(fr,sd,q,1,max(-24,min(24,-SGN[sd]*sw*38))*mv,.085)
+    fr['mv']=mv; return fr
 YW1=math.degrees(math.atan2((MARK-B0).y,(MARK-B0).x)); YW2=math.degrees(math.atan2((LEAVE-MARK).y,(LEAVE-MARK).x))
-W0=32.4; H=27.6
+W0=30.2; H=25.4
 def relax(fr,yaw):
     return fr
+FEET0={'l':((.131,.233),10),'r':((-.277,-.17),-14)}
+QM=rot(UZ,-4)
+def feet_at(t):
+    """Where the boots are while standing: they stop, then the left one closes up and the weight goes to the right leg."""
+    a={}
+    for s,t0,t1,p1,h1 in(('r',15.86,16.14,(-.03,-.115,0),-10),('l',16.22,16.46,(.05,.105,0),14)):
+        k=ease(t0,t1,t); a[s]=(V((*FEET0[s][0],0)).lerp(V(p1),k)+UZ*.055*math.sin(math.pi*lin(t0,t1,t)),FEET0[s][1]+(h1-FEET0[s][1])*k)
+    return a
+def standing(t):
+    fr=place(idle(0),MARK,-4); k=ease(15.55,15.9,t); f=feet_at(t)
+    side=-(.9*ease(16.25,16.9,t)-1.7*ease(21.5,22.6,t)); fr['P']+=V((0,0,.014)); return fr,f,side
 def looking(t):
-    if t<15.9: fr=travel(B0,MARK,13.95,15.75,t,2,-4,YW1,8)
-    else: fr=place(stand(t),MARK,-4)
-    yawk=26*ease(16.2,16.9,t)-58*ease(17.6,18.7,t)+30*ease(19.3,19.95,t)
-    dn=2-9*(ease(16.0,16.6,t)-ease(19.2,19.9,t)); sigh=ease(18.75,19.1,t)-ease(19.4,20,t)
-    fr['P'].z-=.012*sigh; head_look(fr,yawk,dn+12*sigh,body=.38)
-    # a hand up to push the cap back and scratch under it: "it looked better in the ad"
-    k=ease(16.85,17.6,t)*(1-ease(18.75,19.6,t))
-    if k>0:
-        old=dict(fr['Q']); Wd=R.fk(fr); hq=fr['Q']['head']@rq['head'].inverted(); hp=Wd['head'].translation; rub=math.sin((t-17.5)*15)*.012*(ease(17.6,17.8,t)-ease(18.5,18.8,t))
-        tgt=hp+hq@V((-.045+rub,-.165,.195)); cur=Wd['hand_r'].translation.copy(); mid=tgt
-        d0=(Wd['middle_01_r'].translation-cur).normalized(); kn0=(Wd['pinky_01_r'].translation-Wd['index_01_r'].translation).normalized()
-        arm_to(fr,'r',mid,rot(UZ,-4)@V((.25,-1,.05))); hand(fr,'r',hq@V((-.12,.97,-.02)),hq@V((-.97,-.12,-.1)),24+rub*900*.4,8); soft(fr,old,'r',k); follow(fr,['toolbox','hammer'])
-    return fr
-def hips(t):
-    fr=place(stand(t),MARK,-4); k=ease(H+.55,H+1.2,t)*(1-ease(H+3.75,H+4.15,t)); 
-    shake=11*math.sin((t-H-.25)*5.4)*ease(H+.15,H+.45,t)*(1-ease(H+1.35,H+1.8,t))
-    br=ease(H+1.45,H+2.1,t)-ease(H+2.35,H+2.9,t)
-    nod=13*(ease(H+3.05,H+3.25,t)-ease(H+3.3,H+3.6,t))
-    # weight onto one leg while the hands are on the hips
-    q=rot(UZ,-4); fr['P']+=q@V((0,-.028,-.006))*k; turn_all(fr,rot(q@UX,-2.5*k)); turn(fr,'spine_01',rot(q@UX,4.5*k)); turn(fr,'spine_02',rot(q@UY,-5*br-2*k)); turn(fr,'clavicle_l',rot(q@UX,4*br)); turn(fr,'clavicle_r',rot(q@UX,-4*br))
-    head_look(fr,shake+6*k*(1-ease(H+1.8,H+2.3,t)),8*(1-ease(H+1.5,H+2.0,t))-5*br+nod,roll=-3*k,body=.12)
-    for s in 'lr':
-        old=dict(fr['Q']); W=R.fk(fr); pq=fr['Q']['pelvis']@rq['pelvis'].inverted(); g=SGN[s]; cur=W[f'hand_{s}'].translation.copy()
-        tgt=W['pelvis'].translation+pq@V((-.035,g*.232,.115)); mid=tgt
-        d0=(W[f'middle_01_{s}'].translation-cur).normalized(); kn0=(W[f'pinky_01_{s}'].translation-W[f'index_01_{s}'].translation).normalized()
-        arm_to(fr,s,mid,pq@V((-.75,g*1.0,-.10))); hand(fr,s,pq@V((.80,-g*.42,-.42)),pq@V((-.35,g*.1,-.95)),24,6); soft(fr,old,s,k)
+    b=ease(15.55,15.95,t); fr=None
+    if b<1: fr=travel(B0,MARK,13.95,15.75,t,2,-4,YW1,8)
+    yawk=26*ease(15.7,16.25,t)-52*ease(17.55,18.6,t)+22*ease(19.2,19.8,t); up=ease(15.75,16.3,t)-ease(19.1,19.8,t)
+    if b>0:
+        g,f,side=standing(t); q=QM; weight(g,q,MARK,side,f)
+        breathe(g,q,t); sg=ease(16.05,16.4,t)-1.7*ease(16.45,16.95,t)+.7*ease(18.9,19.7,t)      # a breath in, and the shoulders drop
+        shrug(g,q,5*sg); turn(g,'spine_01',rot(q@UY,-2.5*sg)); turn(g,'spine_03',rot(q@UY,-2*sg)); turn(g,'spine_02',rot(UZ,yawk*.12))
+        for s in 'lr': loose(g,s,q,1,2.5*math.sin(t*1.3+SGN[s]))
+        fr=blend(fr,g,b) if fr else g
+    sc=ease(17.2,17.5,t)-ease(18.7,19.0,t); rubk=ease(17.5,17.62,t)-ease(18.5,18.66,t); rub=math.sin((t-17.5)*2*math.pi*2.6)*rubk
+    head_look(fr,yawk,2-10*up+7*sc+.9*rub,roll=7*sc+1.2*rub,body=.38)
+    # a hand up to the back of the cap: out and up in one arc, palm on it, three rubs, and down again
+    if 16.72<t<19.6:
+        old=dict(fr['Q']); W=R.fk(fr); h=fr['Q']['head']@rq['head'].inverted(); hp=W['head'].translation; S=W['upperarm_r'].translation; q=QM; I=q.inverted()
+        dd=V((-.5,.7,.4)).normalized(); c=V((-.02,0,.12)); w=V(CAP); pp=c-(w+dd*.10); pp=(pp-dd*pp.dot(dd)).normalized()
+        loc=lambda x:I@(x-S); on=loc(hp+h@(w+V((.012,.016,.004))*rub)); d1=I@h@dd; p1=I@h@pp; hg=V((.05,-.085,-.505)); hd_,hp_=V((.22,.08,-1)),V((.12,1,0)); P0,P1=V((-.9,-.35,-.1)),V((.35,-1,-.15))
+        off=on+I@h@V((-.01,-.05,.03))
+        ks=[(16.72,hg,P0,hd_,hp_,30),(16.94,(.24,-.13,-.33),(-.5,-.6,-.6),(.75,.1,-.45),(.0,.9,-.3),26),(17.16,(.24,-.17,-.02),(-.1,-.9,-.5),(.35,.25,.85),(-.4,.85,-.1),22),(17.36,off,P1,d1,p1,18),(17.5,on,P1,d1,p1,24+10*rub),
+            (18.62,on,P1,d1,p1,24+10*rub),(18.8,off+V((.03,-.02,.0)),P1,d1,p1,20),(19.02,(.20,-.24,-.02),(0,-.9,-.5),(.55,.1,.5),(-.3,.85,-.3),26),(19.28,(.16,-.16,-.40),(-.6,-.6,-.5),(.55,.1,-.8),(.1,1,0),30),(19.6,hg,P0,hd_,hp_,30)]
+        path(fr,'r',ks,t,q,S); soft(fr,old,'r',min(ease(16.72,16.9,t),1-ease(19.4,19.6,t)))
     follow(fr,['toolbox','hammer']); return fr
+CAP=(-.10,-.15,.13)
+def hips(t):
+    fr,f,side=standing(t); q=QM; k=ease(H-1,H-.4,t) if False else 1-ease(H+2.55,H+2.95,t); go=ease(H+2.5,H+3.0,t)
+    side=.8-1.6*ease(H+.9,H+1.7,t)+.8*go; weight(fr,q,MARK,side,f); breathe(fr,q,t)
+    br=ease(H+1.2,H+1.75,t)-ease(H+1.85,H+2.3,t); nod=11*(ease(H+2.32,H+2.5,t)-ease(H+2.56,H+2.9,t)); end=ease(H+4.35,H+4.8,t)
+    turn(fr,'spine_01',rot(q@UY,-4*br-2*k+5*go+16*end)); turn(fr,'spine_03',rot(q@UY,-3*br)); shrug(fr,q,6*br-1.5)
+    yawk=20*(1-ease(H+.25,H+.6,t))-36*(ease(H+.35,H+.75,t)-ease(H+1.0,H+1.45,t)); turn(fr,'spine_02',rot(UZ,yawk*.15)); head_look(fr,yawk*.8,3-6*br+nod+3*go+16*end,roll=-3*side*k,body=.12)
+    W=R.fk(fr); pq=fr['Q']['pelvis']@rq['pelvis'].inverted(); PP=W['pelvis'].translation
+    for s in 'lr':
+        g=SGN[s]; lag=0 if s=='r' else .07; S=W[f'upperarm_{s}'].translation; I=q.inverted(); hip=I@(PP+pq@V(HIP[0])*1 if False else PP+pq@V((HIPW[0],g*HIPW[1],HIPW[2]))-S)
+        hf=I@pq@V((HIPD[0],g*HIPD[1],HIPD[2])); hpalm=I@pq@V((HIPP[0],-g*1,HIPP[2])); hpalm=(hpalm-hf.normalized()*hpalm.dot(hf.normalized())).normalized(); pole=V((-.75,g,-.05))
+        ph=t-lag; rub=math.sin((ph-(H+3.62))*2*math.pi*2.1)*(ease(H+3.62,H+3.75,ph)-ease(H+4.2,H+4.35,ph))
+        cen=I@(W['spine_03'].translation+q@V((.36,0,.0))-S); meet=lambda y,x=0,z=0:cen+V((x,g*y,z))
+        cl=lambda y:(ph,)
+        ks=[(H+2.5,hip,pole,hf,hpalm,24),(H+2.85,meet(.24,-.05,-.12),(-.3,g*1,-.6),(.75,-g*.15,.5),(0,-g,.1),24),(H+3.12,meet(.22,-.01,.01),(-.3,g*1,-.6),(.75,-g*.1,.6),(0,-g,0),14),(H+3.27,meet(.030),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),10),
+            (H+3.62,meet(.032,.0),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),14),(H+4.3,meet(.034),(-.3,g*1,-.6),(.75,0,.62),(0,-g,0),16),(H+4.62,meet(.17,-.06,-.22),(-.6,g*.7,-.5),(.6,-g*.1,-.6),(0,-g,0),28),(H+4.95,(.08,g*.085,-.49),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30)]
+        if rub: ks=[(a,V(b)+V((.035*g*rub,0,.03*g*rub)) if H+3.3<a<H+4.4 else b,*r) for a,b,*r in ks]
+        path(fr,s,ks,ph,q,S)
+    follow(fr,['toolbox','hammer']); return fr
+HIP=None; HIPW=(-.02,.215,.13); HIPD=(.62,-.35,-.62); HIPP=(0,0,-.1)
+BOX=V((.10,-.33,.40))   # wrist when the box stands on the ground, from the mark in the walk's heading
+def lift(t):
+    """Down on the front knee's side with a straight back, hand closed on the handle, and up with the legs."""
+    k=1-ease(W0+.12,W0+.78,t); q=rot(UZ,YW2); fr=place(idle(0),MARK,YW2); fr['P']+=q@V((-.05*k,-.05*k,-.36*k)); turn_all(fr,rot(q@UY,30*k)); turn(fr,'spine_01',rot(q@UY,16*k)@rot(q@UX,8*k-4*(1-k))); turn(fr,'spine_03',rot(q@UX,-3*(1-k)))
+    for s,p,h in(('l',(.131,.233),10),('r',(-.277,-.17),-14)): leg(fr,s,MARK+q@V((*p,ANK)),q@rot(UZ,h)@UX,0,q@rot(UZ,h)@UX,.2)
+    head_look(fr,4*k,-22*k-2,body=.1); S=R.fk(fr)['upperarm_r'].translation; up=S+q@V((.02,-.10,-.505)); w=(MARK+q@BOX).lerp(up,ease(W0+.12,W0+.7,t))
+    put(fr,'r',w,q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72,40)
+    SL=R.fk(fr)['upperarm_l'].translation; knee=MARK+q@V((.30,.13,.62)); put(fr,'l',knee.lerp(SL+q@V((.05,.10,-.50)),ease(W0+.35,W0+.8,t)),q@V((-.6,.8,-.2)),q@V((.7,-.1,-.7)),q@V((-.3,-.5,-1)),30,14)
+    props(fr,q@rot(UX,1)); return fr
 def carry(t):
-    fr=travel(MARK,LEAVE,31.55,36.9,t,-4,YW2,YW2,0)
-    q=rot(UZ,YW2); head_look(fr,-3,-3+2*math.sin(t*2),body=.1); turn_all_up=turn(fr,'spine_01',rot(q@UX,-2.5))
-    k=ease(32.0,32.35,t)
-    if k>0:
-        old=dict(fr['Q']); W=R.fk(fr); S=W['upperarm_r'].translation; ph=((t-31.55)*2.0)
-        sw=W['foot_l'].translation-W['foot_r'].translation; swing=.05*max(-1,min(1,(q.inverted()@sw).x/.6))
-        tgt=S+q@V((.02+swing,-.115,-.485)); cur=W['hand_r'].translation.copy(); arm_to(fr,'r',tgt,q@V((-.9,-.4,0))); hand(fr,'r',q@V((.03+swing*.4,.05,-1)),q@V((-1,0,0)),72,40); soft(fr,old,'r',k)
-        props(fr,q@rot(UY,-swing*160)@rot(UX,2))
-    else: follow(fr,['toolbox','hammer'])
-    return fr
+    if t<W0+.95: return blend(lift(t),carried(t),ease(W0+.72,W0+.95,t))
+    return carried(t)
+def carried(t):
+    fr=travel(MARK,LEAVE,31.1,35.6,t,YW2,YW2,YW2,4); q=rot(UZ,YW2); W=R.fk(fr); sw=(q.inverted()@(W['foot_l'].translation-W['foot_r'].translation)).x/.6
+    # leaning away from the load: hips under it, shoulders the other way, right shoulder pulled down
+    turn_all(fr,rot(q@UX,-1.5)); turn(fr,'spine_01',rot(q@UX,-3.5)); turn(fr,'clavicle_r',rot(q@UX,4)); head_look(fr,-3+2*math.sin(t*1.6),-3+2*math.sin(t*2),roll=3,body=.1)
+    S=R.fk(fr)['upperarm_r'].translation; swing=.018*max(-1,min(1,sw)); put(fr,'r',S+q@V((.02+swing,-.10,-.51)),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72,40)
+    lag=(math.sin((t-31.1)*5.6)); props(fr,q@rot(UY,2.5*lag)@rot(UX,1.5)); return fr
 def arrive(t):
-    if t<13.75: return climb(t)
-    if t<14: return blend(climb(t),looking(t),ease(13.72,14.02,t))
+    if t<13.85: return climb(t)
+    if t<14.15: return blend(climb(min(t,14.12)),looking(t),ease(13.85,14.15,t))
     if t<H-.01: return looking(t)
-    if t<31.4: return hips(t)
-    if t<31.8: return blend(hips(t),carry(t),ease(31.4,31.8,t))
+    if t<W0-.01: return hips(t)
     return carry(t)
 # ------------------------------------------------------------------ the time-lapse loops, at a mark facing +x
-def hammer(t,L=.5,hz=1.42,reach=.40):
-    u=(t/L)%1; k=(math.cos(2*math.pi*u)*.5+.5)**.6; fr=idle(0); fr={'P':fr['P'].copy(),'Q':dict(fr['Q'])}; turn_all(fr,rot(UZ,12)); turn(fr,'spine_01',rot(UY,7-5*k)@rot(UZ,-14*k)); head_look(fr,-6,4 if hz<1.6 else -22,body=0)
-    leg(fr,'l',V((.16,.14,ANK)),UX,0,rot(UZ,10)@UX); leg(fr,'r',V((-.16,-.13,ANK)),UX,0,rot(UZ,-14)@UX)
-    S=R.fk(fr)['upperarm_r'].translation; hit=V((reach,-.10,hz)); back=V((.10,-.34,hz+.18)); w=hit.lerp(back,k); arm_to(fr,'r',w,(-.3,-1,-.6))
-    d=blendv(V((.9,.45,.12)),V((-.0,.45,.9)),k); hand(fr,'r',d,V((0,.0,-1)) if False else (V((.45,-.9,0)).cross(d)*-1 if False else V((-.25,.35,-1))),74,45)
-    # the hammer stands across the palm, away from the little finger
-    kk=-(fr['Q']['hand_r']@rq['hand_r'].inverted()@K0['r']); dd=fr['Q']['hand_r']@rq['hand_r'].inverted()@D0['r']; M=Matrix((dd,kk.cross(dd),kk)).transposed(); props(fr,M.to_quaternion())
-    arm_to(fr,'l',V((reach-.04,.16,hz-.04)),(-.3,1,-.6)); hand(fr,'l',V((.55,-.2,.8)),V((.1,.95,.15)),8,4); return fr
+def base0(): f=idle(0); return {'P':f['P'].copy(),'Q':dict(f['Q'])}
+def hammer(t,L=.5,hz=1.46,rise=0):
+    """A slow wind-up over the shoulder and a quick hit that the hips and chest drive."""
+    u=(t/L)%1; k=ease(0,.62,u)*(1-ease(.70,.90,u)); fr=base0(); fr['P']+=V((-.06*k,-.02*k,-.02*(1-k)+rise)); turn_all(fr,rot(UZ,10-8*k)); turn(fr,'spine_01',rot(UZ,-16*k+4)@rot(UY,9-14*k)); turn(fr,'spine_03',rot(UZ,-8*k)); head_look(fr,2+18*k,-4 if hz<1.6 else -20,body=0)
+    leg(fr,'l',V((.20,.15,ANK)),UX,0,rot(UZ,10)@UX); leg(fr,'r',V((-.20,-.15,ANK)),UX,0,rot(UZ,-20)@UX)
+    S=R.fk(fr)['upperarm_r'].translation; hit=V((.46,-.05,hz-.04)); back=S+V((-.02,-.20,.22)); w=hit.lerp(back,k)+V((.0,0,.10))*math.sin(math.pi*k)
+    put(fr,'r',w,slerpv(V((-.2,-.5,-1)),V((.2,-1,-.4)),k),slerpv(V((.95,.1,.1)),V((-.1,.25,.95)),k),slerpv(V((0,1,.0)),V((.1,1,0)),k),74,45)
+    kk=-(hq_of(fr,'r')@K0['r']); dd=hq_of(fr,'r')@D0['r']; props(fr,Matrix((dd,kk.cross(dd),kk)).transposed().to_quaternion())
+    put(fr,'l',V((.47,.20,hz-.10)),V((-.2,.7,-1)),V((.25,-.1,.95)),V((1,0,-.2)),10,8); return fr
 def ladder(t):
-    fr=hammer(t,.5,1.72,.38); leg(fr,'l',V((.20,.12,ANK+.30)),UX,0); leg(fr,'r',V((.12,-.12,ANK)),UX,0); return fr
-def pulling(t,L=.8):
-    u=(t/L)%1; k=.5-.5*math.cos(2*math.pi*u); fr=idle(0); fr={'P':fr['P']+V((-.10-.10*k,0,-.20+.10*k)),'Q':dict(fr['Q'])}; turn_all(fr,rot(UY,20)); turn(fr,'spine_01',rot(UY,24-22*k)); head_look(fr,0,8,body=0)
-    leg(fr,'l',V((.18,.16,ANK)),UX,0,rot(UZ,8)@UX); leg(fr,'r',V((-.14,-.15,ANK)),UX,0,rot(UZ,-12)@UX)
-    for s in 'lr': arm_to(fr,s,V((.50-.16*k,SGN[s]*.06,.55+.28*k)),(-.5,SGN[s]*1,-.2)); hand(fr,s,V((.5,-SGN[s]*.2,-.85)),V((-.6,SGN[s]*.5,-.4)),70,40)
+    fr=hammer(t,.5,1.74); leg(fr,'l',V((.20,.12,ANK+.30)),UX,0); leg(fr,'r',V((.12,-.12,ANK)),UX,0); return fr
+def pry(t,L=.72):
+    """A deep lunge with both hands on the board, thrown back from the hips as it gives."""
+    u=(t/L)%1; k=ease(.05,.42,u)-ease(.62,.97,u); j=.02*math.sin(u*40)*(1-k); fr=base0(); fr['P']+=V((-.06-.20*k+j,0,-.10-.06*k)); turn_all(fr,rot(UY,10-26*k)); turn(fr,'spine_01',rot(UY,14-10*k)@rot(UZ,10*k)); head_look(fr,-6*k,-2+10*k,body=0)
+    leg(fr,'l',V((.26,.15,ANK)),UX,0,rot(UZ,8)@UX); leg(fr,'r',V((-.38,-.16,ANK)),UX,0,rot(UZ,-28)@UX,.15)
+    for s in 'lr': g=SGN[s]; put(fr,s,V((.47-.36*k+j,g*.20,1.30-.05*k)),V((-.4,g*.8,-.8)),V((.75,-g*.35,.35)),V((-.2,-g*.6,-.8)) if s=='l' else V((-.2,-g*.6,.8)),66,40)
     follow(fr,['toolbox','hammer']); return fr
-def cheer(t,L=.6):
-    u=(t/L)%1; k=abs(math.sin(math.pi*u)); fr=idle(0); fr={'P':fr['P']+V((0,0,.10*k-.05*(1-k))),'Q':dict(fr['Q'])}; turn(fr,'spine_02',rot(UY,-8)); head_look(fr,0,-14,body=0)
+def pulling(t,L=.8):
+    u=(t/L)%1; k=ease(.1,.55,u)-ease(.7,1,u); fr=base0(); fr['P']+=V((-.12-.14*k,0,-.30+.16*k)); turn_all(fr,rot(UY,30-26*k)); turn(fr,'spine_01',rot(UY,24-22*k)); head_look(fr,8*k,-10+6*k,body=0)
+    leg(fr,'l',V((.18,.18,ANK)),UX,0,rot(UZ,10)@UX,.25); leg(fr,'r',V((-.20,-.17,ANK)),UX,0,rot(UZ,-18)@UX,.25)
+    for s in 'lr': g=SGN[s]; put(fr,s,V((.46-.22*k,g*.07,.52+.42*k)),V((-.5,g*.9,-.3)),V((.55,-g*.1,-.8)),V((0,-g,-.1)),66,40)
+    follow(fr,['toolbox','hammer']); return fr
+def cheer(t):
+    """Dip, fists up one after the other on tiptoe, down, then hands to the hips and a long breath out."""
+    fr=base0(); q=Quaternion(); dn=ease(0,.18,t)-ease(.2,.34,t); up=ease(.2,.36,t)-ease(.62,.82,t); la=ease(.68,.82,t)-ease(.86,1.15,t); fin=ease(1.0,1.6,t)
+    side=.8*fin; fr['P']+=V((0,.042*side,-.13*dn+.075*up-.05*la-.012*side)); turn_all(fr,rot(UX,-2.6*side)); turn(fr,'spine_01',rot(UY,16*dn-7*up+4*la)@rot(UX,2.4*side)); turn(fr,'spine_03',rot(UY,-5*up)@rot(UX,2.6*side)); breathe(fr,q,t,fin)
+    head_look(fr,16*(ease(1.3,1.8,t)),6*dn-16*up-9*fin,body=.1)
+    for s in 'lr': leg(fr,s,V((.03*SGN[s],SGN[s]*.13,ANK+.06*up)),UX,-24*up,rot(UZ,SGN[s]*9)@UX)
+    W=R.fk(fr); pq=fr['Q']['pelvis']@rq['pelvis'].inverted()
     for s in 'lr':
-        leg(fr,s,V((0,SGN[s]*.13,ANK+.07*k)),UX,-22*k); S=R.fk(fr)[f'upperarm_{s}'].translation; arm_to(fr,s,S+V((.02,SGN[s]*(.22+.04*k),.40+.06*k)),(-.3,SGN[s]*1,-.1)); hand(fr,s,V((0,SGN[s]*.2,1)),V((.1,-SGN[s]*1,.1)) if False else V((-1,0,0)),74,40)
+        g=SGN[s]; l=.0 if s=='r' else .07; S=W[f'upperarm_{s}'].translation; ph=t-l; hip=W['pelvis'].translation+pq@V((HIPW[0],g*HIPW[1],HIPW[2]))-S; hf=V((HIPD[0],g*HIPD[1],HIPD[2])); hp_=V((HIPP[0],-g,HIPP[2])); hp_=(hp_-hf.normalized()*hp_.dot(hf.normalized())).normalized()
+        ks=[(0,(.05,g*.085,-.50),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30),(.17,(.12,g*.14,-.32),(-.7,g*.6,-.5),(.8,-g*.1,-.3),(0,-g,0),70),(.36,(.10,g*(.24 if s=='r' else .19),.46),(-.1,g,.1),(.05,g*.12,1),(-.2,-g,0),76),(.66,(.12,g*.25,.42),(-.1,g,0),(.1,g*.12,1),(-.2,-g,0),76),(1.0,(.26,g*.18,-.12),(-.3,g,-.6),(.7,-g*.1,.2),(0,-g,0),40),(1.45,hip,(-.75,g,-.05),hf,hp_,24)]
+        path(fr,s,ks,ph,q,S)
     follow(fr,['toolbox','hammer']); return fr
 def lock(frames,t0):
     """Plants each foot while the walk has it on the ground, so nobody skates."""
@@ -313,30 +401,61 @@ def lock(frames,t0):
             fw=f['Q']['pelvis']@rq['pelvis'].inverted()@UX; pole=(pole*6+fw).normalized(); fq,bq=f['Q'][f'foot_{s}'].copy(),f['Q'][f'ball_{s}'].copy()
             S0,K,F0=hd(f'thigh_{s}'),hd(f'calf_{s}'),hd(f'foot_{s}'); n0=((K+UX*.05)-S0).cross(F0-(K+UX*.05)).normalized(); chain(f,f'thigh_{s}',f'calf_{s}',f'foot_{s}',q,pole,n0,.999); f['Q'][f'foot_{s}'],f['Q'][f'ball_{s}']=fq,bq
     return frames
+FB=('eye_l','eye_r','lid_l','lid_r','jaw','brow_l','brow_r')
+BLINK=(11.3,12.9,15.72,17.5,19.15,21,23,25.5,H+1.05,H+2.02,H+2.95,H+4.32,31.0,32.6)
+def syl(t,ks): return max(0,sum(a*max(0,1-abs(t-c)/w)**.8 for c,w,a in ks))
+SAY=[(16.7,.16,5),(17.05,.1,3),(17.25,.1,5),(17.5,.1,4),(17.75,.1,5),(18.0,.1,3),(18.35,.2,7),
+     (H+1.98,.12,6),(H+2.24,.13,7),(H+2.78,.10,5),(H+2.98,.09,4),(H+3.18,.09,3),(H+3.40,.13,7),(H+3.66,.14,7)]
+def faces(name,fr,t0):
+    """Eyes go first and the head follows, blinks on the turns, and a mouth for the two lines."""
+    n=len(fr); hq=[f['Q']['head']@rq['head'].inverted() for f in fr]; loop=name not in('A_Drive','A_Arrive','A_Cheer'); yw=[]
+    for q in hq: d=q@UX; yw.append((math.atan2(d.y,d.x),math.asin(max(-1,min(1,-d.z)))))
+    for i,f in enumerate(fr):
+        t=t0+i/FPS; a=b=c=0; jw=br=wo=0
+        if not loop:
+            j=min(n-1,i+4); dy=(yw[j][0]-yw[i][0]+math.pi)%(2*math.pi)-math.pi; a=max(-16,min(16,math.degrees(dy)*.9)); b=max(-10,min(12,math.degrees(yw[j][1]-yw[i][1])*.9))
+            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [1.05]
+            c=max([ease(x-.07,x,t)*(1-ease(x+.05,x+.16,t)) for x in bl])
+        if name=='A_Arrive':
+            jw=syl(t,SAY); br=.9*(ease(H+1.1,H+1.5,t)-ease(H+2.3,H+2.7,t))+.5*(ease(16.5,16.8,t)-ease(17.4,17.8,t)); wo=5*(1-ease(H+1.3,H+1.9,t)); 
+            dart=lambda x0,x1:ease(x0,x0+.05,t)-ease(x1,x1+.05,t)
+            a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
+        b=max(-14,min(18,b)); c=min(1,c+(1-c)*max(0,face.lid_for_pitch(b)))
+        for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]
 def bake(name,fn,t0,t1,dolock=False):
     global NOW
     n=round((t1-t0)*FPS); fr=[]
     for i in range(n+1): NOW=t0+i/FPS; fr.append(fn(NOW))
     if dolock:
         a=round((13.95-t0)*FPS); fr[a:]=lock(fr[a:],0)
+    faces(name,fr,t0)
     act=bpy.data.actions.new(name); act.use_fake_user=True; R.key(act,fr); print(name,n+1,'frames'); return fr
 if __name__=='__main__':
     A={}
-    A['A_Drive']=bake('A_Drive',drive,0,10.4); A['A_Arrive']=bake('A_Arrive',arrive,10.4,36.2,True)
-    bake('A_Hammer',hammer,0,.5); bake('A_Ladder',ladder,0,.5); bake('A_Pull',pulling,0,.8); bake('A_Cheer',cheer,0,.6)
-    print('out of reach:',MISS[::4][:40],len(MISS))
+    A['A_Drive']=bake('A_Drive',drive,0,10.4); A['A_Arrive']=bake('A_Arrive',arrive,10.4,33.8,True)
+    bake('A_Hammer',hammer,0,.5); bake('A_Ladder',ladder,0,.5); bake('A_Pull',pulling,0,.8); bake('A_Pry',pry,0,.72); bake('A_Cheer',cheer,0,2.4)
+    print('RAW',[x for x in RAW if abs(x[2])>85 or x[3]>60][::3][:60])
+    print('out of reach:',[m for m in MISS if m[0]>9.7 and m[2]>.1][::2],len(MISS))
     # check: how far do planted feet slide, and how low do they go?
     fr=A['A_Arrive']; low=min(R.fk(f)[f'foot_{s}'].translation.z for f in fr for s in 'lr'); sl=0
     for s in 'lr':
         p=[R.fk(f)[f'foot_{s}'].translation.copy() for f in fr]
         for i in range(110,len(p)-1):
-            if p[i].z<ANK+.02 and p[i+1].z<ANK+.02: sl=max(sl,(p[i+1]-p[i]).xy.length*FPS)
+            if p[i].z<ANK+.02 and p[i+1].z<ANK+.02: v_=(p[i+1]-p[i]).xy.length*FPS; sl=max(sl,v_); (v_>.35 and print('SLIDE',s,round(10.4+i/30,2),round(v_,2)))
     jump=max(((lambda a,i,n:(min(a,2*math.pi-a),i,n))(fr[i+1]['Q'][n].rotation_difference(fr[i]['Q'][n]).angle,i,n) for i in range(len(fr)-1) for n in R.order if n not in('toolbox','hammer') and '_0' not in n))
     print('lowest ankle',round(low,3),'rest',round(ANK,3),'worst planted slide m/s',round(sl,2),'fastest joint',round(math.degrees(jump[0])),'deg in a frame at',round(10.4+jump[1]/30,2),jump[2])
     for o in made:
         try: bpy.data.objects.remove(o)
         except Exception: pass
     for a in list(bpy.data.actions):
-        if a.name not in('A_Drive','A_Arrive','A_Hammer','A_Ladder','A_Pull','A_Cheer'): bpy.data.actions.remove(a)
+        if a.name not in('A_Drive','A_Arrive','A_Hammer','A_Ladder','A_Pull','A_Pry','A_Cheer'): bpy.data.actions.remove(a)
     arm.animation_data.action=bpy.data.actions['A_Arrive']; bpy.context.scene.render.fps=30
     bpy.ops.wm.save_as_mainfile(filepath='/tmp/own/tk/owner.blend')
+    for nm,fn,a,b,st in(('drive',drive,0,10.4,.4),('arrive',arrive,10.4,33.8,.1),('hammer',hammer,0,.5,.05),('ladder',ladder,0,.5,.05),('pull',pulling,0,.8,.1),('pry',pry,0,.72,.1),('cheer',cheer,0,2.4,.1)):
+        t=a; bad=[]
+        while t<b:
+            f=fn(t); t+=st
+            for x in 'lr':
+                r,bd,_=wrist(f,x)
+                if abs(r)>50 or bd>44: bad.append((round(t-st,2),x,round(r),round(bd)))
+        print('WRIST',nm,bad)
