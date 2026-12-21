@@ -1016,6 +1016,8 @@ static void FindsChecks()
 #include "ThemeChecks.h"
 #include "FameChecks.h"
 
+#include "RunnerChecks.inl"
+
 // Runs the clerk for Seconds of desk time, carrying out whatever they get to. Returns jobs done.
 static int32 RunClerk(FDeskClerk& Clerk, FReception& Desk, FRoomTurnover* Rooms, float Seconds, int32 Avoid = INDEX_NONE, bool Free = true, FRegulars* Book = nullptr)
 {
@@ -1770,6 +1772,7 @@ int main()
     VipChecks();
     HallChecks();
     HandymanChecks();
+    RunnerChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

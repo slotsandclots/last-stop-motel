@@ -65,14 +65,14 @@ static void HandymanChecks()
         FSupplier Shop;
         Shop.StaffPage = true;
         bool Buttons = true;
-        for (int32 J = 0; J < Crew::Count; ++J)
+        for (int32 J = 0; J <= Crew::Handyman; ++J)
         {
             Buttons &= Shop.Button({FSupplier::BuyX, FSupplier::StaffRowY(J)}) == FSupplier::StaffButtonOf(J);
             Buttons &= Shop.Button({FSupplier::BuyX, FSupplier::StaffRowY(J) + FSupplier::StaffStep / 2}) == INDEX_NONE;
         }
-        // Rows are 80 tall and the page's notice starts 150 below the middle. Room for a fourth hire.
-        CHECK(Buttons && FSupplier::StaffButtonOf(Crew::Handyman) == FSupplier::HandymanButton && FSupplier::StaffRowY(3) + 40 <= 146,
-            "The Staff page has a Hire button for the handyman, and room for one more hire");
+        // Rows are 80 tall and the page's notice starts 150 below the middle.
+        CHECK(Buttons && FSupplier::StaffButtonOf(Crew::Handyman) == FSupplier::HandymanButton && FSupplier::StaffRowY(Crew::Handyman) + 40 <= 146,
+            "The Staff page has a Hire button for the handyman");
         CHECK(Crew::Names(1 << Crew::Handyman) == FString("handyman") && Crew::Names(1 << Crew::Clerk | 1 << Crew::Handyman) == FString("clerk and handyman") &&
             Crew::Names(0).IsEmpty(), "The summary can name everyone who went home");
     }
@@ -381,7 +381,7 @@ static void HandymanChecks()
         FMotelSnapshot Before;
         Before.Desk.Books.Record(1, ELedger::RoomPayment, 400);
         Before.Vending.Owned = 1 << Machine::Ice;
-        for (int32 J = 0; J < Crew::Count; ++J) Before.Desk.Employ(J);
+        for (int32 J = 0; J <= Crew::Handyman; ++J) Before.Desk.Employ(J);
         Before.Hired = true;
         Before.Desk.HandymanBackPay = 12;
         Before.Desk.StaffMends = 2;

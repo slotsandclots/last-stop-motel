@@ -19,7 +19,7 @@
 // Why a review lost stars, for the road to five stars. The order breaks ties.
 namespace StarLoss
 {
-    constexpr int32 Price = 0, Noise = 1, Call = 2, Wish = 3, Count = 4;
+    constexpr int32 Price = 0, Noise = 1, Call = 2, Wish = 3, Care = 4, Count = 5;
 }
 
 // The run so far, read from the save's own records on the day the motel became famous.
@@ -30,8 +30,8 @@ struct FFameStory
     // Guests who checked out (one review each), and how many of those reviews gave five stars.
     int32 Guests = 0;
     int32 FiveStars = 0;
-    // From the ledger: everything guests and drivers paid (rooms with tips, the machines, the lost and
-    // found), and everything spent on the place (tools, rooms, themes, machines, the wing, works and repair parts).
+    // From the ledger: everything guests and passers-by paid (rooms with tips, the machines, the lost and
+    // found, donut souvenirs), and everything spent on the place (tools, rooms, themes, machines, the wing, works and repair parts).
     int32 Earned = 0;
     int32 Spent = 0;
     int32 Cash = 0;
@@ -86,7 +86,7 @@ struct FFame
         Out.Guests = Desk.Receipts.Num();
         for (const FReceipt& Bill : Desk.Receipts) Out.FiveStars += Bill.Stars >= 5;
         const FLedger& Books = Desk.Books;
-        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound);
+        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs);
         Out.Spent = -Books.Total(ELedger::Upgrades);
         Out.Cash = Books.Cash;
         Out.Level = Desk.Level();
@@ -110,7 +110,7 @@ struct FFame
     {
         TArray<FString> Out;
         Out.Add(FString::Printf(TEXT("%d days open. %d guests checked out, %d of them gave five stars."), Run.Day, Run.Guests, Run.FiveStars));
-        Out.Add(FString::Printf(TEXT("$%d taken at the desk, the machines and the lost and found."), Run.Earned));
+        Out.Add(FString::Printf(TEXT("$%d taken from guests and passers-by."), Run.Earned));
         Out.Add(FString::Printf(TEXT("$%d spent fixing the place up: %d %s still standing."), Run.Spent, Run.Bought,
             Run.Bought == 1 ? TEXT("purchase") : TEXT("purchases")));
         Out.Add(FString::Printf(TEXT("Level %d, %s. $%d in the till."), Run.Level, FMotelGrowth::Title(Run.Level), Run.Cash));
@@ -141,27 +141,47 @@ struct FFame
         return Lines[((OnDay % Count) + Count) % Count];
     }
 
-    // The road to five stars, for the Tab panel. The last reviews that count toward the rating.
-    static int32 Window(const FReception& Desk) { return FMath::Min(Desk.Receipts.Num(), FReception::ReviewWindow); }
+    // The road to five stars, for the Tab panel. The last reviews that count toward the rating, in the same
+    // eight places FReception::Rating uses: a critic's review fills two of them.
+    static int32 Places(const FReceipt& Bill, int32 Used)
+    {
+        return FMath::Min(Bill.Critic ? FReception::CriticWeight : 1, FReception::ReviewWindow - Used);
+    }
+    static int32 Window(const FReception& Desk)
+    {
+        int32 Used = 0;
+        for (int32 I = Desk.Receipts.Num() - 1; I >= 0 && Used < FReception::ReviewWindow; --I) Used += Places(Desk.Receipts[I], Used);
+        return Used;
+    }
     static int32 FiveStarRun(const FReception& Desk)
     {
-        int32 N = 0;
-        for (int32 I = Desk.Receipts.Num() - Window(Desk); I < Desk.Receipts.Num(); ++I) N += Desk.Receipts[I].Stars >= 5;
+        int32 N = 0, Used = 0;
+        for (int32 I = Desk.Receipts.Num() - 1; I >= 0 && Used < FReception::ReviewWindow; --I)
+        {
+            const int32 Each = Places(Desk.Receipts[I], Used);
+            N += Desk.Receipts[I].Stars >= 5 ? Each : 0;
+            Used += Each;
+        }
         return N;
     }
     // How many of the last reviews lost stars for each reason.
     static void Losses(const FReception& Desk, int32 (&Reviews)[StarLoss::Count])
     {
         for (int32& N : Reviews) N = 0;
-        for (int32 I = Desk.Receipts.Num() - Window(Desk); I < Desk.Receipts.Num(); ++I)
+        int32 Used = 0;
+        for (int32 I = Desk.Receipts.Num() - 1; I >= 0 && Used < FReception::ReviewWindow; --I)
         {
             const FReceipt& Bill = Desk.Receipts[I];
+            const int32 Each = Places(Bill, Used);
+            Used += Each;
             // A star given back for a returned find can leave a reason on a review that lost nothing.
             if (Bill.Stars >= 5) continue;
-            Reviews[StarLoss::Price] += Bill.Over > 0;
-            Reviews[StarLoss::Noise] += Bill.Noisy;
-            Reviews[StarLoss::Call] += Bill.Missed != GuestAsk::None;
-            Reviews[StarLoss::Wish] += Bill.Snubbed;
+            Reviews[StarLoss::Price] += Bill.Over > 0 ? Each : 0;
+            Reviews[StarLoss::Noise] += Bill.Noisy ? Each : 0;
+            Reviews[StarLoss::Call] += Bill.Missed != GuestAsk::None ? Each : 0;
+            Reviews[StarLoss::Wish] += Bill.Snubbed ? Each : 0;
+            // Only a critic marks down what was left broken or empty (Critics.h).
+            Reviews[StarLoss::Care] += (Bill.Critic & ~CriticNote::Seen) ? Each : 0;
         }
     }
     // The reason that cost stars in the most of the last reviews, or INDEX_NONE when none did.
@@ -178,8 +198,8 @@ struct FFame
     static FString RoadLine(const FReception& Desk)
     {
         const int32 Rated = Desk.Rating(), Run = FiveStarRun(Desk);
-        if (Desk.Receipts.Num() < FReception::ReviewWindow)
-            return FString::Printf(TEXT("Rated %d.%d  /  %d of %d reviews so far gave five stars"), Rated / 10, Rated % 10, Run, Desk.Receipts.Num());
+        if (Window(Desk) < FReception::ReviewWindow)
+            return FString::Printf(TEXT("Rated %d.%d  /  %d of %d reviews so far gave five stars"), Rated / 10, Rated % 10, Run, Window(Desk));
         return FString::Printf(TEXT("Rated %d.%d  /  %d of the last %d reviews gave five stars"), Rated / 10, Rated % 10, Run, FReception::ReviewWindow);
     }
     // Second line: what is holding the rating back, and what to do about it.
@@ -191,10 +211,11 @@ struct FFame
         if (Why == StarLoss::Price) return FString::Printf(TEXT("Costing stars: rates over budget (%d of %d)"), Reviews[Why], Of);
         if (Why == StarLoss::Noise) return FString::Printf(TEXT("Costing stars: quiet guests by the office (%d of %d)"), Reviews[Why], Of);
         if (Why == StarLoss::Call) return FString::Printf(TEXT("Costing stars: unanswered calls (%d of %d)"), Reviews[Why], Of);
-        if (Why == StarLoss::Wish) return FString::Printf(TEXT("Costing stars: regulars' wishes missed (%d of %d)"), Reviews[Why], Of);
-        if (Desk.Receipts.Num() < FReception::ReviewWindow)
+        if (Why == StarLoss::Wish) return FString::Printf(TEXT("Costing stars: special wishes missed (%d of %d)"), Reviews[Why], Of);
+        if (Why == StarLoss::Care) return FString::Printf(TEXT("Costing stars: things left broken or empty (%d of %d)"), Reviews[Why], Of);
+        if (Of < FReception::ReviewWindow)
             return FString::Printf(TEXT("The old %d.0 counts until %d reviews are in: %d to go"), FReception::StartingStars, FReception::ReviewWindow,
-                FReception::ReviewWindow - Desk.Receipts.Num());
+                FReception::ReviewWindow - Of);
         if (Desk.Level() < GateLevel) return FString::Printf(TEXT("Fame also needs motel level %d (now level %d)"), GateLevel, Desk.Level());
         return TEXT("Nothing is costing stars. Keep every guest happy.");
     }

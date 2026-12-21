@@ -163,6 +163,7 @@ FString AMotelSite::DeskClick(int32 Button)
         // Anyone the till couldn't pay tonight has gone home.
         SendHome(D.WalkedOut);
         Clerk.NewDay();
+        Runner.NewDay();
         // Now and then something around the motel gives out overnight.
         RepairsNight();
         ShowMachines();

@@ -28,6 +28,8 @@ struct FSupplier
     bool RoomsPage = false;
     bool MachinesPage = false;
     bool ThemesPage = false;
+    // The Staff page's second sheet, for the stock runner.
+    bool RunnerPage = false;
     // The room the Themes page is dressing: 0 for Room 101.
     int32 ThemeRoom = 0;
     // How many rooms the Themes page offers: four, or six once the wing is open. Set when the computer opens.
@@ -107,10 +109,19 @@ struct FSupplier
     // The front desk clerk's Hire button on the Staff page, clear of the Themes page's buttons.
     static constexpr int32 ClerkButton = 40;
     static constexpr int32 HandymanButton = 41;
-    // Staff page: one row per job on the staff ladder, close enough together that a fourth would fit.
+    // Staff page: one row per job up to the handyman. The stock runner has a sheet of their own.
     static constexpr double StaffStep = 84;
     static constexpr double StaffRowY(int32 Rung) { return UpgradeTop + Rung * StaffStep; }
-    static constexpr int32 StaffButtonOf(int32 Rung) { return Rung == Crew::Housekeeper ? StaffButton : Rung == Crew::Clerk ? ClerkButton : HandymanButton; }
+    static constexpr int32 StaffButtonOf(int32 Rung) { return Rung == Crew::Housekeeper ? StaffButton : Rung == Crew::Clerk ? ClerkButton : Rung == Crew::Handyman ? HandymanButton : RunnerButton; }
+    // The Staff page's button to and from the stock runner's sheet, and that sheet's own buttons: hire or let
+    // go on the first row, and automatic orders on or off on the second.
+    static constexpr int32 RunnerTab = 50;
+    static constexpr int32 RunnerButton = 51;
+    static constexpr int32 RunnerOrders = 52;
+    static constexpr double RunnerTabX = 160;
+    static constexpr double RunnerTabY = -215;
+    static constexpr double RunnerTabHalfWidth = 110;
+    static constexpr double RunnerTabHalfHeight = 15;
     int32 Button(FVector2D Cursor) const
     {
         if (FMath::Abs(Cursor.Y - TabY) <= 22)
@@ -151,8 +162,15 @@ struct FSupplier
         }
         if (StaffPage)
         {
+            if (FMath::Abs(Cursor.X - RunnerTabX) <= RunnerTabHalfWidth && FMath::Abs(Cursor.Y - RunnerTabY) <= RunnerTabHalfHeight) return RunnerTab;
+            if (RunnerPage)
+            {
+                if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;
+                if (FMath::Abs(Cursor.Y - UpgradeTop) <= 28) return RunnerButton;
+                return FMath::Abs(Cursor.Y - (UpgradeTop + UpgradeStep)) <= 28 ? RunnerOrders : INDEX_NONE;
+            }
             if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;
-            for (int32 I = 0; I < Crew::Count; ++I)
+            for (int32 I = 0; I <= Crew::Handyman; ++I)
                 if (FMath::Abs(Cursor.Y - StaffRowY(I)) <= 26) return StaffButtonOf(I);
             return INDEX_NONE;
         }

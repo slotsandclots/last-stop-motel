@@ -74,7 +74,7 @@ The motel's long-term goal is to become famous, and that is the game's ending. I
 
 A bad review in the last 8 only delays it. Keep going and it drops out of the count.
 
-**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the last 8 reviews gave five stars, and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls or regulars' wishes). When nothing is, it says if the level is still missing.
+**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the last 8 reviews gave five stars, and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). When nothing is, it says if the level is still missing.
 
 On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on the roof beside the lobby door, with five gold stars over the door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, level, how the regulars feel, and things found. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
 
@@ -162,7 +162,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, the housekeeper, the clerk and the handyman, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -303,9 +303,41 @@ The **HANDYMAN** line at the bottom left says what they're doing, and a notice t
 
 The handyman has one quirk: they fix anything, but about one repair in four comes back **"improved"**. The notice says what it is now with, for example *Now with a rubber duck*, and the extra stays where you can see it. It costs nothing, changes nothing and gets in nobody's way. It is never their first repair, and each thing is improved only once.
 
-If the till can't cover the handyman's whole wage when you end the night, they take what's there and go home, and what they were left short is back pay, just as with the clerk. The two are owed separately. With all three on staff the lowest room rate is still $70.
+If the till can't cover the handyman's whole wage when you end the night, they take what's there and go home, and what they were left short is back pay, just as with the clerk. The two are owed separately. The lowest room rate stays $70.
 
 **Let go** works as it does for the others: a day that has started is still paid that night, and hiring again the same day costs nothing more. Anything they improved stays improved. On a day they mended something, the day summary's wages line counts it, for example *1 mended*.
+
+## Hiring a stock runner
+
+Once a handyman is on staff, the **Staff** tab offers a **stock runner** for $30 a night. Click **Stock runner >** at the top of the page to open their sheet. Today's wage is kept in the till like the others', and is paid when you end the night.
+
+The runner waits by the lobby door in a bright yellow vest and a sweatband, and looks after the stock:
+
+- **Boxes:** they pick up each delivered box, jog it to the supply shelf and slot it in as that product's carton. The product with the least on the shelf comes first. A carton still has to be empty before a new box goes in, so they move what's left in it up to the shelf first. If that doesn't fit, the box waits where it is.
+- **The shelf:** when a product is down to two on the shelf, they top it up from its carton.
+- **The drinks machine:** they carry a case to the machine and load it once all 12 fit.
+- **Automatic orders:** when a product is down to 4 units, counting the shelf, the carton and every box waiting or on the way, they phone in one case at the store's usual price. When 12 or fewer cans are left in your drinks machine they order a case of those, but only if you'd still have $48 to spend, enough for a case of each supply. A notice tells you what was ordered and what it cost.
+
+**Switch off** on the same sheet stops the automatic orders. The runner still carries whatever you order yourself. The sheet shows the rule and the counts it goes by.
+
+Automatic orders only use what the store says you can spend. They never touch the money kept for the night's power, water and wages, even in an empty motel where your own supply orders may. They also keep to four boxes of each product, counting the cases in your cart, and wait while you're at the computer or haven't started the day yet.
+
+The runner never takes a box you're carrying, never uses your bag and stays away from the shelf while you're using it. The **RUNNER** line at the bottom left says what they're doing, or why something isn't getting done:
+
+- **Sheets low / $20, and $8 to spend** (gold): not enough cash for the case.
+- **Sheets low / Orders switched off** (gold): order it yourself or switch the orders back on.
+- **Sheets low / Your cart is full** (gold): your own cart already holds as many cases as the store allows. Place the order or take some out.
+- **Sheets box waits / Shelf is full** and **Cans wait / 18 still in the machine:** there's no room for the box yet.
+- **Cans low / Keeping $48 for supplies:** cans wait until there is more to spend.
+
+The runner has one quirk:
+
+- **Jogs everywhere:** they move faster than anyone else at the motel, even with a box.
+- **Victory laps:** one day in every six (never their first two), the first box they shelve calls for a lap round the roadside sign with both arms in the air. It takes about ten seconds, their hands are always empty, and it waits for another box if any supply has run out.
+
+If the till can't cover the runner's whole wage when you end the night, they take what's there and go home, like the clerk, and the summary says so. The clerk and the handyman are paid first. What the runner was left short is back pay on a tab of their own: it is due, with that day's wage, before they'll come back. With the whole crew on staff the lowest room rate is still $70, so one cheap room a night always keeps the motel running, though not the whole crew.
+
+**Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. A box they were carrying goes back where they picked it up, and the same happens if you load a save made while they had one. The day summary's *Wages* line shows how many boxes they put away.
 
 ## When things break
 

@@ -15,6 +15,7 @@
 #include "Vip.h"
 #include "HallOfFame.h"
 #include "Fame.h"
+#include "StockRunner.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -115,6 +116,9 @@ struct FMotelSnapshot
     int32 ClerkDays = 0;
     int32 ClerkSlot = 0;
     uint32 ClerkSeed = FDeskClerk{}.Seed;
+    // The stock runner's day, dice and order switch, the same way. Whether they are hired is in the desk's
+    // books, and a box in their hands is among Boxes at the spot it was picked up from.
+    FStockRunner Runner;
     // What is broken around the motel, and where the breakdown dice left off.
     FRepairs Repairs;
     // The undercover critic: when the next may come, and a visit in progress.
@@ -171,6 +175,17 @@ struct FMotelSnapshot
         S.Set(TEXT("handyman.improved"), Handyman.Improved);
         S.Set(TEXT("handyman.seed.hi"), int32(Handyman.Seed >> 16));
         S.Set(TEXT("handyman.seed.lo"), int32(Handyman.Seed & 0xFFFF));
+        S.Set(TEXT("runner.backpay"), Desk.RunnerBackPay);
+        S.Set(TEXT("runner.boxes"), Desk.BoxesRun);
+        S.Set(TEXT("runner.boxesclosed"), Desk.BoxesRunClosed);
+        S.Set(TEXT("runner.orders"), Runner.Orders);
+        S.Set(TEXT("runner.moved"), Runner.Moved);
+        S.Set(TEXT("runner.lapday"), Runner.LapDay);
+        S.Set(TEXT("runner.lapped"), Runner.Lapped);
+        S.Set(TEXT("runner.days"), Runner.Days);
+        S.Set(TEXT("runner.slot"), Runner.Slot);
+        S.Set(TEXT("runner.seed.hi"), int32(Runner.Seed >> 16));
+        S.Set(TEXT("runner.seed.lo"), int32(Runner.Seed & 0xFFFF));
         S.Set(TEXT("carriedday"), Desk.CarriedDay);
         S.Set(TEXT("carried"), Desk.Carried);
         S.Set(TEXT("walkins"), Desk.Walkins);
@@ -304,11 +319,12 @@ struct FMotelSnapshot
         D.Next = S.Get(TEXT("next"), 0, 0, FReception::Count - 1);
         // Who is on the books and who is owed for today. Saves from before the clerk only say whether
         // the housekeeper was hired and what was due. Wages always follow from the two lists.
-        constexpr int32 Everyone = (1 << Crew::Count) - 1;
+        int32 Everyone = 0;
+        for (int32 J = 0; J < Crew::Count; ++J) if (FReception::WageOf(J)) Everyone |= 1 << J;
         const bool Keeper = S.Get(TEXT("hired"), 0) != 0 && S.Get(TEXT("payroll"), 0) > 0;
-        D.OnBooks = uint8(S.Get(TEXT("crew"), Keeper ? 1 << Crew::Housekeeper : 0, 0, Everyone));
+        D.OnBooks = uint8(S.Get(TEXT("crew"), Keeper ? 1 << Crew::Housekeeper : 0, 0, (1 << Crew::Count) - 1) & Everyone);
         if (S.Get(TEXT("hired"), 0) == 0) D.OnBooks &= uint8(~(1 << Crew::Housekeeper));
-        D.Worked = uint8(S.Get(TEXT("worked"), S.Get(TEXT("wagesdue"), 0) > 0 ? 1 << Crew::Housekeeper : 0, 0, Everyone)) | D.OnBooks;
+        D.Worked = uint8(S.Get(TEXT("worked"), S.Get(TEXT("wagesdue"), 0) > 0 ? 1 << Crew::Housekeeper : 0, 0, (1 << Crew::Count) - 1) & Everyone) | D.OnBooks;
         D.Payroll = FReception::Wages(D.OnBooks);
         D.WagesDue = FReception::Wages(D.Worked);
         D.OwedPower = S.Get(TEXT("owedpower"), 0, 0, FReception::NightlyCost);
@@ -468,6 +484,19 @@ struct FMotelSnapshot
         Out.ClerkSlot = S.Get(TEXT("clerk.slot"), 0, 0, FDeskClerk::NapOdds - 1);
         const uint32 Dice = (uint32(S.Get(TEXT("clerk.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("clerk.seed.lo"), 0, 0, 0xFFFF));
         if (Dice) Out.ClerkSeed = Dice;
+        // Older saves have no runner: nobody hired, nothing owed and automatic orders on for when one is.
+        D.RunnerBackPay = S.Get(TEXT("runner.backpay"), 0, 0, Big);
+        D.BoxesRun = S.Get(TEXT("runner.boxes"), 0, 0, Big);
+        D.BoxesRunClosed = S.Get(TEXT("runner.boxesclosed"), 0, 0, Big);
+        FStockRunner& Run = Out.Runner;
+        Run.Orders = S.Get(TEXT("runner.orders"), 1) != 0;
+        Run.Moved = S.Get(TEXT("runner.moved"), 0, 0, Big);
+        Run.LapDay = S.Get(TEXT("runner.lapday"), 0) != 0;
+        Run.Lapped = S.Get(TEXT("runner.lapped"), 0) != 0;
+        Run.Days = S.Get(TEXT("runner.days"), 0, 0, Big);
+        Run.Slot = S.Get(TEXT("runner.slot"), 0, 0, FStockRunner::LapOdds - 1);
+        const uint32 RunDice = (uint32(S.Get(TEXT("runner.seed.hi"), 0, 0, 0xFFFF)) << 16) | uint32(S.Get(TEXT("runner.seed.lo"), 0, 0, 0xFFFF));
+        if (RunDice) Run.Seed = RunDice;
         Out.Turned = S.Get(TEXT("turned"), 0, 0, Big);
         Out.OwnerInspections = S.Get(TEXT("inspections"), 0, 0, Big);
         // Boxes: at most four of each product and two vending cases waiting or on the way, as the store allows.

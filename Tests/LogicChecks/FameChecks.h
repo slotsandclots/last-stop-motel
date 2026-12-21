@@ -303,4 +303,17 @@ static void FameChecks()
         CHECK(Back.Famous() && Back.Unread && Read.Famous() && !Read.Unread && !Old.Unread,
             "A card that was never closed comes back on loading, a closed one doesn't, and only a famous motel has one");
     }
+    {
+        // With the other late-game features: a critic fills two places, and souvenirs count as money taken.
+        FReception Desk = FameDesk(40, {5, 5, 5, 5, 5, 5, 5, 5});
+        FReceipt Column{2, 0, 70, 40, 4};
+        Column.Critic = CriticNote::Seen | CriticNote::Empty;
+        Desk.Receipts.Add(Column);
+        CHECK(FFame::FiveStarRun(Desk) == 6 && FFame::Worst(Desk) == StarLoss::Care && FFame::HoldLine(Desk).Contains(TEXT("broken or empty (2 of 8)")),
+            "The road counts a critic's review twice, as the rating does, and names what they marked down");
+        const FFameStory Plain = FFame::Story(Desk, FRegulars(), FLostAndFound(), FToolkit(), FRoomThemes(), FVending());
+        Desk.Books.Record(40, ELedger::Souvenirs, 25);
+        const FFameStory Sold = FFame::Story(Desk, FRegulars(), FLostAndFound(), FToolkit(), FRoomThemes(), FVending());
+        CHECK(Sold.Earned == Plain.Earned + 25, "The five-star card counts the donut's souvenirs");
+    }
 }
