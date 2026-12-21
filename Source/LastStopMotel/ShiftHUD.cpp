@@ -24,6 +24,14 @@ void AShiftHUD::DrawHUD()
         float Scale=Height/FMath::Max(TH,1.f);
         DrawText(Text,Tint,(X-(Center?TW*Scale/2:0))*S,Y*S,Font,Scale*S);
     };
+    // How wide a line is at a height, and the height that keeps it within a width.
+    auto Wide=[&](const FString& Text,float Height)
+    {
+        float TW,TH;
+        GetTextSize(Text,TW,TH,Font,1);
+        return TW*Height/FMath::Max(TH,1.f);
+    };
+    auto Fit=[&](const FString& Text,float Height,float Room) { return Height*FMath::Min(1.f,Room/FMath::Max(Wide(Text,Height),1.f)); };
     if(P->Paused)
     {
         Panel(0,0,W,H,FLinearColor(0.01f,.018f,.025f,.76f));
@@ -281,7 +289,8 @@ void AShiftHUD::DrawHUD()
                         Info+=FString::Printf(TEXT("   /   %s, %s"),FRoomThemes::Kit(Site.RoomThemes().In(I)).Short,D.Noisy(I)?TEXT("office"):TEXT("quiet"));
                     else if(R.Available()) Info+=D.IsRefurbished(I)?(I<2?TEXT("   /   Deluxe"):TEXT("   /   Deluxe, quiet end")):I<2?TEXT("   /   Near office"):TEXT("   /   Quiet end");
                     const bool Calling=V>=0 && D.Stays[I].AskState==EAskState::Waiting && D.Stays[I].Night==D.Day;
-                    Line(Info,L+118,Y-(Tight?9:11),Tight?18:20,Calling?Gold:Active||R.Available()?Mint:Muted);
+                    // A long name with a request after it shrinks to stay clear of the - button.
+                    Line(Info,L+118,Y-(Tight?9:11),Fit(Info,Tight?18:20,253),Calling?Gold:Active||R.Available()?Mint:Muted);
                     // Tonight's rate with - and + either side. A guest already staying pays the rate they
                     // checked in at, shown in its place.
                     const float MX=CX+D.MinusX-D.PanelX, PX=CX+D.PlusX-D.PanelX, Half=FReception::ArrowHalfFor(Open);
@@ -393,7 +402,7 @@ void AShiftHUD::DrawHUD()
             // The hall of fame: one row a VIP, with who signed, when and what they wrote.
             const FHallOfFame& Hall=Site.FameWall();
             const float CX=Centre.X, CY=Centre.Y;
-            const FLinearColor Page(.96f,.94f,.89f,.99f), Ink(.1f,.07f,.05f), Soft(.42f,.38f,.33f), Wood(.42f,.25f,.19f);
+            const FLinearColor Page(.96f,.94f,.89f,.99f), Ink(.03f,.02f,.015f), Soft(.12f,.1f,.08f), Wood(.16f,.06f,.035f);
             const FLinearColor Tile(.9f,.86f,.78f), Gap(.84f,.81f,.75f);
             Panel(CX-560,CY-290,1120,580,Page);
             Panel(CX-560,CY-290,1120,58,Wood);
@@ -721,8 +730,8 @@ void AShiftHUD::DrawHUD()
                     Line("Stock runner",CX-495,Y-37,22,Ink);
                     Line("Brings boxes in, fills the supply shelf and loads the drinks machine.",CX-495,Y-7,17,Soft);
                     Line("Jogs everywhere. Prone to the odd victory lap.",CX-495,Y+16,17,Brand);
-                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+250,Y-21,23,Ink,true);
-                    Line(Back?*FString::Printf(TEXT("Plus $%d back pay to return"),Back):TEXT("Paid for any day you hire, even late"),CX+250,Y+10,14,Back?Warn:Soft,true);
+                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+215,Y-21,23,Ink,true);
+                    Line(Back?*FString::Printf(TEXT("Plus $%d back pay to return"),Back):TEXT("Paid for any day you hire, even late"),CX+215,Y+10,14,Back?Warn:Soft,true);
                     Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Hired?(Over?Gold:FLinearColor(.75f,.92f,.84f)):Afford?(Over?Gold:Brand):Key);
                     Line(Hired?TEXT("Let go"):TEXT("Hire"),CX+FSupplier::BuyX,Y-13,23,Hired?Brand:Afford?White:Soft,true);
                 }
@@ -822,8 +831,8 @@ void AShiftHUD::DrawHUD()
                     Line(Who.Does,CX-495,Y-15,15,Soft);
                     Line(Who.Detail,CX-495,Y+2,15,Brand);
                     Line(Who.Now,CX-495,Y+20,16,Who.Alert?Warn:Ink);
-                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+250,Y-21,22,Ink,true);
-                    Line(Back?FString::Printf(TEXT("Plus $%d back pay to return"),Back):FString(TEXT("Paid for any day you hire, even late")),CX+250,Y+8,14,Back?Warn:Soft,true);
+                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+215,Y-21,22,Ink,true);
+                    Line(Back?FString::Printf(TEXT("Plus $%d back pay to return"),Back):FString(TEXT("Paid for any day you hire, even late")),CX+215,Y+8,14,Back?Warn:Soft,true);
                     Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Who.Hired?(Over?Gold:FLinearColor(.75f,.92f,.84f)):Afford?(Over?Gold:Brand):Key);
                     Line(Who.Hired?TEXT("Let go"):TEXT("Hire"),CX+FSupplier::BuyX,Y-12,22,Who.Hired?Brand:Afford?White:Soft,true);
                 }
@@ -1101,8 +1110,10 @@ void AShiftHUD::DrawHUD()
     }
     if(P->NoticeEnd>GetWorld()->GetTimeSeconds())
     {
-        Panel(X-222,H-131,444,45,Navy);
-        Line(P->Notice,X,H-120,22,Cream,true);
+        // A long notice widens its panel to the right, clear of the status rows on the left.
+        const float Most=W-28-(X-222), Size=Fit(P->Notice,22,Most-40), Across=FMath::Max(444.f,Wide(P->Notice,Size)+40);
+        Panel(X-222,H-131,Across,45,Navy);
+        Line(P->Notice,X-222+Across/2,H-120,Size,Cream,true);
     }
     // Something a guest left behind just turned up: a card at the top, coloured by how rare it is.
     if(P->RevealEnd>GetWorld()->GetTimeSeconds() && Lost.Finds.IsValidIndex(P->RevealFind))

@@ -1,5 +1,7 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -213,6 +215,7 @@ void ACaretaker::RunCheck()
         Site->DeliverySeconds=2.f;
         Site->StaffChoreSeconds=.5f;
         Site->AskSeconds=.5f;
+        Expect(!CarryRig->IsVisible() && !CarryLabel->IsVisible() && !CarryStripe->IsVisible(),TEXT("Hands start empty"));
         Photo("Arrival"); break;
     }
     case 1: Move(-145,100,{0,100,155}); break;
@@ -805,6 +808,8 @@ void ACaretaker::RunCheck()
             Expect(!Site->Fixer().Hired() && !Site->CanHireHandyman(),TEXT("The handyman's job stays closed until a clerk is on staff"));
         }
         LeaveWork();
+        // Step 90 counted this up while a guest walked out; the hiring below starts from zero.
+        WaitChecks=0;
         Move(380,-237,{236,-237,140});
         break;
     }
@@ -827,8 +832,10 @@ void ACaretaker::RunCheck()
             ++WaitChecks; --CheckStep;
             break;
         }
-        if(WaitChecks==1) { Photo("StaffPage"); LeaveWork(); Move(140,-560,{300,-680,90}); ++WaitChecks; --CheckStep; break; }
-        if(WaitChecks==2) { Photo("Housekeeper"); ++WaitChecks; --CheckStep; break; }
+        // A photo is taken on the next frame, so the page stays up until the pass after.
+        if(WaitChecks==1) { Photo("StaffPage"); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==2) { LeaveWork(); Move(140,-560,{300,-680,90}); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==3) { Photo("Housekeeper"); ++WaitChecks; --CheckStep; break; }
         const auto& K=Site->Keeper();
         if(!Site->Done() && K.State!=EStaffState::Blocked && ++WaitChecks<90) { --CheckStep; break; }
         Expect(!DirtyAtHire || K.Turned>0 || K.State==EStaffState::Blocked,TEXT("Housekeeper turns over a dirty room or says what is missing"));
@@ -946,6 +953,14 @@ void ACaretaker::RunCheck()
     }
     case 102:
     {
+        // The page stays up for its photo; the second pass leaves it.
+        if(WaitChecks==1)
+        {
+            WaitChecks=0;
+            LeaveWork();
+            Move(160,230,{485,317,130});
+            break;
+        }
         Try("Computer");
         Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
         Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
@@ -966,8 +981,8 @@ void ACaretaker::RunCheck()
             Expect(D.Books.Cash==Cash-FReception::RefurbPrice,TEXT("A refurbished room is never charged twice"));
         }
         Photo("RoomsPage");
-        LeaveWork();
-        Move(160,230,{485,317,130});
+        WaitChecks=1;
+        --CheckStep;
         break;
     }
     case 103: Photo("Refurbished"); break;
@@ -1006,7 +1021,30 @@ void ACaretaker::RunCheck()
         break;
     }
     case 106: Photo("RoomRates"); break;
-    case 107: LeaveWork(); break;
+    case 107:
+    {
+        // The upgrades and the wage leave the till short of a drinks machine, so earn it at the desk: fill the
+        // ready rooms, end the night and collect the bills, one step a pass.
+        const bool Earned=!Site->Walking() && !D.Report && D.Due()==INDEX_NONE &&
+            D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
+        if(!Earned && ++WaitChecks<120)
+        {
+            --CheckStep;
+            if(Site->Walking()) break;
+            if(!Site->Working()) Site->Use("Desk",GetActorLocation());
+            if(D.Report || D.Due()!=INDEX_NONE) { ClickDesk(4); break; }
+            int32 Free=INDEX_NONE;
+            for(int32 I=0;I<4 && Free==INDEX_NONE;++I)
+                if(D.Customer()!=INDEX_NONE && Site->Status(I).Available() && !D.TooDear(I)) Free=I;
+            ClickDesk(Free==INDEX_NONE?5:Free);
+            ClickDesk(4);
+            break;
+        }
+        WaitChecks=0;
+        Expect(Earned && D.Books.Closing(D.Day)==D.Books.Cash,TEXT("Selling the ready rooms earns enough for a drinks machine"));
+        LeaveWork();
+        break;
+    }
     // Buy the drinks machine on the Machines page, order a case, carry it past Room 104 and load it.
     case 108: Move(380,-237,{236,-237,140}); break;
     case 109:
@@ -1051,7 +1089,16 @@ void ACaretaker::RunCheck()
         Expect(Found!=INDEX_NONE,TEXT("The case of cans and snacks arrives at the lobby door"));
         if(Found==INDEX_NONE) break;
         const FVector Spot=Site->Parcel(Found).Spot;
-        Move(Spot.X-120,Spot.Y,Spot+FVector(0,0,20));
+        // Face the case on one pass and pick it up on the next: the aim follows the view, which moves a frame later.
+        constexpr int32 Facing=100;
+        if(WaitChecks<Facing)
+        {
+            Move(Spot.X-120,Spot.Y,Spot+FVector(0,0,20));
+            WaitChecks=Facing;
+            --CheckStep;
+            break;
+        }
+        WaitChecks=0;
         Try(FName(*FString::Printf(TEXT("Parcel%d"),Found)));
         Expect(Site->Carrying()==FVending::BoxItem && CarryRig->IsVisible(),TEXT("Pick up the case of cans and snacks"));
         Feedback(Site->Use("Shelf",GetActorLocation()));
