@@ -52,7 +52,8 @@ public:
     int32 SeenFinds = 0;
     int32 RevealFind = INDEX_NONE;
     float RevealEnd = 0;
-    void Announce(FString Text, float Seconds = 1.95f);
+    // Chime is for news the game brings up by itself. Answers to the owner's own actions have their own sounds.
+    void Announce(FString Text, float Seconds = 1.95f, bool Chime = true);
     void RefreshCarry();
 private:
     void Forward(const FInputActionValue& Value);
@@ -74,6 +75,7 @@ private:
     void SaveDemo();
     void LoadDemo();
     void StartOverDemo();
+    void StepSound();
     // Load and start over each need a second press, so one stray key never throws away play.
     bool ConfirmLoad = false;
     bool ConfirmStartOver = false;

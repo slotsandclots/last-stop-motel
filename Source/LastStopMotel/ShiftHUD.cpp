@@ -1,5 +1,6 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -29,7 +30,7 @@ void AShiftHUD::DrawHUD()
         Panel(0,0,W,H,FLinearColor(0.01f,.018f,.025f,.76f));
         Line("LAST STOP MOTEL",W/2,H/2-67,25,Gold,true);
         Line("Shift paused",W/2,H/2-31,41,Cream,true);
-        Line("Esc   Resume       /       Q   Quit",W/2,H/2+43,22,White,true);
+        Line(FString::Printf(TEXT("Esc   Resume       /       M   %s       /       Q   Quit"),*AMotelSound::VolumeText(this)),W/2,H/2+43,22,White,true);
         const int32 Saved=P->Site->SaveDay();
         Line(Saved?FString::Printf(TEXT("S   Save now       /       L   Load day %02d       /       N   Start over"),Saved):
             FString(TEXT("S   Save now       /       N   Start over")),W/2,H/2+81,20,Cream,true);
@@ -122,7 +123,7 @@ void AShiftHUD::DrawHUD()
                 P->LevelNoticeLeft-=GetWorld()->GetDeltaSeconds();
                 if(P->LevelNoticeLeft<=.25f) P->LevelNotice.Empty();
             }
-            else if(P->NoticeEnd<=Now) P->Announce(P->LevelNotice,P->LevelNoticeLeft);
+            else if(P->NoticeEnd<=Now) P->Announce(P->LevelNotice,P->LevelNoticeLeft,false);
         }
     }
     // A regular's line waits its turn, and comes back if a chore or another notice cut it short.

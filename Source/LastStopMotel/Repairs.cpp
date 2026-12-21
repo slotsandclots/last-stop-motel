@@ -1,5 +1,6 @@
 #include "Repairs.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Misc/CommandLine.h"
@@ -63,8 +64,10 @@ FString AMotelSite::Mend(int32 Thing)
     switch(Repairs.Fix(Thing,Register,Vending))
     {
     case FRepairs::EFix::Short:
+        AMotelSound::Play(this,EMotelSound::Refused);
         return FString::Printf(TEXT("Parts cost $%d  /  You can spend $%d"),FRepairs::Parts(Thing),Register.Spendable());
     case FRepairs::EFix::Working:
+        AMotelSound::Play(this,EMotelSound::RepairTap);
         return Step?FString(FRepairs::StepLine(Thing,Step)):
             FString::Printf(TEXT("%s  /  $%d parts"),FRepairs::StepLine(Thing,0),FRepairs::Parts(Thing));
     case FRepairs::EFix::Mended:
@@ -78,6 +81,7 @@ FString AMotelSite::Mend(int32 Thing)
 void AMotelSite::ShowMended(int32 Thing)
 {
     ShowRepairs();
+    AMotelSound::PlayAt(this,EMotelSound::RepairDone,FHandyman::Facing(Thing)+FVector(0,0,100));
     // A mended sign can bring one more walk-in today: show them at the counter.
     if(Thing!=Fault::Sign || VisibleGuest==Register.Customer()) return;
     // The handyman can mend it while the owner is at the desk. A room picked for whoever stood there before
@@ -102,5 +106,7 @@ FString AMotelSite::TakeRepairNews()
 {
     FString Note=RepairNews;
     RepairNews.Empty();
+    // Only a fresh breakdown clatters. A reminder after loading gets the usual chime.
+    if(!Note.IsEmpty() && !Note.StartsWith(TEXT("Still broken"))) AMotelSound::Play(this,EMotelSound::Break);
     return Note;
 }

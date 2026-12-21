@@ -1,5 +1,6 @@
 #include "Staff.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -95,7 +96,9 @@ FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Pac
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
     const float Travel=Turning?0.f:210.f*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
+    const float PaceWas=Pace;
     Pace+=Travel*UE_PI/79.f;
+    AMotelSound::Walk(this,PaceWas,Pace,Pos);
     Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
     AMotelSite::Stride(Rig,Pace*79.f/UE_PI);
     for(int32 J=0;J<2;++J)
@@ -187,6 +190,7 @@ bool AMotelSite::TickStaff(float Dt)
     Staff.Prefer=Regulars.RoomToReady(Register,Rooms);
     // Then a room that suits a waiting VIP.
     if(Staff.Prefer==INDEX_NONE) Staff.Prefer=FVips::RoomToReady(Register,Rooms);
+    const EStaffState StateWas=Staff.State;
     if(Staff.Work(Dt*WorkRate,Rooms,Open,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);
@@ -197,8 +201,14 @@ bool AMotelSite::TickStaff(float Dt)
         if(!DirtyBefore[I]) continue;
         const uint8 Finished=uint8(LeftBefore[I]&~Rooms[I].Left());
         for(uint8 Job:{Chore::Trash,Chore::Bed}) if(Finished&Job) RevealFind(I,Job);
-        if(Rooms[I].Available()) RevealFind(I,0);
+        if(Rooms[I].Available())
+        {
+            RevealFind(I,0);
+            AMotelSound::PlayAt(this,EMotelSound::Inspected,{0,MotelPlan::DoorY(I),130});
+        }
     }
+    // The housekeeper has run out of something.
+    if(Staff.State==EStaffState::Blocked && StateWas!=EStaffState::Blocked) AMotelSound::Play(this,EMotelSound::LowStock);
     Register.StaffRooms+=Staff.Turned-Readied;
     if(Staff.Room!=KeeperGoal) RouteKeeper(Staff.Room);
 

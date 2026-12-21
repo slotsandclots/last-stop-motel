@@ -1,5 +1,6 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -1164,6 +1165,25 @@ void ACaretaker::RunCheck()
         Move(-1000,-250,{-300,-300,420});
         break;
     case 130: Photo("FiveStarLot"); break;
+    // The sound setting on the pause screen. The playtest itself never plays a sound.
+    case 131:
+    {
+        const int32 Cash=D.Books.Cash, Was=AMotelSound::VolumeLevel(this);
+        StepSound();
+        Expect(!Paused && AMotelSound::VolumeLevel(this)==Was,TEXT("M does nothing outside the pause screen"));
+        PauseDemo();
+        bool Steps=Paused;
+        for(int32 I=1;I<=FSoundVolume::Count;++I)
+        {
+            StepSound();
+            const int32 Now=AMotelSound::VolumeLevel(this);
+            Steps&=Now==(Was+I)%FSoundVolume::Count && AMotelSound::StoredLevel()==Now && PauseNote.StartsWith(TEXT("Sound: "));
+        }
+        PauseDemo();
+        Expect(Steps && !Paused,TEXT("M steps the sound through off, low, medium and high, and it is remembered"));
+        Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
+        break;
+    }
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -127,6 +128,8 @@ FString AMotelSite::CloseFameCard()
 bool AMotelSite::TickFame(float Dt)
 {
     if(FameLeft<=0) return false;
+    // A moment in, so it also plays when a loaded game starts with the card still to be read.
+    if(FameClock<.3f && FameClock+Dt>=.3f) AMotelSound::Play(this,EMotelSound::Fanfare);
     FameClock+=Dt;
     if(FameCardUp()) FameShown+=Dt;
     if(!FameCardDue) FameLeft-=Dt;
@@ -142,6 +145,7 @@ bool AMotelSite::TickFame(float Dt)
         const float Into=Time-Round*ShellPeriod, Age=Into-ShellClimb;
         const FVector Spot=ShellSpot[(Round*5+S*2)%ShellSpots];
         UMaterialInstanceDynamic* Hue=Color(ShellHex[(Round*2+S)%ShellHues]);
+        if(Age>=0 && Age<Dt) AMotelSound::PlayAt(this,EMotelSound::Firework,Spot);
         const bool Climbing=Age<0, Burst=!Climbing && Age<ShellFade;
         const float Fade=Burst?1.f-Age/ShellFade:0.f;
         const double Reach=Burst?270.*(1.-FMath::Exp(-3.*Age)):0.;
