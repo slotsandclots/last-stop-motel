@@ -155,6 +155,8 @@ The player's long-term goal is to make this one motel famous.
 
 **The ending (decided for now):** reaching a 5-star rating is the end of the game. It is a big moment with a celebration that marks the achievement.
 
+**The five-star ending (built as a first answer, not yet decided):** the motel is famous the first time its rating is 5.0 (all of the last 8 reviews at five stars) at motel level 4, once the morning's last bill is in. The level is there because perfect play reaches 5.0 on day 5; with it, the same play gets there on day 31. The celebration is fireworks and confetti over the sign and lot, a FIVE STARS banner on the roof, gold stars over the lobby door, and a full-screen card with the story of the run from the save. The player can keep playing afterwards and the banner stays as a trophy, even if the rating falls. It happens once per save. Tab shows the road to five stars: five-star reviews in the last 8 and what is holding the rating back. Whether day 31 is anywhere near 20 hours of play is not known yet; the gate is one number in Fame.h.
+
 **The climb (decided):** getting to 5 stars should be a real climb and a worthwhile achievement, not something that happens on its own. The last stars should take sustained good work and investment. The full climb from a new game to 5 stars should take about 20 hours of play, in line with TCG Card Shop Simulator and waterpark management sims.
 
 Pacing note: as currently built, every upgrade in the game (tools, cart, express shipping and deluxe refurbishment of all four rooms, about $580 in total, plus $140 for the two machines) can be bought within the first few days, and the $600 wing is affordable well before level 3 allows it. The climb to 5 stars needs pacing so there is always something worth saving for. Exact prices, unlock ratings and how fast the rating rises are tuning work.
@@ -162,7 +164,7 @@ Pacing note: as currently built, every upgrade in the game (tools, cart, express
 Open questions, not yet decided:
 
 - Whether anything besides the star rating adds to fame, and how much.
-- Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like.
+- Whether the player can keep playing after the 5-star ending, and what the celebration moment looks like (a first answer to both is built: see above).
 - What milestones mark the path from struggling motel to 5 stars, and what each one unlocks.
 
 **Motel levels (built as a first answer, not yet decided):** the game now has motel levels as milestones. Every star in every review counts toward the level and the count never drops. Each level brings a new kind of guest, and later levels are meant to open the bigger purchases (new rooms and facilities). Levels do not replace the star rating: fame and the ending are still the rating. The level thresholds (60, 200 and 450 stars) are placeholder tuning and come far too fast for a 20-hour climb.

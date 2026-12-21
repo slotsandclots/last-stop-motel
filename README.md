@@ -65,6 +65,21 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
+## Five stars
+
+The motel's long-term goal is to become famous, and that is the game's ending. It happens the first time both of these are true once the morning's last bill is in:
+
+- **The rating is 5.0:** every one of the last 8 reviews gave five stars.
+- **The motel is level 4,** Talk of the highway (450 review stars). A careful owner can reach 5.0 in the first week, so the level is what makes it a climb. If every guest from day 1 leaves five stars, it takes about a month of motel days.
+
+A bad review in the last 8 only delays it. Keep going and it drops out of the count.
+
+**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the last 8 reviews gave five stars, and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls or regulars' wishes). When nothing is, it says if the level is still missing.
+
+On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on the roof beside the lobby door, with five gold stars over the door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, level, how the regulars feel, and things found. If you are in the middle of a chore or at the desk, the card waits until you step back. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
+
+Then keep running the motel for as long as you like. The banner and the stars stay up, even if the rating drops. It happens once per save, and the day is kept in your save.
+
 ## The closed wing
 
 Past the drinks corner, at the far end of the building, stand Rooms **105** and **106** with boards across their doors and windows. They are the motel's first big purchase.
@@ -139,7 +154,7 @@ On the pause screen (**Esc**):
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, the housekeeper and the clerk, and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper starts from the lobby, and a chore you were halfway through has to be done again. A box you were carrying goes back where you picked it up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
