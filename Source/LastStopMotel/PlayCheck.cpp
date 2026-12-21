@@ -764,6 +764,18 @@ void ACaretaker::RunCheck()
                 Toolbox.Fix(Fault::Tap+1,Till,NoMachines)==FRepairs::EFix::Mended && !Toolbox.Count() &&
                 Till.Books.Cash==FLedger::StartingCash-FRepairs::DripCost-FRepairs::Parts(Fault::Tap+1),TEXT("Three goes with the toolbox mend it for the price of the parts"));
             Expect(!Site->Faults().Count(),TEXT("Nothing breaks during the scripted playtest"));
+            // The handyman's rules: hired after the clerk, they mend a dripping tap alone and buy the parts once.
+            FHandyman Fixer;
+            FRoomTurnover TapRooms[MotelPlan::MaxRooms];
+            const int32 Cash=Till.Books.Cash;
+            Toolbox.Break(Fault::Tap+1,Till,NoMachines);
+            Expect(Till.Employ(Crew::Handyman) && Till.WagesDue==FHandyman::Wage,TEXT("Hiring a handyman holds their wage back for tonight"));
+            Fixer.Hire();
+            int32 Fixed=0;
+            for(int32 J=0;J<60;++J)
+                Fixed+=Fixer.Work(1.f,Till,NoMachines,Toolbox,TapRooms,INDEX_NONE,Fixer.Thing!=INDEX_NONE).Mended==Fault::Tap+1;
+            Expect(Fixed==1 && !Toolbox.Count() && Till.Books.Cash==Cash-FRepairs::Parts(Fault::Tap+1),TEXT("A handyman left alone mends a tap for the price of the parts"));
+            Expect(!Site->Fixer().Hired() && !Site->CanHireHandyman(),TEXT("The handyman's job stays closed until a clerk is on staff"));
         }
         LeaveWork();
         Move(380,-237,{236,-237,140});
@@ -1108,23 +1120,23 @@ void ACaretaker::RunCheck()
         Expect(!Site->Working(),TEXT("Right mouse leaves the hall of fame"));
         break;
     // The five-star ending, staged: a short playtest can't earn it.
-    case 122:
+    case 126:
         Expect(!Site->Famed().Famous() && !FFame::Reached(D) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
         Expect(Site->StageFame() && Site->Famed().Day==D.Day,TEXT("The five-star ending starts"));
         WaitChecks=0;
         break;
-    case 123:
+    case 127:
         if(!Site->FameCardUp() && ++WaitChecks<12) { --CheckStep; break; }
         Expect(Site->FameCardUp() && Site->FameTale().Guests==D.Receipts.Num() && Site->FameTale().Cash==D.Books.Cash,
             TEXT("The five-star card comes up with the desk's own numbers"));
         break;
-    case 124: Photo("FiveStarCard"); break;
-    case 125:
+    case 128: Photo("FiveStarCard"); break;
+    case 129:
         Use();
         Expect(!Site->FameCardUp() && Site->Famed().Famous() && !Site->StageFame(),TEXT("E closes the card and it doesn't come back"));
         Move(-1000,-250,{-300,-300,420});
         break;
-    case 126: Photo("FiveStarLot"); break;
+    case 130: Photo("FiveStarLot"); break;
     default:
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);

@@ -1,7 +1,7 @@
 // Cloud logic checks for the guest hall of fame (Source/LastStopMotel/HallOfFame.h). Included by
 // LogicChecks.cpp after VipChecks.inl, whose FMotel it uses. A failure's line number is a line of this file.
 
-static void FameChecks()
+static void HallChecks()
 {
     using namespace VipSim;
     using H = FHallOfFame;

@@ -213,6 +213,8 @@ FString AMotelSite::Objective(int32 Inside) const
 
 FString AMotelSite::MendLine(bool Urgent) const
 {
+    // A handyman on staff walks to anything this line would point at.
+    if(Handyman.Hired()) return {};
     for(int32 Thing:{Fault::Sign,Fault::DrinksMachine,Fault::IceMachine,0,1,2,3,Fault::WingTap,Fault::WingTap+1})
     {
         if(!Repairs.IsBroken(Thing) || FRepairs::IsTap(Thing)==Urgent) continue;

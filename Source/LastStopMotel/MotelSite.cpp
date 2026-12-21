@@ -107,6 +107,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildGuests();
     BuildKeeper();
     BuildClerk();
+    BuildHandyman();
     for(int32 i=0;i<MotelPlan::MaxRooms;++i)
     {
         Room(i);
@@ -119,6 +120,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildRepairs();
     BuildWorks();
     BuildFame();
+    BuildHandyExtras();
 }
 
 // The front of the motel faces -X. Dimensions are in centimetres.
@@ -425,6 +427,7 @@ void AMotelSite::Tick(float Dt)
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);
     Moving|=TickClerk(Dt);
+    Moving|=TickHandyman(Dt);
     Moving|=TickSign(Dt);
     Moving|=TickFame(Dt);
     for(int32 i=0;i<MotelPlan::MaxRooms;i++)

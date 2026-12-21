@@ -33,6 +33,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Critics=Critics;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
+    S.Handyman=Handyman;
     S.Finds=Finds;
     S.Regulars=Regulars;
     S.Vips=Vips;
@@ -127,6 +128,11 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     SignClock=0;
     ShowRepairs();
     ShowClerk(Clerk.Hired());
+    // The handyman waits in the drinks corner again, and walks back to anything half mended.
+    Handyman=S.Handyman;
+    HandyNews.Empty();
+    ShowHandyman(Handyman.Hired());
+    ShowHandyExtras();
     HeldParcel=INDEX_NONE;
     for(FParcel& P:Parcels) P=FParcel{};
     for(int32 I=0;I<S.Boxes.Num() && I<MaxParcels;++I)

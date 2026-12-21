@@ -15,7 +15,24 @@ enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
 // The jobs on the staff ladder that can be hired so far, in the order they open up.
 namespace Crew
 {
-    constexpr int32 Housekeeper = 0, Clerk = 1, Count = 2;
+    constexpr int32 Housekeeper = 0, Clerk = 1, Handyman = 2, Count = 3;
+    // What the desk calls each of them.
+    inline const TCHAR* Name(int32 Job)
+    {
+        return Job == Housekeeper ? TEXT("housekeeper") : Job == Clerk ? TEXT("clerk") : TEXT("handyman");
+    }
+    // Everyone in a set of jobs, one bit each: "clerk", or "clerk and handyman".
+    inline FString Names(uint8 Jobs)
+    {
+        FString Text;
+        for (int32 J = 0; J < Count; ++J)
+        {
+            if (!((Jobs >> J) & 1)) continue;
+            if (!Text.IsEmpty()) Text += TEXT(" and ");
+            Text += Name(J);
+        }
+        return Text;
+    }
 }
 
 // What an undercover critic (Critics.h) marks down on top of the usual reasons, as bits of FReceipt::Critic.
@@ -514,7 +531,7 @@ struct FReception
         return true;
     }
     // What each job on the staff ladder is paid for a night.
-    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:0; }
+    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:Job==Crew::Handyman?30:0; }
     static int32 Wages(uint8 Jobs)
     {
         int32 Sum=0;
@@ -537,12 +554,12 @@ struct FReception
         if(Job<0 || Job>=Crew::Count || Employs(Job)) return false;
         const bool PaidToday=(Worked>>Job)&1;
         // Anyone who went home short is paid what they are still owed before they come back.
-        const int32 Back=Job==Crew::Housekeeper?0:BackPay;
+        const int32 Back=BackPayOf(Job);
         if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
         if(Back)
         {
             Books.Record(Day,ELedger::Wages,-Back);
-            BackPay=0;
+            (Job==Crew::Handyman?HandymanBackPay:BackPay)=0;
         }
         OnBooks|=uint8(1<<Job);
         Worked|=uint8(1<<Job);
@@ -563,6 +580,10 @@ struct FReception
     // What the clerk was left short when they went home. It never comes out of the till by itself, so it
     // can't starve the motel of supplies, but it is paid in full before the clerk can be hired again.
     int32 BackPay=0;
+    // The same for the handyman, kept apart so hiring one of them back never means paying off the other.
+    int32 HandymanBackPay=0;
+    // What someone is owed before they can be hired again.
+    int32 BackPayOf(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Handyman?HandymanBackPay:BackPay; }
     // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
     // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
@@ -576,6 +597,9 @@ struct FReception
     // Guests the front desk clerk checked in or out today, and on the day that last closed.
     int32 DeskServed=0;
     int32 DeskServedClosed=0;
+    // Things the handyman mended today, and on the day that last closed.
+    int32 StaffMends=0;
+    int32 StaffMendsClosed=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
@@ -651,7 +675,7 @@ struct FReception
             if(!((Worked>>J)&1)) continue;
             const int32 Paid=FMath::Min(WageOf(J),Books.Cash);
             if(Paid) Books.Record(Day,ELedger::Wages,-Paid);
-            BackPay+=WageOf(J)-Paid;
+            (J==Crew::Handyman?HandymanBackPay:BackPay)+=WageOf(J)-Paid;
             if(Paid<WageOf(J) && Employs(J))
             {
                 Dismiss(J);
@@ -664,6 +688,8 @@ struct FReception
         StaffRooms=0;
         DeskServedClosed=DeskServed;
         DeskServed=0;
+        StaffMendsClosed=StaffMends;
+        StaffMends=0;
         Report=Day++;
         Walkins=0;
         ConfirmMorning=false;

@@ -10,6 +10,7 @@
 #include "Clerk.h"
 #include "Repairs.h"
 #include "Critics.h"
+#include "Handyman.h"
 #include "SaveState.h"
 #include "Machines.h"
 #include "Finds.h"
@@ -34,6 +35,17 @@ struct FTravelerRig
     UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
     UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Hit;
+};
+
+// Hex colours for a member of staff who walks the property (Staff.cpp). Everyone shares one figure.
+struct FStaffLook
+{
+    const TCHAR* Skin;
+    const TCHAR* Hair;
+    const TCHAR* Top;
+    const TCHAR* Trousers;
+    const TCHAR* Apron;
+    const TCHAR* Cap;
 };
 
 USTRUCT()
@@ -166,6 +178,18 @@ public:
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
     FString TakeDeskNews();
+    // The handyman, the third hire on the Staff page (Handyman.h).
+    const FHandyman& Fixer() const { return Handyman; }
+    // Seconds the handyman takes over each of a repair's three goes with the toolbox.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
+    float HandymanStepSeconds = 8.f;
+    // The handyman opens once a clerk is on staff, the rung below on the staff ladder. One let go earlier
+    // today can always come back, since their day is already being paid for.
+    bool CanHireHandyman() const { return Clerk.Hired() || Handyman.Hired() || ((Register.Worked>>Crew::Handyman)&1)!=0; }
+    // One line on what the handyman is doing, for the HUD and the Staff page.
+    FString HandymanStatus() const;
+    // What the handyman just mended, given once, then empty.
+    FString TakeHandymanNews();
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
     // The undercover critic (Critics.h). Only the guest card's small tell and the reviews may show who it is.
@@ -317,6 +341,11 @@ private:
     void ContinueSaved();
     FString Welcome;
     float KeeperPace=0;
+    // The figure and the walk shared by the staff who move about the property (Staff.cpp).
+    void BuildStaffFigure(FTravelerRig& Rig, const FVector& Spot, const FStaffLook& Look);
+    // Walks a figure one tick toward the first point of its path, and drops the point once it is there.
+    // Returns where the figure now stands, on the ground.
+    FVector WalkStaff(FTravelerRig& Rig, TArray<FVector>& Path, float& Stride, float DeltaSeconds);
     void BuildKeeper();
     FLostAndFound Finds;
     FRegulars Regulars;
@@ -364,6 +393,8 @@ private:
     bool TickSign(float DeltaSeconds);
     // One go with the toolbox at a broken thing. Returns the line to show the owner.
     FString Mend(int32 Thing);
+    // Brings the world in line with a thing that was just mended, by the owner or the handyman.
+    void ShowMended(int32 Thing);
     // After a night closes: now and then something new gives out.
     void RepairsNight();
     FDeskClerk Clerk;
@@ -380,6 +411,23 @@ private:
     int32 OwnerDoorway() const;
     bool TickClerk(float DeltaSeconds);
     void ClerkClick();
+    FHandyman Handyman;
+    UPROPERTY() FTravelerRig HandyRig;
+    TArray<FVector> HandyRoute;
+    // The broken thing the figure is heading for or standing at; INDEX_NONE is its spot in the drinks corner.
+    int32 HandyGoal=INDEX_NONE;
+    // The room the handyman is walking out of, so its door can be shut behind them.
+    int32 HandyExit=INDEX_NONE;
+    float HandyPace=0;
+    FString HandyNews;
+    // The comic extras the handyman leaves on things, one hidden group for each thing that can break.
+    UPROPERTY() TObjectPtr<USceneComponent> HandyExtras[Fault::Count];
+    void BuildHandyman();
+    void BuildHandyExtras();
+    void ShowHandyExtras();
+    void ShowHandyman(bool Visible);
+    bool TickHandyman(float DeltaSeconds);
+    void HandymanClick();
     // Staff the till couldn't pay when the night closed leave the building.
     void SendHome(uint8 Jobs);
     void RouteKeeper(int32 Goal);
