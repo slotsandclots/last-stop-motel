@@ -9,7 +9,6 @@ Give the agent these files together and ask it to read them before changing the 
 1. `blueprint.md` — the game's vision, pillars, progression, boundaries, and intended player experience.
 2. `design.md` — the playable loop and the rules for the first version of each system.
 3. `implementation_plan.md` — the staged development plan and acceptance criteria.
-4. `AGENT_PROMPT.md` — operating instructions for Claude Code, Codex, or another coding agent.
 
 ## Project snapshot
 
@@ -49,7 +48,3 @@ The first build should let a player:
 9. reinvest in at least one visible motel improvement.
 
 Employees, a large town, driving, advanced guest personalities, and deep economic simulation are later expansions. They are not prerequisites for proving the core game. Multiple properties or a motel chain are not planned at any stage.
-
-## How to use this pack
-
-For the first agent handoff, use `AGENT_PROMPT.md` in **audit-first mode**. Have the agent inspect the repository and report the current state, relevant project settings, existing systems, and a recommended Phase 1 task list. Do not ask it to build the entire game in one run.
