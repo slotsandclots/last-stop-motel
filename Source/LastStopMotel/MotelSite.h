@@ -21,6 +21,8 @@ class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
 class UMaterialInterface;
+class UPrimitiveComponent;
+class USkeletalMeshComponent;
 
 USTRUCT()
 struct FTravelerRig
@@ -30,6 +32,18 @@ struct FTravelerRig
     UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
     UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Hit;
+    // Production character (ArtSlots.cpp): a skinned mesh riding on Body, with the placeholder parts hidden.
+    // Walking poses come from Gait, scrubbed by distance: one loop of it covers Cycle cm of ground.
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> Mesh;
+    FName Playing;
+    FName Gait;
+    float Cycle=192.f;
+    float Length=0.f;
+    // What the character does when standing, also shown in place of a clip that was never imported (Missing).
+    FName Idle;
+    FName Missing;
+    // Folder the clips come from. Phase 2 characters each have their own; Phase 1 characters share one.
+    FString AnimRoot;
 };
 
 USTRUCT()
@@ -64,6 +78,10 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<USceneComponent> Refurb;
     // Boards across the door and window of a wing room, shown until the wing is opened.
     UPROPERTY() TObjectPtr<USceneComponent> Boards;
+    // Production art for the lamp shade and the inspection board, when imported. Their colour and glow
+    // follow the placeholder through SetShade() and SetBoard().
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> ShadeArt;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BoardArt;
 };
 
 USTRUCT()
@@ -87,6 +105,12 @@ public:
     FLinearColor DoorPaint = FLinearColor::FromSRGBColor(FColor(29,130,131));
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
     float DoorSeconds = 0.46f;
+    // Show the placeholder shapes instead of the imported art, to check collision and close-up framing.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel|Art")
+    bool bShowPlaceholders = false;
+    // Turns the imported characters about their feet, in case an import faces them the wrong way.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel|Art")
+    float CharacterYaw = 0.f;
     FString Objective(int32 Inside) const;
     FString Prompt(FName Target) const;
     FString Use(FName Target, FVector Visitor);
@@ -393,6 +417,20 @@ private:
     FString ShelveParcel();
     UPROPERTY() TObjectPtr<USceneComponent> Key;
     UMaterialInstanceDynamic* Color(const FString& Hex);
+    // Production art (ArtSlots.cpp). Every Box() and Label() is recorded in BuiltParts; Dress() hangs the
+    // imported mesh for a slot on the actor or a moving group and hides the placeholder parts built
+    // since From. Hidden parts keep their tags and collision, so gameplay is unchanged. A slot with no
+    // imported mesh keeps its placeholder.
+    UPROPERTY(Transient) TArray<TObjectPtr<UPrimitiveComponent>> BuiltParts;
+    UStaticMeshComponent* Dress(const TCHAR* Slot, FVector Pivot, int32 From, USceneComponent* Group=nullptr);
+    void SetShade(FRoomFixtures& Room, const FString& Hex);
+    void SetBoard(FRoomFixtures& Room, const FString& Hex);
+    // Characters. Look is the asset name: a guest's comes from GuestLook(), the staff are "Dot" and "Clerk".
+    static FString GuestLook(int32 Guest);
+    void DressFigure(FTravelerRig& Rig, const FString& Look, int32 From, bool bStaff);
+    void Animate(FTravelerRig& Rig, FName Anim, float Rate=1.f);
+    // Poses the walk for the ground covered so far, in cm, so the planted foot stays put.
+    void Stride(FTravelerRig& Rig, float Distance);
     USceneComponent* Part(USceneComponent* Component, FVector Pos, USceneComponent* Parent = nullptr);
     UStaticMeshComponent* Box(FVector Pos, FVector Dimensions, FString Hex, FName Tag=NAME_None,
         USceneComponent* Parent=nullptr, UStaticMesh* Shape=nullptr, bool Solid=true);

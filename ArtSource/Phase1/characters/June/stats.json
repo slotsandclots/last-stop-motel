@@ -1,0 +1,39 @@
+{
+ "name": "June",
+ "tris": 17866,
+ "tris_body": 16314,
+ "tris_prop": 1552,
+ "slots": [
+  "char_atlas",
+  "denim__354455",
+  "fabric_cotton__E3B47B",
+  "fabric_twill__BA4D32",
+  "hair__472E2A",
+  "skin__CD895F"
+ ],
+ "rigid": [
+  "head",
+  "prop_r",
+  "spine_02"
+ ],
+ "rigid_parts": [
+  "brow->head",
+  "button->spine_02",
+  "duffel->prop_r",
+  "ear->head",
+  "end->prop_r",
+  "eye->head",
+  "hdl->prop_r",
+  "hoop->head",
+  "lash->head",
+  "lid_lo->head",
+  "lid_up->head",
+  "lip_lo->head",
+  "lip_up->head",
+  "mouth->head",
+  "strap->prop_r",
+  "zip->prop_r"
+ ],
+ "check_rig": "OK",
+ "verts": 9277
+}

@@ -64,7 +64,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Partial[I]=FWorkProgress{};
         Doors[I].Open=false;
         Fixtures[I].Lamp->SetVisibility(false);
-        Fixtures[I].Shade->SetMaterial(0,Color(TEXT("BBBBA4")));
+        SetShade(Fixtures[I],TEXT("BBBBA4"));
     }
     Store=S.Stock;
     Tools=S.Tools;
