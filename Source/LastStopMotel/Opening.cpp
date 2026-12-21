@@ -28,6 +28,9 @@ namespace
     const TCHAR* Dark=TEXT("23262B");
     const TCHAR* Wood=TEXT("8A5634");
     const TCHAR* OldWood=TEXT("7B6A58");
+    // Where the sign's O hangs from while it is loose, and how far below that its middle is.
+    const FVector LetterHook(-291,-512,326);
+    constexpr double LetterDrop=43;
 
     // The modelled pickup and owner. Tools/ImportOpening.py imports ArtSource/Opening into /Game/Art/Opening.
     template<class T> T* OpeningAsset(const TCHAR* Folder, const TCHAR* Name)
@@ -402,16 +405,26 @@ void AMotelSite::BuildOpeningWreck()
         return C;
     };
     using namespace OpeningWreck;
-    // The for-sale board on its post, leaning, with a sold sticker across it.
-    On(SaleBoard,{-620,-585,72},{9,9,150},OldWood,FRotator(0,0,5));
-    On(SaleBoard,{-622,-592,142},{8,118,9},OldWood,FRotator(0,0,5));
-    On(SaleBoard,{-624,-601,104},{4,98,62},TEXT("EFE8D6"),FRotator(0,0,9));
-    Say(SaleBoard,TEXT("FOR SALE"),{-627,-599.5,121},19,TEXT("B23A26"),-9);
-    Say(SaleBoard,TEXT("AS IS. VERY AS IS."),{-627,-602,105},7.4f,TEXT("2A1E12"),-9);
-    On(SaleBoard,{-627.5,-600,85},{1.5,52,16},TEXT("B93F29"),FRotator(0,0,-7));
-    Say(SaleBoard,TEXT("SOLD"),{-629,-600,85},14,TEXT("FFF5C8"),7);
+    // The for-sale board swings on two chains from its post, with a sold sticker under the words.
+    On(SaleBoard,{-620,-585,76},{9,9,158},OldWood,FRotator(0,0,3));
+    On(SaleBoard,{-625,-589,150},{8,136,9},OldWood,FRotator(0,0,3));
+    Set.Board=SetPiece(FVector(-629,-589,146)-At[SaleBoard],Set.Wreck[SaleBoard]);
+    auto Hang=[&](USceneComponent* From,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
+    {
+        auto* C=Box(P,D,Hex,NAME_None,From,Shape,false);
+        C->SetRelativeRotation(R);
+    };
+    for(double Y:{-46.,46.}) Hang(Set.Board,{0,Y,-6},{2,2,14},Chrome);
+    Hang(Set.Board,{0,0,-47},{3,124,76},TEXT("5E3828"));
+    Hang(Set.Board,{-1,0,-47},{3,117,69},TEXT("F4EDDB"));
+    Label(TEXT("FOR SALE"),{-3.2,0,-27},20,TEXT("B23A26"),180,Set.Board);
+    Label(TEXT("AS IS. VERY AS IS."),{-3.2,0,-44},8,TEXT("2A1E12"),180,Set.Board);
+    Hang(Set.Board,{-3,0,-64},{1.5,66,22},TEXT("B93F29"),FRotator(0,0,-5));
+    Label(TEXT("SOLD"),{-4.4,0,-64},18,TEXT("FFF5C8"),180,Set.Board)->SetRelativeRotation(FRotator(0,180,5));
     // Reception: planks across the doorway.
-    On(Entrance,{-24,-380,176},{5,250,22},OldWood,FRotator(0,0,8));
+    // The top one has a single nail left, at its right end.
+    Set.Planks[0]=SetPiece(FVector(-18,-266,192)-At[Entrance],Set.Wreck[Entrance]);
+    Hang(Set.Planks[0],{0,-114,0},{5,250,22},OldWood);
     On(Entrance,{-24,-380,112},{5,246,22},Wood,FRotator(0,0,-11));
     On(Entrance,{-24,-380,52},{5,250,22},OldWood,FRotator(0,0,4));
     On(Entrance,{-29,-372,120},{2,84,40},TEXT("EFE8D6"),FRotator(0,0,-4));
@@ -425,7 +438,14 @@ void AMotelSite::BuildOpeningWreck()
     {
         const int32 Item=Fronts[K];
         const double Y=MotelPlan::RoomY(K), Flip=K%2?-1.:1.;
-        On(Item,{-31,Y+310,184},{4,230,20},K==1?Wood:OldWood,FRotator(0,0,Flip*5));
+        if(K) On(Item,{-31,Y+310,184},{4,230,20},K==1?Wood:OldWood,FRotator(0,0,Flip*5));
+        else
+        {
+            // This one is about to slip. It turns on the nail nearer its right end.
+            Set.Planks[1]=SetPiece(FVector(-36,Y+378,187)-At[Item],Set.Wreck[Item]);
+            Hang(Set.Planks[1],{0,-62,0},{4,230,20},Wood);
+            Hang(Set.Planks[1],{-2.6,0,0},{2,4,4},Chrome,FRotator::ZeroRotator,Ball);
+        }
         On(Item,{-31,Y+310,148},{4,226,20},K==2?Wood:OldWood,FRotator(0,0,Flip*-7));
         if(K!=2) On(Item,{-31,Y+310,112},{4,232,20},Wood,FRotator(0,0,Flip*3));
         for(int32 S=0;S<6;++S)
@@ -492,8 +512,21 @@ void AMotelSite::BuildOpeningWreck()
     On(Gutter,{-232,1000,196},{10,10,168},TEXT("8D8A84"),FRotator(0,0,-14));
     On(Gutter,{180,640,310},{330,300,5},TEXT("3C6C9A"),FRotator(2,8,3));
     for(double X:{60.,300.}) On(Gutter,{X,640,318},{20,42,16},TEXT("A85B3E"),FRotator(0,20,0));
-    // The sign: the O hangs by one screw, half the bulbs are dead, and a board covers VACANCY.
-    Say(Letters,TEXT("O"),{-288,-477,268},72,TEXT("E8D9A8"),-24);
+    // The sign: the O hangs by a wire, half the bulbs are dead, and a board covers VACANCY.
+    Set.Letter=SetPiece(LetterHook-At[Letters],Set.Wreck[Letters]);
+    Hang(Set.Letter,FVector::ZeroVector,{4,6,6},TEXT("2B2430"),FRotator::ZeroRotator,Ball);
+    Set.LetterWire=SetPiece(FVector::ZeroVector,Set.Letter);
+    Hang(Set.LetterWire,{0,0,-9},{1.6,1.6,18},TEXT("2B2430"));
+    Set.LetterFace=SetPiece({0,0,-LetterDrop},Set.Letter);
+    Label(TEXT("O"),FVector::ZeroVector,72,TEXT("E8D9A8"),180,Set.LetterFace);
+    for(auto& Spark:Set.Sparks)
+    {
+        Spark=Box({0,0,-200},{3,3,3},TEXT("FFF8DC"),NAME_None,Set.Root,nullptr,false);
+        Spark->SetCastShadow(false);
+        Spark->SetVisibility(false);
+    }
+    Set.SparkGlow=Glow(LetterHook+FVector(-45,0,0),0,420,FColor(190,220,255));
+    Set.SparkGlow->AttachToComponent(Set.Root,FAttachmentTransformRules::KeepRelativeTransform);
     for(double Y:{-627.,-359.})
         for(int32 I=0;I<7;++I)
             if((I*3+(Y<-500?1:0))%4) On(Letters,{-289,Y,296.+I*26},{12,12,12},TEXT("4C4336"),FRotator::ZeroRotator,Ball);
@@ -613,6 +646,7 @@ void AMotelSite::MoveOpening()
     }
     Set.Ladder->SetVisibility(FOpeningPlan::Ladder(T),true);
     Set.Ladder->SetRelativeLocationAndRotation({Who.X+(Who.Z>0?30.:0.),Who.Y,0},FRotator(-7,0,0));
+    MoveOpeningLoose();
     // Run-down pieces go one by one.
     for(int32 I=0;I<OpeningWreck::Count;++I)
     {
@@ -633,6 +667,51 @@ void AMotelSite::MoveOpening()
     const FVector Weed=FOpeningPlan::Tumbleweed(T,Roll);
     Set.Weed->SetVisibility(FOpeningPlan::ShotAt(T)==OpeningShot::Look || FOpeningPlan::ShotAt(T)==OpeningShot::ForSale,true);
     Set.Weed->SetRelativeLocationAndRotation(Weed,FRotator(0,0,Roll));
+}
+
+// The wind, and what gives way while the owner looks round.
+void AMotelSite::MoveOpeningLoose()
+{
+    auto& Set=OpeningSet;
+    const double T=OpeningTime;
+    // The for-sale board creaks on its chains, mostly pushed toward the road.
+    Set.Board->SetRelativeRotation(FRotator(-5.-4.5*FMath::Sin(T*1.9)-2.*FMath::Sin(T*3.1+.6),2.*FMath::Sin(T*1.3),1.8*FMath::Sin(T*1.5+1.)));
+    // Reception's top plank drops at one end as the owner finishes looking, and knocks twice on the step.
+    const double Drop=T-FOpeningPlan::Start(OpeningShot::Look+1)+1.4, Fall=.42;
+    double Lean=6;
+    if(Drop>=Fall) Lean=-44.+8.*FMath::Abs(FMath::Sin((Drop-Fall)*9.))*FMath::Exp(-(Drop-Fall)*4.);
+    else if(Drop>0) Lean=6.-50.*FMath::Square(Drop/Fall);
+    Set.Planks[0]->SetRelativeRotation(FRotator(0,0,Lean));
+    // Room 101's top plank slips a little, holds, then swings down to hang from its last nail.
+    const double Slip=T-FOpeningPlan::Start(OpeningShot::Boards)-.2, Swing=Slip-.4;
+    Lean=5.-10.*FOpeningPlan::Ease(0,.12,Slip);
+    if(Swing>0) Lean=-90.+85.*FMath::Exp(-Swing*1.2)*FMath::Cos(Swing*4.6);
+    Set.Planks[1]->SetRelativeRotation(FRotator(0,0,Lean));
+    // The sign spits sparks where the O came off, and the O jumps with each one.
+    const double Since=T-FOpeningPlan::Start(OpeningShot::Sign);
+    double Flash=0, Kick=0;
+    int32 I=0;
+    for(double At:{.45,.62,1.65})
+    {
+        const double Age=Since-At, Life=.5;
+        const bool bOn=Age>=0 && Age<Life;
+        // One short pulse for each burst: a real strobe would be hard on some eyes.
+        if(bOn) Flash=FMath::Max(Flash,FMath::Square(1.-Age/Life));
+        if(Age>0) Kick+=7.*FMath::Exp(-Age*1.8)*FMath::Sin(Age*6.);
+        for(int32 K=0;K<4;++K,++I)
+        {
+            const double Odd=FMath::Frac(I*.61803), Even=FMath::Frac(I*.75488);
+            Set.Sparks[I]->SetVisibility(bOn);
+            if(!bOn) continue;
+            const double Across=(Odd-.5)*300., Rise=50.+120.*Even, Left=1.-Age/Life;
+            // A thin streak along the way it is flying.
+            Set.Sparks[I]->SetRelativeLocationAndRotation(LetterHook+FVector(-6.-70.*Even*Age,Across*Age,Rise*Age-330.*Age*Age),
+                FRotator(0,0,FMath::RadiansToDegrees(FMath::Atan2(Across,Rise-660.*Age))));
+            Set.Sparks[I]->SetRelativeScale3D({.013,.013,.11*Left+.01});
+        }
+    }
+    Set.SparkGlow->SetIntensity(float(1300.*Flash));
+    Set.Letter->SetRelativeRotation(FRotator(0,0,-8.+5.*FMath::Sin(T*2.1)+2.5*FMath::Sin(T*3.4+1.)+Kick));
 }
 
 void AMotelSite::ShowGameAgain()

@@ -147,6 +147,15 @@ struct FOpeningSet
     UPROPERTY() TObjectPtr<USceneComponent> Weed;
     // One group for each repair the time-lapse makes, in OpeningWreck's order.
     UPROPERTY() TObjectPtr<USceneComponent> Wreck[10];
+    // What moves in the wind: the for-sale board on its chains, the sign's O on its wire, and the two planks that slip.
+    UPROPERTY() TObjectPtr<USceneComponent> Board;
+    UPROPERTY() TObjectPtr<USceneComponent> Letter;
+    UPROPERTY() TObjectPtr<USceneComponent> LetterFace;
+    UPROPERTY() TObjectPtr<USceneComponent> LetterWire;
+    UPROPERTY() TObjectPtr<USceneComponent> Planks[2];
+    // Sparks from the sign's bad wiring.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Sparks[12];
+    UPROPERTY() TObjectPtr<UPointLightComponent> SparkGlow;
     UPROPERTY() TObjectPtr<UPointLightComponent> SignGlow;
     UPROPERTY() TObjectPtr<UAudioComponent> Sound;
     // What the game was showing before the cinematic put it away.
@@ -322,6 +331,7 @@ private:
     void BuildOpeningWreck();
     void TickOpening(float DeltaSeconds);
     void MoveOpening();
+    void MoveOpeningLoose();
     void ShowGameAgain();
     // The game's daylight, which the cinematic moves and then puts back.
     static constexpr float SunStrength=6.f;
