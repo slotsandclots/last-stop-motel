@@ -1,0 +1,131 @@
+{
+ "name": "Handy",
+ "seed": "brief",
+ "sub_seed": 760915,
+ "attempt": 1,
+ "sex": "m",
+ "age": 54,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.966,
+  "african": 0.025,
+  "asian": 0.009
+ },
+ "height_m": 1.7816,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.723,
+  "muscle": 0.55,
+  "weight": 0.7,
+  "height": 0.5,
+  "proportions": 0.567,
+  "race": {
+   "caucasian": 0.966,
+   "african": 0.025,
+   "asian": 0.009
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.275,
+  "r-eye-scale-incr": 0.275,
+  "mouth-angles-up": 1.0,
+  "head-invertedtriangular": 0.373,
+  "chin-width-incr": 0.288,
+  "neck-scale-horiz-decr": 0.156,
+  "l-ear-flap-incr": 0.115,
+  "r-ear-flap-incr": 0.115,
+  "l-ear-scale-incr": 0.176,
+  "r-ear-scale-incr": 0.176,
+  "nose-volume-incr": 0.135,
+  "head-age-incr": 0.367,
+  "l-eye-bag-incr": 0.333,
+  "r-eye-bag-incr": 0.333,
+  "mouth-laugh-lines-out": 0.333,
+  "l-cheek-volume-incr": 0.012,
+  "r-cheek-volume-incr": 0.012,
+  "eyebrows-angle-down": 0.5
+ },
+ "look": "overalls",
+ "assets": {
+  "skin": "middleage_caucasian_male",
+  "beard": "stubble",
+  "eyes": "green",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes01",
+  "hair": "short04",
+  "receding": 0.0,
+  "garments": [
+   "male_worksuit01"
+  ],
+  "shoes": "toigo_ankle_boots_male",
+  "glasses": null,
+  "hat": "toigo_maga_hat",
+  "earrings": false,
+  "bag": "Phase 1 Ben_Prop (plastic_char)"
+ },
+ "colours": {
+  "skin": "B9784F",
+  "brows": "5A4A3C",
+  "hair": "6E5A4A",
+  "male_worksuit01:0": "brief 35507A",
+  "male_worksuit01:1": "brief D9772B",
+  "shoes": "4A3528",
+  "hat": "B23A26",
+  "bag": "plastic_char__2E3034"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow010_eyelashes01_browlash__645343",
+  "gen_eyes_green__FFFFFF",
+  "gen_hat_trucker_cap__C2402A",
+  "gen_outfit_male_worksuit01__3D5B8A",
+  "gen_outfit_male_worksuit01__F38631",
+  "gen_shoes_toigo_ankle_boots_male__584031",
+  "gen_short04_hair__76614F",
+  "gen_skin_middleage_caucasian_male_stubble__D98D5E",
+  "leather__6B4326",
+  "leather__7E5230"
+ ],
+ "tris": 27464,
+ "hurry_cycle_m": null,
+ "qa": {
+  "ok": false,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Walk": -0.0,
+   "A_IdleStaff": -0.0,
+   "A_Fix": -0.0001
+  },
+  "bag_verts_inside": 10,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "belt": 0.46,
+   "body": 0.0495,
+   "buckle": 0.4078,
+   "hammer": 0.5184,
+   "hat": 0.1321,
+   "outfit": 0.0173,
+   "pouches": 0.3603,
+   "scalp": 0.0,
+   "shoes": 0.0159,
+   "tools": 0.4151
+  },
+  "rejected_attempts": [
+   [
+    "bag in legs (10 verts)"
+   ],
+   [
+    "bag in legs (10 verts)"
+   ]
+  ]
+ },
+ "who": "the handyman"
+}

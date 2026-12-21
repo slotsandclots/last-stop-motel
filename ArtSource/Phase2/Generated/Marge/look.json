@@ -72,7 +72,7 @@
   "bag": "Phase 1 Ria_Prop (leather)"
  },
  "colours": {
-  "skin": "E6B497",
+  "skin": "D69C7A",
   "brows": "9A938C",
   "hair": "D8D2C8",
   "toigo_female_suit:0": "brief 4F7CAC",
@@ -87,7 +87,7 @@
   "gen_outfit_toigo_female_suit__598BC0",
   "gen_outfit_toigo_female_suit__FFFFEC",
   "gen_shoes_toigo_ballet_flats__774F37",
-  "gen_skin_old_caucasian_female__FFD3B1",
+  "gen_skin_old_caucasian_female__FBB790",
   "gen_toigo_curled_under_bob_hair__E1DAD0",
   "leather__8A5F34",
   "leather__B98A52",
@@ -95,10 +95,10 @@
   "plastic_char__8E2A2E",
   "plastic_char__D9A45C"
  ],
- "tris": 36155,
+ "tris": 35859,
  "hurry_cycle_m": 2.944,
  "qa": {
-  "ok": true,
+  "ok": false,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
@@ -107,22 +107,26 @@
    "A_Brisk": -0.0003,
    "A_Idle": -0.0001
   },
-  "bag_verts_inside": 0,
+  "bag_verts_inside": 5,
   "hair_through_hat": 0,
   "clipping": {
    "body_through_outfit": 0
   },
   "inward_area_fraction": {
-   "body": 0.0357,
+   "body": 0.0423,
    "glasses": 0.3552,
-   "outfit": 0.0256,
+   "outfit": 0.0271,
    "ribbon": 0.4529,
    "ribbonIn": 0.4884,
    "ribbonOne": 0.3856,
    "scalp": 0.0,
    "shoes": 0.0054
   },
-  "rejected_attempts": []
+  "rejected_attempts": [
+   [
+    "bag in legs (5 verts)"
+   ]
+  ]
  },
  "who": "Marge Pettibone, county fair pie champion"
 }
