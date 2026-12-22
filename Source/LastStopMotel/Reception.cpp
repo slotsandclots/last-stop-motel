@@ -208,6 +208,8 @@ FString AMotelSite::DeskClick(int32 Button)
         // playtest, which counts cash.
         if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) Events.Morning(D,Vending,Regulars.News);
         ShowEvents();
+        // The counter is wiped down for the morning.
+        ClearBreakfast();
         ShowCustomer();
         AMotelSound::Play(this,EMotelSound::NightClose);
         // Cans the machine sold overnight, dropping one after another somewhere outside.
@@ -243,6 +245,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     }
     // A guest in a gold star room gives back the star for a call nobody answered.
     const bool Forgiven=GoldRooms.Forgive(D);
+    // Breakfast before checkout: a tip, and for one the owner made, a star back.
+    Kitchen.Thank(D);
     // An undercover critic gives themselves away on the way out. Their notice takes turns with the regulars'.
     const FString Unmasked=Critics.Review(D,Due);
     if(!Unmasked.IsEmpty()) Regulars.News.Add(Unmasked);
@@ -292,6 +296,7 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
         Notice+=FRoomThemes::ThanksText(Thanks);
     }
     if(Forgiven) Notice+=TEXT("   /   Gold star room: star back");
+    if(const FString Ate=FBreakfast::Praise(Bill); !Ate.IsEmpty()) Notice+=TEXT("   /   ")+Ate;
     return Notice;
 }
 

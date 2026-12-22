@@ -117,7 +117,7 @@ struct FBreakfastPlan
     {
         static const FThing List[Things] = {
             {TEXT("coffee maker"), -58, 32, 24, 34}, {TEXT("mug"), -37, 44, 10, 10}, {TEXT("mug"), -25, 44, 10, 10}, {TEXT("mug"), -13, 44, 10, 10},
-            {TEXT("fruit bowl"), -24, 27, 23, 23}, {TEXT("waffle iron"), 9, 32, 30, 32}, {TEXT("plate"), 40, 28, 27, 27}, {TEXT("batter jug"), 34, 46.5, 10, 10},
+            {TEXT("fruit bowl"), -24, 27, 23, 23}, {TEXT("waffle iron"), 9, 32, 30, 32}, {TEXT("plate"), 40, 38, 27, 27}, {TEXT("batter jug"), 38, 19.2, 10, 10},
             {TEXT("fruit crate"), 63, 34, 16, 28}};
         return List[I < 0 || I >= Things ? 0 : I];
     }
@@ -279,14 +279,6 @@ struct FBreakfast
         Kind = How;
         Rooms = Leaving(Desk);
         return true;
-    }
-    // Everyone left while the owner was busy: nobody pays, nobody tips, and the owner has a waffle.
-    void EatAlone(const FReception& Desk, uint8 How)
-    {
-        Pattern = NextPattern();
-        Day = Desk.Day;
-        Kind = How;
-        Rooms = 0;
     }
     int32 TipOf(uint8 How) const { return How == Fed::Golden ? GoldenTip : How == Fed::Plain ? PlainTip : How == Fed::None ? 0 : HandTip; }
     // What a guest about to check out will add to their bill, for the desk.

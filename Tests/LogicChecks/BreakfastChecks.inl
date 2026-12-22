@@ -130,8 +130,6 @@ static void BreakfastChecks()
         CHECK(Worth, "A waffle made by hand is worth more than one guests make themselves, and both cover the batter");
         FMorning Alone(0, 500);
         CHECK(!Alone.Kitchen.Ready(Alone.Desk) && !Alone.Kitchen.Serve(Alone.Desk, Fed::Golden), "No guests, no breakfast");
-        Alone.Kitchen.EatAlone(Alone.Desk, Fed::Golden);
-        CHECK(Alone.Desk.Books.Cash == 500 && Alone.Kitchen.Made == 0 && Alone.Kitchen.MadeToday(Alone.Desk), "When everyone left while it cooked, the owner eats it for nothing");
         FMorning Bills(2, 500);
         Bills.Desk.OwedPower = 450;
         CHECK(!Bills.Kitchen.Ready(Bills.Desk), "An owner behind on the power bill pays that first");
@@ -296,6 +294,18 @@ static void BreakfastChecks()
             Clear &= Gap >= 12;
         }
         CHECK(Clear, "The counter keeps clear of the desk, coffee bar, lounge, shelves, cases, brochures, entrance and everyone's place to stand");
+        // The lobby's own props (DressingData.h), each taken as a box, however it is turned.
+        int32 Props = 0;
+        for (const auto& Piece : MotelDressing::SitePieces)
+        {
+            if (Piece.Parent) continue;
+            const double R = Piece.Pitch || Piece.Yaw || Piece.Roll ? .71 : .5;
+            const bool Apart = Piece.X - Piece.SizeX * R >= X1 || Piece.X + Piece.SizeX * R <= X0 || Piece.Y - Piece.SizeY * R >= Y1 || Piece.Y + Piece.SizeY * R <= Y0 || Piece.Z + Piece.SizeZ * R <= .5 || Piece.Z - Piece.SizeZ * R >= 150;
+            if (Apart) continue;
+            ++Props;
+            std::printf("        in the way: %s at %.0f,%.0f,%.0f, %.0f by %.0f by %.0f\n", Piece.Hex, Piece.X, Piece.Y, Piece.Z, Piece.SizeX, Piece.SizeY, Piece.SizeZ);
+        }
+        CHECK(!Props, "None of the lobby's props stands or hangs where the counter goes");
         // The staff's own rounds: a figure is 22 from the middle to the side.
         typedef FLobbyWay L;
         auto Nearest = [&](FVector At, const TArray<FVector>& Way)
@@ -361,4 +371,17 @@ static void BreakfastChecks()
         CHECK(Tight >= 100, "The pot, the jug, the handle and the fruit are far enough apart to grab the right one");
     }
 
+
+    // ----- What to go for next -----
+    {
+        FReception Desk = AtLevel(2, 100);
+        FVending Corner;
+        FRoomThemes Decor;
+        FBreakfast Kitchen;
+        Desk.Works = 1 << SiteWork::Lot;
+        CHECK(FQuietLine::Goal(Desk, Corner, Decor, nullptr, &Kitchen).Contains("breakfast counter"), "At level 2, once the lot is done, the end of the day says to save for the breakfast counter");
+        Kitchen.Owned = true;
+        CHECK(!FQuietLine::Goal(Desk, Corner, Decor, nullptr, &Kitchen).Contains("breakfast"), "Once it is there the line moves on");
+        CHECK(!FQuietLine::Next(AtLevel(1, 5000), Corner, Decor, nullptr, &Kitchen).IsEmpty(), "And it always has something to say");
+    }
 }

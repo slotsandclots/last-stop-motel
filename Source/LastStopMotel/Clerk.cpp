@@ -100,7 +100,7 @@ bool AMotelSite::TickClerk(float Dt)
 {
     if(!Clerk.Hired() || !ClerkRig.Body) return false;
     // The desk can't be worked while a guest is still walking away from it or the owner is using it.
-    const bool Free=!Walking() && Hands.Task!=Chore::Reception;
+    const bool Free=!Walking() && Hands.Task!=Chore::Reception && !ClerkWaits(Dt);
     const int32 Avoid=OwnerDoorway();
     const float Rate=FDeskClerk::ServeSeconds/FMath::Max(.1f,ClerkServeSeconds);
     const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free,&Regulars,&Themes);
@@ -159,11 +159,19 @@ FString AMotelSite::ClerkStatus() const
 {
     if(Clerk.Hired() && Hands.Task==Chore::Reception && Clerk.State!=EClerkState::Napping)
         return TEXT("Standing by while you use the desk");
+    if(Clerk.Hired() && Clerk.State!=EClerkState::Napping && (Hands.Task==Chore::Breakfast || (Kitchen.Ready(Register) && BreakfastShow.HeldDay==Register.Day && BreakfastShow.Held<FBreakfast::ClerkWaits)))
+        return TEXT("Giving you time to make breakfast");
     return Clerk.Status(Register,Rooms,OwnerDoorway(),&Regulars);
 }
 
 FString AMotelSite::TakeDeskNews()
 {
+    if(!BreakfastNews.IsEmpty())
+    {
+        const FString Served=BreakfastNews;
+        BreakfastNews.Empty();
+        return Served;
+    }
     FString Note=DeskNews;
     DeskNews.Empty();
     // The runner's news takes its turn after the clerk's.

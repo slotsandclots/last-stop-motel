@@ -157,7 +157,10 @@ FString AMotelSite::Objective(int32 Inside) const
         Regulars.RoomToReady(Register,Rooms)==INDEX_NONE && FVips::RoomToReady(Register,Rooms)==INDEX_NONE)
         return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
     // When the clerk is only waiting for a room, the cleaning steps below say what to do.
-    if(!DeskCovered && Register.Due()!=INDEX_NONE) return TEXT("Check guests out at reception");
+    // Breakfast is only ever offered beside the bills, never in their place.
+    const FString Treat=BreakfastLine();
+    if(!DeskCovered && Register.Due()!=INDEX_NONE) return Treat.IsEmpty()?FString(TEXT("Check guests out at reception")):TEXT("Check guests out  /  ")+Treat;
+    if(DeskCovered && !Treat.IsEmpty() && BreakfastShow.HeldDay==Register.Day && BreakfastShow.Held<FBreakfast::ClerkWaits) return TEXT("The clerk is waiting  /  ")+Treat;
     // A guest's call comes before cleaning: it is quick and earns a tip.
     // The clerk books wake-up calls, which leaves the owner the towel runs.
     int32 Call=Register.FirstAsk();
@@ -202,7 +205,7 @@ FString AMotelSite::Objective(int32 Inside) const
         if(const int32 Grand=Themes.ToBuild(Register); Grand!=Suite::None)
             return FString::Printf(TEXT("Advance to morning  /  Or build the %s on the Themes page: $%d"),FSuites::Plan(Grand).Name,FSuites::Plan(Grand).Price);
         // Otherwise the day ends with the big thing the motel is saving for.
-        return TEXT("Advance to morning  /  ")+FQuietLine::Goal(Register,Vending,Themes,&Ahead);
+        return TEXT("Advance to morning  /  ")+FQuietLine::Goal(Register,Vending,Themes,&Ahead,&Kitchen);
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
@@ -237,7 +240,7 @@ FString AMotelSite::Objective(int32 Inside) const
     // The staff have the rest in hand: say who is busy with what, and what the motel could go for next.
     const FString Busy=KeeperRoom!=INDEX_NONE?FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom):
         DeskCovered?TEXT("Clerk: ")+ClerkStatus():FString(TEXT("Everything is in hand"));
-    return Busy+TEXT("  /  ")+FQuietLine::Next(Register,Vending,Themes,&Ahead);
+    return Busy+TEXT("  /  ")+FQuietLine::Next(Register,Vending,Themes,&Ahead,&Kitchen);
 }
 
 FString AMotelSite::MendLine(bool Urgent) const
@@ -271,6 +274,7 @@ FString AMotelSite::Prompt(FName T) const
     // A building work's sign board. Hands full of a box, the owner can't pay for one.
     if(Tag.StartsWith(TEXT("Work"))) return HeldParcel==INDEX_NONE?WorkPrompt(FCString::Atoi(*Tag.RightChop(4))):FString();
     if(Tag.StartsWith(TEXT("Event"))) return HeldParcel==INDEX_NONE?EventPrompt(Tag):FString();
+    if(Tag.StartsWith(TEXT("Breakfast"))) return HeldParcel==INDEX_NONE?BreakfastPrompt(T=="BreakfastSign"):FString();
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return Carrying()==FVending::BoxItem?FString(TEXT("Cans + snacks go in the drinks machine")):
@@ -326,6 +330,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return HeldParcel==INDEX_NONE?WorkClick(FCString::Atoi(*Tag.RightChop(4))):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(Tag.StartsWith(TEXT("Event")))
         return HeldParcel==INDEX_NONE?EventUse(Tag):FString(TEXT("Hands full  /  Right mouse puts the box down"));
+    if(Tag.StartsWith(TEXT("Breakfast")))
+        return HeldParcel==INDEX_NONE?UseBreakfast(T=="BreakfastSign"):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return ShelveParcel();

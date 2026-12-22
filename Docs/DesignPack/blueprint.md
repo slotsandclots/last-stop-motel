@@ -131,6 +131,7 @@ These are broad experience stages, not a mandatory linear campaign. Exact room c
 
 - Add room capacity or improve existing rooms.
 - Introduce selected amenities such as vending, ice, laundry, coffee, or breakfast service.
+  - **(built)** The breakfast counter, rules in `Source/LastStopMotel/Breakfast.h`, player guide in the main `README.md` under Breakfast. $400 at level 2. The owner makes one breakfast a morning by hand, at $2 a guest: a $5 or $6 tip each and one star back for noise or a missed call. Skipping it costs nothing. After five, a $90 Help Yourself sign takes over a plain version for a $3 tip. All numbers are placeholder tuning.
 - Hire additional staff as the workload justifies them.
 - Balance greater revenue potential against utilities, supplies, repairs, and wages.
 

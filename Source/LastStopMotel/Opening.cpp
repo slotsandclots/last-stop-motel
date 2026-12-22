@@ -99,6 +99,8 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:SuiteRigs) Hide(Rig,true);
     for(auto& Rig:GoldRigs) Hide(Rig,true);
     Hide(FameBanner,true);
+    Hide(BreakfastCover,true);
+    Hide(BreakfastRig,true);
     if(EventPlaques) Hide(EventPlaques->GetAttachParent(),true);
     for(auto& Rig:EventCrates) Hide(Rig,true);
     for(auto& Rig:EventHeaps) Hide(Rig,true);
