@@ -18,8 +18,8 @@ enum class EGoldSale : uint8 { Done, Unknown, Here, Level, Refurbish, Occupied, 
 struct FGoldStars
 {
     static constexpr int32 GateLevel = FMotelGrowth::Levels;
-    static constexpr int32 FirstPrice = 2400;
-    static constexpr int32 PriceStep = 700;
+    static inline int32 FirstPrice = 2400;
+    static inline int32 PriceStep = 700;
 
     // One bit for each finished room.
     uint8 Rooms = 0;

@@ -30,7 +30,7 @@ struct FClerkTask
 
 struct FDeskClerk
 {
-    static constexpr int32 Wage = FReception::WageOf(Crew::Clerk);
+    static inline const int32& Wage = FReception::WagePay[Crew::Clerk];
     // Seconds the clerk takes over each bill, check-in or call, before MotelSite applies its own pace.
     static constexpr float ServeSeconds = 6.f;
     // The clerk's one quirk, with an upside and a downside (blueprint section 9).
@@ -41,7 +41,7 @@ struct FDeskClerk
     // NapAfter seconds with nothing to do, wakes alone once something has waited NapPatience seconds, and
     // wakes at once when the owner comes to the desk. Wake-up calls are booked at closing time either way
     // (CloseUp), so a nap never costs a star.
-    static constexpr int32 NapOdds = 6;
+    static inline int32 NapOdds = 6;
     static constexpr float NapAfter = 20.f;
     static constexpr float NapPatience = 12.f;
 

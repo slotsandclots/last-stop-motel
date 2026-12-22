@@ -12,7 +12,9 @@ struct FSupplier
     // Each product may have this many boxes waiting, carried or on the way, so a product
     // that has run out can always be ordered. The delivery area has a spot for every box.
     static constexpr int32 MaxBoxes = Products * MaxPerProduct;
-    static int32 Price(int32 I) { return I == 0 ? 20 : I == 1 ? 12 : 16; }
+    // Sheets, cleaner, towels. A room uses a quarter of each (FReception::RoomSupplies).
+    static inline int32 CasePrices[Products] = {20, 12, 16};
+    static int32 Price(int32 I) { return CasePrices[I == 0 ? 0 : I == 1 ? 1 : 2]; }
     // Item 3 is a case of cans and snacks for the vending machine (Machines.h), ordered on the Machines page.
     static const TCHAR* Title(int32 I)
     {

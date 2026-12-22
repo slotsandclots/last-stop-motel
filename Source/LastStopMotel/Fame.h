@@ -52,7 +52,7 @@ struct FFameStory
 struct FFame
 {
     // The rating that makes the motel famous, in tenths of a star.
-    static constexpr int32 Goal = 50;
+    static inline int32 Goal = 50;
     // Seconds the fireworks and the chasing bulbs keep going after the owner closes the card.
     static constexpr float AfterSeconds = 30.f;
     static constexpr int32 NotYet = FRegulars::MinFond - 1;

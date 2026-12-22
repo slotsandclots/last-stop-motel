@@ -106,8 +106,11 @@ struct FMotelEvents
     static constexpr int32 OfferDays = 2;
     // Days from an event to the next offer: MinGap, or up to GapSpread - 1 more. A refused or unanswered offer
     // brings the next one after RefusedGap days.
-    static constexpr int32 MinGap = 9;
+    static inline int32 MinGap = 9;
     static constexpr int32 GapSpread = 3;
+    // What the organiser pays and tips, as a percentage of Plan(). Money up front stays as it is.
+    static inline int32 PayPercent = 100;
+    static int32 Share(int32 Dollars) { return Dollars * PayPercent / 100; }
     static constexpr int32 RefusedGap = 7;
     // After a great event every guest hopes to pay this much more, for this many days from the next morning.
     static constexpr int32 GlowPay = 5;
@@ -358,8 +361,8 @@ struct FMotelEvents
         // be worked for: a poor day never quite pays back the money up front.
         Last.Bare = Done == 0;
         Last.Grade = Last.Bare ? 0 : GradeOf(Which, Last.Marks, SpotsDone());
-        Last.Fee = P.Fee[Last.Grade];
-        Last.Tips = Last.Grade == 2 ? P.Tips : 0;
+        Last.Fee = Share(P.Fee[Last.Grade]);
+        Last.Tips = Last.Grade == 2 ? Share(P.Tips) : 0;
         if (Which == MotelEvent::Bigfoot)
         {
             if (Machines.Runs(Machine::Vending) && Machines.ItemPrice <= CrowdMost)
@@ -392,7 +395,7 @@ struct FMotelEvents
     // What a great event would bring in at today's rating, not counting the convention's cans.
     static int32 Best(int32 Kind, const FReception& Desk)
     {
-        return Plan(Kind).Fee[2] + Plan(Kind).Tips + (Kind == MotelEvent::CarShow ? ViewersAt(Desk.Rating()) * LookPrice : 0);
+        return Share(Plan(Kind).Fee[2]) + Share(Plan(Kind).Tips) + (Kind == MotelEvent::CarShow ? ViewersAt(Desk.Rating()) * LookPrice : 0);
     }
     // The price line of an offer.
     FString Terms(const FReception& Desk) const
@@ -502,7 +505,7 @@ struct FMotelEvents
         Next = S.Get(TEXT("event.next"), FirstDay, 0, FMath::Max(FirstDay, Desk.Day + MinGap + GapSpread));
         for (int32 I = 0; I < Count; ++I) Held[I] = S.Get(FString::Printf(TEXT("event.%d.held"), I), 0, 0, Big);
         const int32 Saved = S.Get(TEXT("event.stage"), 0, 0, 2);
-        if (Saved && Desk.Level() >= HostLevel && Suits(Which, Desk, Machines))
+        if (Saved && Desk.KeepsAt(HostLevel) && Suits(Which, Desk, Machines))
         {
             Stage = EMotelEventStage(Saved);
             Date = S.Get(TEXT("event.date"), Desk.Day, Desk.Day, Desk.Day + Lead);

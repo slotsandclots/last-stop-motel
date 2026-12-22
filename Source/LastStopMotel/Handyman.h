@@ -26,7 +26,7 @@ struct FHandyDeed
 
 struct FHandyman
 {
-    static constexpr int32 Wage = FReception::WageOf(Crew::Handyman);
+    static inline const int32& Wage = FReception::WagePay[Crew::Handyman];
     // Seconds for each of a repair's three goes, before MotelSite applies its own pace.
     static constexpr float StepSeconds = 8.f;
     // The handyman's one quirk (blueprint section 9): they fix anything but now and then leave it "improved".
@@ -35,7 +35,6 @@ struct FHandyman
     static constexpr int32 ImproveOdds = 4;
     // With nobody staying, supplies may use the money kept back for the night, which includes the
     // handyman's own wage. It covers a case of each product, so buying parts never strands an empty motel.
-    static_assert(FReception::NightlyCost + Wage >= 4 * FReception::RoomSupplies, "The night's reserve must still buy a case of each product");
 
     EHandyState State = EHandyState::Off;
     // The broken thing being walked to or mended, or INDEX_NONE for their spot in the drinks corner.

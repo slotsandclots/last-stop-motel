@@ -51,7 +51,7 @@ struct FVips
     static constexpr int32 TierLevel(int32 Tier) { return Tier <= 0 ? 2 : Tier == 1 ? 3 : 4; }
     static constexpr int32 FirstDay = 7;
     // Days from one VIP's check-in to the next VIP: MinGap, or up to GapSpread - 1 days more.
-    static constexpr int32 MinGap = 3;
+    static inline int32 MinGap = 3;
     static constexpr int32 GapSpread = 3;
     // Days before the same VIP may return. One who missed their wish gives the motel another chance sooner.
     static constexpr int32 HappyGap = 40;
@@ -61,6 +61,9 @@ struct FVips
     static constexpr int32 SnackStock = 6;
     // The biggest tip on any card, so a save knows how big a receipt's tip can be.
     static constexpr int32 BestTip = 80;
+    // What a happy VIP leaves, as a percentage of their card.
+    static inline int32 TipPercent = 100;
+    static int32 Tip(int32 V) { return Card(V).Tip * TipPercent / 100; }
 
     static const FVipCard& Card(int32 V)
     {
@@ -223,7 +226,7 @@ struct FVips
     int32 TipDue(const FReception& Desk, int32 Room) const
     {
         const int32 V = Room >= 0 && Room < FReception::MaxRooms ? Of(Desk.Stays[Room].Visitor) : INDEX_NONE;
-        return V != INDEX_NONE && Memory[V].Seated == 1 ? Card(V).Tip : 0;
+        return V != INDEX_NONE && Memory[V].Seated == 1 ? Tip(V) : 0;
     }
     // VIP tips in this morning's bills.
     int32 Owed(const FReception& Desk) const
@@ -246,9 +249,9 @@ struct FVips
         const bool Happy = M.Seated == 1;
         if (Happy)
         {
-            Bill.Amount += C.Tip;
-            Bill.Tip += C.Tip;
-            Desk.Books.Record(Desk.Day, ELedger::RoomPayment, C.Tip);
+            Bill.Amount += Tip(V);
+            Bill.Tip += Tip(V);
+            Desk.Books.Record(Desk.Day, ELedger::RoomPayment, Tip(V));
         }
         // A call nobody answered has already cost its star.
         else if (Bill.Missed == GuestAsk::None)
@@ -281,7 +284,7 @@ struct FVips
     // The line under the room list before any room is picked: the wish and what it is worth.
     static FString Pitch(const FReception& Desk, int32 V)
     {
-        return FString::Printf(TEXT("VIP: wants %s. $%d tip if they get it."), *Wants(Desk, V), Card(V).Tip);
+        return FString::Printf(TEXT("VIP: wants %s. $%d tip if they get it."), *Wants(Desk, V), Tip(V));
     }
     const TCHAR* Greeting(int32 V) const { return Memory[V].Visits ? Card(V).Again : FReception::Profile(Visitor(V)).Request; }
     const TCHAR* Checkout(int32 V) const { return Memory[V].Seated == 2 ? Card(V).Sad : Card(V).Glad; }

@@ -1513,10 +1513,75 @@ void ACaretaker::RunCheck()
         Move(-700,700,{-1400,700,120});
         break;
     case 187: Photo("EventBigfoot"); break;
+    // The debug menu: a number moved with the mouse and put back, the light, then a few shortcuts and the way back.
+    case 188:
+        Move(-1110,-195,{0,80,163});
+        KeyEvent(EKeys::F8,IE_Pressed);
+        break;
+    case 189:
+    {
+        KeyEvent(EKeys::F8,IE_Released);
+        Expect(Debug.Open && Focus().IsNone() && !Paused,TEXT("F8 opens the debug menu and nothing behind it can be used"));
+        const int32 Was=FReception::NightlyCost;
+        Debug.Show(EDebugPage::Money);
+        Debug.Cursor={FDebugMenu::MoreX+8,FDebugMenu::RowY(0)+12};
+        Grab();
+        ReleaseTool();
+        Expect(FReception::NightlyCost==Was+5 && D.Spendable()<=FMath::Max(0,D.Books.Cash-Was-5),TEXT("One press of + raises the nightly cost for real"));
+        Photo("DebugMenu");
+        break;
+    }
+    case 190:
+    {
+        UsualDebug();
+        Expect(FReception::NightlyCost==20,TEXT("Backspace puts the picked number back"));
+        Debug.Show(EDebugPage::Look);
+        FTuning& T=FTuning::Get();
+        Expect(T.Set(T.Find(TEXT("look.sunheight")),8) && T.Set(T.Find(TEXT("look.indoors")),200),TEXT("The light can be changed"));
+        DebugChanged(INDEX_NONE);
+        break;
+    }
+    case 191: Photo("DebugLook"); break;
+    case 192:
+    {
+        if(FTuning::Get().ResetPage(EDebugPage::Look)) DebugChanged(INDEX_NONE);
+        LetGoDebug();
+        const int32 Cash=D.Books.Cash, Day=D.Day, Reviews=D.Receipts.Num();
+        Debug.Show(EDebugPage::Shortcuts);
+        RunDebug();
+        Expect(D.Books.Cash==Cash+100 && Site->Debugged(),TEXT("A shortcut adds $100"));
+        Site->DebugDo(EDebugDo::ReadyRooms);
+        Expect(Site->Done(),TEXT("A shortcut readies every empty room"));
+        if(D.Staying() || D.Customer()!=INDEX_NONE)
+        {
+            const FString Said=Site->DebugDo(EDebugDo::NextMorning);
+            UE_LOG(LogTemp,Display,TEXT("MOTEL skipping a night said: %s"),*Said);
+            Expect(D.Day==Day+1,TEXT("A shortcut skips to the next morning"));
+        }
+        else UE_LOG(LogTemp,Display,TEXT("MOTEL nobody to sell a room to, so skipping a night was not tried"));
+        const int32 Later=D.Books.Cash;
+        Debug.Pick(Debug.Rows().Num()-1);
+        RunDebug();
+        Expect(D.Books.Cash==Later && Site->Debugged() && Debug.Note.StartsWith(TEXT("Press again")),TEXT("Going back asks first"));
+        CheckNotes[0]=Cash;
+        CheckNotes[1]=Day;
+        CheckNotes[2]=Reviews;
+        break;
+    }
+    case 193:
+        RunDebug();
+        Expect(D.Books.Cash==CheckNotes[0] && D.Day==CheckNotes[1] && D.Receipts.Num()==CheckNotes[2] && !Site->Debugged(),TEXT("A second press goes back to before every shortcut"));
+        Photo("DebugShortcuts");
+        break;
+    case 194: KeyEvent(EKeys::Escape,IE_Pressed); break;
+    case 195:
+        KeyEvent(EKeys::Escape,IE_Released);
+        Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
+        break;
     default:
-        // The walkthrough leaves some step numbers unused. 187 is its last step: move this along when adding one, or the
+        // The walkthrough leaves some step numbers unused. 195 is its last step: move this along when adding one, or the
         // steps past it never run and the check still passes.
-        if(CheckStep<=187) break;
+        if(CheckStep<=195) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

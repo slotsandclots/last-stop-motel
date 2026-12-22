@@ -69,6 +69,15 @@ struct FSoundBook
     static constexpr float Peak = .7f;
     static constexpr int32 MostTakes = 4;
 
+    // The debug menu's mix: how loud each sound is, as a percentage of its gain below.
+    struct FMix
+    {
+        int32 Percent[Count];
+        FMix() { for (int32& P : Percent) P = 100; }
+    };
+    static inline FMix MixNow;
+    static float GainOf(EMotelSound Sound) { return Cue(Sound).Gain * MixNow.Percent[FMath::Min(int32(Sound), Count - 1)] / 100.f; }
+
     static bool IsLoop(EMotelSound Sound) { return int32(Sound) >= FirstLoop && int32(Sound) < Count; }
 
     static const FSoundCue& Cue(EMotelSound Sound)

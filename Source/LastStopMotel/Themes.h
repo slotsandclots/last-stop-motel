@@ -67,7 +67,9 @@ struct FRoomThemes
     {
         if (const int32 S = RoomTheme::SuiteOf(Theme); S != Suite::None)
         {
-            static const FThemeKit Suites[Suite::Count] = {AsKit(Suite::Cowboy), AsKit(Suite::Haunted), AsKit(Suite::Ufo)};
+            // Copied afresh each time, so a price changed on the debug menu shows at once.
+            static FThemeKit Suites[Suite::Count];
+            Suites[S] = AsKit(S);
             return Suites[S];
         }
         static const FThemeKit Kits[Count] = {
@@ -442,7 +444,7 @@ struct FRoomThemes
             const int32 Theme = S.Get(FString::Printf(TEXT("theme.%d.kit"), I), RoomTheme::None);
             const int32 Grand = RoomTheme::SuiteOf(Theme);
             const bool Fine = Grand == Suite::None ? Theme >= 0 && Theme < Count :
-                Desk.IsOpen(I) && !Built(Grand) && Desk.Level() >= FSuites::Plan(Grand).Level;
+                Desk.IsOpen(I) && !Built(Grand) && Desk.KeepsAt(FSuites::Plan(Grand).Level);
             Rooms[I] = Fine ? Theme : RoomTheme::None;
         }
         const int32 Odd = S.Get(TEXT("suite.quirk"), 0, 0, (1 << Suite::Count) - 1);

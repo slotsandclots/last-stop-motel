@@ -69,13 +69,13 @@ struct FStockRunner
     static bool Offered(const FReception& Desk) { return Desk.Employs(After); }
 
     // ---- Placeholder tuning.
-    static constexpr int32 Wage = FReception::WageOf(Crew::Runner);
+    static inline const int32& Wage = FReception::WagePay[Crew::Runner];
     // A supply is ordered, one case at a time, once this many units or fewer are left with every box counted.
     static constexpr int32 OrderAt = 4;
     // A drinks case is ordered once a whole case would fit, and only while this much would still be left to
     // spend: a case of each supply, so cans never cost the motel its sheets.
     static constexpr int32 DrinksAt = FVending::Capacity - FVending::CaseUnits;
-    static constexpr int32 KeptForSupplies = 4 * FReception::RoomSupplies;
+    static inline const int32& KeptForSupplies = FReception::SupplyReserve;
     // The shelf is topped up from its carton once a product is down to this many on the shelf.
     static constexpr int32 RefillAt = 2;
     // Seconds on the phone for one case, lifting a box, and putting stock in its place.
@@ -83,8 +83,8 @@ struct FStockRunner
     static constexpr float LiftSeconds = 1.f;
     static constexpr float PlaceSeconds = 3.f;
     // The runner's one quirk (blueprint section 9). Upside: they jog everywhere, faster than anyone else walks.
-    static constexpr float JogSpeed = 260.f;
-    static constexpr float CarrySpeed = 230.f;
+    static inline float JogSpeed = 260.f;
+    static inline float CarrySpeed = 230.f;
     // Downside: one day in every LapOdds (never the first two after hiring), the first box they shelve is
     // celebrated with a victory lap round the roadside sign, empty-handed. It takes about ten seconds and
     // never happens while a supply has run out, so nobody waits on it for stock.

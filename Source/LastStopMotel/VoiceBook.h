@@ -20,10 +20,11 @@ struct FVoiceBook
     // The owner speaks twice, both times in the opening cinematic. Everyone else goes by their place in the guest table.
     static constexpr int32 Owner = -1;
     // How loud speech is before the volume setting, well above the sounds around it, and how far it carries in cm.
-    static constexpr float Gain = .75f;
+    static inline float Gain = .75f;
     static constexpr float Reach = 2200;
-    // The rates Dot's book is recorded for: everything the desk can charge, up to a refurbished suite.
-    static constexpr int32 BookFrom = FReception::MinRate, BookTo = FReception::MaxRate + FReception::RefurbBonus + FSuites::BestExtra;
+    // The rates Dot's book is recorded for: everything the desk can charge, up to a refurbished suite. Above that,
+    // with the top rate raised on the debug menu, Dot reads silently.
+    static constexpr int32 BookFrom = FReception::MinRate, BookTo = FReception::UsualMaxRate + FReception::RefurbBonus + FSuites::BestExtra;
 
     static const TCHAR* OwnerSighs() { return TEXT("Well. It looked better in the ad."); }
     static const TCHAR* OwnerBegins() { return TEXT("All right. Let's fix this place up."); }

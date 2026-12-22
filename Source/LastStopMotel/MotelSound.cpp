@@ -182,7 +182,7 @@ void AMotelSound::Start(EMotelSound Sound,const FVector& Where,bool Placed)
     FMotelVoice Voice;
     Voice.Wave=NewWave();
     Voice.Wave->QueueAudio(reinterpret_cast<const uint8*>(Data.GetData()),Data.Num()*int32(sizeof(int16)));
-    const float Loud=Cue.Gain*Go.Gain*FSoundVolume::Scale(Volume);
+    const float Loud=FSoundBook::GainOf(Sound)*Go.Gain*FSoundVolume::Scale(Volume);
     if(Placed && Cue.Reach>0)
         Voice.Player=UGameplayStatics::SpawnSoundAtLocation(this,Voice.Wave,Where,FRotator::ZeroRotator,Loud,Go.Pitch,0.f,ReachOf(Cue.Reach),nullptr,true);
     else if(UAudioComponent* Flat=UGameplayStatics::CreateSound2D(this,Voice.Wave,Loud,Go.Pitch,0.f,nullptr,false,true))
@@ -335,7 +335,7 @@ void AMotelSound::TickBed(int32 Which,float Want,float Dt)
     const EMotelSound Sound=EMotelSound(FSoundBook::FirstLoop+Which);
     // Fades over a second or so, both as the game starts and as the owner walks in and out.
     Bed.Level=FMath::FInterpConstantTo(Bed.Level,Want,Dt,.8f);
-    const float Loud=FMath::Max(BarelyThere,FSoundBook::Cue(Sound).Gain*Bed.Level*FSoundVolume::Scale(Volume));
+    const float Loud=FMath::Max(BarelyThere,FSoundBook::GainOf(Sound)*Bed.Level*FSoundVolume::Scale(Volume));
     // Empty until MakeNext gets to it, a frame or so in.
     const TArray<int16>& Data=Made[int32(Sound)][0];
     const int32 Bytes=Data.Num()*int32(sizeof(int16));
