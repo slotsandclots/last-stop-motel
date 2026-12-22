@@ -1,0 +1,132 @@
+{
+ "name": "Marge",
+ "seed": "brief",
+ "sub_seed": 2760909,
+ "attempt": 21,
+ "sex": "f",
+ "age": 67,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.986,
+  "african": 0.007,
+  "asian": 0.007
+ },
+ "height_m": 1.5667,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.823,
+  "muscle": 0.464,
+  "weight": 0.74,
+  "height": 0.4,
+  "proportions": 0.416,
+  "race": {
+   "caucasian": 0.986,
+   "african": 0.007,
+   "asian": 0.007
+  },
+  "cupsize": 0.64
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.276,
+  "r-eye-scale-incr": 0.276,
+  "mouth-angles-up": 1.0,
+  "head-diamond": 0.371,
+  "l-ear-flap-incr": 0.065,
+  "r-ear-flap-incr": 0.065,
+  "nose-scale-vert-incr": 0.206,
+  "chin-width-incr": 0.183,
+  "nose-volume-decr": 0.25,
+  "nose-point-up": 0.162,
+  "l-eye-height2-incr": 0.06,
+  "r-eye-height2-incr": 0.06,
+  "nose-point-width-decr": 0.146,
+  "head-age-incr": 0.607,
+  "l-eye-bag-incr": 0.526,
+  "r-eye-bag-incr": 0.526,
+  "mouth-laugh-lines-out": 0.526,
+  "eyebrows-angle-down": 0.5,
+  "head-fat-incr": 0.08,
+  "neck-double-incr": 0.06,
+  "l-cheek-volume-incr": 0.072,
+  "r-cheek-volume-incr": 0.072
+ },
+ "look": "skirt_suit",
+ "assets": {
+  "skin": "old_caucasian_female",
+  "beard": null,
+  "eyes": "green",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes02",
+  "hair": "toigo_curled_under_bob",
+  "receding": 0.0,
+  "garments": [
+   "toigo_female_suit"
+  ],
+  "shoes": "toigo_ballet_flats",
+  "glasses": "spamrakuen_sagerfrogs_glasses_02",
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Ria_Prop (leather)"
+ },
+ "colours": {
+  "skin": "D69C7A",
+  "brows": "9A938C",
+  "hair": "D8D2C8",
+  "toigo_female_suit:0": "brief 4F7CAC",
+  "toigo_female_suit:1": "brief F4E9D2",
+  "shoes": "6A4630",
+  "bag": "leather__8A5A3C"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow002_eyelashes02_browlash__AAA39B",
+  "gen_eyes_green__FFFFFF",
+  "gen_outfit_toigo_female_suit__598BC0",
+  "gen_outfit_toigo_female_suit__FFFFEC",
+  "gen_shoes_toigo_ballet_flats__774F37",
+  "gen_skin_old_caucasian_female__FBB790",
+  "gen_toigo_curled_under_bob_hair__E1DAD0",
+  "leather__8A5F34",
+  "leather__B98A52",
+  "plastic_char__1F4FA8",
+  "plastic_char__8E2A2E",
+  "plastic_char__D9A45C"
+ ],
+ "tris": 35859,
+ "hurry_cycle_m": 2.944,
+ "qa": {
+  "ok": false,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0001,
+   "A_Brisk": -0.0003,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 5,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.0423,
+   "glasses": 0.3552,
+   "outfit": 0.0271,
+   "ribbon": 0.4529,
+   "ribbonIn": 0.4884,
+   "ribbonOne": 0.3856,
+   "scalp": 0.0,
+   "shoes": 0.0054
+  },
+  "rejected_attempts": [
+   [
+    "bag in legs (5 verts)"
+   ]
+  ]
+ },
+ "who": "Marge Pettibone, county fair pie champion"
+}
