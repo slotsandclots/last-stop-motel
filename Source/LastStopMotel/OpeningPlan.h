@@ -565,7 +565,7 @@ struct FOpeningPlan
             S.Tint = Blend(Dawn, Day, .45 * Up);
             // The dark hill behind the owner's face needs more light than the rest.
             if ((T >= AdAt && T < Start(OpeningShot::Sign)) || (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn))) S.Sky *= 1.8;
-            S.Dome = Heaven(S, Strength, Blend(FLinearColor(1.05f, .78f, .68f), FLinearColor(1.f, .96f, .95f), Up));
+            S.Dome = Heaven(S, Strength, Blend(FLinearColor(3.f, 1.5f, 1.25f), FLinearColor(1.7f, 1.45f, 1.5f), Up));
             return S;
         }
         // One whole day and night go over the motel while it is put right.
@@ -589,8 +589,8 @@ struct FOpeningPlan
         S.Night = Night ? Ease(0, .3, Height) : 0.;
         S.Dim = Night ? 1. : 1. - Rise;
         if (T >= FaceAt && T < CheerAt) S.Sky *= 2.;
-        const FLinearColor Low(.95f, .55f, .52f), Midnight(.035f, .055f, .13f);
-        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Blend(Low, White, Rise));
+        const FLinearColor Low(2.6f, 1.1f, 1.f), Midnight(.035f, .055f, .13f), Noon(float(1.5 - .5 * Go), float(1.4 - .4 * Go), float(1.4 - .4 * Go));
+        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Blend(Low, Noon, Rise));
         return S;
     }
     // What to multiply the sky by for it to come out in the wanted colour. The engine lights the whole sky with the
