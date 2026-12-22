@@ -725,6 +725,8 @@ private:
     // Each kind's three set-ups: kind * Spots + spot.
     UPROPERTY() TObjectPtr<USceneComponent> EventSets[FMotelEvents::Sets];
     UPROPERTY() TObjectPtr<USceneComponent> EventDays[FMotelEvents::Count];
+    // The bride and groom: 0 is the groom.
+    UPROPERTY() FTravelerRig Couple[2];
     UPROPERTY() TObjectPtr<USceneComponent> EventBunting;
     void BuildEvents();
     void BuildEventBoard();

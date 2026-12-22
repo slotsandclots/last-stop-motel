@@ -268,7 +268,7 @@ void AMotelSite::BuildEventDays()
     Solid({-1660,700,150},{9,9,300},TEXT("FFF0D0"));
     for(double Y:{480.,920.}) Solid({-1180,Y,150},{9,9,300},TEXT("FFF0D0"));
 
-    // The wedding: a white tent over a dance floor, two long tables, and the couple in cardboard for photos.
+    // The wedding: a white tent over a dance floor, two long tables, and the couple. They are cardboard until their models are imported.
     Group=EventDays[MotelEvent::Wedding]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     Banner(TEXT("JUST MARRIED"));
     Tent({-1420,700,-2},340,760,235,24,TEXT("FFF8EC"));
@@ -286,10 +286,16 @@ void AMotelSite::BuildEventDays()
     {
         const double Y=700+Side*24;
         const bool Suit=Side<0;
+        const int32 Mark=BuiltParts.Num();
         Piece({-1530,Y,58},{4,Suit?34.:58.,116},Suit?TEXT("2B2A33"):TEXT("FFFFFF"));
         Piece({-1530,Y,134},{5,36,40},Suit?TEXT("2B2A33"):TEXT("FFFFFF"));
         Piece({-1530,Y,168},{6,26,32},TEXT("C98F6B"),Ball);
         Piece({-1530,Y,181},{7,29,15},Suit?TEXT("472E2A"):TEXT("8A4A22"),Ball);
+        // Turned a little toward each other.
+        FTravelerRig& Rig=Couple[Suit?0:1];
+        Rig.Body=Part(NewObject<USceneComponent>(this),{-1530,700+Side*36,.2},Group);
+        Rig.Body->SetRelativeRotation(FRotator(0,-Side*12,0));
+        DressFigure(Rig,Suit?TEXT("Groom"):TEXT("Bride"),Mark,false);
     }
 
     // The convention: two small tents, a cold campfire, and Bigfoot in cardboard, walking away three times.
@@ -354,6 +360,7 @@ void AMotelSite::ShowEvents()
             SwapEventGroup(EventSets[Kind*FMotelEvents::Spots+I],Events.Booked() && Events.Which==Kind && Events.SetUpDone(I));
     }
     for(int32 Kind=0;Kind<FMotelEvents::Count;++Kind) SwapEventGroup(EventDays[Kind],On && Events.Which==Kind);
+    for(FTravelerRig& Rig:Couple) Animate(Rig,Rig.Idle);
     SwapEventGroup(EventBunting,On);
     SwapEventGroup(EventPlaques,Events.Offered());
     FString Lines[3]={TEXT("NOTHING BOOKED"),FString::Printf(TEXT("LEVEL %d"),FMotelEvents::HostLevel),
