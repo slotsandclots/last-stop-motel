@@ -515,7 +515,7 @@ void AMotelSite::BuildOpeningWreck()
             Hang(Set.Planks[1],{0,-62,0},{4,230,20},Wood);
             Hang(Set.Planks[1],{-2.6,0,0},{2,4,4},Chrome,FRotator::ZeroRotator,Ball);
         }
-        bHeld=!K;
+        bHeld=K!=1;
         On(Item,{-31,Y+310,148},{4,226,20},K==2?Wood:OldWood,FRotator(0,0,Flip*-7));
         bHeld=false;
         if(K!=2) On(Item,{-31,Y+310,112},{4,232,20},Wood,FRotator(0,0,Flip*3));
@@ -866,10 +866,10 @@ void AMotelSite::MoveOpeningRepairs()
         FRotator Turn=Bit.Turn;
         if(Bit.bHeld)
         {
-            // In their hands first. Room 101's board tips as one end comes away.
+            // In their hands first. The boards at 101 and 103 tip as one end comes away.
             const FVector By=FOpeningPlan::Pulled(Bit.Item,T);
             Spot=Spot+By;
-            if(Bit.Item==OpeningWreck::Room101) Turn.Roll+=.12*By.X;
+            if(Bit.Item==OpeningWreck::Room101 || Bit.Item==OpeningWreck::Room103) Turn.Roll+=.12*By.X;
             else Turn.Pitch-=.25*By.Z;
         }
         switch(Bit.Way)

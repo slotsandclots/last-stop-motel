@@ -356,12 +356,14 @@ def fit():
         curls[f]=o[1]
     print('cap grip: gap',round(gap,3),'wrist',[round(x,3) for x in w],'fingers',d[:],'curl',curls); return w,d,p,curls
 WRAP=fit()
+TOG0=TOGETHER
 def hips(t):
+    global TOGETHER
     fr,f,side=standing(t); q=QM; k=1-ease(H+2.4,H+2.85,t); pu=lambda a,w:math.exp(-((t-a)/w)**2)
     side=.95-1.5*ease(H+.95,H+1.7,t)+.55*ease(H+2.5,H+3.0,t); weight(fr,q,MARK,side,f); breathe(fr,q,t)
-    br=ease(H+1.15,H+1.7,t)-ease(H+1.85,H+2.3,t); nod=9*(ease(H+2.3,H+2.46,t)-ease(H+2.52,H+2.8,t)); end=ease(H+4.4,H+4.8,t); hit=pu(H+3.3,.055); pre=pu(H+3.08,.10)
+    br=ease(H+1.15,H+1.7,t)-ease(H+1.85,H+2.3,t); nod=9*(ease(H+2.3,H+2.46,t)-ease(H+2.52,H+2.8,t)); end=ease(H+4.4,H+4.8,t); hit=pu(H+3.28,.055); pre=pu(H+3.08,.10)
     lk=lambda x:20*(1-ease(H+.25,H+.6,x))-34*(ease(H+.35,H+.75,x)-ease(H+1.0,H+1.45,x)); yawk=lk(t); yc=lk(t-.13)
-    st=math.sin((t-(H+3.62))*2*math.pi*2.1)*(ease(H+3.62,H+3.75,t)-ease(H+4.2,H+4.35,t))
+    st=math.sin((t-(H+3.62))*2*math.pi*3.4)*(ease(H+3.62,H+3.75,t)-ease(H+4.3,H+4.45,t))
     turn(fr,'spine_01',rot(q@UY,-4*br-2*k+3*hit-4*pre+10*end)@rot(UZ,yc*.10)); turn(fr,'spine_02',rot(UZ,yc*.12+3*st)); turn(fr,'spine_03',rot(q@UY,-4*br-3*pre+3*hit)@rot(UZ,yc*.12)); shrug(fr,q,8*br-1.5+5*hit)
     turn(fr,'clavicle_l',rot(q@UX,-3*k)); head_look(fr,yawk*.62,3-7*br+nod+5*hit+12*end-2*ease(H+1.7,H+2.0,t)*(1-end),roll=-4*side*k,body=.0)
     W=R.fk(fr); pq=fr['Q']['pelvis']@rq['pelvis'].inverted(); PP=W['pelvis'].translation; I=q.inverted()
@@ -372,11 +374,12 @@ def hips(t):
         else: start=(H+2.4,(.05+.01*math.sin(t*1.3),g*.085,-.505),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),32)
         cen=I@(W['spine_03'].translation+q@V((.35,-.035,.03))-S); meet=lambda y,x=0,z=0:cen+V((x,g*y,z))
         # palms flat together with one hand turned across the other, so fingers lie over the back of it and never between
-        cd=V((.68,-g*.03,.73)) if s=='r' else V((.80,-g*.03,.60)); cp=V((0,-g,0)); ce=(-.3,g*1,-.6); w1=meet(PALM); sl=V((.030,0,.030))*(st if s=='r' else -st)
-        ks=[start,(H+2.78,meet(.20,-.05,-.14),ce,(.75,-g*.15,.4),(0,-g,.1),26),(H+3.10,meet(.25,-.02,.02),ce,cd,cp,12),(H+3.27,w1,ce,cd,cp,6),(H+3.36,meet(PALM+.022),ce,cd,cp,8),(H+3.5,w1+sl,ce,cd,cp,8),(H+4.35,w1+sl,ce,cd,cp,10),(H+4.62,meet(.17,-.06,-.22),(-.6,g*.7,-.5),(.6,-g*.1,-.6),cp,28),(H+4.95,(.08,g*.085,-.49),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30)]
+        cd=V((.80,-g*.02,.60)) if s=='r' else V((.76,-g*.02,.65)); cp=V((0,-g,0)); ce=(-.3,g*1,-.6); w1=meet(PALM); sl=V((.026,0,.022))*(st if s=='r' else -st)
+        ks=[start,(H+2.78,meet(.20,-.05,-.14),ce,(.75,-g*.15,.4),(0,-g,.1),26),(H+3.14,meet(.27,-.02,.02),ce,cd,cp,12),(H+3.25,w1,ce,cd,cp,1),(H+3.36,meet(PALM+.022),ce,cd,cp,1),(H+3.5,w1+sl,ce,cd,cp,1),(H+4.35,w1+sl,ce,cd,cp,2),(H+4.62,meet(.17,-.06,-.22),(-.6,g*.7,-.5),(.6,-g*.1,-.6),cp,28),(H+4.95,(.08,g*.085,-.49),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30)]
+        TOGETHER=1.0 if H+3.0<t<H+4.55 else TOG0
         path(fr,s,ks,ph,q,S,LIM_BEND+30*(ease(H+2.85,H+3.1,ph)-ease(H+4.35,H+4.6,ph)))
-    follow(fr,['toolbox','hammer']); return fr
-PALM=.012
+    TOGETHER=TOG0; follow(fr,['toolbox','hammer']); return fr
+PALM=.027
 HIP=None; HIPW=(-.02,.215,.13); HIPD=(.62,-.35,-.62); HIPP=(0,0,-.1)
 BOX=V((.10,-.33,.40))   # wrist when the box stands on the ground, from the mark in the walk's heading
 def lift(t):

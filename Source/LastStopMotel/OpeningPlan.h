@@ -89,13 +89,13 @@ struct FOpeningPlan
     // When a run-down piece is put right: once their hands have it loose, or else about half a beat in.
     static constexpr double FixedAt(int32 Item)
     {
-        return JobStart(Item) + (Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Weeds ? .6 : Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 ? .53 : .36);
+        return JobStart(Item) + (Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Weeds ? .6 : Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103 ? .53 : .36);
     }
     // How far what they are pulling at has come with their hands: X toward them, Z up.
     static FVector Pulled(int32 Item, double T)
     {
         const double U = Clamp01((T - JobStart(Item)) / Beat);
-        if (Item == OpeningWreck::Room101) return FVector(-36, 0, -5) * Ease(.05, .42, U);
+        if (Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103) return FVector(-36, 0, -5) * Ease(.05, .42, U);
         return FVector(-22, 0, 42) * Ease(.1, .55, U);
     }
     // 1 while it is still broken, then quickly down to 0 as it goes.
@@ -310,7 +310,7 @@ struct FOpeningPlan
         switch (Job)
         {
         case OpeningWreck::SaleBoard: case OpeningWreck::Weeds: case OpeningWreck::Junk: A.Clip = TEXT("A_Pull"); break;
-        case OpeningWreck::Entrance: case OpeningWreck::Room101: A.Clip = TEXT("A_Pry"); break;
+        case OpeningWreck::Entrance: case OpeningWreck::Room101: case OpeningWreck::Room103: A.Clip = TEXT("A_Pry"); break;
         // Played once, on through the title.
         case OpeningWreck::Power: A.Clip = TEXT("A_Cheer"); A.Time = FMath::Min(Into, CheerLength); break;
         default:
