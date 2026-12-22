@@ -84,6 +84,7 @@
  "slots": [
   "char_atlas",
   "fabric_cotton__1E1613",
+  "fabric_cotton__2A1E17",
   "fabric_cotton__2A1F19",
   "fabric_cotton__A8322A",
   "gen_culturalibre_hair_02_hair__3F2D23",
@@ -95,7 +96,7 @@
   "leather__3A241A",
   "leather__7A4A2C"
  ],
- "tris": 54214,
+ "tris": 59554,
  "hurry_cycle_m": 2.94,
  "qa": {
   "ok": true,
@@ -116,14 +117,15 @@
    "body": 0.0811,
    "brows": 0.4932,
    "HeldL": 0.5224,
-   "moustache": 0.4699,
+   "moustache": 0.4711,
    "outfit": 0.0182,
    "scalp": 0.0,
    "scarf": 0.327,
    "shadesF": 0.357,
    "shadesL": 0.0,
    "shoes": 0.1015,
-   "square": 0.359
+   "square": 0.359,
+   "under": 0.0
   },
   "rejected_attempts": [
    [

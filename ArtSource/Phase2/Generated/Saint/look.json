@@ -11,7 +11,7 @@
   "african": 0.032,
   "asian": 0.037
  },
- "height_m": 1.917,
+ "height_m": 1.9178,
  "phenotype": {
   "gender": 1.0,
   "age": 0.708,
@@ -86,9 +86,10 @@
  "slots": [
   "char_atlas",
   "fabric_cotton__2A231E",
+  "fabric_cotton__332A24",
   "fabric_cotton__3A312A",
   "fabric_cotton__4A3F38",
-  "fabric_cotton__5C5047",
+  "fabric_cotton__4E443C",
   "fabric_cotton__6E6259",
   "fabric_cotton__A8322A",
   "gen_culturalibre_hair_01_hair__64574E",
@@ -100,10 +101,10 @@
   "gen_skin_middleage_caucasian_male_stubble__C5885F",
   "leather__9A7048"
  ],
- "tris": 76738,
+ "tris": 120858,
  "hurry_cycle_m": 2.946,
  "qa": {
-  "ok": true,
+  "ok": false,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
@@ -118,20 +119,22 @@
    "body_through_outfit": 15
   },
   "inward_area_fraction": {
-   "bandana": 0.4882,
+   "bandana": 0.4881,
    "body": 0.0568,
    "brows": 0.4933,
    "chain": 0.4212,
    "fringe": 0.3922,
-   "locks": 0.4044,
-   "locksGrey": 0.4135,
-   "moustache": 0.4686,
+   "locks": 0.409,
+   "locksGrey": 0.4141,
+   "moustache": 0.469,
    "outfit": 0.0407,
    "pendant": 0.461,
    "scalp": 0.0,
    "shadesF": 0.3289,
    "shadesL": 0.0,
    "shoes": 0.0153,
+   "strands": 0.0863,
+   "strandsGrey": 0.093,
    "under": 0.0,
    "vestIn": 0.0381
   },
@@ -199,6 +202,38 @@
    ],
    [
     "FAILED at export (see /home/claude/art/phase2/generated/build/logs/Saint_export.log)"
+   ],
+   [
+    "tris 131964"
+   ],
+   [
+    "tris 107716",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 107887"
+   ],
+   [
+    "tris 107302"
+   ],
+   [
+    "tris 107532",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 107455"
+   ],
+   [
+    "tris 105873"
+   ],
+   [
+    "tris 105190"
+   ],
+   [
+    "tris 135714"
+   ],
+   [
+    "tris 120858"
    ]
   ]
  },

@@ -80,9 +80,9 @@ void AShiftHUD::DrawHUD()
             // The motel's sign has the name on it. This is the line under it, between two gold rules.
             const float Y=H-Bar/2-19, Rule=130*Title;
             const FLinearColor Paint(Gold.R,Gold.G,Gold.B,Title);
-            Shadowed(TEXT("Opening day"),Y,34,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
-            Panel(W/2-Rule-120,Y+18,Rule,2,Paint);
-            Panel(W/2+120,Y+18,Rule,2,Paint);
+            Shadowed(TEXT("Opening day"),Y-4,46,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            Panel(W/2-Rule-155,Y+18,Rule,2,Paint);
+            Panel(W/2+155,Y+18,Rule,2,Paint);
         }
         const float Dark=float(FOpeningPlan::Fade(T));
         if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));
@@ -1458,12 +1458,15 @@ void AShiftHUD::DrawHUD()
         Line(P->UseKey.GetDisplayName().ToString(),X-145,Y+51,23,Navy,true);
         Line(Prompt,X+20,Y+51,22,Cream,true);
     }
+    const float BesideDebug=float(FDebugMenu::Left+FDebugMenu::Wide)+12;
     if(P->NoticeEnd>GetWorld()->GetTimeSeconds())
     {
         // A long notice widens its panel to the right, clear of the status rows on the left.
-        const float Most=W-28-(X-222), Size=Fit(P->Notice,22,Most-40), Across=FMath::Max(444.f,Wide(P->Notice,Size)+40);
-        Panel(X-222,H-131,Across,45,Navy);
-        Line(P->Notice,X-222+Across/2,H-120,Size,Cream,true);
+        // While the debug menu is open it starts beside that.
+        const float From=P->Debug.Open?FMath::Max(X-222,BesideDebug):X-222;
+        const float Most=W-28-From, Size=Fit(P->Notice,22,Most-40), Across=FMath::Max(444.f,Wide(P->Notice,Size)+40);
+        Panel(From,H-131,Across,45,Navy);
+        Line(P->Notice,From+Across/2,H-120,Size,Cream,true);
     }
     // Something a guest left behind just turned up: a card at the top, coloured by how rare it is.
     if(P->RevealEnd>GetWorld()->GetTimeSeconds() && Lost.Finds.IsValidIndex(P->RevealFind))
@@ -1471,7 +1474,8 @@ void AShiftHUD::DrawHUD()
         const FFind& F=Lost.Finds[P->RevealFind];
         const FFindItem& What=FLostAndFound::Item(F.Item);
         const FLinearColor Tier=TierTint(What.Tier);
-        const float CardX=W/2-196, CardY=24;
+        // Beside the debug menu there is only room for it under the room list.
+        const float CardX=P->Debug.Open?FMath::Max(W/2-196,BesideDebug):W/2-196, CardY=P->Debug.Open?FRoadLayout::Top+Height+FRoadLayout::Gap:24;
         Panel(CardX,CardY,392,146,Navy);
         Panel(CardX,CardY,392,6,Tier);
         Line(FString::Printf(TEXT("FOUND %s   /   ROOM %d"),*FString(FLostAndFound::SpotName(F.Spot)).ToUpper(),101+F.Room),CardX+18,CardY+16,15,Tier);
@@ -1480,6 +1484,8 @@ void AShiftHUD::DrawHUD()
         Line(What.Note,CardX+18,CardY+96,15,Cream);
         Line("Waiting in the lost and found case in the lobby",CardX+18,CardY+120,14,Muted);
     }
+    // The debug menu covers the rest, down the left side, and has its own line about the keys.
+    if(P->Debug.Open) return;
     // One slim line each, stacked up from the desk: deliveries, the staff, then a carried box. A line that needs the
     // owner turns gold with a bar beside it. The Tab panel covers all but the desk's, so the rest wait until it closes.
     int32 StatusRow=0;

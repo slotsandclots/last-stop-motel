@@ -513,7 +513,7 @@ void AShiftHUD::DrawDebug(ACaretaker& P)
     if(!M.Open) return;
     using D=FDebugMenu;
     const float S=FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
-    const FLinearColor Navy(.008f,.027f,.035f,.94f), Cream(1,.92f,.72f), Gold(1,.52f,.105f), White(1,1,.94f), Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
+    const FLinearColor Navy(.008f,.027f,.035f,.98f), Ink(.02f,.03f,.04f), Cream(1,.92f,.72f), Gold(1,.52f,.105f), White(1,1,.94f), Mint(.32f,.93f,.68f), Muted(.64f,.72f,.72f);
     UFont* Font=GEngine->GetLargeFont();
     auto Panel=[&](double X,double Y,double Width,double Height,FLinearColor Tint)
     {
@@ -540,7 +540,7 @@ void AShiftHUD::DrawDebug(ACaretaker& P)
         bool Moved=false;
         for(const FKnob& K:T.Knobs) Moved|=int32(K.Page)==I && K.Moved();
         Panel(D::TabX(I)+1,D::TabY(I)+1,D::TabWide-2,D::TabHigh-2,Here?Gold:FLinearColor(1,1,1,Hot?.2f:.08f));
-        Line(FTuning::PageName(EDebugPage(I)),D::TabX(I)+D::TabWide/2,D::TabY(I)+5,15,D::TabWide-14,Here?FLinearColor(.02f,.03f,.04f):Moved?Mint:White,1);
+        Line(FTuning::PageName(EDebugPage(I)),D::TabX(I)+D::TabWide/2,D::TabY(I)+5,15,D::TabWide-14,Here?Ink:Moved?Mint:White,1);
     }
     const TArray<int32> Rows=M.Rows();
     for(int32 Shown=0;Shown<D::RowsShown && Rows.IsValidIndex(M.First+Shown);++Shown)
@@ -560,8 +560,9 @@ void AShiftHUD::DrawDebug(ACaretaker& P)
         Line(K.Label,D::Left+14,Y+4,16,D::LessX-D::Left-20,Moved?Mint:Cream);
         auto Button=[&](double X,double Width,const TCHAR* Text,D::EHit Kind)
         {
-            Panel(X,Y+3,Width,D::RowHigh-6,Hot && Over.Kind==Kind?Gold:FLinearColor(1,1,1,.14f));
-            Line(Text,X+Width/2,Y+5,14,Width-6,White,1);
+            const bool Lit=Hot && Over.Kind==Kind;
+            Panel(X,Y+3,Width,D::RowHigh-6,Lit?Gold:FLinearColor(1,1,1,.14f));
+            Line(Text,X+Width/2,Y+5,14,Width-6,Lit?Ink:White,1);
         };
         Button(D::LessX,D::ButtonWide,TEXT("-"),D::EHit::Less);
         Button(D::MoreX,D::ButtonWide,TEXT("+"),D::EHit::More);
@@ -592,8 +593,9 @@ void AShiftHUD::DrawDebug(ACaretaker& P)
     Line(Foot,D::Left+14,D::FootTop+4,15,Numbers?D::Wide-196:D::Wide-28,Mint);
     if(Numbers)
     {
-        Panel(D::Left+D::Wide-170,D::FootTop+2,160,D::RowHigh-4,Over.Kind==D::EHit::UsualPage?Gold:FLinearColor(1,1,1,.14f));
-        Line(TEXT("Reset this page"),D::Left+D::Wide-90,D::FootTop+5,14,150,White,1);
+        const bool Lit=Over.Kind==D::EHit::UsualPage;
+        Panel(D::Left+D::Wide-170,D::FootTop+2,160,D::RowHigh-4,Lit?Gold:FLinearColor(1,1,1,.14f));
+        Line(TEXT("Reset this page"),D::Left+D::Wide-90,D::FootTop+5,14,150,Lit?Ink:White,1);
     }
     Line(TEXT("Mouse or arrow keys   /   Tab: next page   /   Enter: do it   /   Backspace: reset"),D::Left+14,D::FootTop+31,13,D::Wide-28,Muted);
     Line(TEXT("WASD still walks   /   Hold the right mouse button to look around"),D::Left+14,D::FootTop+49,13,D::Wide-28,Muted);
