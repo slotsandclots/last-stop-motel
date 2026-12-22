@@ -11,7 +11,7 @@
   "caucasian": 0.117,
   "asian": 0.0
  },
- "height_m": 1.8969,
+ "height_m": 1.8938,
  "phenotype": {
   "gender": 1.0,
   "age": 0.485,
@@ -74,6 +74,8 @@
  },
  "slots": [
   "char_atlas",
+  "fabric_cotton__1C1718",
+  "fabric_cotton__241E1F",
   "fabric_cotton__FFF1CA",
   "fabric_twill__E3C52B",
   "gen_eyebrow010_eyelashes01_browlash__231E20",
@@ -85,7 +87,7 @@
   "gen_skin_young_african_male__A26643",
   "plastic_char__FFF1CA"
  ],
- "tris": 33976,
+ "tris": 80168,
  "hurry_cycle_m": null,
  "qa": {
   "ok": true,
@@ -113,12 +115,16 @@
    "outfit": 0.0172,
    "scalp": 0.0,
    "shoes": 0.1017,
-   "sweatband": 0.4512,
+   "strands": 0.2065,
+   "sweatband": 0.4498,
    "vest": 0.4689
   },
   "rejected_attempts": [
    [
     "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Runner_prep.log)"
+   ],
+   [
+    "tris 131312"
    ]
   ]
  },

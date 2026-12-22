@@ -11,7 +11,7 @@
   "african": 0.013,
   "asian": 0.04
  },
- "height_m": 1.58,
+ "height_m": 1.5853,
  "phenotype": {
   "gender": 0.0,
   "age": 0.823,
@@ -94,7 +94,10 @@
  "slots": [
   "char_atlas",
   "fabric_cotton__9A928A",
+  "fabric_cotton__BDB6AB",
   "fabric_cotton__C2493C",
+  "fabric_cotton__C6BFB4",
+  "fabric_cotton__CFC8BD",
   "fabric_cotton__DCD6CC",
   "fabric_cotton__E0A296",
   "fabric_cotton__F4EADA",
@@ -110,10 +113,10 @@
   "plastic_char__8E2A2E",
   "plastic_char__D9A45C"
  ],
- "tris": 75604,
+ "tris": 131338,
  "hurry_cycle_m": 2.944,
  "qa": {
-  "ok": true,
+  "ok": false,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
@@ -135,15 +138,18 @@
    "apronTrim": 0.4175,
    "body": 0.0369,
    "brows": 0.4947,
-   "curls": 0.3378,
    "glasses": 0.4084,
    "HeldL": 0.273,
    "outfit": 0.0154,
+   "pearls": 0.3734,
    "ribbon": 0.4224,
    "ribbonIn": 0.46,
    "ribbonOne": 0.4043,
    "scalp": 0.0,
    "shoes": 0.0064,
+   "strands": 0.1032,
+   "strandsGrey": 0.1092,
+   "under": 0.0002,
    "vestIn": 0.0462
   },
   "rejected_attempts": [
@@ -156,6 +162,24 @@
    [
     "tris 82256",
     "weights"
+   ],
+   [
+    "tris 163936"
+   ],
+   [
+    "tris 122637"
+   ],
+   [
+    "tris 123333"
+   ],
+   [
+    "tris 123752"
+   ],
+   [
+    "tris 124310"
+   ],
+   [
+    "tris 131338"
    ]
   ]
  },

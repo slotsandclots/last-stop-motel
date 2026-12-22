@@ -11,7 +11,7 @@
   "african": 0.062,
   "asian": 0.036
  },
- "height_m": 1.8588,
+ "height_m": 1.8493,
  "phenotype": {
   "gender": 1.0,
   "age": 0.6,
@@ -93,7 +93,7 @@
   "gen_skin_middleage_caucasian_male_beard__E1A57B",
   "plastic_char__58C46A"
  ],
- "tris": 68978,
+ "tris": 74270,
  "hurry_cycle_m": 2.94,
  "qa": {
   "ok": false,
@@ -111,17 +111,18 @@
    "body_through_outfit": 17
   },
   "inward_area_fraction": {
-   "beard": 0.4039,
-   "beardUnder": 0.3157,
+   "beard": 0.408,
+   "beardUnder": 0.3386,
    "body": 0.0584,
    "brows": 0.4931,
    "goggles": 0.3089,
    "gStrap": 0.492,
    "HeldL": 0.2235,
    "hpCups": 0.4108,
-   "hpPads": 0.3039,
+   "hpPads": 0.4201,
    "hpTrim": 0.4456,
    "moustache": 0.484,
+   "nvGlow": 0.4094,
    "nvLens": 0.4763,
    "outfit": 0.0391,
    "scalp": 0.0,
@@ -152,6 +153,15 @@
    ],
    [
     "FAILED at export (see /home/claude/art/phase2/generated/build/logs/Ghost_export.log)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
    ],
    [
     "bag in legs (9 verts)"
