@@ -95,7 +95,7 @@ FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Ste
     const FVector Dir=Path[0]-Here;
     const FRotator Facing=FMath::RInterpConstantTo(Root->GetRelativeRotation(),Dir.Rotation(),Dt,440);
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
-    const float Travel=Turning?0.f:210.f*Dt;
+    const float Travel=Turning?0.f:210.f*FFeel::StaffWalk/100.f*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
     const float StepsWas=Steps;
     Steps+=Travel*UE_PI/79.f;

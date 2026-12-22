@@ -25,6 +25,7 @@
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "Tuning.h"
 #include "MotelSite.generated.h"
 
 class UAudioComponent;
@@ -261,6 +262,7 @@ public:
     FString DeskStatus() const;
     FString StatusText(int32 Index) const;
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     bool IsOpen(int32 Room) const { return Doors[Room].Open; }
     // Seconds the housekeeper spends on each chore. The final inspection takes a little under half that.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
@@ -389,7 +391,27 @@ public:
     bool StageOpeningEnd();
     bool TruckParked() const { return ParkedTruck!=nullptr; }
 
+    // The debug menu (DebugMenu.cpp). Retune brings the world in line after a number in Tuning.h changed, KeepTuning
+    // writes the changed ones to disk, and DebugDo uses a shortcut and returns a line about it.
+    void Retune();
+    bool KeepTuning();
+    FString DebugDo(EDebugDo What);
+    // Whether a shortcut has ever been used on this motel.
+    bool Debugged() const { return DebugUsed; }
+
 private:
+    void StartTuning();
+    void ApplyLook();
+    bool MarkDebug();
+    FString UndoDebug();
+    FString SkipNight();
+    void ShowOwned();
+    // Kept in the save (SaveState.h).
+    bool DebugUsed=false;
+    bool DebugLevels=false;
+    // Whether the menu's Look page has ever changed the light, and how bright each light indoors was built.
+    bool bLookTouched=false;
+    TMap<TWeakObjectPtr<UPointLightComponent>,float> BuiltGlow;
     double OpeningTime=-1;
     UPROPERTY() FOpeningSet OpeningSet;
     // The pickup, left standing after the cinematic until the player looks away.

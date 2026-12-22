@@ -48,7 +48,7 @@ struct FVending
     static constexpr int32 Capacity = 24;
     // A case of cans and snacks from the supply store: 12 items for $12, so each item costs the motel $1.
     static constexpr int32 CaseUnits = 12;
-    static constexpr int32 CasePrice = 12;
+    static inline int32 CasePrice = 12;
     // Vending cases waiting at the lobby door, carried or on the way, at most.
     static constexpr int32 MaxBoxes = 2;
     // The parcel item number of a vending case. Supply products are 0 to 2.
@@ -61,7 +61,8 @@ struct FVending
     // every night driver's cans. A save keeps the count within this.
     static constexpr int32 MostMissed = MotelPlan::MaxRooms * 3 + 5 * FSiteWorks::DriverWants;
 
-    static int32 Price(int32 I) { return I == Machine::Ice ? 40 : 100; }
+    static inline int32 Prices[Count] = {40, 100};
+    static int32 Price(int32 I) { return Prices[I == Machine::Ice ? Machine::Ice : Machine::Vending]; }
     static const TCHAR* Title(int32 I) { return I == Machine::Ice ? TEXT("Ice machine") : TEXT("Drinks + snacks machine"); }
     static const TCHAR* Pitch(int32 I)
     {

@@ -151,6 +151,10 @@ struct FMotelSnapshot
     FFame Fame;
     // The weekend event on offer or booked, and when the next may come (Events.h).
     FMotelEvents Events;
+    // The debug menu's marks: whether one of its shortcuts was ever used on this motel, and whether it ever ran with
+    // the levels moved. Either way what the motel owns stays on loading, though its reviews may not account for it.
+    bool DebugUsed = false;
+    bool DebugLevels = false;
 
     FString Write() const
     {
@@ -312,6 +316,8 @@ struct FMotelSnapshot
         Gold.Save(S);
         Fame.Save(S);
         Events.Write(S);
+        if (DebugUsed) S.Set(TEXT("debug.used"), 1);
+        if (DebugLevels || FMotelGrowth::StarsMoved()) S.Set(TEXT("debug.levels"), 1);
         return S.ToText();
     }
 
@@ -327,6 +333,9 @@ struct FMotelSnapshot
         constexpr int32 Big = 1000000;
         FMotelSnapshot Out;
         FReception& D = Out.Desk;
+        Out.DebugUsed = S.Get(TEXT("debug.used"), 0) == 1;
+        Out.DebugLevels = S.Get(TEXT("debug.levels"), 0) == 1;
+        D.Loose = Out.DebugUsed || Out.DebugLevels || FMotelGrowth::StarsMoved();
         D.Day = S.Get(TEXT("day"), 1, 1, Big);
         D.Next = S.Get(TEXT("next"), 0, 0, FReception::Count - 1);
         // Who is on the books and who is owed for today. Saves from before the clerk only say whether
@@ -390,13 +399,13 @@ struct FMotelSnapshot
             D.Receipts.Add(Bill);
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
-        D.Wing = S.Get(TEXT("wing"), 0) != 0 && D.Level() >= MotelPlan::WingLevel;
+        D.Wing = S.Get(TEXT("wing"), 0) != 0 && D.KeepsAt(MotelPlan::WingLevel);
         // A building work, like the wing, needs the level its reviews earned.
         // A value no save could have written counts as none.
         int32 Built = S.Get(TEXT("works"), 0);
         if (Built < 0 || Built >= (1 << SiteWork::Count)) Built = 0;
         for (int32 I = 0; I < SiteWork::Count; ++I)
-            if (((Built >> I) & 1) && D.Level() >= FSiteWorks::Plan(I).Level) D.Works |= uint8(1 << I);
+            if (((Built >> I) & 1) && D.KeepsAt(FSiteWorks::Plan(I).Level)) D.Works |= uint8(1 << I);
         D.Walkins = S.Get(TEXT("walkins"), 0, 0, D.Rooms());
         // Only open rooms are read: while the wing is closed its rooms stay as new and nobody stays in them.
         for (int32 I = 0; I < D.Rooms(); ++I)

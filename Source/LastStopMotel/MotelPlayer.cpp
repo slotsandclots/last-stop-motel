@@ -91,6 +91,7 @@ void ACaretaker::BeginPlay()
     Site=Cast<AMotelSite>(UGameplayStatics::GetActorOfClass(this,AMotelSite::StaticClass()));
     // The carried box's pieces only attach once play begins, so hiding it in the constructor misses them.
     RefreshCarry();
+    StartTuning();
     if (FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")))
         GetWorldTimerManager().SetTimer(CheckTimer,this,&ACaretaker::RunCheck,0.85f,true,3.f);
 
@@ -145,12 +146,41 @@ void ACaretaker::SetupPlayerInputComponent(UInputComponent* Input)
     Button(EKeys::N,&ACaretaker::StartOverDemo,true);
     Button(EKeys::M,&ACaretaker::StepSound,true);
     Button(EKeys::O,&ACaretaker::ReplayOpening,true);
+#if !UE_BUILD_SHIPPING
+    // The debug menu. All but F8 do nothing while it is closed.
+    Button(EKeys::F8,&ACaretaker::ToggleDebug,true);
+    Button(EKeys::Up,&ACaretaker::DebugUp,false);
+    Button(EKeys::Down,&ACaretaker::DebugDown,false);
+    Button(EKeys::Enter,&ACaretaker::RunDebug,false);
+    Button(EKeys::BackSpace,&ACaretaker::UsualDebug,false);
+    auto Repeat=[&](FKey Key,auto Handler)
+    {
+        auto* A=Action(EInputActionValueType::Boolean);
+        Mapping->MapKey(A,Key);
+        Controls->BindAction(A,ETriggerEvent::Started,this,Handler);
+        Controls->BindAction(A,ETriggerEvent::Completed,this,&ACaretaker::LetGoDebug);
+        Controls->BindAction(A,ETriggerEvent::Canceled,this,&ACaretaker::LetGoDebug);
+    };
+    Repeat(EKeys::Left,&ACaretaker::DebugLess);
+    Repeat(EKeys::Right,&ACaretaker::DebugMore);
+    auto* Wheel=Action(EInputActionValueType::Axis1D);
+    Mapping->MapKey(Wheel,EKeys::MouseWheelAxis);
+    Controls->BindAction(Wheel,ETriggerEvent::Triggered,this,&ACaretaker::DebugWheel);
+#endif
     Subsystem->AddMappingContext(Mapping,0);
 }
 
 void ACaretaker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
 {
     Super::CalcCamera(DeltaTime,View);
+    // The debug menu's lens. Close-ups and the cinematic set their own.
+    View.FOV=FFeel::Fov;
+    if(!FMath::IsNearlyEqual(FFeel::Bloom,.675f))
+    {
+        View.PostProcessBlendWeight=1.f;
+        View.PostProcessSettings.bOverride_BloomIntensity=true;
+        View.PostProcessSettings.BloomIntensity=FFeel::Bloom;
+    }
     if(Site && Site->InOpening())
     {
         // The last shot glides into the view the owner has anyway, wherever they stand.
@@ -212,12 +242,13 @@ void ACaretaker::ReplayOpening()
     NoticeEnd=0.f;
     Site->PlayOpening();
 }
-void ACaretaker::Grab() { if(Site && Site->InOpening()) { if(!Paused) SkipOpening(); return; } if(Site && !Paused) Feedback(Site->Grip(true)); }
-void ACaretaker::ToggleInventory() { if(!Held() && !Paused) InventoryOpen=!InventoryOpen; }
-void ACaretaker::ReleaseTool() { if(Site && !Paused) Feedback(Site->Grip(false)); }
+void ACaretaker::Grab() { if(Site && Site->InOpening()) { if(!Paused) SkipOpening(); return; } if(Debug.Open) { PressDebug(); return; } if(Site && !Paused) Feedback(Site->Grip(true)); }
+void ACaretaker::ToggleInventory() { if(Debug.Open) { Debug.Turn(1); return; } if(!Held() && !Paused) InventoryOpen=!InventoryOpen; }
+void ACaretaker::ReleaseTool() { if(Debug.Open) { LetGoDebug(); return; } if(Site && !Paused) Feedback(Site->Grip(false)); }
 void ACaretaker::LeaveWork()
 {
-    if(!Site || Paused || Site->InOpening() || Site->FameCardUp()) return;
+    // With the debug menu open the right button looks around instead.
+    if(!Site || Paused || Debug.Open || Site->InOpening() || Site->FameCardUp()) return;
     if(Site->Working()) Site->PutAway();
     else if(Site->Carrying()!=INDEX_NONE) Feedback(Site->DropParcel(this,GetControlRotation()));
     RefreshCarry();
@@ -233,6 +264,17 @@ void ACaretaker::Strafe(const FInputActionValue& V)
 void ACaretaker::Look(const FInputActionValue& V)
 {
     if(Site && (Site->InOpening() || Site->FameCardUp())) return;
+    if(Debug.Open)
+    {
+        const auto* PC=Cast<APlayerController>(Controller);
+        if(!PC || !PC->IsInputKeyDown(EKeys::RightMouseButton))
+        {
+            // Not by the sensitivity, which may be the very number being changed.
+            const FVector2D By=V.Get<FVector2D>();
+            Debug.Move(FVector2D(By.X,-By.Y)*15.);
+            return;
+        }
+    }
     FVector2D M=V.Get<FVector2D>()*Sensitivity;
     if(Site && Site->Working())
     {
@@ -242,8 +284,14 @@ void ACaretaker::Look(const FInputActionValue& V)
     AddControllerYawInput(M.X);
     AddControllerPitchInput(M.Y);
 }
+void ACaretaker::DebugWheel(const FInputActionValue& V)
+{
+    const float By=V.Get<float>();
+    if(Debug.Open && By!=0.f) Debug.Scroll(By>0?-3:3);
+}
 void ACaretaker::PauseDemo()
 {
+    if(Debug.Open) { CloseDebug(); return; }
     if(Site) Site->CancelGrip();
     UGameplayStatics::SetGamePaused(this,!Paused);
     Paused=UGameplayStatics::IsGamePaused(this);
@@ -306,7 +354,7 @@ void ACaretaker::QuitDemo()
 
 FName ACaretaker::Focus() const
 {
-    if(!Site||!Controller||Paused||Site->InOpening()) return NAME_None;
+    if(!Site||!Controller||Paused||Debug.Open||Site->InOpening()) return NAME_None;
     FVector Eye; FRotator Aim;
     CastChecked<APlayerController>(Controller)->GetPlayerViewPoint(Eye,Aim);
     FHitResult Hit;
@@ -320,6 +368,7 @@ FName ACaretaker::Focus() const
 void ACaretaker::Use()
 {
     if(Site && Site->InOpening()) { SkipOpening(); return; }
+    if(Debug.Open) return;
     if(Site && Site->Working()) { LeaveWork(); return; }
     if(Site && Site->FameCardUp()) { Feedback(Site->CloseFameCard()); return; }
     FName Id=Focus();

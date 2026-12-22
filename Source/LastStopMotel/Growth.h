@@ -5,7 +5,8 @@
 // a bad week slows the climb but never takes a level away, and a five-star stay counts five times a
 // one-star stay. Each level brings a new kind of guest to the desk, and later levels open bigger things
 // to buy. Money can't buy a level; only reviews can. Levels are milestones on the way up; the motel's
-// fame is still its star rating. The numbers here are placeholder tuning data.
+// fame is still its star rating. The numbers here are placeholder tuning data. Any number in the game that is
+// "static inline" instead of "static constexpr" can be changed while playing, on the debug menu (Tuning.h).
 struct FMotelGrowth
 {
     static constexpr int32 Levels = 4;
@@ -13,15 +14,29 @@ struct FMotelGrowth
     static constexpr int32 FirstGuests = 6;
     static constexpr int32 Guests = FirstGuests + Levels - 1;
     // Review stars, counted over the motel's whole life, that reach each level.
-    static constexpr int32 StarsFor(int32 Level) { return Level <= 1 ? 0 : Level == 2 ? 60 : Level == 3 ? 200 : 450; }
-    static constexpr int32 LevelAt(int32 Stars)
+    static constexpr int32 UsualStars[Levels + 1] = {0, 0, 60, 200, 450};
+    static inline int32 LevelStars[Levels + 1] = {0, 0, 60, 200, 450};
+    // A level never needs fewer stars than the one before it, wherever the debug menu puts them.
+    static int32 StarsFor(int32 Level)
+    {
+        int32 Most = 0;
+        for (int32 I = 2; I <= Levels && I <= Level; ++I) Most = LevelStars[I] > Most ? LevelStars[I] : Most;
+        return Most;
+    }
+    // Whether the debug menu has moved a level. A save then keeps everything it owns (FReception::Loose).
+    static bool StarsMoved()
+    {
+        for (int32 I = 2; I <= Levels; ++I) if (LevelStars[I] != UsualStars[I]) return true;
+        return false;
+    }
+    static int32 LevelAt(int32 Stars)
     {
         int32 Level = 1;
         while (Level < Levels && Stars >= StarsFor(Level + 1)) ++Level;
         return Level;
     }
     // Stars still to earn for the next level, or 0 at the top level.
-    static constexpr int32 ToNext(int32 Stars)
+    static int32 ToNext(int32 Stars)
     {
         const int32 Level = LevelAt(Stars);
         return Level >= Levels ? 0 : StarsFor(Level + 1) - Stars;
@@ -66,7 +81,7 @@ namespace MotelPlan
         return -1;
     }
     // Opening the wing, the big goal of level 2: the price, and the motel level and rating (in tenths of a star) it needs.
-    constexpr int32 WingPrice = 1200;
+    inline int32 WingPrice = 1200;
     constexpr int32 WingLevel = 2;
     constexpr int32 WingRating = 40;
 }
@@ -101,7 +116,7 @@ struct FSiteWorks
 {
     // A repaved lot puts guests in a better mood before they reach the desk: each hopes to pay this much more.
     // The owner still has to raise the room rates to collect it.
-    static constexpr int32 LotBudget = 5;
+    static inline int32 LotBudget = 5;
     // The neon sign is seen from the highway at night. Drivers pull in for a cold can from the drinks machine
     // and drive on: more of them the better the motel's name, so the sign pays best for a motel that keeps
     // its rating up. Each wants this many items and pays at most this much for one. They buy after the
@@ -117,11 +132,13 @@ struct FSiteWorks
     // Day-trippers pull over for a photo whether there is a room or not, more of them the better the motel's
     // name, and each buys one souvenir at this price. The day's sales go in the till as the night is closed
     // (FReception::EndDay). A dead roadside sign doesn't stop them: nobody misses a donut that size.
-    static constexpr int32 SouvenirPrice = 5;
+    static inline int32 SouvenirPrice = 5;
     static constexpr int32 DayTrippersAt(int32 Tenths) { return Tenths >= 48 ? 10 : Tenths >= 44 ? 8 : Tenths >= 38 ? 6 : 4; }
-    static const FSiteWorkPlan& Plan(int32 Work)
+    static const FSiteWorkPlan& Plan(int32 Work) { return Live(Work); }
+    // The plan itself, for the debug menu to change.
+    static FSiteWorkPlan& Live(int32 Work)
     {
-        static const FSiteWorkPlan Plans[SiteWork::Count] = {
+        static FSiteWorkPlan Plans[SiteWork::Count] = {
             {TEXT("Repaved parking lot"), TEXT("Lot"), TEXT("Repave the lot"), TEXT("REPAVE THE LOT"), TEXT("Guests will pay $5 more"),
                 TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 35},
             {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
@@ -137,5 +154,4 @@ static_assert(MotelPlan::RoomAtY(0) == 0 && MotelPlan::RoomAtY(MotelPlan::FirstR
     MotelPlan::RoomAtY(MotelPlan::RoomY(MotelPlan::FirstRooms)) == MotelPlan::FirstRooms && MotelPlan::RoomAtY(MotelPlan::NorthEnd) == -1 &&
     MotelPlan::WingLevel <= FMotelGrowth::Levels, "The drinks corner lies between Room 104 and the wing, and the wing's level can be reached");
 
-static_assert(FMotelGrowth::LevelAt(0) == 1 && FMotelGrowth::LevelAt(FMotelGrowth::StarsFor(FMotelGrowth::Levels)) == FMotelGrowth::Levels &&
-    FMotelGrowth::GuestsAt(FMotelGrowth::Levels) == FMotelGrowth::Guests, "A new motel is level 1 and the top level brings the last guest");
+static_assert(FMotelGrowth::GuestsAt(FMotelGrowth::Levels) == FMotelGrowth::Guests, "The top level brings the last guest");

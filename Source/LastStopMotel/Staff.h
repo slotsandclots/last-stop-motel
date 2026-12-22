@@ -11,14 +11,13 @@ enum class EStaffState : uint8 { Off, Idle, Walking, Cleaning, Blocked };
 struct FHousekeeper
 {
     // Paid once for every night the housekeeper is on staff, when the owner ends the night.
-    static constexpr int32 Wage = FReception::WageOf(Crew::Housekeeper);
+    static inline const int32& Wage = FReception::WagePay[Crew::Housekeeper];
     // Seconds of work per chore and for the final inspection, before MotelSite applies its own pace.
     static constexpr float ChoreSeconds = 10.f;
     static constexpr float InspectSeconds = 4.f;
     // Wages and power the till can't cover at night come out of the next bill, so every room must earn more.
     // Even the cheapest bill (MinRate, and more while staff are on the books: see FReception::Floor)
     // covers a night's power and wages left unpaid, so cash never goes below zero.
-    static_assert(FReception::NightlyCost + Wage <= FReception::MinRate, "The lowest room rate must cover a night's power and wages");
 
     EStaffState State = EStaffState::Off;
     // The room being turned over or walked to. INDEX_NONE means the housekeeper's spot in the lobby.

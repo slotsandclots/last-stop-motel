@@ -1476,6 +1476,62 @@ void ACaretaker::RunCheck()
         Expect(!Site->InOpening() && Site->SceneryPutAway()==0 && !Site->TruckParked(),TEXT("The cinematic ends by itself and leaves the lot to the car show"));
         Photo("OpeningEnd");
         break;
+    // The debug menu: a number moved with the mouse and put back, the light, then a few shortcuts and the way back.
+    case 178:
+        Move(-1110,-195,{0,80,163});
+        KeyEvent(EKeys::F8,IE_Pressed);
+        break;
+    case 179:
+    {
+        KeyEvent(EKeys::F8,IE_Released);
+        Expect(Debug.Open && Focus().IsNone() && !Paused,TEXT("F8 opens the debug menu and nothing behind it can be used"));
+        const int32 Was=FReception::NightlyCost;
+        Debug.Show(EDebugPage::Money);
+        Debug.Cursor={FDebugMenu::MoreX+8,FDebugMenu::RowY(0)+12};
+        Grab();
+        ReleaseTool();
+        Expect(FReception::NightlyCost==Was+5 && D.Spendable()<=FMath::Max(0,D.Books.Cash-Was-5),TEXT("One press of + raises the nightly cost for real"));
+        Photo("DebugMenu");
+        break;
+    }
+    case 180:
+    {
+        UsualDebug();
+        Expect(FReception::NightlyCost==20,TEXT("Backspace puts the picked number back"));
+        Debug.Show(EDebugPage::Look);
+        FTuning& T=FTuning::Get();
+        Expect(T.Set(T.Find(TEXT("look.sunheight")),8) && T.Set(T.Find(TEXT("look.indoors")),200),TEXT("The light can be changed"));
+        DebugChanged(INDEX_NONE);
+        break;
+    }
+    case 181: Photo("DebugLook"); break;
+    case 182:
+    {
+        if(FTuning::Get().ResetPage(EDebugPage::Look)) DebugChanged(INDEX_NONE);
+        LetGoDebug();
+        const int32 Cash=D.Books.Cash, Day=D.Day, Reviews=D.Receipts.Num();
+        Debug.Show(EDebugPage::Shortcuts);
+        RunDebug();
+        Expect(D.Books.Cash==Cash+100 && Site->Debugged(),TEXT("A shortcut adds $100"));
+        Site->DebugDo(EDebugDo::ReadyRooms);
+        Expect(Site->Done(),TEXT("A shortcut readies every empty room"));
+        if(D.Staying() || D.Customer()!=INDEX_NONE)
+        {
+            const FString Said=Site->DebugDo(EDebugDo::NextMorning);
+            UE_LOG(LogTemp,Display,TEXT("MOTEL skipping a night said: %s"),*Said);
+            Expect(D.Day==Day+1,TEXT("A shortcut skips to the next morning"));
+        }
+        else UE_LOG(LogTemp,Display,TEXT("MOTEL nobody to sell a room to, so skipping a night was not tried"));
+        Debug.Note=Site->DebugDo(EDebugDo::GoBack);
+        Expect(D.Books.Cash==Cash && D.Day==Day && D.Receipts.Num()==Reviews && !Site->Debugged(),TEXT("Going back undoes every shortcut"));
+        Photo("DebugShortcuts");
+        break;
+    }
+    case 183: KeyEvent(EKeys::Escape,IE_Pressed); break;
+    case 184:
+        KeyEvent(EKeys::Escape,IE_Released);
+        Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
+        break;
     default:
         // The walkthrough leaves some step numbers unused.
         if(CheckStep<=170) break;

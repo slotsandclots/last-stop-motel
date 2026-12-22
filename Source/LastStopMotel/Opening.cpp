@@ -1065,6 +1065,8 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     SkyFill->SetIntensity(SkyStrength);
     SkyFill->SetLightColor(FLinearColor::White);
     SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
+    // The debug menu may have other ideas about the light.
+    ApplyLook();
     if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
     SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
     if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);

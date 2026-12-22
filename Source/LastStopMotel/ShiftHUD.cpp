@@ -13,6 +13,8 @@ void AShiftHUD::DrawHUD()
     Super::DrawHUD();
     auto* P=Cast<ACaretaker>(GetOwningPawn());
     if(!P || !P->Site || !Canvas) return;
+    // Last, over whatever else is drawn below.
+    ON_SCOPE_EXIT { DrawDebug(*P); };
     float S=FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
     float W=Canvas->SizeX/S, H=Canvas->SizeY/S;
     FLinearColor Navy(.008f,.027f,.035f,.91f), Cream(1,.92f,.72f), Gold(1,.52f,.105f), White(1,1,.94f);
@@ -49,6 +51,9 @@ void AShiftHUD::DrawHUD()
             FString(TEXT("S   Save now       /       N   Start over")),W/2,H/2+81,20,Cream,true);
         Line("The motel also saves itself each time you close a night.",W/2,H/2+113,17,FLinearColor(.64f,.72f,.72f),true);
         if(!P->Site->InOpening()) Line("O   Watch the opening again",W/2,H/2+140,17,FLinearColor(.64f,.72f,.72f),true);
+#if !UE_BUILD_SHIPPING
+        Line("F8   Debug menu",W/2,H/2+206,17,FLinearColor(.64f,.72f,.72f),true);
+#endif
         if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+172,22,FLinearColor(.32f,.93f,.68f),true);
         return;
     }

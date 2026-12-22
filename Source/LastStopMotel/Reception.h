@@ -117,11 +117,11 @@ struct FReception
     // first bill of a morning can always pay what last night's till was short (see Staff.h).
     static constexpr int32 MinRate=55;
     // One unit each of sheets, cleaner and towels: a quarter of each case at the supply store.
-    static constexpr int32 RoomSupplies=12;
-    static constexpr int32 MaxRate=120;
+    static inline int32 RoomSupplies=12;
+    static inline int32 MaxRate=120;
     static constexpr int32 RateStep=5;
     // A guest takes a room up to this much over their budget, losing a star for every $10 or part of it.
-    static constexpr int32 Stretch=20;
+    static inline int32 Stretch=20;
     // The motel rating is the average of the last few reviews. Until there are that many, the gaps
     // count as the motel's old reputation.
     static constexpr int32 ReviewWindow=8;
@@ -160,13 +160,13 @@ struct FReception
     int32 SuiteExtra[MaxRooms]={};
     int32 ExtraIn(int32 Room) const { return Room>=0 && Room<MaxRooms?SuiteExtra[Room]:0; }
     // The highest nightly rate the desk allows for a room, before the refurbished bonus.
-    int32 TopRate(int32 Room) const { return MaxRate+ExtraIn(Room); }
+    int32 TopRate(int32 Room) const { return FMath::Max(MaxRate+ExtraIn(Room),Floor()); }
     // Dollars every guest hopes to pay on top for a few days after a great weekend event (set by Events.h).
     int32 Acclaim=0;
     // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
     bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
-    static constexpr int32 RefurbPrice=90;
+    static inline int32 RefurbPrice=90;
     static constexpr int32 RefurbBonus=10;
     uint8 Refurbished=0;
     bool IsRefurbished(int32 Room) const { return Room>=0 && Room<MaxRooms && (Refurbished>>Room)&1; }
@@ -189,7 +189,7 @@ struct FReception
     // Power and water for the building, charged once when a night ends. Purchases always leave
     // this much in the till, so ending a night never takes cash below zero, and the guests
     // staying that night pay more than it at checkout.
-    static constexpr int32 NightlyCost=20;
+    static inline int32 NightlyCost=20;
     FStay Stays[MaxRooms];
     TArray<FReceipt> Receipts;
     int32 Day=1;
@@ -245,6 +245,9 @@ struct FReception
         return Sum;
     }
     int32 Level() const { return FMotelGrowth::LevelAt(LifetimeStars()); }
+    // Set while reading a save the debug menu has had a hand in: what the motel owns stays, whatever its level.
+    bool Loose=false;
+    bool KeepsAt(int32 AtLevel) const { return Loose || Level()>=AtLevel; }
     // How many different travelers stop here now. Each level adds one to the first six.
     int32 Pool() const { return FMotelGrowth::GuestsAt(Level()); }
     // How many walk-ins come in a day at a rating. Never fewer than one, so an empty motel always has
@@ -254,13 +257,20 @@ struct FReception
     // walk-in a day from 3.8 stars and two more from 4.4.
     static constexpr int32 WingArrivalsAt(int32 Tenths) { return Tenths>=44?2:Tenths>=38?1:0; }
     // What the rating alone brings today, before the road report has its say.
-    int32 UsualArrivals() const { return ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0); }
+    int32 UsualArrivals() const
+    {
+        const int32 Come=ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0);
+        return MoreGuests?FMath::Clamp(Come+MoreGuests,1,Rooms()):Come;
+    }
+    // The debug menu's own say: walk-ins a day on top of that, and dollars on top of every guest's budget.
+    static inline int32 MoreGuests=0;
+    static inline int32 MoreBudget=0;
     // Whether the motel has earned the wing: the level and the rating, whatever the cash.
     bool WingEarned() const { return Level()>=MotelPlan::WingLevel && Rating()>=MotelPlan::WingRating; }
     // What the till can put toward anything but supplies and wages: a tool, a kit, a refurbishment, a machine, a
     // case of cans, repair parts, the wing or a building work. With nobody staying there is no bill coming in the
     // morning, so a case of each product stays in the till too: the owner can always clean a room and sell it.
-    static constexpr int32 SupplyReserve=4*RoomSupplies;
+    static inline int32 SupplyReserve=48;
     int32 ProjectBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:SupplyReserve)); }
     // Whether the page should say why it offers less than the till seems to hold, and the words for it. Short
     // goes after a refusal, and the other stands on its own.
@@ -395,7 +405,7 @@ struct FReception
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz()+Acclaim;
+        const int32 Usual=Profile(Visitor).Budget+MoreBudget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz()+Acclaim;
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
     // The same for one room: a themed suite is worth more to everyone. With no room it is the usual budget.
@@ -554,15 +564,20 @@ struct FReception
         Receipts.Add(Review);
         Books.Record(Day,ELedger::RoomPayment,Bill.Rate+Tip);
         Stays[I]=FStay{};
-        // Anything last night's till could not cover comes out of the first bill, which always covers it.
-        if(OwedPower) Books.Record(Day,ELedger::Operating,-OwedPower);
-        if(OwedWages) Books.Record(Day,ELedger::Wages,-OwedWages);
-        if(OwedPower+OwedWages) { CarriedDay=Day; Carried=OwedPower+OwedWages; }
-        OwedPower=OwedWages=0;
+        // Anything last night's till could not cover comes out of the first bill, which always covers it at the
+        // usual costs. With costs raised on the debug menu it may not: then the next bill pays the rest.
+        const int32 Power=FMath::Min(OwedPower,Books.Cash);
+        if(Power) Books.Record(Day,ELedger::Operating,-Power);
+        const int32 Pay=FMath::Min(OwedWages,Books.Cash);
+        if(Pay) Books.Record(Day,ELedger::Wages,-Pay);
+        if(Power+Pay) { Carried=(CarriedDay==Day?Carried:0)+Power+Pay; CarriedDay=Day; }
+        OwedPower-=Power;
+        OwedWages-=Pay;
         return true;
     }
     // What each job on the staff ladder is paid for a night.
-    static constexpr int32 WageOf(int32 Job) { return Job==Crew::Housekeeper?35:Job==Crew::Clerk?45:Job==Crew::Handyman?30:Job==Crew::Runner?30:0; }
+    static inline int32 WagePay[Crew::Count]={35,45,30,30};
+    static int32 WageOf(int32 Job) { return Job>=0 && Job<Crew::Count?WagePay[Job]:0; }
     static int32 Wages(uint8 Jobs)
     {
         int32 Sum=0;
@@ -652,7 +667,7 @@ struct FReception
     {
         return Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost);
     }
-    static constexpr int32 ThankYouTip=8;
+    static inline int32 ThankYouTip=8;
     static const TCHAR* AskText(uint8 Kind) { return Kind==GuestAsk::Towels?TEXT("extra towels"):TEXT("a wake-up call"); }
     // The guest in room I calls the desk. Only once per stay, and only on the night they arrived.
     bool Raise(int32 I)
@@ -812,5 +827,4 @@ struct FReception
     }
 };
 
-static_assert(FReception::MinRate%FReception::RateStep==0 && FReception::MaxRate%FReception::RateStep==0 &&
-    FReception::Rate(0)>=FReception::MinRate && FReception::Rate(FReception::MaxRooms-1)<=FReception::MaxRate,"Usual rates sit on the desk's $5 steps");
+static_assert(FReception::MinRate%FReception::RateStep==0 && FReception::Rate(0)>=FReception::MinRate,"Usual rates sit on the desk's $5 steps");

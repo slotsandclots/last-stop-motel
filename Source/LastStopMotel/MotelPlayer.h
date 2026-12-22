@@ -3,6 +3,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/HUD.h"
+#include "DebugMenu.h"
 #include "MotelPlayer.generated.h"
 
 class AMotelSite;
@@ -31,6 +32,7 @@ public:
     FKey UseKey = EKeys::E;
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& View) override;
     FName Focus() const;
     void Use();
@@ -61,11 +63,31 @@ public:
     void RefreshCarry();
     // Seconds of black left to clear after the opening cinematic is skipped.
     float SkipFade = 0;
+    // The debug menu (DebugMenu.h), which the HUD draws and keeps ticking.
+    FDebugMenu Debug;
+    void TickDebug();
 private:
     // The owner can't walk, look or reach during close-up work or the opening cinematic.
     bool Held() const;
     void SkipOpening();
     void ReplayOpening();
+    // The debug menu's keys and mouse (DebugMenu.cpp). Knob is a place in FTuning::Knobs.
+    void StartTuning();
+    void ToggleDebug();
+    void CloseDebug();
+    void PressDebug();
+    void HoldDebug(int32 Way);
+    void LetGoDebug();
+    void UsualDebug();
+    void RunDebug();
+    void DebugChanged(int32 Knob);
+    void DebugUp() { if(Debug.Open) Debug.Pick(Debug.Row - 1); }
+    void DebugDown() { if(Debug.Open) Debug.Pick(Debug.Row + 1); }
+    void DebugLess() { HoldDebug(-1); }
+    void DebugMore() { HoldDebug(1); }
+    void DebugWheel(const FInputActionValue& Value);
+    // A number was changed and isn't on disk yet.
+    bool bDebugChanged = false;
     // The cinematic shot drawn last, so each cut is a clean one.
     int32 LastShot = INDEX_NONE;
     void Forward(const FInputActionValue& Value);
@@ -105,6 +127,8 @@ class AShiftHUD : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+private:
+    void DrawDebug(ACaretaker& P);
 };
 
 

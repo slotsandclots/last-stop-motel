@@ -56,9 +56,11 @@ struct FSuites
     // while it plays up (MotelSuites::EPieceMood).
     static constexpr int32 Moods = 3, Groups = Suite::Count * Moods;
 
-    static const FSuitePlan& Plan(int32 S)
+    static const FSuitePlan& Plan(int32 S) { return Live(S); }
+    // The plan itself, for the debug menu to change.
+    static FSuitePlan& Live(int32 S)
     {
-        static const FSuitePlan Plans[Suite::Count] = {
+        static FSuitePlan Plans[Suite::Count] = {
             {TEXT("Cowboy suite"), TEXT("Cowboy"), TEXT("Barn walls, a wagon wheel, a cowhide rug and Sheriff Prickles, a cactus with a hat."),
                 TEXT("Road trippers, antique pickers, truckers love it"), TEXT("B23A26"), 1800, 3, 43, 30, 15,
                 TEXT("the Sheriff has lost his hat again. It is on the chair."), TEXT("the Sheriff has lost his hat"),
