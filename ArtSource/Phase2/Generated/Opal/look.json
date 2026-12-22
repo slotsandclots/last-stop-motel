@@ -11,7 +11,7 @@
   "african": 0.043,
   "asian": 0.101
  },
- "height_m": 1.6383,
+ "height_m": 1.6283,
  "phenotype": {
   "gender": 0.0,
   "age": 0.785,
@@ -95,28 +95,48 @@
  "tris": 26291,
  "hurry_cycle_m": 2.949,
  "qa": {
-  "ok": true,
+  "ok": false,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
   "lowest_foot_z": {
    "A_Hurry": -0.0,
+   "A_Brisk": -0.0002,
    "A_Idle": -0.0
   },
-  "bag_verts_inside": 0,
+  "bag_verts_inside": 2,
   "hair_through_hat": 0,
   "clipping": {
-   "body_through_outfit": 10
+   "body_through_outfit": 11
   },
   "inward_area_fraction": {
-   "body": 0.0657,
+   "body": 0.0677,
    "glasses": 0.3539,
-   "hat": 0.1254,
-   "outfit": 0.0413,
+   "hat": 0.1316,
+   "outfit": 0.0414,
    "scalp": 0.0,
    "shoes": 0.0252
   },
-  "rejected_attempts": []
+  "rejected_attempts": [
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ]
+  ]
  },
  "who": "Opal Finch, birdwatcher"
 }
