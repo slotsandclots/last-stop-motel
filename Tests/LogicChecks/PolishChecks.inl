@@ -82,7 +82,7 @@ static void QuietLineChecks()
         CHECK(Poor && FQuietLine::Goal(Grown, Corner, Decor) == Rich && FQuietLine::Next(Grown, Corner, Decor) == Rich,
             "Something big the motel has earned comes before a machine, and before the next hire once the till can pay for it");
     }
-    Desk.OnBooks = 15;
+    Desk.OnBooks = uint8((1 << Crew::Count) - 1);
     Desk.Books.Cash = 0;
     const FString Broke = FQuietLine::Next(Desk, Corner, Decor);
     CHECK(Broke.StartsWith("Save $") && Broke.Contains("machine"), "With everyone hired and an empty till it says what to save for");

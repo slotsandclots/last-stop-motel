@@ -17,11 +17,12 @@ enum class EAskState : uint8 { Quiet, Waiting, Answered, Dropped };
 // each. Those bits never move.
 namespace Crew
 {
-    constexpr int32 Housekeeper = 0, Clerk = 1, Handyman = 2, Runner = 3, Count = 4;
+    constexpr int32 Housekeeper = 0, Clerk = 1, Handyman = 2, Runner = 3, Auditor = 4, Count = 5;
     // What the desk calls each of them.
     inline const TCHAR* Name(int32 Job)
     {
-        return Job == Housekeeper ? TEXT("housekeeper") : Job == Clerk ? TEXT("clerk") : Job == Handyman ? TEXT("handyman") : TEXT("stock runner");
+        return Job == Housekeeper ? TEXT("housekeeper") : Job == Clerk ? TEXT("clerk") : Job == Handyman ? TEXT("handyman") :
+            Job == Runner ? TEXT("stock runner") : TEXT("night auditor");
     }
     // Everyone in a set of jobs, one bit each: "clerk", "clerk and handyman", or "crew" for three or more.
     inline FString Names(uint8 Jobs)
@@ -577,7 +578,7 @@ struct FReception
         return true;
     }
     // What each job on the staff ladder is paid for a night.
-    static inline int32 WagePay[Crew::Count]={35,45,30,30};
+    static inline int32 WagePay[Crew::Count]={35,45,30,30,25};
     static int32 WageOf(int32 Job) { return Job>=0 && Job<Crew::Count?WagePay[Job]:0; }
     static int32 Wages(uint8 Jobs)
     {
@@ -608,7 +609,7 @@ struct FReception
         if(Back)
         {
             Books.Record(Day,ELedger::Wages,-Back);
-            (Job==Crew::Handyman?HandymanBackPay:Job==Crew::Runner?RunnerBackPay:BackPay)=0;
+            OwedTo(Job)=0;
         }
         OnBooks|=uint8(1<<Job);
         Worked|=uint8(1<<Job);
@@ -633,8 +634,12 @@ struct FReception
     int32 HandymanBackPay=0;
     // And for the stock runner, who is owed separately too.
     int32 RunnerBackPay=0;
+    // And for the night auditor.
+    int32 AuditorBackPay=0;
+    // Where the back pay of anyone but the housekeeper is kept.
+    int32& OwedTo(int32 Job) { return Job==Crew::Handyman?HandymanBackPay:Job==Crew::Runner?RunnerBackPay:Job==Crew::Auditor?AuditorBackPay:BackPay; }
     // What someone is owed before they can be hired again.
-    int32 BackPayOf(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Handyman?HandymanBackPay:Job==Crew::Runner?RunnerBackPay:BackPay; }
+    int32 BackPayOf(int32 Job) const { return Job==Crew::Housekeeper?0:Job==Crew::Handyman?HandymanBackPay:Job==Crew::Runner?RunnerBackPay:Job==Crew::Auditor?AuditorBackPay:BackPay; }
     // Power, water and the housekeeper's wage that the till could not cover when the night ended. They
     // are taken from the next bill collected, so cash never goes below zero.
     int32 OwedPower=0;
@@ -734,7 +739,7 @@ struct FReception
             if(!((Worked>>J)&1)) continue;
             const int32 Paid=FMath::Min(WageOf(J),Books.Cash);
             if(Paid) Books.Record(Day,ELedger::Wages,-Paid);
-            (J==Crew::Handyman?HandymanBackPay:J==Crew::Runner?RunnerBackPay:BackPay)+=WageOf(J)-Paid;
+            OwedTo(J)+=WageOf(J)-Paid;
             if(Paid<WageOf(J) && Employs(J))
             {
                 Dismiss(J);

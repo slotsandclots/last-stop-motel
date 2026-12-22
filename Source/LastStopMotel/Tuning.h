@@ -14,6 +14,7 @@
 #include "Finds.h"
 #include "Events.h"
 #include "Clerk.h"
+#include "NightDesk.h"
 #include "StockRunner.h"
 #include "Repairs.h"
 #include "SoundBook.h"
@@ -356,12 +357,17 @@ private:
         Whole(P::Staff, TEXT("wage.clerk"), TEXT("Clerk's wage"), Dollars, FReception::WagePay[Crew::Clerk], 5, 200, 5);
         Whole(P::Staff, TEXT("wage.handyman"), TEXT("Handyman's wage"), Dollars, FReception::WagePay[Crew::Handyman], 5, 200, 5);
         Whole(P::Staff, TEXT("wage.runner"), TEXT("Stock runner's wage"), Dollars, FReception::WagePay[Crew::Runner], 5, 200, 5);
+        Whole(P::Staff, TEXT("wage.auditor"), TEXT("Night auditor's wage"), Dollars, FReception::WagePay[Crew::Auditor], 5, 200, 5);
         Later(P::Staff, TEXT("chore.seconds"), TEXT("Housekeeper, each chore"), Seconds, 10, .5f, 60, .5f);
         Later(P::Staff, TEXT("clerk.seconds"), TEXT("Clerk, each guest"), Seconds, 6, .5f, 60, .5f);
         Later(P::Staff, TEXT("handyman.seconds"), TEXT("Handyman, each step"), Seconds, 8, .5f, 60, .5f);
         Whole(P::Staff, TEXT("clerk.nap"), TEXT("Clerk naps one day in"), None, FDeskClerk::NapOdds, 3, 60);
         Part(P::Staff, TEXT("runner.jog"), TEXT("Runner's speed, empty hands"), TEXT(" cm/s"), FStockRunner::JogSpeed, 50, 800, 10);
         Part(P::Staff, TEXT("runner.carry"), TEXT("Runner's speed with a box"), TEXT(" cm/s"), FStockRunner::CarrySpeed, 50, 800, 10);
+        Whole(P::Staff, TEXT("late.odds"), TEXT("Someone odd comes at 3 AM one night in"), None, FNightDesk::VisitOdds, 1, 30);
+        Whole(P::Staff, TEXT("late.rate"), TEXT("A 3 AM guest pays"), Dollars, FNightDesk::NightRate, 0, 200, 5);
+        Whole(P::Staff, TEXT("late.hear"), TEXT("You hear the bell one time in"), None, FNightDesk::HearOdds, 1, 30);
+        Whole(P::Staff, TEXT("late.story"), TEXT("Auditor halves one bill in"), None, FNightDesk::StoryOdds, 1, 30);
         Part(P::Staff, TEXT("staff.walk"), TEXT("Staff walking speed"), Percent, FFeel::StaffWalk, 25, 400, 5);
 
         Whole(P::Repairs, TEXT("break.odds"), TEXT("Something breaks one night in"), None, FRepairs::Odds, 1, 50);

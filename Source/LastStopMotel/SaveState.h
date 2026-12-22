@@ -19,6 +19,7 @@
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "NightDesk.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -151,6 +152,8 @@ struct FMotelSnapshot
     FFame Fame;
     // The weekend event on offer or booked, and when the next may come (Events.h).
     FMotelEvents Events;
+    // The night log, and the last night settled (NightDesk.h). Whether the auditor is hired is in the desk's books.
+    FNightDesk Night;
     // The debug menu's marks: whether one of its shortcuts was ever used on this motel, and whether it ever ran with
     // the levels moved. Either way what the motel owns stays on loading, though its reviews may not account for it.
     bool DebugUsed = false;
@@ -189,6 +192,7 @@ struct FMotelSnapshot
         S.Set(TEXT("handyman.seed.hi"), int32(Handyman.Seed >> 16));
         S.Set(TEXT("handyman.seed.lo"), int32(Handyman.Seed & 0xFFFF));
         S.Set(TEXT("runner.backpay"), Desk.RunnerBackPay);
+        S.Set(TEXT("auditor.backpay"), Desk.AuditorBackPay);
         S.Set(TEXT("runner.boxes"), Desk.BoxesRun);
         S.Set(TEXT("runner.boxesclosed"), Desk.BoxesRunClosed);
         S.Set(TEXT("runner.orders"), Runner.Orders);
@@ -316,6 +320,7 @@ struct FMotelSnapshot
         Gold.Save(S);
         Fame.Save(S);
         Events.Write(S);
+        Night.Write(S);
         if (DebugUsed) S.Set(TEXT("debug.used"), 1);
         if (DebugLevels || FMotelGrowth::StarsMoved()) S.Set(TEXT("debug.levels"), 1);
         return S.ToText();
@@ -372,7 +377,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::Events)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::NightDesk)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -509,6 +514,7 @@ struct FMotelSnapshot
         if (Dice) Out.ClerkSeed = Dice;
         // Older saves have no runner: nobody hired, nothing owed and automatic orders on for when one is.
         D.RunnerBackPay = S.Get(TEXT("runner.backpay"), 0, 0, Big);
+        D.AuditorBackPay = S.Get(TEXT("auditor.backpay"), 0, 0, Big);
         D.BoxesRun = S.Get(TEXT("runner.boxes"), 0, 0, Big);
         D.BoxesRunClosed = S.Get(TEXT("runner.boxesclosed"), 0, 0, Big);
         FStockRunner& Run = Out.Runner;
@@ -581,6 +587,7 @@ struct FMotelSnapshot
         Out.Fame.Load(S, D);
         Out.Gold.Load(S, D);
         Out.Events.Read(S, D, V);
+        Out.Night.Read(S, D);
         *this = Out;
         return true;
     }
