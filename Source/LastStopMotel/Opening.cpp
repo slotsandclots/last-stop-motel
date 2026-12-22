@@ -740,9 +740,12 @@ void AMotelSite::MoveOpening()
         const FVector Behind=FRotator(0,Then.Yaw,0).RotateVector({-190.-40.*Odd,(I%2?74.:-74.)+40.*(Even-.5),0});
         MoveDust(Set.Dust[I],Then.Spot+Behind+FVector(14.*Age,52.*Age,Wide*.3+26.*Even*Age),Wide,Alpha,Even+Age*.05);
     }
-    // A soft warm light on the owner's face while they make up their mind, as if off the motel's front.
-    const bool bHero=FOpeningPlan::ShotAt(T)==OpeningShot::Hero;
-    Set.Fill->SetIntensity(bHero?2200.f:0.f);
+    // A soft warm light on faces and jobs that would be lost in the shade, as if off the motel's front.
+    FVector Lamp=FVector::ZeroVector;
+    double Bright=0;
+    const bool bLamp=FOpeningPlan::Fill(T,Lamp,Bright);
+    if(bLamp) Set.Fill->SetRelativeLocation(Lamp);
+    Set.Fill->SetIntensity(bLamp?float(Bright):0.f);
     // Lanterns along the front come up as the light goes, so the work carries on through the night.
     for(int32 I=0;I<UE_ARRAY_COUNT(Set.Lanterns);++I)
         Set.Lanterns[I]->SetIntensity(T>=FOpeningPlan::JobStart(OpeningWreck::Room102) && T<FOpeningPlan::JobStart(OpeningWreck::Power)?float(3400.*Sun.Dim):0.f);

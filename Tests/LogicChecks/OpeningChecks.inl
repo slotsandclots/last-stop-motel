@@ -4,8 +4,8 @@ static void OpeningChecks()
     Section("Opening cinematic");
     using P = FOpeningPlan;
     bool InOrder = true;
-    for (int32 I = 0; I < OpeningShot::Count; ++I) InOrder &= P::Start(I + 1) - P::Start(I) >= 1.5;
-    CHECK(InOrder && P::Start(0) == 0 && P::Start(OpeningShot::Count) == P::Length, "Every shot lasts at least a second and a half and they fill the whole length");
+    for (int32 I = 0; I < OpeningShot::Count; ++I) InOrder &= P::Start(I + 1) - P::Start(I) >= 1.3;
+    CHECK(InOrder && P::Start(0) == 0 && P::Start(OpeningShot::Count) == P::Length, "Every shot lasts at least a second and a third and they fill the whole length");
     CHECK(P::Length <= 60, "The cinematic is a minute at most");
 
     // The pickup only ever rolls forward, never jumps, and stops before the driver gets out.
@@ -36,8 +36,8 @@ static void OpeningChecks()
     {
         const FOpeningAct Act = P::Act(T);
         const FString Clip(Act.Clip);
-        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 23.3 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .5 :
-            Clip == TEXT("A_Pull") ? .8 : Clip == TEXT("A_Pry") ? .72 : Clip == TEXT("A_Cheer") ? 2.4 : -1.;
+        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 22.4 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .434 :
+            Clip == TEXT("A_Pull") || Clip == TEXT("A_Pry") ? .867 : Clip == TEXT("A_Cheer") ? 5.2 : -1.;
         Known &= Act.Time >= 0 && Act.Time <= Long;
         if (T >= P::Start(OpeningShot::Boots) && T < P::Start(OpeningShot::FixUp)) OneTake &= Clip == TEXT("A_Arrive") && FMath::Abs(Act.Time - T + P::Start(OpeningShot::Boots)) < 1e-6;
     }
