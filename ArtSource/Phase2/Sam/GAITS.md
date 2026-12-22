@@ -12,9 +12,9 @@ Measured on the final clips in `Sam.blend` (same data as the FBX files in `anims
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.94 m (median per frame 2.94 m), per foot {'l': 4.009, 'r': 4.009} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.10× the authored playback rate (cadence 147–180 steps/min).
 - **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.534 m.
 - **A_Walk** (UAL Walk_Loop, optional slow walk): not foot-locked, so the slide speed varies a little (0.974–1.114 m/s). Best fit CYCLE = 1.347 m (median 1.327 m), natural speed 1.01 m/s. Use A_Hurry at guest speeds.
-- A_Hurry: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.462, 1.494] m, head tilt [2.4, 2.4]°, bag bottom [0.204, 0.244] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Brisk: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.545, 1.58] m, head tilt [-0.4, 0.7]°, bag bottom [0.281, 0.329] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Walk: pelvis X range [0.0077, 0.0077] m (first = last), head height [1.525, 1.578] m, head tilt [1.8, 3.6]°, bag bottom [0.269, 0.332] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Idle: pelvis X range [-0.0321, -0.03] m (first = last), head height [1.535, 1.552] m, head tilt [-1.9, 2.6]°, bag bottom [0.276, 0.295] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_Hurry: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.462, 1.494] m, head tilt [2.4, 2.4]°, bag bottom [0.168, 0.208] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Brisk: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.545, 1.58] m, head tilt [-0.4, 0.7]°, bag bottom [0.245, 0.293] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Walk: pelvis X range [0.0077, 0.0077] m (first = last), head height [1.525, 1.578] m, head tilt [1.8, 3.6]°, bag bottom [0.233, 0.296] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Idle: pelvis X range [-0.0321, -0.03] m (first = last), head height [1.569, 1.584] m, head tilt [-1.9, 2.6]°, bag bottom [0.27, 0.288] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 
 Per-frame planted slide speeds are in `build/Sam/work/gaits.json`.
