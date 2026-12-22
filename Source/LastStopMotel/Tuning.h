@@ -13,6 +13,7 @@
 #include "Critics.h"
 #include "Finds.h"
 #include "Events.h"
+#include "Breakfast.h"
 #include "Clerk.h"
 #include "StockRunner.h"
 #include "Repairs.h"
@@ -327,6 +328,13 @@ private:
         Whole(P::Money, TEXT("price.cowboy"), TEXT("Cowboy suite"), Dollars, FSuites::Live(Suite::Cowboy).Price, 0, 20000, 100);
         Whole(P::Money, TEXT("price.haunted"), TEXT("Haunted suite"), Dollars, FSuites::Live(Suite::Haunted).Price, 0, 20000, 100);
         Whole(P::Money, TEXT("price.ufo"), TEXT("UFO suite"), Dollars, FSuites::Live(Suite::Ufo).Price, 0, 20000, 100);
+        Whole(P::Money, TEXT("price.breakfast"), TEXT("Breakfast counter"), Dollars, FBreakfast::Price, 0, 10000, 50);
+        Whole(P::Money, TEXT("price.helpyourself"), TEXT("Help Yourself sign"), Dollars, FBreakfast::SignPrice, 0, 1000, 10);
+        Whole(P::Money, TEXT("breakfast.after"), TEXT("Breakfasts before the Help Yourself sign"), None, FBreakfast::SignAfter, 0, 50);
+        Whole(P::Money, TEXT("breakfast.cost"), TEXT("Breakfast ingredients, each guest"), Dollars, FBreakfast::ServingCost, 0, 20);
+        Whole(P::Money, TEXT("tip.breakfast.gold"), TEXT("Tip for a golden waffle"), Dollars, FBreakfast::GoldenTip, 0, 50);
+        Whole(P::Money, TEXT("tip.breakfast"), TEXT("Tip for a pale or burnt waffle"), Dollars, FBreakfast::HandTip, 0, 50);
+        Whole(P::Money, TEXT("tip.breakfast.self"), TEXT("Tip for a help-yourself waffle"), Dollars, FBreakfast::PlainTip, 0, 50);
         Whole(P::Money, TEXT("star.first"), TEXT("First gold star"), Dollars, FGoldStars::FirstPrice, 0, 20000, 100);
         Whole(P::Money, TEXT("star.step"), TEXT("Each star after costs more by"), Dollars, FGoldStars::PriceStep, 0, 5000, 100);
 
@@ -359,6 +367,7 @@ private:
         Later(P::Staff, TEXT("chore.seconds"), TEXT("Housekeeper, each chore"), Seconds, 10, .5f, 60, .5f);
         Later(P::Staff, TEXT("clerk.seconds"), TEXT("Clerk, each guest"), Seconds, 6, .5f, 60, .5f);
         Later(P::Staff, TEXT("handyman.seconds"), TEXT("Handyman, each step"), Seconds, 8, .5f, 60, .5f);
+        Part(P::Staff, TEXT("clerk.breakfast"), TEXT("Clerk waits for your breakfast"), Seconds, FBreakfast::ClerkWaits, 0, 120, 5);
         Whole(P::Staff, TEXT("clerk.nap"), TEXT("Clerk naps one day in"), None, FDeskClerk::NapOdds, 3, 60);
         Part(P::Staff, TEXT("runner.jog"), TEXT("Runner's speed, empty hands"), TEXT(" cm/s"), FStockRunner::JogSpeed, 50, 800, 10);
         Part(P::Staff, TEXT("runner.carry"), TEXT("Runner's speed with a box"), TEXT(" cm/s"), FStockRunner::CarrySpeed, 50, 800, 10);
@@ -373,6 +382,8 @@ private:
         Later(P::Feel, TEXT("mouse"), TEXT("Mouse sensitivity"), None, 1.5f, .1f, 6, .1f);
         Part(P::Feel, TEXT("fov"), TEXT("Field of view"), TEXT(" degrees"), FFeel::Fov, 60, 120, 1);
         Later(P::Feel, TEXT("door.seconds"), TEXT("A door takes"), Seconds, .46f, .1f, 3, .02f);
+        Part(P::Feel, TEXT("waffle.golden"), TEXT("A waffle is golden after"), Seconds, FBreakfastWork::GoldenAt, 1, 60, .5f);
+        Part(P::Feel, TEXT("waffle.burnt"), TEXT("A waffle burns after"), Seconds, FBreakfastWork::BurntAt, 2, 90, .5f);
         Later(P::Feel, TEXT("delivery.seconds"), TEXT("A delivery takes"), Seconds, 60, 1, 600, 1);
         Part(P::Feel, TEXT("guest.walk"), TEXT("Guest walking speed"), Percent, FFeel::GuestWalk, 25, 400, 5);
 

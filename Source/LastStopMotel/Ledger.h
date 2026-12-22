@@ -5,7 +5,8 @@
 // LostAndFound: tips from guests whose things went back to them, and sales of things nobody claimed.
 // Souvenirs: what day-trippers paid for souvenirs of the giant donut.
 // Events: money up front for a weekend event, and what the event paid (Events.h).
-enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines, LostAndFound, Souvenirs, Events };
+// Breakfast: ingredients for the breakfast counter (Breakfast.h). The tips it earns are part of the room payments.
+enum class ELedger : uint8 { RoomPayment, Supplies, Operating, Upgrades, Wages, Machines, LostAndFound, Souvenirs, Events, Breakfast };
 
 struct FLedgerEntry
 {

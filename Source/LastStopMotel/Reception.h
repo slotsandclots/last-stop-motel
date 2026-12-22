@@ -93,6 +93,8 @@ struct FReceipt
     // An undercover critic's review: 0 for everyone else, otherwise CriticNote bits. It counts CriticWeight
     // times in the rating.
     uint8 Critic=0;
+    // The breakfast this guest had before checking out, as Fed packs it (Breakfast.h), or 0.
+    uint8 Breakfast=0;
 };
 
 struct FReception
