@@ -1,5 +1,6 @@
 #include "MotelSound.h"
 #include "MotelSite.h"
+#include "VoiceBook.h"
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -7,7 +8,9 @@
 #include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "UObject/WeakObjectPtr.h"
@@ -183,6 +186,51 @@ void AMotelSound::Start(EMotelSound Sound,const FVector& Where,bool Placed)
     if(!Voice.Player) return;
     Voice.Screen=Cue.Screen;
     Voice.Left=float(Data.Num())/(FSoundBook::Rate*Go.Pitch)+.3f;
+    Voices.Add(Voice);
+}
+
+void AMotelSound::Say(const AActor* Site,int32 Speaker,const FString& Text,const FVector& Spot)
+{
+    if(AMotelSound* Player=SoundFor(Site)) Player->Speak(Speaker,Text,Site->GetActorTransform().TransformPosition(Spot));
+}
+
+void AMotelSound::ForgetLine(const UObject* Context,bool Cut)
+{
+    AMotelSound* Player=SoundFor(Context);
+    if(!Player) return;
+    Player->Said.Empty();
+    if(Cut && Player->Talker.IsValid()) Player->Talker->Stop();
+}
+
+TArray<int16> AMotelSound::Recording(int32 Speaker,const FString& Text)
+{
+    const FString File=FVoiceBook::File(Speaker,Text);
+    TArray<uint8> Bytes;
+    if(File.IsEmpty() || !FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("Voices")/File),FILEREAD_Silent)) return {};
+    return FVoiceBook::Pcm(Bytes);
+}
+
+void AMotelSound::Speak(int32 Speaker,const FString& Text,const FVector& Where)
+{
+    const UWorld* World=GetWorld();
+    if(Silent() || !World || World->IsPaused()) return;
+    // Opening the desk again for the same guest doesn't make them repeat themselves.
+    const FString Line=FVoiceBook::File(Speaker,Text);
+    if(Line==Said) return;
+    Said=Line;
+    // Tick clears away a voice that was cut off once its time is up.
+    if(Talker.IsValid()) Talker->Stop();
+    Talker.Reset();
+    const TArray<int16> Data=Recording(Speaker,Text);
+    if(Data.IsEmpty()) return;
+    FMotelVoice Voice;
+    Voice.Wave=NewWave();
+    Voice.Wave->QueueAudio(reinterpret_cast<const uint8*>(Data.GetData()),Data.Num()*int32(sizeof(int16)));
+    Voice.Player=UGameplayStatics::SpawnSoundAtLocation(this,Voice.Wave,Where,FRotator::ZeroRotator,
+        FVoiceBook::Gain*FSoundVolume::Scale(Volume),1.f,0.f,ReachOf(FVoiceBook::Reach),nullptr,true);
+    if(!Voice.Player) return;
+    Voice.Left=float(Data.Num())/FSoundBook::Rate+.3f;
+    Talker=Voice.Player.Get();
     Voices.Add(Voice);
 }
 

@@ -119,10 +119,6 @@ FString AMotelSite::Objective(int32 Inside) const
         return {};
     };
 
-    // Standing by a dark lamp with the chores done. It comes before the inspection, since a room that passes
-    // can be sold at once.
-    if(Inside!=INDEX_NONE && Bulbs.Dark(Inside) && (Rooms[Inside].Available() || Rooms[Inside].CanInspect()))
-        return TEXT("Fit a new bulb in the bedside lamp");
     if(Inside!=INDEX_NONE && Rooms[Inside].State()==ERoomState::Dirty)
     {
         const auto& R=Rooms[Inside];
@@ -174,11 +170,7 @@ FString AMotelSite::Objective(int32 Inside) const
     // A suite playing up costs its fans' tips, and takes one press to put right.
     if(const FString Odd=SuiteLine(); !Odd.IsEmpty()) return Odd;
     if(Done())
-    {
         if(const FString Drip=MendLine(false); !Drip.IsEmpty()) return Drip;
-        // A dark lamp costs nothing by itself, so it comes last.
-        if(const FString Dim=BulbLine(); !Dim.IsEmpty()) return Dim;
-    }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
     {
@@ -295,7 +287,6 @@ FString AMotelSite::Prompt(FName T) const
         return FString::Printf(TEXT("%s  /  %d"),Verb,101+S.Index);
     }
     if(R.State()==ERoomState::Occupied) return {};
-    if(S.Action=="Lamp" && Bulbs.Dark(S.Index)) return FString::Printf(TEXT("Fit a new bulb  /  %s"),*FLampBulbs::CostText(Register));
     if(S.Action=="Lamp") return Fixtures[S.Index].Lamp->IsVisible()?TEXT("Turn off lamp"):TEXT("Turn on lamp");
     if(S.Action=="Inspect") return R.CanInspect()?TEXT("Mark room ready"):TEXT("Inspect room");
     if(S.Action=="Bed" && R.Needs(Chore::Bed)) return TEXT("Change linens");
@@ -406,11 +397,6 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return FString::Printf(TEXT("Room %d  /  %s"),101+I,*StatusText(I));
     }
     if(InsideRoom(Visitor)!=I) return TEXT("Step inside the room first");
-    if(S.Action=="Lamp" && Bulbs.Dark(I))
-    {
-        BeginWork(I,Chore::Bulb);
-        return {};
-    }
     if(S.Action=="Lamp")
     {
         auto& F=Fixtures[I];

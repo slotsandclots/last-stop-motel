@@ -165,6 +165,8 @@ void AMotelSite::SendGuest(int32 Room)
     if(VisibleGuest==INDEX_NONE) return;
     Destination=Room;
     Pace=0;
+    // The next time they are at the counter they speak again, even if the words are the same.
+    AMotelSound::ForgetLine(this);
     Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Route.Reset();
     Route.Add({-100,Counter.Y,0});

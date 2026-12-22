@@ -448,8 +448,6 @@ void AMotelSite::Room(int32 Index)
     Parts.ShadeArt=Dress(TEXT("Room_Lamp_Shade"),{457,Y+173,131},Mark);
     Parts.Lamp=Glow({425,Y+173,140},1000,290,FColor(255,183,85));
     Parts.Lamp->SetVisibility(false);
-    Parts.Bulb=Box({440,Y+145,81.5},{8,8,11},"FFF6D8",NAME_None,nullptr,Ball,false);
-    Parts.Bulb->SetVisibility(false);
     CleaningStations(Index);
     // A framed desert print above the headboard and a wall-mounted TV.
     Mark=BuiltParts.Num();

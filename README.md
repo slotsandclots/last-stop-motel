@@ -166,7 +166,7 @@ What to listen for:
 - **The desk bell** rings when someone new is at the counter. A VIP gets a short horn call instead.
 - **The phone** rings at the front desk when a guest calls from their room. You can hear it from the far rooms.
 - **The till** rings when a bill is paid. Then a guest who left five stars goes out on three rising notes, and one who left three stars or fewer on a low droop. An undercover critic has a tune of their own.
-- **Cleaning** answers your hands: the cloth, the sheets, the litter, the towels. Two notes mean a chore is done, and three mean a room passed inspection, whether you or the housekeeper did it. A new lamp bulb clicks on first.
+- **Cleaning** answers your hands: the cloth, the sheets, the litter, the towels. Two notes mean a chore is done, and three mean a room passed inspection, whether you or the housekeeper did it.
 - **On the desk computer**, two quick rising notes mean you paid or hired, and two falling ones mean no: not enough cash, already owned or a limit reached.
 - **Two low, level notes** after a chore mean you're down to the last one of something in the whole motel, counting your bag, the shelf and the carton, with no box on the way. The housekeeper running out sounds the same.
 - **A springy clatter** goes with the notice about something that broke overnight. Each go with the toolbox is a tap, and three rising notes mean it is mended.
@@ -174,7 +174,9 @@ What to listen for:
 
 Footsteps, doors and boxes make their own sounds, and the staff and guests can be heard walking when they are close. Behind it all are the highway, a breeze and a couple of crickets, all quieter indoors, and an old radio in the lobby.
 
-Every sound is made by the game itself while it runs. There are no sound files.
+**Guests talk.** Open the desk and whoever is at the counter says what their card shows, once. Regulars and VIPs have a last word as they leave. Voices follow the same volume setting, and only one person speaks at a time. Buck the Jackalope never says a thing.
+
+Everything except the voices is made by the game itself while it runs. The voices are recordings in Content/Voices, made with a free AI voice model; Tools/Voices/README.md says how, and covers the licence.
 
 ## Saving
 
@@ -186,7 +188,7 @@ On the pause screen (**Esc**):
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 - **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -322,7 +324,7 @@ From the lot, a suite has its name along the canopy, a landmark on the roof and 
 
 After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it under *Staff wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
 
-The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. A blown lamp bulb is left to you. The day summary shows how many rooms they made ready.
+The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
 
 **Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
 
@@ -360,7 +362,7 @@ Once a clerk is on staff, the **Staff** tab offers the third hire: a **handyman*
 
 The handyman waits in the drinks corner in an orange shirt, blue dungarees and a red cap. When something breaks (see the next section) they walk to it and mend it with the same three steps you would use, about 8 seconds each:
 
-- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do, so blown lamp bulbs stay your job.
+- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do.
 - **Parts:** they buy them from the till at the usual price, $10 for a tap, $15 for the sign and $20 for a machine. They only use cash you could spend yourself, so the night's power, water and wages stay put. Parts show under **Upgrades and rooms** in the day summary.
 - **Working together:** you can still mend anything yourself, or finish a repair they started. The parts are only ever paid for once.
 
@@ -423,19 +425,6 @@ To mend something, walk up to it and press **E** three times: at the room's vani
 
 A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. A handyman does all of this for you (see the section above). What is broken, and how far each repair has got, is kept in your save.
 
-## Blown lamp bulbs
-
-Some guests stay up late, and now and then one of them leaves with the bedside lamp's bulb blown. Sam works past midnight, Gus plays the accordion, Vern leaves the light on for the ghosts and the Ghost O'Clock crew films all night. It starts on day 3 at the earliest and happens about once a week. A notice at checkout says whose fault it was and which room.
-
-The lamp stays dark, with a scorched shade, until you fit a new bulb. Step into the room once the guest has gone, press **E** on the lamp and drag the spare bulb from the nightstand up into the shade. The lamp comes on when it's in.
-
-- **It costs $4**, shown under **Upgrades and rooms** in the day summary. It only ever comes out of cash you can spare. If the till has less than $4 to spare it takes what there is, and if there's nothing to spare the bulb is free.
-- **It never holds a room up.** You can clean, inspect and sell a room with its lamp dark, before or after fitting the bulb. Ordinary guests don't take off a star for it.
-- **It's your job.** The housekeeper and the handyman leave bulbs to you. The room's checklist and the **Tab** room list show which lamp needs one, and the to-do line mentions it once the rooms are clean and nothing that costs you money is waiting.
-- **A critic notices.** If the lamp in an undercover critic's room had already been dark since the day before, it counts as something left broken (see the next section). A weekend event's *nothing broken* doesn't count lamps.
-
-At most two lamps are dark at once, and a few days always pass between one blown bulb and the next. Dark lamps are kept in your save. No guest blows a bulb while the scripted playtest runs, until its last steps stage one.
-
 ## Undercover critics
 
 Once the motel is doing well, a critic from the Roadside Gazette checks in now and then without saying so. It takes all three of day 10, motel level 2 and a rating of 4.2 stars or better, and then one comes about every 7 to 10 days. The critic is one of the day's ordinary walk-ins, with the same budget and wishes as always. Nobody is replaced, regulars are never critics, and no notice tells you. The clerk can't tell either.
@@ -444,7 +433,7 @@ There is one small clue. From level 2 the guest card says what each walk-in is c
 
 A critic judges what any guest would: a rate over their budget, office noise if they asked for quiet, and a call nobody answered. They also mark down what you left undone that day:
 
-- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before. The same goes for a dark lamp in their room.
+- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before.
 - **An empty drinks machine:** one star if it has nothing in it when you end the night. A motel without one loses nothing.
 
 They never mark down what you couldn't help: a repair or a case of cans the till couldn't pay for, something that broke after you closed, or a rate over their budget that is already the lowest the motel can charge.
@@ -474,7 +463,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
-- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, and the five-star banner's place among the other signs in RoadSigns.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp).
+- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, and the five-star banner's place among the other signs in RoadSigns.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp).
 - Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.

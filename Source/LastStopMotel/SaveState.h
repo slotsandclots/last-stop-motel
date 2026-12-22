@@ -6,7 +6,6 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
-#include "Bulbs.h"
 #include "Critics.h"
 #include "Handyman.h"
 #include "Machines.h"
@@ -125,8 +124,6 @@ struct FMotelSnapshot
     FRepairs Repairs;
     // The undercover critic: when the next may come, and a visit in progress.
     FCritics Critics;
-    // Which lamps have a blown bulb, and since when (Bulbs.h).
-    FLampBulbs Bulbs;
     // The handyman is on staff when the desk's books say so. Kept: what they have mended and improved, and
     // where their dice left off. They start again from the drinks corner.
     FHandyman Handyman;
@@ -266,7 +263,6 @@ struct FMotelSnapshot
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
         S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
         Critics.Write(S);
-        Bulbs.Write(S);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -475,7 +471,6 @@ struct FMotelSnapshot
         Fix.Tell(D, V);
         // The critic too: whoever they are must still be an ordinary walk-in in that room.
         Out.Critics.Read(S, D);
-        Out.Bulbs.Read(S, D);
         // Older saves have no handyman and nothing improved. Only things that are there can wear an improvement.
         FHandyman& H = Out.Handyman;
         H.Mends = S.Get(TEXT("handyman.mends"), 0, 0, Big);

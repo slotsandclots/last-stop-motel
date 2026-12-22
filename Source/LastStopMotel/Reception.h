@@ -44,7 +44,7 @@ namespace Crew
 // Seen is on every critic's review. The rest are things the owner left broken or empty.
 namespace CriticNote
 {
-    constexpr uint8 Seen = 1, Sign = 2, Ice = 4, Drinks = 8, Tap = 16, Empty = 32, Lamp = 64, All = 127;
+    constexpr uint8 Seen = 1, Sign = 2, Ice = 4, Drinks = 8, Tap = 16, Empty = 32, All = 63;
 }
 
 struct FTraveler
@@ -485,7 +485,7 @@ struct FReception
     static const TCHAR* CriticText(int32 Bit)
     {
         return Bit==CriticNote::Sign?TEXT("Flickering sign"):Bit==CriticNote::Ice?TEXT("Broken ice machine"):
-            Bit==CriticNote::Drinks?TEXT("Broken drinks machine"):Bit==CriticNote::Tap?TEXT("Dripping tap"):Bit==CriticNote::Lamp?TEXT("Dark lamp"):TEXT("Empty drinks machine");
+            Bit==CriticNote::Drinks?TEXT("Broken drinks machine"):Bit==CriticNote::Tap?TEXT("Dripping tap"):TEXT("Empty drinks machine");
     }
     bool CheckIn(int32 I,FRoomTurnover& Room)
     {

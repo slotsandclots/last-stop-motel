@@ -1,5 +1,6 @@
 #include "MotelSite.h"
 #include "MotelSave.h"
+#include "MotelSound.h"
 #include "SaveState.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
@@ -32,7 +33,6 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkSeed=Clerk.Seed;
     S.Repairs=Repairs;
     S.Critics=Critics;
-    S.Bulbs=Bulbs;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
     S.Runner=Runner;
@@ -62,13 +62,14 @@ FMotelSnapshot AMotelSite::Capture() const
 void AMotelSite::Apply(const FMotelSnapshot& S)
 {
     PutAway();
+    // Nobody finishes a sentence from the motel that was just left.
+    AMotelSound::ForgetLine(this,true);
     Hands=FHandWork{};
     Register=S.Desk;
     Register.Report=0;
     Register.Selected=INDEX_NONE;
     Register.ConfirmMorning=false;
     Register.Note.Empty();
-    Bulbs=S.Bulbs;
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
         Rooms[I]=S.Rooms[I];
@@ -76,7 +77,6 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Doors[I].Open=false;
         Fixtures[I].Lamp->SetVisibility(false);
         SetShade(Fixtures[I],TEXT("BBBBA4"));
-        ShowBulb(I);
     }
     Store=S.Stock;
     Tools=S.Tools;

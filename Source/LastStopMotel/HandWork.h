@@ -25,8 +25,7 @@ struct FHandGuide
 struct FHandWork
 {
     int32 Room=INDEX_NONE;
-    // A Chore value. Chore::Bulb needs more than eight bits.
-    uint16 Task=0;
+    uint8 Task=0;
     // With Task Chore::Finds: the hall of fame beside the lost and found case, which only has a list to read.
     bool Fame=false;
     FVector Eye=FVector::ZeroVector;

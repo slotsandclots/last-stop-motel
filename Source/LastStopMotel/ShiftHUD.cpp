@@ -2,6 +2,7 @@
 #include "MotelSite.h"
 #include "MotelSound.h"
 #include "HudLayout.h"
+#include "VoiceBook.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -409,13 +410,10 @@ void AShiftHUD::DrawHUD()
                 Line(V.Kind,BX+397,BY+22,18,Gold,true);
                 // A regular says hello according to how their last stay went.
                 const int32 Regular=Due>=0?INDEX_NONE:FRegulars::Waiting(D);
-                const int32 Leaving=Due>=0?FRegulars::Of(Guest):INDEX_NONE;
                 // So does a VIP, whose card also says how famous they are.
-                const int32 Vip=FVips::Waiting(D), VipLeaving=Due>=0?FVips::Of(Guest):INDEX_NONE;
-                const FString Hello=Regular>=0?Site.Guestbook().Greeting(Regular):Vip>=0?FString(Site.VipBook().Greeting(Vip)):FString(V.Request);
-                const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):
-                    VipLeaving>=0?FString(Site.VipBook().Checkout(VipLeaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
-                Line(Due>=0?Bye:Hello,BX+23,BY+58,21,Cream);
+                const int32 Vip=FVips::Waiting(D);
+                // The same words they say out loud.
+                Line(FVoiceBook::Card(D,Site.Guestbook(),Site.VipBook()),BX+23,BY+58,21,Cream);
                 // Say the number behind every review: what this guest hopes to pay at today's rating, and with a
                 // themed suite selected, what they would pay for that.
                 const int32 Hopes=D.WillPayIn(Guest,D.Selected);
@@ -1107,10 +1105,7 @@ void AShiftHUD::DrawHUD()
     const int32 Inside=Site.InsideRoom(P->GetActorLocation());
     const bool Working=Inside!=INDEX_NONE && Site.Status(Inside).State()==ERoomState::Dirty;
     const float Left=W-436;
-    // A blown lamp bulb adds a row to the room's checklist (Bulbs.h).
-    const bool DarkLamp=Working && Site.LampBulbs().Dark(Inside);
-    const float Extra=DarkLamp?27.f:0.f;
-    const float Height=Working?235.f+Extra:139.f;
+    const float Height=Working?235.f:139.f;
     Panel(Left,27,408,Height,Navy);
     Panel(Left,27,5,Height,Site.Done()?Mint:Gold);
     FString Title=FString::Printf(TEXT("MOTEL    /    DAY %02d    /    CASH $%d"),Site.Desk().Day,Site.Desk().Books.Cash);
@@ -1129,18 +1124,18 @@ void AShiftHUD::DrawHUD()
     if(Working)
     {
         const auto& R=Site.Status(Inside);
-        auto Row=[&](float Top, bool Pending, const TCHAR* Job, const TCHAR* Where)
+        auto Row=[&](float Top, uint8 Task, const TCHAR* Job, const TCHAR* Where)
         {
+            const bool Pending=R.Needs(Task);
             Panel(Left+23,Top+6,10,10,Pending?Gold:Mint);
             if(Pending) Panel(Left+25,Top+8,6,6,Navy);
             Line(Job,Left+43,Top,19,Pending?White:Mint);
             Line(Pending?Where:TEXT("Done"),Left+241,Top,18,Pending?Muted:Mint);
         };
-        Row(99,R.Needs(Chore::Trash),TEXT("Clear trash"),TEXT("Bin by TV"));
-        Row(126,R.Needs(Chore::Bed),TEXT("Change linens"),TEXT("Bed"));
-        Row(153,R.Needs(Chore::Sink),TEXT("Scrub vanity"),TEXT("Sink + mirror"));
-        Row(180,R.Needs(Chore::Towels),TEXT("Towels + soap"),TEXT("Wall shelf"));
-        if(DarkLamp) Row(207,true,TEXT("New lamp bulb"),TEXT("Nightstand"));
+        Row(99,Chore::Trash,TEXT("Clear trash"),TEXT("Bin by TV"));
+        Row(126,Chore::Bed,TEXT("Change linens"),TEXT("Bed"));
+        Row(153,Chore::Sink,TEXT("Scrub vanity"),TEXT("Sink + mirror"));
+        Row(180,Chore::Towels,TEXT("Towels + soap"),TEXT("Wall shelf"));
     }
     else
     {
@@ -1157,9 +1152,9 @@ void AShiftHUD::DrawHUD()
     }
     if(Working)
     {
-        Panel(Left+22,211+Extra,365,1,Muted);
-        Line(Site.Status(Inside).CanInspect()?"Final inspection due":"Inspection pending",Left+22,222+Extra,19,Gold);
-        Line("By the exit",Left+241,222+Extra,18,Muted);
+        Panel(Left+22,211,365,1,Muted);
+        Line(Site.Status(Inside).CanInspect()?"Final inspection due":"Inspection pending",Left+22,222,19,Gold);
+        Line("By the exit",Left+241,222,18,Muted);
     }
     // The road to five stars, under the day's panel while Tab is open (Fame.h).
     if(P->InventoryOpen)
@@ -1357,9 +1352,7 @@ void AShiftHUD::DrawHUD()
             }
             if(Site.Keeper().Hired() && Site.Keeper().Room==I && !Room.Available())
                 Info=TEXT("Housekeeper is on it");
-            // The bulb is the owner's to fit, whoever cleans the room.
-            if(Stay.Visitor<0 && Site.LampBulbs().Dark(I)) Info+=TEXT("  /  Lamp bulb");
-            Snug(Info,109,RowY+(Dense?2:4),Dense?16:19,303,Tint);
+            Line(Info,109,RowY+(Dense?2:4),Dense?16:19,Tint);
         }
         Panel(49,504,365,1,Muted);
         if(D.Receipts.IsEmpty()) Line("No payments collected yet.",49,523,18,Muted);

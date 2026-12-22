@@ -63,9 +63,8 @@ struct FCritics
     }
     // Call right after any check-in, whoever did it. A tap can't be mended around a guest, so a dripping one
     // is noted here, and only when it dripped all of yesterday too and the parts could be paid for. A rate over
-    // their budget is let pass when it is the lowest the motel can charge for any room. DarkLamp says the room's
-    // lamp has had a blown bulb since an earlier day (Bulbs.h); a new one never waits for money.
-    void Seat(FReception& Desk, int32 InRoom, const FRepairs& Repairs, bool DarkLamp = false)
+    // their budget is let pass when it is the lowest the motel can charge for any room.
+    void Seat(FReception& Desk, int32 InRoom, const FRepairs& Repairs)
     {
         if (!Desk.IsOpen(InRoom) || !Ordinary(Desk.Stays[InRoom].Visitor)) return;
         if (Pick != INDEX_NONE && Served == Pick)
@@ -79,7 +78,6 @@ struct FCritics
             const int32 Tap = FRepairs::TapOf(InRoom);
             int32 Cash = Desk.Spendable();
             if (((Old >> Tap) & 1) && CouldMend(Repairs, Tap, Cash)) Notes |= CriticNote::Tap;
-            if (DarkLamp) Notes |= CriticNote::Lamp;
         }
         ++Served;
     }
@@ -111,7 +109,7 @@ struct FCritics
     }
     static int32 StarsOff(uint8 Noted)
     {
-        const uint8 Broken = CriticNote::Sign | CriticNote::Drinks | CriticNote::Ice | CriticNote::Tap | CriticNote::Lamp;
+        const uint8 Broken = CriticNote::Sign | CriticNote::Drinks | CriticNote::Ice | CriticNote::Tap;
         return ((Noted & Broken) ? BrokenStars : 0) + ((Noted & CriticNote::Empty) ? EmptyStars : 0);
     }
     bool Staying(const FReception& Desk) const { return Desk.IsOpen(Room) && Ordinary(Desk.Stays[Room].Visitor); }

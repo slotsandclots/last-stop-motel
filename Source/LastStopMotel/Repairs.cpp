@@ -88,7 +88,9 @@ void AMotelSite::ShowMended(int32 Thing)
     // isn't a choice made for the new guest.
     Register.Selected=INDEX_NONE;
     Register.Note.Empty();
-    if(!Walking()) ShowCustomer();
+    if(Walking()) return;
+    ShowCustomer();
+    if(Hands.Task==Chore::Reception) GuestSpeaks();
 }
 
 void AMotelSite::RepairsNight()

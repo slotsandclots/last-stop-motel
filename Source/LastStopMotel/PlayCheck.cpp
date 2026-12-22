@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -1315,39 +1316,6 @@ void ACaretaker::RunCheck()
     case 153: Photo("SignsFarSide"); break;
     case 154: Move(-700,-260,{-38,-300,190}); break;
     case 155: Photo("DoorStars"); break;
-    // A blown lamp bulb, staged: no guest blows one during the playtest.
-    case 156:
-        Expect(!Site->LampBulbs().Count() && !Site->LampBulbs().Fitted,TEXT("No bulb blows during the playtest's own shift"));
-        Expect(Site->StageBulb() && Site->LampBulbs().Dark(0) && !Site->LampLit(0),TEXT("A blown bulb leaves the lamp dark"));
-        Expect(R.Available() && Site->Objective(0).Contains(TEXT("bulb")),TEXT("The room can still be sold, and the to-do line points at the lamp"));
-        Move(275,145,{457,173,135});
-        WaitChecks=0;
-        break;
-    case 157:
-        if(WaitChecks++) { Photo("BulbFitting"); break; }
-        Try("Lamp0");
-        Expect(Site->Working() && Site->Work().Task==Chore::Bulb && Site->Work().Guides.Num()==1 && !Site->LampLit(0),
-            TEXT("Using a dark lamp opens the bulb close-up"));
-        // Held halfway up, for the picture.
-        if(Site->Work().Guides.Num())
-        {
-            const auto G=Site->Work().Guides[0];
-            Pointer(G.From);
-            Grab();
-            Pointer(FMath::Lerp(G.From,G.To,.55f));
-        }
-        --CheckStep;
-        break;
-    case 158:
-    {
-        const int32 Cash=D.Books.Cash, Bill=FLampBulbs::Charge(D);
-        if(Site->Work().Guides.Num()) Pointer(Site->Work().Guides[0].To);
-        ReleaseTool();
-        Expect(!Site->Working() && Site->LampLit(0) && !Site->LampBulbs().Count() && Site->LampBulbs().Fitted==1 && D.Books.Cash==Cash-Bill,
-            TEXT("Dragging the new bulb into the lamp lights it, for the price on the prompt"));
-        Photo("BulbFitted");
-        break;
-    }
     // The sound setting on the pause screen. The playtest itself never plays a sound.
     case 131:
     {
@@ -1364,6 +1332,9 @@ void ACaretaker::RunCheck()
         }
         PauseDemo();
         Expect(Steps && !Paused,TEXT("M steps the sound through off, low, medium and high, and it is remembered"));
+        int32 Mute=0;
+        for(const FVoiceLine& Line:FVoiceBook::Script()) Mute+=AMotelSound::Recording(Line.Speaker,Line.Text).IsEmpty();
+        Expect(Mute==0,TEXT("Every spoken line has a recording that loads"));
         Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
         break;
     }

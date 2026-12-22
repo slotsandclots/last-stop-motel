@@ -1741,13 +1741,14 @@ static void RepairChecks()
 // Weekend events.
 #include "EventChecks.inl"
 #include "SoundChecks.inl"
+#include "VoiceChecks.inl"
 #include "PolishChecks.inl"
-#include "BulbChecks.inl"
 // The whole economy, day 1 to the ending.
 #include "PacingChecks.inl"
 
-int main()
+int main(int Many, char** Words)
 {
+    if (Many > 1 && std::string(Words[1]) == "--voice-lines") return ListVoiceLines();
     std::printf("Last Stop Motel logic checks\n");
     LedgerChecks();
     RoomChecks();
@@ -1785,11 +1786,11 @@ int main()
     EventChecks();
     SoundRecipeChecks();
     SoundRuleChecks();
+    VoiceChecks();
     ScreenChecks();
     QuietLineChecks();
     LobbyWayChecks();
     RoadSignChecks();
-    BulbChecks();
     PacingChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
