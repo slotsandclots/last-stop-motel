@@ -155,6 +155,10 @@ assets.save_loaded_asset(master)
 
 
 # 3. One instance per surface, and one per surface and colour used on a mesh.
+# Lit parts are small bulbs. The drinks machine's window is a whole panel, which would wash out its signs at that strength.
+PANELS = {"FFE3B8": .8}
+
+
 def instance(name, surface, tint_hex=None, glow=False):
     p = f"{root}/Materials/MI_{name}"
     mi = assets.load_asset(p) if assets.does_asset_exist(p) else tools.create_asset(
@@ -163,7 +167,7 @@ def instance(name, surface, tint_hex=None, glow=False):
     mel.set_material_instance_parent(mi, master)
     for kind in ("D", "NR"):
         mel.set_material_instance_texture_parameter_value(mi, kind + "Tex", tex[surface, kind])
-    for k, v in (("TileSize", s["tile"]), ("Broad", .8 if s["macro"] else 0), ("Metal", s["metallic"]), ("Glow", 4 if glow else 0)):
+    for k, v in (("TileSize", s["tile"]), ("Broad", .8 if s["macro"] else 0), ("Metal", s["metallic"]), ("Glow", PANELS.get(tint_hex, 4) if glow else 0)):
         mel.set_material_instance_scalar_parameter_value(mi, k, v)
     if tint_hex:
         mel.set_material_instance_vector_parameter_value(mi, "Tint", linear(tint_hex))

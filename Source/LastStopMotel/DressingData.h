@@ -448,7 +448,7 @@ namespace MotelDressing
         {TEXT("OPEN"),-6.8f,-183.f,172.f,17.f,180.f,TEXT("FF8FA8"),-1},
         {TEXT("NEWS"),-54.5f,-205.f,90.f,7.f,180.f,TEXT("FFF1CA"),-1},
         {TEXT("PHONE"),140.f,-867.5f,188.f,5.5f,-90.f,TEXT("FFF1CA"),-1},
-        {TEXT("COLD DRINKS"),85.f,1924.f,166.f,11.f,90.f,TEXT("FFF1CA"),-1},
+        {TEXT("COLD DRINKS"),95.f,1927.f,171.f,11.f,90.f,TEXT("FFF1CA"),-1},
         {TEXT("ICE"),205.f,1919.6f,128.f,22.f,90.f,TEXT("E9F3F1"),-1},
     };
     static constexpr int32 SiteSignsCount=UE_ARRAY_COUNT(SiteSigns);

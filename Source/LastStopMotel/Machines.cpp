@@ -50,7 +50,7 @@ void AMotelSite::BuildMachines()
         Item->SetCastShadow(false);
         VendingItems[K]=Item;
     }
-    VendingPrice=Label(TEXT("$2"),{122,1924.4,152},7.f,"FFF1CA",90);
+    VendingPrice=Label(TEXT("$2"),{122,1925.5,152},7.f,"FFF1CA",90);
     ShowMachines();
 }
 
