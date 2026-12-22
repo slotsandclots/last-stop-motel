@@ -106,6 +106,9 @@ struct FNightDesk
     int32 Settled = 0;
     // The latest visit, whichever way it went.
     FNightVisit Last;
+    // On nights the auditor has a feeling about, the clerk keeps the last clean room back until the log is full
+    // (FDeskClerk::Saving). Switched on and off on the Staff page.
+    bool Hold = true;
 
     static const FNightCaller& Caller(int32 W)
     {
@@ -405,6 +408,7 @@ struct FNightDesk
             S.Set(FString::Printf(TEXT("night.%d.visits"), W), Visits[W]);
         }
         S.Set(TEXT("night.droveon"), DroveOn);
+        S.Set(TEXT("night.hold"), Hold);
         S.Set(TEXT("night.settled"), Settled);
         S.Set(TEXT("night.last"), Last.Night);
         S.Set(TEXT("night.who"), Last.Who);
@@ -428,6 +432,7 @@ struct FNightDesk
             Visits[W] = Since[W] ? S.Get(FString::Printf(TEXT("night.%d.visits"), W), 1, 1, Before) : 0;
         }
         DroveOn = S.Get(TEXT("night.droveon"), 0, 0, Big);
+        Hold = S.Get(TEXT("night.hold"), 1) != 0;
         Settled = S.Get(TEXT("night.settled"), Before, 0, Before);
         FNightVisit N;
         N.Night = S.Get(TEXT("night.last"), 0, 0, Before);

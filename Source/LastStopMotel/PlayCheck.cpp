@@ -1578,10 +1578,65 @@ void ACaretaker::RunCheck()
         KeyEvent(EKeys::Escape,IE_Released);
         Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
         break;
+    // The night desk: the log, the auditor's things and their sheet on the Staff page. Nobody comes at 3 AM during a
+    // playtest, so the log is staged and the rules are tried on copies.
+    case 196:
+        LeaveWork();
+        Expect(Site->StageNight(false) && D.Employs(Crew::Auditor) && Site->NightLog().Entries()==8,TEXT("A night auditor and a part-filled log are on the books"));
+        Move(350,-500,{262,-425,110});
+        break;
+    case 197:
+        Try("NightLog");
+        Expect(Site->Working() && Site->Work().NightLog,TEXT("The night log opens on the front desk"));
+        Photo("NightLog");
+        break;
+    case 198:
+        LeaveWork();
+        Expect(Site->StageNight(true) && Site->NightLog().Complete(),TEXT("A full log earns the gold thermos"));
+        Move(340,-545,{252,-430,114});
+        break;
+    case 199: Photo("NightDesk"); break;
+    case 200: Move(380,-237,{236,-237,140}); break;
+    case 201:
+    {
+        auto Click=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        Try("Computer");
+        Click(FSupplier::StaffTabX,FSupplier::TabY);
+        for(int32 Go=0;Go<2 && !Site->Shop().AuditorPage;++Go) Click(FSupplier::RunnerTabX,FSupplier::RunnerTabY);
+        Expect(Site->Shop().AuditorPage && !Site->Shop().RunnerPage,TEXT("The Staff page's third sheet is the night auditor's"));
+        const int32 Cash=D.Books.Cash;
+        Click(FSupplier::BuyX,FSupplier::UpgradeTop);
+        const bool Gone=!D.Employs(Crew::Auditor);
+        Click(FSupplier::BuyX,FSupplier::UpgradeTop);
+        Expect(Gone && D.Employs(Crew::Auditor) && D.Books.Cash==Cash,TEXT("The auditor can be let go and taken back the same day for nothing"));
+        const bool Kept=Site->NightLog().Hold;
+        Click(FSupplier::BuyX,FSupplier::UpgradeTop+FSupplier::UpgradeStep);
+        Expect(Site->NightLog().Hold!=Kept,TEXT("Keeping a room for 3 AM can be switched"));
+        Click(FSupplier::BuyX,FSupplier::UpgradeTop+FSupplier::UpgradeStep);
+        // One evening after another on copies: each night is settled once, whatever is asked of it.
+        FReception Copy=D;
+        FNightDesk Log;
+        int32 Came=0;
+        bool Once=true;
+        for(int32 Night=30;Night<42;++Night)
+        {
+            FRoomTurnover Rooms[MotelPlan::MaxRooms];
+            for(int32 I=0;I<MotelPlan::MaxRooms;++I) Rooms[I]=Site->Status(I);
+            const int32 Units[]={4,4,4};
+            Copy.Day=Night+1;
+            const FNightView View{Copy,Rooms,Site->Guestbook(),Site->RoomThemes(),Site->Machines(),Units};
+            Came+=Log.Close(View);
+            const int32 Held=Copy.Books.Cash, Entries=Log.Entries(), Drove=Log.DroveOn;
+            Once&=!Log.Close(View) && Copy.Books.Cash==Held && Log.Entries()==Entries && Log.DroveOn==Drove;
+        }
+        Expect(Came==4 && Once,TEXT("Somebody odd comes one night in three, and closing a night twice changes nothing"));
+        Photo("AuditorPage");
+        break;
+    }
     default:
-        // The walkthrough leaves some step numbers unused. 195 is its last step: move this along when adding one, or the
+        // The walkthrough leaves some step numbers unused. 201 is its last step: move this along when adding one, or the
         // steps past it never run and the check still passes.
-        if(CheckStep<=195) break;
+        if(CheckStep<=201) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

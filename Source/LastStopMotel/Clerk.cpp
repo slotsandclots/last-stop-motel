@@ -103,6 +103,7 @@ bool AMotelSite::TickClerk(float Dt)
     const bool Free=!Walking() && Hands.Task!=Chore::Reception;
     const int32 Avoid=OwnerDoorway();
     const float Rate=FDeskClerk::ServeSeconds/FMath::Max(.1f,ClerkServeSeconds);
+    Clerk.Saving=HoldsRoom();
     const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free,&Regulars,&Themes);
     if(Task.Job!=EClerkJob::None && Free)
     {
@@ -183,6 +184,7 @@ void AMotelSite::SendHome(uint8 Jobs)
         ShowClerk(false);
     }
     if((Jobs>>Crew::Runner)&1) SendRunnerHome();
+    if((Jobs>>Crew::Auditor)&1) ShowNightDesk();
     if((Jobs>>Crew::Housekeeper)&1)
     {
         Staff.LetGo();

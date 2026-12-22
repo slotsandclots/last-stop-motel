@@ -262,7 +262,7 @@ void AMotelSite::RunnerClick(int32 Button)
     auto& S=Supplier;
     if(Button==FSupplier::RunnerTab)
     {
-        S.RunnerPage=!S.RunnerPage;
+        S.NextStaffSheet();
         S.Note.Empty();
         return;
     }

@@ -131,8 +131,9 @@ struct FSupplier
     static constexpr int32 RunnerButton = 51;
     static constexpr int32 RunnerOrders = 52;
     // The night auditor's sheet comes after the runner's: the same button at the top turns from one to the next. It has
-    // only a button to hire or let go.
+    // a button to hire or let go and one to keep a room back.
     static constexpr int32 AuditorButton = 53;
+    static constexpr int32 AuditorHold = 54;
     void NextStaffSheet()
     {
         const bool Auditor = RunnerPage;
@@ -212,7 +213,11 @@ struct FSupplier
         {
             if (FMath::Abs(Cursor.X - RunnerTabX) <= RunnerTabHalfWidth && FMath::Abs(Cursor.Y - RunnerTabY) <= RunnerTabHalfHeight) return RunnerTab;
             if (AuditorPage)
-                return FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - UpgradeTop) <= 28 ? AuditorButton : INDEX_NONE;
+            {
+                if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;
+                if (FMath::Abs(Cursor.Y - UpgradeTop) <= 28) return AuditorButton;
+                return FMath::Abs(Cursor.Y - (UpgradeTop + UpgradeStep)) <= 28 ? AuditorHold : INDEX_NONE;
+            }
             if (RunnerPage)
             {
                 if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;

@@ -67,6 +67,34 @@ static void NightChecks()
         CHECK(N::Caller(N::Count - 1).Need == ENightNeed::Party, "The party's last guest is the last entry, which the rules count on");
     }
     {
+        // The clerk keeping the last clean room back.
+        FEvening E(true, 2);
+        R& D = E.M.Desk;
+        FDeskClerk Clerk;
+        Clerk.Hire();
+        Clerk.Saving = true;
+        D.Caller = D.Vip = INDEX_NONE;
+        const bool Walkin = D.Customer() != INDEX_NONE && D.Customer() < R::Count;
+        CHECK(Walkin && !Clerk.Saves(D, E.M.Rooms), "With two or more clean rooms the clerk keeps nothing back");
+        int32 Left = 0;
+        for (int32 I = 1; I < D.Rooms(); ++I)
+            if (I != 2) { E.M.Rooms[I].Occupy(); D.Stays[I] = {I, 65, D.Day, 79}; }
+            else ++Left;
+        CHECK(Left == 1 && Clerk.Saves(D, E.M.Rooms), "With one clean room left and a guest staying, it is kept for 3 AM");
+        bool Sold = false;
+        for (int32 T = 0; T < 60; ++T) Sold |= Clerk.Work(1, D, E.M.Rooms, INDEX_NONE, true).Job == EClerkJob::CheckIn;
+        CHECK(!Sold && Clerk.State == EClerkState::Stuck && Clerk.Hold == EClerkHold::Saved && !Clerk.NeedsDecision() && Clerk.Status(D, E.M.Rooms, INDEX_NONE).Contains(TEXT("3 AM")),
+            "The clerk says what they are doing and doesn't call the owner over");
+        for (int32 I = 0; I < D.Rooms(); ++I) if (I != 2) D.Stays[I].Visitor = INDEX_NONE;
+        CHECK(!Clerk.Saves(D, E.M.Rooms), "With nobody staying the room is sold, so a night can always be ended");
+        D.Stays[0] = {0, 65, D.Day, 79};
+        D.Caller = R::Count;
+        CHECK(D.Customer() != R::Count || !Clerk.Saves(D, E.M.Rooms), "A regular is never kept waiting for it");
+        Clerk.Saving = false;
+        D.Caller = INDEX_NONE;
+        CHECK(!Clerk.Saves(D, E.M.Rooms), "Switched off, the clerk sells every clean room");
+    }
+    {
         // Hiring, pay and going home, like the others.
         R Desk;
         Desk.Books.Record(1, ELedger::RoomPayment, 400);
@@ -305,7 +333,7 @@ static void NightChecks()
         Turns &= Shop.RunnerPage && !Shop.AuditorPage;
         Shop.NextStaffSheet();
         Turns &= !Shop.RunnerPage && Shop.AuditorPage && Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop}) == FSupplier::AuditorButton &&
-            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep}) == INDEX_NONE && Shop.Button({FSupplier::RunnerTabX, FSupplier::RunnerTabY}) == FSupplier::RunnerTab;
+            Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + FSupplier::UpgradeStep}) == FSupplier::AuditorHold && Shop.Button({FSupplier::BuyX, FSupplier::UpgradeTop + 2 * FSupplier::UpgradeStep}) == INDEX_NONE && Shop.Button({FSupplier::RunnerTabX, FSupplier::RunnerTabY}) == FSupplier::RunnerTab;
         Shop.NextStaffSheet();
         CHECK(Turns && !Shop.RunnerPage && !Shop.AuditorPage && FSupplier::StaffButtonOf(Crew::Auditor) == FSupplier::AuditorButton, "One button turns the Staff page to the runner's sheet, the auditor's and back");
     }

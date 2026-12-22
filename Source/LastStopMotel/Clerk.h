@@ -20,7 +20,8 @@ enum class EClerkJob : uint8 { None, Bill, WakeUp, CheckIn };
 // lowest rate of the ready ones is more than the guest will pay without minding (a poor rating does that), or the
 // guest is a regular and no ready room is the one they wish for (Dale's 104, a room Vern hasn't investigated).
 // Dot's wish is about the price, so the clerk asks no more than her book. A VIP is treated the same way (Vip.h).
-enum class EClerkHold : uint8 { None, NoRoom, OwnerInRoom, Noise, Price, Wish };
+// Saved: the last clean room is being kept for whoever turns up at 3 AM (NightDesk.h).
+enum class EClerkHold : uint8 { None, NoRoom, OwnerInRoom, Noise, Price, Wish, Saved };
 
 struct FClerkTask
 {
@@ -65,6 +66,8 @@ struct FDeskClerk
     }
     // While Stuck: why there is no room for the waiting guest.
     EClerkHold Hold = EClerkHold::None;
+    // Whether to keep the last clean room back tonight. Set by the site each tick.
+    bool Saving = false;
     // Nights closed since hiring, and which day of the current run of NapOdds days is the sleepy one.
     int32 Days = 0;
     int32 Slot = 0;
@@ -199,14 +202,26 @@ struct FDeskClerk
         return Holding(Desk, Rooms, Avoid, Book) != EClerkHold::None;
     }
 
+    // Whether the clerk leaves the waiting walk-in waiting: one clean room is left, it is being kept, and somebody is
+    // staying already, so the night can end. A regular or a VIP is always served.
+    bool Saves(const FReception& Desk, const FRoomTurnover* Rooms) const
+    {
+        if (!Saving || !Desk.Staying() || Desk.Customer() == INDEX_NONE || Desk.Customer() >= FReception::Count) return false;
+        int32 Clean = 0;
+        for (int32 I = 0; I < Desk.Rooms(); ++I) Clean += Rooms[I].Available() && Desk.Stays[I].Visitor == INDEX_NONE;
+        return Clean == 1;
+    }
+
     // Advances the clerk by Dt seconds. Free is false while the desk can't be worked: a guest is still
     // walking away from the counter, or the owner is using the desk. Returns the job to carry out now,
     // or a task with Job None. The caller carries it out with Do, or its own version with the world's side.
     FClerkTask Work(float Dt, const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, bool Free, const FRegulars* Book = nullptr, const FRoomThemes* Decor = nullptr)
     {
         if (!Hired()) return {};
-        const FClerkTask Task = Next(Desk, Rooms, Avoid, Book, Decor);
-        const EClerkHold Why = Task.Job == EClerkJob::None ? Holding(Desk, Rooms, Avoid, Book) : EClerkHold::None;
+        FClerkTask Task = Next(Desk, Rooms, Avoid, Book, Decor);
+        const bool Kept = Task.Job == EClerkJob::CheckIn && Saves(Desk, Rooms);
+        if (Kept) Task = FClerkTask{};
+        const EClerkHold Why = Kept ? EClerkHold::Saved : Task.Job == EClerkJob::None ? Holding(Desk, Rooms, Avoid, Book) : EClerkHold::None;
         const bool Held = Why != EClerkHold::None;
         Hold = Why;
         if (State == EClerkState::Napping)
@@ -303,6 +318,7 @@ struct FDeskClerk
             const int32 Guest = Desk.Customer();
             if (Guest == INDEX_NONE) break;
             const TCHAR* Name = FReception::Profile(Guest).Name;
+            if (Hold == EClerkHold::Saved) return TEXT("Keeping a room free for 3 AM");
             if (Hold == EClerkHold::OwnerInRoom && Avoid != INDEX_NONE) return FString::Printf(TEXT("Waiting for you to leave Room %d"), 101 + Avoid);
             if (const int32 Vip = FVips::Waiting(Desk); Hold == EClerkHold::Wish && Vip != INDEX_NONE)
                 return FString::Printf(TEXT("%s: %s"), Name, *FVips::Wants(Desk, Vip));

@@ -29,6 +29,8 @@ struct FHandWork
     uint16 Task=0;
     // With Task Chore::Finds: the hall of fame beside the lost and found case, which only has a list to read.
     bool Fame=false;
+    // The same for the night log on the front desk (NightDesk.h).
+    bool NightLog=false;
     FVector Eye=FVector::ZeroVector;
     FRotator Aim=FRotator::ZeroRotator;
     float Focal=600;

@@ -54,6 +54,7 @@ bool AMotelSite::StageCrew()
     ShowHandyman(true);
     Runner.Hire();
     ShowRunner(true);
+    ShowNightDesk();
     SetActorTickEnabled(true);
     return true;
 }
