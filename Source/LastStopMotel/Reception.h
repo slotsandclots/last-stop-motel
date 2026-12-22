@@ -4,6 +4,7 @@
 #include "Ledger.h"
 #include "RoadReport.h"
 #include "Growth.h"
+#include "Suites.h"
 
 // What an in-house guest may call the desk for, once, a little while after reaching their room.
 namespace GuestAsk
@@ -43,7 +44,7 @@ namespace Crew
 // Seen is on every critic's review. The rest are things the owner left broken or empty.
 namespace CriticNote
 {
-    constexpr uint8 Seen = 1, Sign = 2, Ice = 4, Drinks = 8, Tap = 16, Empty = 32, All = 63;
+    constexpr uint8 Seen = 1, Sign = 2, Ice = 4, Drinks = 8, Tap = 16, Empty = 32, Lamp = 64, All = 127;
 }
 
 struct FTraveler
@@ -154,6 +155,14 @@ struct FReception
     // what every guest hopes to pay.
     static constexpr int32 PhotoBudget=1;
     int32 Photos=0;
+    // What each room's themed suite adds to every guest's budget for that room and to its top rate, or 0.
+    // Set by FRoomThemes::Tell (Themes.h), which knows where the suites are. Never part of the lowest rate.
+    int32 SuiteExtra[MaxRooms]={};
+    int32 ExtraIn(int32 Room) const { return Room>=0 && Room<MaxRooms?SuiteExtra[Room]:0; }
+    // The highest nightly rate the desk allows for a room, before the refurbished bonus.
+    int32 TopRate(int32 Room) const { return MaxRate+ExtraIn(Room); }
+    // Dollars every guest hopes to pay on top for a few days after a great weekend event (set by Events.h).
+    int32 Acclaim=0;
     // A VIP waits while only one more guest can come today, so there is always an ordinary walk-in too.
     bool VipNext() const { return Vip!=INDEX_NONE && Arrivals()-Walkins>=2; }
     // Refurbished rooms (bought on the desk computer's Rooms page) charge more and stay quiet.
@@ -248,12 +257,25 @@ struct FReception
     int32 UsualArrivals() const { return ArrivalsAt(Rating())+(Wing?WingArrivalsAt(Rating()):0); }
     // Whether the motel has earned the wing: the level and the rating, whatever the cash.
     bool WingEarned() const { return Level()>=MotelPlan::WingLevel && Rating()>=MotelPlan::WingRating; }
+    // What the till can put toward anything but supplies and wages: a tool, a kit, a refurbishment, a machine, a
+    // case of cans, repair parts, the wing or a building work. With nobody staying there is no bill coming in the
+    // morning, so a case of each product stays in the till too: the owner can always clean a room and sell it.
+    static constexpr int32 SupplyReserve=4*RoomSupplies;
+    int32 ProjectBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:SupplyReserve)); }
+    // Whether the page should say why it offers less than the till seems to hold, and the words for it. Short
+    // goes after a refusal, and the other stands on its own.
+    bool Reserving() const { return ProjectBudget()<Spendable(); }
+    FString ReserveNote() const
+    {
+        return Reserving()?FString::Printf(TEXT("Nobody is staying, so $%d is kept for a case of each supply. Check a guest in to free it."),SupplyReserve):FString();
+    }
+    FString ReserveWhy() const
+    {
+        return Reserving()?FString::Printf(TEXT(" Nobody is staying: $%d is for supplies."),SupplyReserve):FString();
+    }
     // Pays to open Rooms 105 and 106, once, keeping tonight's power, water and wages in the till.
     // AllRooms is the motel's MaxRooms rooms. The wing has stood empty for years, so its rooms come dirty:
     // each needs a full turnover and an inspection before its first guest.
-    // What the till can put toward the wing or a building work. With nobody staying there is no bill coming in the morning,
-    // so a case of each product stays in the till too: the owner can always clean a room and sell it.
-    int32 ProjectBudget() const { return FMath::Max(0,Spendable()-(Staying()?0:4*RoomSupplies)); }
     bool OpenWing(FRoomTurnover* AllRooms)
     {
         if(Wing || !AllRooms || !WingEarned() || MotelPlan::WingPrice>ProjectBudget() || !Buy(ELedger::Upgrades,MotelPlan::WingPrice)) return false;
@@ -373,9 +395,11 @@ struct FReception
     // already under that rate (a poor rating does that) is left where it was.
     int32 WillPay(int32 Visitor) const
     {
-        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz();
+        const int32 Usual=Profile(Visitor).Budget+BudgetShift(Rating())+(Visitor==Caller?Goodwill:0)+(HasWork(SiteWork::Lot)?FSiteWorks::LotBudget:0)+Photos*PhotoBudget+Buzz()+Acclaim;
         return FMath::Max(Usual+Road().Pay,FMath::Min(Usual,Cheapest()));
     }
+    // The same for one room: a themed suite is worth more to everyone. With no room it is the usual budget.
+    int32 WillPayIn(int32 Visitor,int32 Room) const { return WillPay(Visitor)+ExtraIn(Room); }
     // Building works bought out on the property (Growth.h): one bit for each SiteWork.
     uint8 Works=0;
     bool HasWork(int32 Work) const { return Work>=0 && Work<SiteWork::Count && (Works>>Work)&1; }
@@ -384,7 +408,7 @@ struct FReception
     {
         return Work>=0 && Work<SiteWork::Count && Level()>=FSiteWorks::Plan(Work).Level && Rating()>=FSiteWorks::Plan(Work).Rating;
     }
-    // Pays for a work once, leaving in the till what a big purchase always leaves (ProjectBudget).
+    // Pays for a work once, leaving in the till what every purchase leaves (ProjectBudget).
     bool BuyWork(int32 Work)
     {
         if(Work<0 || Work>=SiteWork::Count || HasWork(Work) || !WorkEarned(Work)) return false;
@@ -403,21 +427,22 @@ struct FReception
     }
     // Stars lost for paying Over dollars more than hoped: one for every $10 or part of it.
     static constexpr int32 PriceStars(int32 Over) { return Over<=0?0:(Over+9)/10; }
-    // The waiting guest walks away from a room priced more than Stretch over their budget.
-    bool TooDear(int32 Room) const
+    // The waiting guest walks away from a room priced more than Stretch over their budget. At is a rate for this
+    // stay only (Offer.h), or 0 for the room's own.
+    bool TooDear(int32 Room,int32 At=0) const
     {
         const int32 Guest=Customer();
         // Every guest takes a room at its lowest rate, so a poor rating can never leave the desk unable to sell.
-        return IsOpen(Room) && Guest!=INDEX_NONE && Due()==INDEX_NONE && Price(Room)>FMath::Max(WillPay(Guest)+Stretch,Lowest(Room));
+        return IsOpen(Room) && Guest!=INDEX_NONE && Due()==INDEX_NONE && (At?At:Price(Room))>FMath::Max(WillPayIn(Guest,Room)+Stretch,Lowest(Room));
     }
-    // Moves a room's rate by Delta in RateSteps, within MinRate and MaxRate. A guest already staying
+    // Moves a room's rate by Delta in RateSteps, between today's lowest rate and the room's top rate. A guest already staying
     // keeps the rate they agreed to.
     bool SetRate(int32 Room,int32 Delta)
     {
         if(!IsOpen(Room)) return false;
         // A rate below today's lowest counts as the lowest, so the first + is a real $5 step.
         const int32 Was=FMath::Max(Prices[Room],Floor());
-        const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),MaxRate);
+        const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),TopRate(Room));
         if(Now==Was) return false;
         Prices[Room]=Now;
         return true;
@@ -428,8 +453,8 @@ struct FReception
         const int32 Guest=Customer();
         if(!IsOpen(Room) || Guest==INDEX_NONE) return {};
         const FTraveler& G=Profile(Guest);
-        const int32 Over=Price(Room)-WillPay(Guest);
-        if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Lower the rate or pick another room."),G.Name,Price(Room));
+        const int32 Over=Price(Room)-WillPayIn(Guest,Room);
+        if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Match them or lower the rate."),G.Name,Price(Room));
         if(Over>0) return FString::Printf(TEXT("$%d over what they hoped. Expect to lose %d %s."),Over,PriceStars(Over),
             PriceStars(Over)==1?TEXT("star"):TEXT("stars"));
         if(G.Quiet && Noisy(Room))
@@ -474,14 +499,16 @@ struct FReception
     static const TCHAR* CriticText(int32 Bit)
     {
         return Bit==CriticNote::Sign?TEXT("Flickering sign"):Bit==CriticNote::Ice?TEXT("Broken ice machine"):
-            Bit==CriticNote::Drinks?TEXT("Broken drinks machine"):Bit==CriticNote::Tap?TEXT("Dripping tap"):TEXT("Empty drinks machine");
+            Bit==CriticNote::Drinks?TEXT("Broken drinks machine"):Bit==CriticNote::Tap?TEXT("Dripping tap"):Bit==CriticNote::Lamp?TEXT("Dark lamp"):TEXT("Empty drinks machine");
     }
-    bool CheckIn(int32 I,FRoomTurnover& Room)
+    // At is a rate agreed for this stay only, between the room's lowest and top rates, or 0 for the room's own.
+    bool CheckIn(int32 I,FRoomTurnover& Room,int32 At=0)
     {
-        if(!IsOpen(I) || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I)) return false;
+        if(!IsOpen(I) || Due()!=INDEX_NONE || Customer()==INDEX_NONE || Stays[I].Visitor!=INDEX_NONE || TooDear(I,At)) return false;
+        if(At && (At<Lowest(I) || At>TopRate(I)+(IsRefurbished(I)?RefurbBonus:0))) return false;
         if(!Room.Occupy()) return false;
         const int32 Who=Customer();
-        Stays[I]={Who,Price(I),Day,WillPay(Who)};
+        Stays[I]={Who,At?At:Price(I),Day,WillPayIn(Who,I)};
         Stays[I].Ask=Profile(Who).Ask;
         ++Walkins;
         // A regular came by name, so the walk-in rotation stays where it was.
@@ -560,6 +587,8 @@ struct FReception
         // Anyone who went home short is paid what they are still owed before they come back.
         const int32 Back=BackPayOf(Job);
         if(Back+(PaidToday?0:WageOf(Job))>Spendable()) return false;
+        // A wage is only kept back, so supplies can still use it. Back pay leaves the till today.
+        if(Back>ProjectBudget()) return false;
         if(Back)
         {
             Books.Record(Day,ELedger::Wages,-Back);
@@ -613,10 +642,11 @@ struct FReception
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
     // may use the power and water money too. Otherwise an empty motel short of one case could never
-    // clean a room, sell it and earn again.
+    // clean a room, sell it and earn again. Everything else leaves the money for those supplies behind.
+    // A case of cans is written down as supplies but is a treat: FVending::OrderCase holds it to ProjectBudget.
     int32 Budget(ELedger Kind) const
     {
-        return Kind==ELedger::Supplies && !Staying() ? Books.Cash : Spendable();
+        return Kind!=ELedger::Supplies ? ProjectBudget() : Staying() ? Spendable() : Books.Cash;
     }
     bool Buy(ELedger Kind,int32 Cost)
     {
@@ -651,7 +681,7 @@ struct FReception
             if(Stays[I].Visitor!=INDEX_NONE && Stays[I].AskState==EAskState::Waiting && Stays[I].Night==Day) return I;
         return INDEX_NONE;
     }
-    // Pays to refurbish a room once, keeping tonight's power, water and wages in the till.
+    // Pays to refurbish a room once, leaving in the till what every purchase leaves (ProjectBudget).
     bool Refurbish(int32 Room)
     {
         // The wing's rooms can't be refurbished yet: the Rooms page has rows for 101 to 104 only.
@@ -734,6 +764,11 @@ struct FReception
     static constexpr int32 FirstWingMinus=16;
     static constexpr int32 FirstWingPlus=18;
     static constexpr int32 LastButton=FirstWingPlus+MotelPlan::WingRooms-1;
+    // The button beside Check in that offers the picked room at the guest's own budget, for this stay only (Offer.h).
+    static constexpr int32 MatchButton=LastButton+1;
+    // While it shows, the Check in button gives up its right end. The middle of the panel is still Check in.
+    static constexpr double AcceptLeft=PanelX-258, AcceptWide=516, AcceptShort=340;
+    static constexpr double MatchLeft=AcceptLeft+AcceptShort+8, MatchWide=AcceptWide-AcceptShort-8;
     static constexpr int32 RowButton(int32 Room) { return Room<FirstRooms?Room:FirstWingRow+Room-FirstRooms; }
     static constexpr int32 MinusButton(int32 Room) { return Room<FirstRooms?FirstMinus+Room:FirstWingMinus+Room-FirstRooms; }
     static constexpr int32 PlusButton(int32 Room) { return Room<FirstRooms?FirstPlus+Room:FirstWingPlus+Room-FirstRooms; }
@@ -759,11 +794,12 @@ struct FReception
     static constexpr double RowY(int32 Room,int32 Open) { return Open>FirstRooms?WingRowTop+Room*WingRowStep:RowTop+Room*RowStep; }
     static constexpr double RowHalf(int32 Open) { return Open>FirstRooms?18:25; }
     static constexpr double ArrowHalfFor(int32 Open) { return Open>FirstRooms?15:ArrowHalf; }
-    // Open is how many room rows the desk shows: FReception::Rooms().
-    static int32 Button(FVector2D Cursor,int32 Open=FirstRooms)
+    // Open is how many room rows the desk shows: FReception::Rooms(). Matching is whether the Match button shows.
+    static int32 Button(FVector2D Cursor,int32 Open=FirstRooms,bool Matching=false)
     {
         if(FMath::Abs(Cursor.X-PanelX)>258) return INDEX_NONE;
-        if(FMath::Abs(Cursor.Y-AcceptY)<27) return 4;
+        if(FMath::Abs(Cursor.Y-AcceptY)<27)
+            return !Matching || Cursor.X<=AcceptLeft+AcceptShort?4:Cursor.X>=MatchLeft?MatchButton:INDEX_NONE;
         if(FMath::Abs(Cursor.Y-MorningY)<23) return 5;
         for(int32 I=0;I<Open && I<MaxRooms;++I)
             if(FMath::Abs(Cursor.Y-RowY(I,Open))<RowHalf(Open))

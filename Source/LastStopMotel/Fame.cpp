@@ -1,5 +1,7 @@
 #include "Fame.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
+#include "RoadSigns.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -26,8 +28,8 @@ namespace
 
 void AMotelSite::BuildFame()
 {
-    // The banner stands on the canopy's edge over Room 101: the pylon sign would hide it straight above the
-    // lobby door, and the giant donut's billing hangs over the lobby windows. A string of five gold stars hangs over the lobby door itself, under RECEPTION.
+    // The banner stands on top of the roadside sign, lettered on both faces, and a string of five gold stars hangs
+    // over the lobby door, under RECEPTION. RoadSigns.h says why there.
     FameBanner=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     auto Piece=[this](FVector P,FVector D,const TCHAR* Hex)
     {
@@ -40,15 +42,19 @@ void AMotelSite::BuildFame()
         Piece(P,{4,Size,Size},TEXT("FFC93C"));
         Piece(P,{5,Size,Size},TEXT("FFC93C"))->SetRelativeRotation(FRotator(0,0,45));
     };
-    for(double Y:{112.,368.}) Piece({-226,Y,340},{8,8,76},TEXT("704335"));
-    Piece({-228,240,338},{6,264,62},TEXT("FFF0D0"));
-    Piece({-229,240,338},{6,254,52},TEXT("B93F29"));
-    Label(TEXT("FIVE STARS"),{-234,240,338},38,TEXT("FFF5C8"),180,FameBanner);
-    Piece({-34,-380,198},{3,196,2},TEXT("704335"));
-    for(int32 I=0;I<5;++I)
+    const FRoadSigns::FBoard Banner=FRoadSigns::Banner(), Wire=FRoadSigns::DoorString();
+    for(int32 I=0;I<2;++I) Piece(FRoadSigns::BannerPost(I).Middle,FRoadSigns::BannerPost(I).Size,TEXT("704335"));
+    Piece(Banner.Middle,Banner.Size,TEXT("FFF0D0"));
+    Piece(Banner.Middle,Banner.Size+FVector(2,-10,-10),TEXT("B93F29"));
+    Label(TEXT("FIVE STARS"),Banner.Middle-FVector(5.5,0,0),38,TEXT("FFF5C8"),180,FameBanner);
+    Label(TEXT("FIVE STARS"),Banner.Middle+FVector(5.5,0,0),38,TEXT("FFF5C8"),0,FameBanner);
+    Piece(Wire.Middle,Wire.Size,TEXT("704335"));
+    // Two hangers hold the string up to the trim under RECEPTION.
+    for(double Side:{-1.,1.}) Piece(Wire.Middle+FVector(-3,Side*(Wire.Size.Y/2-2),6),{2,2,13},TEXT("704335"));
+    for(int32 I=0;I<FRoadSigns::Stars;++I)
     {
-        Star({-228,140.+I*50,384},22);
-        Star({-38,-456.+I*38,198},13);
+        Star(FRoadSigns::BannerStarAt(I),FRoadSigns::BannerStar);
+        Star(FRoadSigns::DoorStarAt(I),FRoadSigns::DoorStar);
     }
     // Fireworks and confetti, hidden until the day.
     FameSparks.Reset();
@@ -90,18 +96,29 @@ void AMotelSite::EndFameShow()
 void AMotelSite::StartFameShow()
 {
     EndFameShow();
-    FameStory=FFame::Story(Register,Regulars,Finds,Tools,Themes,Vending);
+    FameStory=FFame::Story(Register,Regulars,Finds,Tools,Themes,Vending,GoldRooms);
     FameLeft=FFame::AfterSeconds;
     FameCardDue=true;
     SetActorTickEnabled(true);
 }
 
-// Called after every bill, whoever took it.
+// Called after every bill, whoever took it, and after anything big is bought. Says so when a line of the road to five
+// stars is done, and starts the ending when that was the last thing missing.
 void AMotelSite::NoteFame()
 {
     // The scripted playtest stages the ending itself, at the very end.
     if(FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) return;
-    if(Fame.Check(Register)) StartFameShow();
+    const FRoadToFive Ahead=RoadAhead();
+    const int32 Fresh=Ahead.Mask()&~KnownRoad;
+    KnownRoad=Ahead.Mask();
+    if(Fame.Check(Register,Ahead))
+    {
+        StartFameShow();
+        return;
+    }
+    if(Fame.Famous()) return;
+    for(int32 I=0;I<RoadStep::Count;++I)
+        if((Fresh>>I)&1) Regulars.News.Add(FString::Printf(TEXT("Road to five stars  /  %s: done, %d of %d"),FRoadToFive::Name(I),Ahead.Done(),RoadStep::Count));
 }
 
 bool AMotelSite::StageFame()
@@ -128,6 +145,8 @@ FString AMotelSite::CloseFameCard()
 bool AMotelSite::TickFame(float Dt)
 {
     if(FameLeft<=0) return false;
+    // A moment in, so it also plays when a loaded game starts with the card still to be read.
+    if(FameClock<.3f && FameClock+Dt>=.3f) AMotelSound::Play(this,EMotelSound::Fanfare);
     FameClock+=Dt;
     if(FameCardUp()) FameShown+=Dt;
     if(!FameCardDue) FameLeft-=Dt;
@@ -143,6 +162,7 @@ bool AMotelSite::TickFame(float Dt)
         const float Into=Time-Round*ShellPeriod, Age=Into-ShellClimb;
         const FVector Spot=ShellSpot[(Round*5+S*2)%ShellSpots];
         UMaterialInstanceDynamic* Hue=Color(ShellHex[(Round*2+S)%ShellHues]);
+        if(Age>=0 && Age<Dt) AMotelSound::PlayAt(this,EMotelSound::Firework,Spot);
         const bool Climbing=Age<0, Burst=!Climbing && Age<ShellFade;
         const float Fade=Burst?1.f-Age/ShellFade:0.f;
         const double Reach=Burst?270.*(1.-FMath::Exp(-3.*Age)):0.;

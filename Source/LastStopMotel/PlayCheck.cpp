@@ -1,7 +1,10 @@
 #include "MotelPlayer.h"
 #include "MotelSite.h"
+#include "LobbyWay.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -597,8 +600,12 @@ void ACaretaker::RunCheck()
     // Buy the three upgrades on the computer's second page and use each one.
     case 84:
     {
+        // With nobody staying, the money for a case of each supply is kept back too; a guest frees it.
         FToolkit Kit;
         FReception Desk;
+        FRoomTurnover KitRooms[2];
+        Expect(!Kit.Buy(Upgrade::Cart,Desk) && Desk.Books.Entries.IsEmpty() && Desk.CheckIn(0,KitRooms[0]),
+            TEXT("Tools never take an empty motel's supply money"));
         Expect(Kit.Buy(Upgrade::Cart,Desk) && Desk.Books.Cash==FLedger::StartingCash-FToolkit::Price(Upgrade::Cart) &&
             !Kit.Buy(Upgrade::Cart,Desk) && !Kit.Buy(Upgrade::Express,Desk) && !Kit.Buy(FToolkit::Count,Desk) &&
             Desk.Books.Entries.Num()==1 && Desk.Books.Total(ELedger::Upgrades)==-FToolkit::Price(Upgrade::Cart) &&
@@ -606,6 +613,7 @@ void ACaretaker::RunCheck()
             TEXT("Upgrades are paid once and need enough cash"));
         FToolkit Spare;
         FReception Tight;
+        Tight.CheckIn(0,KitRooms[1]);
         Tight.Books.Cash=FToolkit::Price(Upgrade::Cloth)+FReception::NightlyCost-1;
         const bool Refused=!Spare.Buy(Upgrade::Cloth,Tight) && Tight.Books.Entries.IsEmpty();
         ++Tight.Books.Cash;
@@ -628,7 +636,7 @@ void ACaretaker::RunCheck()
         Expect(!Site->Shop().Boxes(),TEXT("Supply buttons are inactive on the upgrades page"));
         const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num();
         const int32 All=FToolkit::Price(Upgrade::Cloth)+FToolkit::Price(Upgrade::Cart)+FToolkit::Price(Upgrade::Express);
-        Expect(D.Spendable()>=All,TEXT("The shift earns enough to buy every upgrade"));
+        Expect(D.ProjectBudget()>=All,TEXT("The shift earns enough to buy every upgrade"));
         Buy(Upgrade::Cloth);
         Expect(Site->Toolkit().Has(Upgrade::Cloth) && D.Books.Cash==Cash-FToolkit::Price(Upgrade::Cloth) &&
             D.Books.Entries.Num()==Entries+1 && Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("Microfiber cloth is paid for"));
@@ -938,8 +946,8 @@ void ACaretaker::RunCheck()
     {
         FReception Book;
         FRoomTurnover Test[4];
-        Book.Books.Cash=FReception::RefurbPrice+FReception::NightlyCost-1;
-        Expect(!Book.Refurbish(0) && Book.Books.Entries.IsEmpty(),TEXT("Refurbishing needs the cash and keeps the night's money"));
+        Book.Books.Cash=FReception::RefurbPrice+FReception::NightlyCost+FReception::SupplyReserve-1;
+        Expect(!Book.Refurbish(0) && Book.Books.Entries.IsEmpty(),TEXT("Refurbishing needs the cash and keeps the money for the night and for supplies"));
         Book.Books.Cash=300;
         Expect(Book.Refurbish(0) && !Book.Refurbish(0) && Book.Books.Total(ELedger::Upgrades)==-FReception::RefurbPrice &&
             Book.Price(0)==FReception::Rate(0)+FReception::RefurbBonus && Book.Price(1)==FReception::Rate(1),
@@ -964,10 +972,10 @@ void ACaretaker::RunCheck()
         Try("Computer");
         Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
         Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
-        const int32 Cash=D.Books.Cash;
+        const int32 Cash=D.Books.Cash, Budget=D.ProjectBudget();
         const FVector2D Button(FSupplier::BuyX,FSupplier::RoomTop);
         Transfer(Button,Button);
-        if(Cash-FReception::NightlyCost-D.WagesDue<FReception::RefurbPrice)
+        if(Budget<FReception::RefurbPrice)
         {
             // The scripted shift may end short of $90 to spare; then the page must refuse and say why.
             Expect(!D.IsRefurbished(0) && D.Books.Cash==Cash && Site->Shop().Note.StartsWith(TEXT("Not enough")),
@@ -1026,7 +1034,7 @@ void ACaretaker::RunCheck()
         // The upgrades and the wage leave the till short of a drinks machine, so earn it at the desk: fill the
         // ready rooms, end the night and collect the bills, one step a pass.
         const bool Earned=!Site->Walking() && !D.Report && D.Due()==INDEX_NONE &&
-            D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
+            D.ProjectBudget()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
         if(!Earned && ++WaitChecks<120)
         {
             --CheckStep;
@@ -1058,7 +1066,7 @@ void ACaretaker::RunCheck()
         Press(FSupplier::BuyX+FSupplier::PriceStep,FSupplier::UpgradeTop+2*FSupplier::UpgradeStep);
         Expect(V.ItemPrice==FVending::StartPrice && Site->Shop().Note.StartsWith(TEXT("Buy")),TEXT("The price waits until the drinks machine is bought"));
         const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num(), Boxes=Site->PendingBoxes();
-        Expect(D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice,TEXT("The motel can afford the drinks machine and a case"));
+        Expect(D.ProjectBudget()>=FVending::Price(Machine::Vending)+FVending::CasePrice,TEXT("The motel can afford the drinks machine and a case"));
         MachineButton(Machine::Vending);
         Expect(V.Has(Machine::Vending) && D.Books.Cash==Cash-FVending::Price(Machine::Vending) && D.Books.Entries.Num()==Entries+1 &&
             Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("The drinks machine is paid for once"));
@@ -1068,7 +1076,7 @@ void ACaretaker::RunCheck()
         Press(FSupplier::BuyX+FSupplier::PriceStep,FSupplier::UpgradeTop+2*FSupplier::UpgradeStep);
         Expect(V.ItemPrice==FVending::StartPrice+1,TEXT("The + button raises the price"));
         // The ice machine is bought when the till allows; otherwise the page says why.
-        const int32 Spare=D.Spendable();
+        const int32 Spare=D.ProjectBudget();
         MachineButton(Machine::Ice);
         Expect(V.Has(Machine::Ice)==(Spare>=FVending::Price(Machine::Ice)) &&
             (V.Has(Machine::Ice) || Site->Shop().Note.StartsWith(TEXT("Not enough"))),TEXT("The ice machine is bought only with enough cash"));
@@ -1195,7 +1203,7 @@ void ACaretaker::RunCheck()
         break;
     // The five-star ending, staged: a short playtest can't earn it.
     case 126:
-        Expect(!Site->Famed().Famous() && !FFame::Reached(D) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
+        Expect(!Site->Famed().Famous() && !(FFame::Rated(D) && D.Level()>=FRoadToFive::GateLevel) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
         Expect(Site->StageFame() && Site->Famed().Day==D.Day,TEXT("The five-star ending starts"));
         WaitChecks=0;
         break;
@@ -1211,14 +1219,237 @@ void ACaretaker::RunCheck()
         Move(-1000,-250,{-300,-300,420});
         break;
     case 130: Photo("FiveStarLot"); break;
-    // The opening cinematic plays, holds the owner still, and gives the game back exactly when skipped.
-    case 131:
-        Move(-1110,-195,{0,80,163});
-        Site->PlayOpening();
-        Expect(Site->InOpening(),TEXT("The opening cinematic starts"));
+    // The Suites sheet on the Themes page, then a staged suite: a short playtest can't earn one.
+    case 134: Move(380,-237,{236,-237,140}); break;
+    case 135:
+    {
+        auto Click=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        Try("Computer");
+        Click(FSupplier::ThemesTabX,FSupplier::TabY);
+        Expect(Site->Shop().ThemesPage && !Site->Shop().SuitesPage,TEXT("Themes tab opens on the decor kits"));
+        Click(FSupplier::RunnerTabX,FSupplier::RunnerTabY);
+        Expect(Site->Shop().SuitesPage,TEXT("The button beside the tabs opens the Suites sheet"));
+        const int32 Cash=D.Books.Cash;
+        for(int32 Go=0;Go<2;++Go) Click(FSupplier::BuyX,FSupplier::SuiteTop+Suite::Haunted*FSupplier::SuiteStep);
+        Expect(!Site->RoomThemes().Built(Suite::Haunted) && D.Books.Cash==Cash && Site->Shop().Note.Contains(TEXT("needs motel level")),
+            TEXT("A new motel is told which level a suite needs and pays nothing"));
+        Photo("SuitesPage");
         break;
-    case 132: Photo("OpeningRoad"); break;
-    case 133:
+    }
+    case 136:
+    {
+        LeaveWork();
+        const int32 Cash=D.Books.Cash;
+        const int32 Room=Site->StageSuite(Suite::Haunted);
+        Expect(D.Books.Cash==Cash && Site->RoomThemes().RoomOf(Suite::Haunted)==Room,TEXT("A staged suite costs nothing"));
+        if(Room==INDEX_NONE) UE_LOG(LogTemp,Display,TEXT("MOTEL every room has a guest, so no suite could be staged"));
+        const double Side=MotelPlan::RoomY(FMath::Max(Room,0));
+        Move(-1000,Side+60,{-150,Side+230,300});
+        break;
+    }
+    case 137: Photo("SuiteLot"); break;
+    case 138:
+    {
+        const double Side=MotelPlan::RoomY(FMath::Max(Site->RoomThemes().RoomOf(Suite::Haunted),0));
+        Move(190,Side+250,{215,Side+430,95});
+        break;
+    }
+    case 139:
+        if(Site->RoomThemes().Built(Suite::Haunted))
+        {
+            Try("Suite1");
+            Expect(!Site->RoomThemes().PlayingUp(Suite::Haunted) && Site->Prompt("Suite1").IsEmpty(),TEXT("One press puts the ghost right, and there is nothing left to press"));
+        }
+        Photo("HauntedSuite");
+        break;
+    // Weekend events, staged: no organiser calls during the playtest.
+    case 140:
+        Expect(!Site->EventBook().Offered() && !Site->EventBook().Booked() && Site->EventBook().Last.Day==0,TEXT("The playtest's own shift has no weekend event"));
+        Expect(Site->StageEvent(MotelEvent::Wedding) && Site->EventBook().Today(D),TEXT("A wedding takes over the lot"));
+        Move(-850,250,{-1000,250,40});
+        break;
+    case 141:
+        Try("Event0");
+        Expect(Site->EventBook().SpotsDone()==1 && Site->EventBook().SetUpDone(0),TEXT("One press sets up the flower arch"));
+        Move(-440,-258,{-292,-258,90});
+        break;
+    case 142:
+    {
+        const int32 Cash=D.Books.Cash;
+        Try("EventBoard");
+        Expect(D.Books.Cash==Cash && Site->EventBook().Booked(),TEXT("The events board says what is on and charges nothing"));
+        Move(-700,700,{-1400,700,120});
+        break;
+    }
+    case 143: Photo("EventWedding"); break;
+    case 144:
+        Expect(Site->StageEvent(MotelEvent::CarShow),TEXT("The car show takes its place"));
+        break;
+    case 145: Photo("EventCarShow"); break;
+    // A grown motel, staged (Staging.cpp): the runner brings a box in past a guest at the desk.
+    case 146:
+        Expect(Site->StageRunner(),TEXT("A guest waits at the desk and a box of towels waits at the door"));
+        Move(80,-120,{120,-470,90});
+        WaitChecks=0;
+        break;
+    case 147:
+    {
+        const double Gap=FVector::Dist2D(Site->RunnerSpot(),FLobbyWay::Guest());
+        if(Gap<FLobbyWay::Clear-2) Expect(false,TEXT("The runner keeps clear of the guest at the desk"));
+        if(WaitChecks<12) Photo(FString::Printf(TEXT("RunnerPass%02d"),WaitChecks));
+        if(!Site->Stock().Rack[2] && ++WaitChecks<30) { --CheckStep; break; }
+        Expect(Site->Stock().Rack[2]>0,TEXT("The runner gets the towels to the shelf without walking through the guest"));
+        break;
+    }
+    // Everyone on staff: the status lines at the bottom left and the to-do line at the top right.
+    case 148:
+        Expect(Site->StageCrew(),TEXT("A full staff turns up"));
+        Move(-440,-300,{0,-380,150});
+        break;
+    case 149:
+        Expect(!Site->Objective(INDEX_NONE).IsEmpty(),TEXT("The to-do line has something to say with a full staff"));
+        Photo("FullStaff");
+        break;
+    case 150: Expect(Site->StageSummary() && Site->Working(),TEXT("The fullest day summary opens")); break;
+    case 151: Photo("FullSummary"); break;
+    // From the far side of the lot: FIVE STARS over the roadside sign, the donut's billing beside it.
+    case 152:
+        LeaveWork();
+        Expect(Site->StageDonut(),TEXT("The giant donut goes up for the picture"));
+        Move(-1650,900,{0,-300,420});
+        break;
+    case 153: Photo("SignsFarSide"); break;
+    case 154: Move(-700,-260,{-38,-300,190}); break;
+    case 155: Photo("DoorStars"); break;
+    // A blown lamp bulb, staged: no guest blows one during the playtest.
+    case 156:
+        Expect(!Site->LampBulbs().Count() && !Site->LampBulbs().Fitted,TEXT("No bulb blows during the playtest's own shift"));
+        Expect(Site->StageBulb() && Site->LampBulbs().Dark(0) && !Site->LampLit(0),TEXT("A blown bulb leaves the lamp dark"));
+        Expect(R.Available() && Site->Objective(0).Contains(TEXT("bulb")),TEXT("The room can still be sold, and the to-do line points at the lamp"));
+        Move(275,145,{457,173,135});
+        WaitChecks=0;
+        break;
+    case 157:
+        if(WaitChecks++) { Photo("BulbFitting"); break; }
+        Try("Lamp0");
+        Expect(Site->Working() && Site->Work().Task==Chore::Bulb && Site->Work().Guides.Num()==1 && !Site->LampLit(0),
+            TEXT("Using a dark lamp opens the bulb close-up"));
+        // Held halfway up, for the picture.
+        if(Site->Work().Guides.Num())
+        {
+            const auto G=Site->Work().Guides[0];
+            Pointer(G.From);
+            Grab();
+            Pointer(FMath::Lerp(G.From,G.To,.55f));
+        }
+        --CheckStep;
+        break;
+    case 158:
+    {
+        const int32 Cash=D.Books.Cash, Bill=FLampBulbs::Charge(D);
+        if(Site->Work().Guides.Num()) Pointer(Site->Work().Guides[0].To);
+        ReleaseTool();
+        Expect(!Site->Working() && Site->LampLit(0) && !Site->LampBulbs().Count() && Site->LampBulbs().Fitted==1 && D.Books.Cash==Cash-Bill,
+            TEXT("Dragging the new bulb into the lamp lights it, for the price on the prompt"));
+        Photo("BulbFitted");
+        break;
+    }
+    // The Match button at the desk, with whoever is waiting. If nobody is, or no room is ready, the step says so.
+    case 159:
+        Move(380,-320,{220,-320,100});
+        WaitChecks=0;
+        break;
+    case 160:
+    {
+        if(Site->Walking() && ++WaitChecks<60) { --CheckStep; break; }
+        if(!Site->Working()) Site->Use("Desk",GetActorLocation());
+        // The staged summary and any bills come first.
+        if((D.Report || D.Due()!=INDEX_NONE) && ++WaitChecks<60) { ClickDesk(4); --CheckStep; break; }
+        int32 Free=INDEX_NONE;
+        for(int32 I=0;I<D.Rooms() && Free==INDEX_NONE;++I) if(Site->Status(I).Available()) Free=I;
+        if(Free==INDEX_NONE || D.Customer()==INDEX_NONE)
+        {
+            UE_LOG(LogTemp,Display,TEXT("MOTEL no guest or no ready room, so the Match button was not tried"));
+            break;
+        }
+        ClickDesk(Free);
+        // A room already at the guest's own budget shows no button until its rate is moved.
+        if(!FDeskOffer::Shown(D,&Site->Guestbook())) ClickRate(Free,D.Price(Free)==D.Lowest(Free));
+        Expect(D.Selected==Free && FDeskOffer::Shown(D,&Site->Guestbook())>0,TEXT("The desk offers to match the guest's budget"));
+        Photo("DeskMatch");
+        break;
+    }
+    case 161:
+    {
+        const int32 Room=D.Selected, Ask=FDeskOffer::Shown(D,&Site->Guestbook()), Board=D.Price(Room);
+        if(!Ask) break;
+        const FVector2D At(FReception::MatchLeft+FReception::MatchWide/2,FReception::AcceptY);
+        Transfer(At,At);
+        Expect(D.Stays[Room].Visitor!=INDEX_NONE && D.Stays[Room].Rate==Ask && D.Price(Room)==Board,
+            TEXT("One press checks the guest in at their own budget, and the room keeps its rate"));
+        Expect(Site->SendRescue().IsEmpty(),TEXT("The store sends nothing free while a guest is staying"));
+        break;
+    }
+    // The road to five stars: the Gold stars sheet, which a new motel can't buy from, then a staged star by a door and
+    // the whole list on the Tab panel.
+    case 165: LeaveWork(); Move(380,-237,{236,-237,140}); break;
+    case 166:
+    {
+        auto Click=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        Try("Computer");
+        Click(FSupplier::RoomsTabX,FSupplier::TabY);
+        Expect(Site->Shop().RoomsPage && !Site->Shop().StarsPage,TEXT("Rooms tab still opens on refurbishing"));
+        Click(FSupplier::RunnerTabX,FSupplier::RunnerTabY);
+        Expect(Site->Shop().StarsPage,TEXT("The button beside the tabs opens the Gold stars sheet"));
+        const int32 Cash=D.Books.Cash;
+        for(int32 Go=0;Go<2;++Go) Click(FSupplier::BuyX,FSupplier::StarTop);
+        Expect(!Site->GoldBook().Count() && D.Books.Cash==Cash && Site->Shop().Note.Contains(TEXT("need motel level")),
+            TEXT("A new motel is told which level a gold star needs and pays nothing"));
+        Photo("GoldStarsPage");
+        break;
+    }
+    case 167:
+        LeaveWork();
+        Expect(Site->StageRoad() && Site->GoldBook().In(0) && !Site->Famed().Famous() && !Site->RoadAhead().All(),TEXT("A staged star goes up by Room 101's door"));
+        Move(-230,60,{-12,60,170});
+        InventoryOpen=true;
+        break;
+    case 168:
+        Expect(InventoryOpen && !Site->Working() && !Site->RoadAhead().Line(RoadStep::Stars).IsEmpty(),TEXT("The Tab panel lists the road to five stars"));
+        Photo("RoadToFive");
+        break;
+    // The sound setting on the pause screen. The playtest itself never plays a sound.
+    case 131:
+    {
+        const int32 Cash=D.Books.Cash, Was=AMotelSound::VolumeLevel(this);
+        StepSound();
+        Expect(!Paused && AMotelSound::VolumeLevel(this)==Was,TEXT("M does nothing outside the pause screen"));
+        PauseDemo();
+        bool Steps=Paused;
+        for(int32 I=1;I<=FSoundVolume::Count;++I)
+        {
+            StepSound();
+            const int32 Now=AMotelSound::VolumeLevel(this);
+            Steps&=Now==(Was+I)%FSoundVolume::Count && AMotelSound::StoredLevel()==Now && PauseNote.StartsWith(TEXT("Sound: "));
+        }
+        PauseDemo();
+        Expect(Steps && !Paused,TEXT("M steps the sound through off, low, medium and high, and it is remembered"));
+        int32 Mute=0;
+        for(const FVoiceLine& Line:FVoiceBook::Script()) Mute+=AMotelSound::Recording(Line.Speaker,Line.Text).IsEmpty();
+        Expect(Mute==0,TEXT("Every spoken line has a recording that loads"));
+        Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
+        break;
+    }
+    // The opening cinematic plays, holds the owner still, and gives the game back exactly when skipped.
+    case 171:
+        InventoryOpen=false;
+        Move(-1110,-195,{0,80,163});
+        Expect(Site->StageEvent(MotelEvent::CarShow) && Site->SceneryPutAway()==0,TEXT("A car show has the lot before the opening is watched again"));
+        Site->PlayOpening();
+        Expect(Site->InOpening() && Site->SceneryPutAway()==6,TEXT("The opening cinematic starts, with everything added since put away"));
+        break;
+    case 172: Photo("OpeningRoad"); break;
+    case 173:
     {
         Expect(Site->OpeningClock()>.5 && Focus().IsNone(),TEXT("The cinematic runs and nothing can be used during it"));
         FVector Eye; FRotator Aim;
@@ -1226,11 +1457,11 @@ void ACaretaker::RunCheck()
         Expect(FVector::Dist(Eye,GetActorLocation())>300,TEXT("The view belongs to the cinematic"));
         break;
     }
-    case 134:
+    case 174:
         Use();
-        Expect(!Site->InOpening(),TEXT("E skips the cinematic"));
+        Expect(!Site->InOpening() && Site->SceneryPutAway()==0,TEXT("E skips the cinematic and what was put away is back"));
         break;
-    case 135:
+    case 175:
     {
         FVector Eye; FRotator Aim;
         PC->GetPlayerViewPoint(Eye,Aim);
@@ -1238,7 +1469,54 @@ void ACaretaker::RunCheck()
         Photo("AfterOpening");
         break;
     }
+    // And once more to its own end, with the car show still in the lot.
+    case 176:
+        Site->PlayOpening();
+        Expect(Site->StageOpeningEnd(),TEXT("The cinematic plays again"));
+        WaitChecks=0;
+        break;
+    case 177:
+        if(Site->InOpening() && ++WaitChecks<12) { --CheckStep; break; }
+        Expect(!Site->InOpening() && Site->SceneryPutAway()==0 && !Site->TruckParked(),TEXT("The cinematic ends by itself and leaves the lot to the car show"));
+        Photo("OpeningEnd");
+        break;
+    // Pictures of what the steps above don't reach: the other two suites, when a room is free, and the convention.
+    // CheckStep has already moved on to the next step here.
+    case 178:
+    case 182:
+    {
+        const bool Cowboy=CheckStep==179;
+        const int32 Room=Site->StageSuite(Cowboy?Suite::Cowboy:Suite::Ufo);
+        if(Room==INDEX_NONE)
+        {
+            UE_LOG(LogTemp,Display,TEXT("MOTEL no free room for a picture of the %s suite"),Cowboy?TEXT("cowboy"):TEXT("UFO"));
+            CheckStep+=3;
+            break;
+        }
+        const double Side=MotelPlan::RoomY(Room);
+        Move(-1000,Side+60,{-150,Side+230,300});
+        break;
+    }
+    case 179: Photo("CowboyLot"); break;
+    case 183: Photo("UfoLot"); break;
+    case 180:
+    case 184:
+    {
+        const double Side=MotelPlan::RoomY(FMath::Max(Site->RoomThemes().RoomOf(CheckStep==181?Suite::Cowboy:Suite::Ufo),0));
+        Move(190,Side+250,{215,Side+430,95});
+        break;
+    }
+    case 181: Photo("CowboySuite"); break;
+    case 185: Photo("UfoSuite"); break;
+    case 186:
+        Expect(Site->StageEvent(MotelEvent::Bigfoot),TEXT("The Bigfoot convention takes its place"));
+        Move(-700,700,{-1400,700,120});
+        break;
+    case 187: Photo("EventBigfoot"); break;
     default:
+        // The walkthrough leaves some step numbers unused. 187 is its last step: move this along when adding one, or the
+        // steps past it never run and the check still passes.
+        if(CheckStep<=187) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

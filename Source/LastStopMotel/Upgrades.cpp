@@ -68,7 +68,7 @@ void AMotelSite::BuyUpgrade(int32 I)
     }
     if(!Tools.Buy(I,Register))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d."),FToolkit::Price(I),Register.Spendable());
+        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d.%s"),FToolkit::Price(I),Register.ProjectBudget(),*Register.ReserveWhy());
         return;
     }
     ApplyTools();

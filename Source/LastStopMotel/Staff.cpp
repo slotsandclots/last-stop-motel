@@ -1,5 +1,7 @@
 #include "Staff.h"
 #include "MotelSite.h"
+#include "LobbyWay.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -9,9 +11,9 @@ namespace
 {
     // The housekeeper waits beside the cleaning cart spot, clear of the shelf and the desk walkway.
     const FVector Home(300,-680,0);
-    // Lobby side of the entrance and the walkway in front of the rooms, as the guests use them.
-    const FVector LobbyDoor(150,-381,0);
-    const FVector Outside(-100,-381,0);
+    // Lobby side of the entrance and the walkway in front of the rooms, clear of a guest at the front desk.
+    const FVector LobbyDoor=FLobbyWay::DoorIn();
+    const FVector Outside=FLobbyWay::DoorOut();
     double DoorY(int32 Room) { return MotelPlan::DoorY(Room); }
     // Inside a room, between the door and the foot of the bed.
     FVector WorkSpot(int32 Room) { return {190,MotelPlan::RoomY(Room)+170,0}; }
@@ -95,7 +97,9 @@ FVector AMotelSite::WalkStaff(FTravelerRig& Rig,TArray<FVector>& Path,float& Ste
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
     const float Travel=Turning?0.f:210.f*Dt;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
+    const float StepsWas=Steps;
     Steps+=Travel*UE_PI/79.f;
+    AMotelSound::Walk(this,StepsWas,Steps,Pos);
     Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Steps))),Facing);
     AMotelSite::Stride(Rig,Steps*79.f/UE_PI);
     for(int32 J=0;J<2;++J)
@@ -187,6 +191,7 @@ bool AMotelSite::TickStaff(float Dt)
     Staff.Prefer=Regulars.RoomToReady(Register,Rooms);
     // Then a room that suits a waiting VIP.
     if(Staff.Prefer==INDEX_NONE) Staff.Prefer=FVips::RoomToReady(Register,Rooms);
+    const EStaffState StateWas=Staff.State;
     if(Staff.Work(Dt*WorkRate,Rooms,Open,Store,OwnerRoom,OwnerChore?Hands.Task:0,There))
     {
         if(Before!=INDEX_NONE) Refresh(Before);
@@ -197,8 +202,14 @@ bool AMotelSite::TickStaff(float Dt)
         if(!DirtyBefore[I]) continue;
         const uint8 Finished=uint8(LeftBefore[I]&~Rooms[I].Left());
         for(uint8 Job:{Chore::Trash,Chore::Bed}) if(Finished&Job) RevealFind(I,Job);
-        if(Rooms[I].Available()) RevealFind(I,0);
+        if(Rooms[I].Available())
+        {
+            RevealFind(I,0);
+            AMotelSound::PlayAt(this,EMotelSound::Inspected,{0,MotelPlan::DoorY(I),130});
+        }
     }
+    // The housekeeper has run out of something.
+    if(Staff.State==EStaffState::Blocked && StateWas!=EStaffState::Blocked) AMotelSound::Play(this,EMotelSound::LowStock);
     Register.StaffRooms+=Staff.Turned-Readied;
     if(Staff.Room!=KeeperGoal) RouteKeeper(Staff.Room);
 

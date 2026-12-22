@@ -102,6 +102,10 @@ def masked_master(sample):
     mel.connect_material_property(orm, "G", ue.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(orm, "B", ue.MaterialProperty.MP_METALLIC)
     mel.connect_material_property(nrm, "RGB", ue.MaterialProperty.MP_NORMAL)
+    # Full shine turns dark hair a dusty grey in the low sun.
+    shine = param(ue.MaterialExpressionScalarParameter, "Specular", -500, 150)
+    shine.set_editor_property("default_value", 0.12)
+    mel.connect_material_property(shine, "", ue.MaterialProperty.MP_SPECULAR)
     mel.recompile_material(m)
     assets.save_loaded_asset(m)
     report.append("created M_Character_Masked")

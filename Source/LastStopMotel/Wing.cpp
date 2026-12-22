@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
@@ -81,7 +82,11 @@ FString AMotelSite::WingClick()
             MotelPlan::WingRating/10,MotelPlan::WingRating%10,Register.Level(),Rated/10,Rated%10);
     }
     const FString Short=FString::Printf(TEXT("The wing costs $%d  /  You can spend $%d"),MotelPlan::WingPrice,Register.ProjectBudget());
-    if(Register.ProjectBudget()<MotelPlan::WingPrice) return Short;
+    if(Register.ProjectBudget()<MotelPlan::WingPrice)
+    {
+        AMotelSound::Play(this,EMotelSound::Refused);
+        return Short;
+    }
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     // A big purchase is never one stray press or a quick double tap: the first press names the price,
     // and a second one, at least a moment later and within a few seconds, pays.
@@ -93,6 +98,7 @@ FString AMotelSite::WingClick()
     }
     WingConfirmUntil=0;
     if(!Register.OpenWing(Rooms)) return Short;
+    AMotelSound::Play(this,EMotelSound::Purchase);
     ShowWing();
     for(int32 I=MotelPlan::FirstRooms;I<MotelPlan::MaxRooms;++I)
     {
@@ -104,5 +110,6 @@ FString AMotelSite::WingClick()
     if(!Walking()) ShowCustomer();
     // The housekeeper, if hired, heads for the new rooms.
     SetActorTickEnabled(true);
+    NoteFame();
     return FString::Printf(TEXT("Wing open  /  Paid $%d  /  105 and 106 need a first clean"),MotelPlan::WingPrice);
 }

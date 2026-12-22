@@ -1,6 +1,8 @@
 #include "MotelSite.h"
 #include "OpeningPlan.h"
 #include "OpeningSound.h"
+#include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Components/AudioComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
@@ -16,6 +18,8 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Sound/SoundWaveProcedural.h"
 
 // The opening cinematic: the new owner's pickup pulls in at dawn, they look over the wreck they bought,
@@ -88,8 +92,23 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:ParcelRigs) Hide(Rig.Root);
     for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I],true); Hide(WorkDone[I],true); }
     for(auto& Card:MachineCards) Hide(Card,true);
-    for(auto& Suite:Fixtures) Hide(Suite.Sign,true);
+    for(auto& Fixture:Fixtures) Hide(Fixture.Sign,true);
     for(auto& Rail:FrontFence) Hide(Rail);
+    for(auto& Bay:FrontBays) Hide(Bay);
+    // Watched again later: what the owner has added since, and an event in the lot, where the pickup drives in.
+    for(auto& Rig:SuiteRigs) Hide(Rig,true);
+    for(auto& Rig:GoldRigs) Hide(Rig,true);
+    Hide(FameBanner,true);
+    if(EventPlaques) Hide(EventPlaques->GetAttachParent(),true);
+    for(auto& Rig:EventCrates) Hide(Rig,true);
+    for(auto& Rig:EventHeaps) Hide(Rig,true);
+    for(auto& Rig:EventSets) Hide(Rig,true);
+    for(auto& Rig:EventDays) Hide(Rig,true);
+    Hide(EventBunting,true);
+    // Fireworks still in the air wait, and a blinking roadside sign isn't caught in a dark moment.
+    for(auto& Spark:FameSparks) Hide(Spark,true);
+    for(auto& Bit:FameConfetti) Hide(Bit,true);
+    SignLetters->SetVisibility(true);
     // Nobody is staying: the station wagon outside Room 104 goes. Its parts hang straight off the motel and nothing
     // else stands in that stall, so where a part is says whether it belongs to the car.
     TArray<UStaticMeshComponent*> Shapes;
@@ -98,7 +117,7 @@ void AMotelSite::PlayOpening()
     {
         if(C->GetAttachParent()!=GetRootComponent()) continue;
         const FVector P=C->GetRelativeLocation();
-        if(P.X>-815 && P.X<-335 && P.Y>1390 && P.Y<1595 && P.Z>25 && P.Z<170) Hide(C);
+        if(P.X>-815 && P.X<-335 && P.Y>1390 && P.Y<1595 && P.Z>-1 && P.Z<170) Hide(C);
     }
     // The power is off until the last repair.
     TArray<UPointLightComponent*> Lamps;
@@ -113,6 +132,8 @@ void AMotelSite::PlayOpening()
     BuildOpeningTruck();
     BuildOpeningOwner();
     BuildOpeningWreck();
+    // Whoever was talking stops, and the owner may say their lines again.
+    AMotelSound::ForgetLine(this,true);
     OpeningTime=0;
     MoveOpening();
     SetActorTickEnabled(true);
@@ -712,6 +733,9 @@ void AMotelSite::BuildOpeningWreck()
     for(int32 I=0;I<9;++I) Box({0,0,24.+I*32},{4,38,4},TEXT("F3AD3A"),NAME_None,Set.Ladder,nullptr,false);
 }
 
+// Never quite 0, because the engine may stop a silent sound for good.
+float AMotelSite::OpeningLoudness() const { return FMath::Clamp(1.33f*AMotelSound::Loudness(this)*float(1.-.45*FOpeningPlan::Hush(OpeningTime)),.0008f,1.f); }
+
 void AMotelSite::TickOpening(float Dt)
 {
     // The sound starts with the first drawn frame, and a slow first frame never skips the story ahead.
@@ -724,13 +748,29 @@ void AMotelSite::TickOpening(float Dt)
         Wave->bLooping=false;
         const TArray<int16> Track=FOpeningSound::Make();
         Wave->QueueAudio(reinterpret_cast<const uint8*>(Track.GetData()),Track.Num()*int32(sizeof(int16)));
-        OpeningSet.Sound=UGameplayStatics::SpawnSound2D(this,Wave,.8f);
+        // A paused game holds the track too, so it never runs ahead of the picture.
+        OpeningSet.Sound=UGameplayStatics::CreateSound2D(this,Wave,OpeningLoudness(),1.f,0.f,nullptr,false,true);
+        if(OpeningSet.Sound)
+        {
+            OpeningSet.Sound->SetUISound(false);
+            OpeningSet.Sound->Play();
+        }
     }
+    // The pause screen's volume key works on the cinematic too.
+    else if(OpeningSet.Sound) OpeningSet.Sound->SetVolumeMultiplier(OpeningLoudness());
+    const double Was=OpeningTime;
     OpeningTime+=FMath::Clamp(Dt,.001f,.1f);
+    // The owner's two lines, said where the camera is so they are heard straight on.
+    auto Reached=[&](double At) { return Was<At && OpeningTime>=At; };
+    if(Reached(FOpeningPlan::SighsAt)) AMotelSound::Say(this,FVoiceBook::Owner,FVoiceBook::OwnerSighs(),OpeningEye);
+    if(Reached(FOpeningPlan::BeginsAt())) AMotelSound::Say(this,FVoiceBook::Owner,FVoiceBook::OwnerBegins(),OpeningEye);
     // The game's own first morning is back in place on the cut to the finished motel, and its boards and prices
     // while the cap has the screen dark, so nothing pops up in view.
     if(OpeningTime>=FOpeningPlan::JobStart(OpeningWreck::Power)) ShowGameAgain(OpeningTime<FOpeningPlan::EyesAt);
-    if(OpeningTime>=FOpeningPlan::Length) EndOpening(true); else MoveOpening();
+    // An event has the lot: the pickup is gone by the time the cap comes off the screen.
+    const bool bLotTaken=Events.Booked();
+    if(OpeningTime>=FOpeningPlan::EyesAt && bLotTaken && OpeningSet.Truck) OpeningSet.Truck->SetHiddenInGame(true,true);
+    if(OpeningTime>=FOpeningPlan::Length) EndOpening(!bLotTaken); else MoveOpening();
 }
 
 void AMotelSite::MoveOpening()
@@ -744,7 +784,7 @@ void AMotelSite::MoveOpening()
     SunLight->SetLightColor(Sun.Tint);
     SkyFill->SetIntensity(float(Sun.Sky));
     SkyFill->SetLightColor(Sun.SkyTint);
-    SkyDome->SetSkyLuminanceFactor(Sun.Dome);
+    if(SkyDome) SkyDome->SetSkyLuminanceFactor(Sun.Dome);
     // Pickup.
     const FOpeningTruck Car=FOpeningPlan::Truck(T);
     Set.Truck->SetVisibility(FOpeningPlan::TruckHere(T),true);
@@ -996,6 +1036,35 @@ void AMotelSite::ShowGameAgain(bool bKeepLabels)
     OpeningSet.HiddenLabels.Reset();
 }
 
+// For the scripted playtest: how much of what a grown motel adds is out of sight.
+int32 AMotelSite::SceneryPutAway() const
+{
+    int32 Count=0;
+    for(const USceneComponent* C:{FameBanner.Get(),EventBunting.Get(),EventCrates[0].Get(),EventHeaps[0].Get(),GoldRigs[0].Get(),SuiteRigs[0].Get()})
+        Count+=C && C->bHiddenInGame;
+    return Count;
+}
+
+// For the scripted playtest: skip to the cinematic's last second and let it end by itself.
+bool AMotelSite::StageOpeningEnd()
+{
+    if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")) || !InOpening()) return false;
+    OpeningTime=FOpeningPlan::Length-1.;
+    return true;
+}
+
+void AMotelSite::RestoreCulling()
+{
+    if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
+}
+
+// Starting over from the pause screen can leave the level in the middle of the cinematic, and the setting outlives it.
+void AMotelSite::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if(InOpening()) RestoreCulling();
+    Super::EndPlay(Reason);
+}
+
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
 void AMotelSite::EndOpening(bool bLeaveTruck)
 {
@@ -1008,6 +1077,7 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
         // Something to bump into while it stands there.
         Box({0,0,80},{400,170,160},TEXT("2A8F86"),NAME_None,ParkedTruck)->SetHiddenInGame(true);
     }
+    AMotelSound::ForgetLine(this,true);
     OpeningTime=-1;
     ShowGameAgain();
     SunLight->SetRelativeRotation(FRotator(FOpeningPlan::DayPitch,FOpeningPlan::DayYaw,0));
@@ -1015,8 +1085,8 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     SunLight->SetLightColor(FColor(255,222,176));
     SkyFill->SetIntensity(SkyStrength);
     SkyFill->SetLightColor(FLinearColor::White);
-    SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
-    if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
+    if(SkyDome) SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
+    RestoreCulling();
     SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
     if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);
     if(USceneComponent* Root=OpeningSet.Root)

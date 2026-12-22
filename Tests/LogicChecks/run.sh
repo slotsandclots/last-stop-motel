@@ -7,6 +7,7 @@
 # The full playtest still runs on the PC: "Play Demo.cmd" -check.
 #
 # Usage: Tests/LogicChecks/run.sh   (needs g++ or clang++; set CXX to choose)
+#        Tests/LogicChecks/run.sh --voice-lines   lists every spoken line, for Tools/Voices/record.py
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +16,7 @@ SRC="$ROOT/Source/LastStopMotel"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 CXX="${CXX:-g++}"
-FLAGS=(-std=c++20 -I"$HERE/Stubs" -I"$SRC" -I"$OUT")
+FLAGS=(-std=c++20 -I"$HERE/Stubs" -I"$SRC" -I"$OUT" "-DMOTEL_VOICES=\"$ROOT/Content/Voices\"")
 
 # 1. Find the engine-free headers: every include is CoreMinimal.h or another engine-free header.
 declare -A logic=()
@@ -37,6 +38,7 @@ echo "Engine-free headers: $(printf '%s ' "${!logic[@]}" | tr ' ' '\n' | sort | 
 
 # 2. Each of them must compile on its own, so new game logic stays testable in the cloud.
 for name in $(printf '%s\n' "${!logic[@]}" | sort); do
+    [ "${1:-}" = --voice-lines ] && break
     printf '#include "%s"\n#include "%s"\nint main() { return 0; }\n' "$name" "$name" > "$OUT/one.cpp"
     "$CXX" "${FLAGS[@]}" -fsyntax-only "$OUT/one.cpp" || { echo "FAIL: $name does not compile on its own"; exit 1; }
 done
@@ -49,6 +51,7 @@ grep -q 'return Guests' "$OUT/GuestProfiles.inl" || { echo "FAIL: could not find
 
 # 4. Build the checks with memory and undefined-behaviour guards, then run them.
 SANITIZE=(-fsanitize=address,undefined -fno-sanitize-recover=all)
+[ "${1:-}" = --voice-lines ] && SANITIZE=(-O0)
 "$CXX" "${FLAGS[@]}" -O1 -g -Wall -Wextra -Wno-unused-parameter "${SANITIZE[@]}" \
     "$HERE/LogicChecks.cpp" -o "$OUT/logic-checks"
-"$OUT/logic-checks"
+"$OUT/logic-checks" "$@"

@@ -1,7 +1,11 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
+#include "Rescue.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "TimerManager.h"
 
 namespace
@@ -92,6 +96,8 @@ void AMotelSite::OpenComputer()
     Hands.Room=0;
     Hands.Task=Chore::Computer;
     Supplier.Note.Empty();
+    Supplier.SuiteAsked=INDEX_NONE;
+    Supplier.StarAsked=INDEX_NONE;
     // The Themes page offers every open room.
     Supplier.ThemeRooms=Register.Rooms();
     Supplier.ThemeRoom=FMath::Clamp(Supplier.ThemeRoom,0,Supplier.ThemeRooms-1);
@@ -102,12 +108,28 @@ void AMotelSite::OpenComputer()
 FString AMotelSite::ShopClick(int32 Button)
 {
     auto& S=Supplier;
+    if(Button==FSupplier::SuitesTab || (Button>=FSupplier::FirstSuite && Button<FSupplier::FirstSuite+Suite::Count))
+    {
+        SuiteClick(Button);
+        return {};
+    }
+    if(Button==FSupplier::StarsTab || (Button>=FSupplier::FirstStar && Button<FSupplier::FirstStar+FReception::MaxRooms))
+    {
+        StarClick(Button);
+        return {};
+    }
+    // Anything else calls off a suite or a gold star that was only asked about.
+    if(S.SuiteAsked!=INDEX_NONE || S.StarAsked!=INDEX_NONE) S.Note.Empty();
+    S.SuiteAsked=INDEX_NONE;
+    S.StarAsked=INDEX_NONE;
     if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab || Button==FSupplier::RoomsTab ||
         Button==FSupplier::MachinesTab || Button==FSupplier::ThemesTab)
     {
         S.UpgradesPage=Button==FSupplier::UpgradesTab;
         S.StaffPage=Button==FSupplier::StaffTab;
         S.RunnerPage=false;
+        S.SuitesPage=false;
+        S.StarsPage=false;
         S.RoomsPage=Button==FSupplier::RoomsTab;
         S.MachinesPage=Button==FSupplier::MachinesTab;
         S.ThemesPage=Button==FSupplier::ThemesTab;
@@ -214,6 +236,28 @@ FString AMotelSite::ShopClick(int32 Button)
     return {};
 }
 
+FString AMotelSite::SendRescue()
+{
+    if(Working() || Register.Report || !GetWorld()) return {};
+    int32 Boxes[FSupplier::Products];
+    for(int32 I=0;I<FSupplier::Products;++I) Boxes[I]=BoxesOf(I);
+    const uint8 Mask=FSupplyRescue::Needed(Register,Rooms,Bag,Store,Boxes);
+    if(!Mask) return {};
+    FShipment Order;
+    for(int32 I=0;I<FSupplier::Products;++I) if((Mask>>I)&1) Order.Items.Add(I);
+    Order.Arrives=GetWorld()->GetTimeSeconds()+Tools.DeliveryWait(DeliverySeconds);
+    Shipments.Add(MoveTemp(Order));
+    ScheduleDelivery();
+    return FSupplyRescue::News(Mask);
+}
+
+FString AMotelSite::TakeStoreNews()
+{
+    // The scripted playtest counts its boxes, so none comes unasked during it.
+    if(FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) return {};
+    return SendRescue();
+}
+
 void AMotelSite::ScheduleDelivery()
 {
     auto& Timers=GetWorldTimerManager();
@@ -262,6 +306,7 @@ void AMotelSite::Deliver()
         ++Delivered;
         LastDelivery=Count;
         ShowParcels();
+        AMotelSound::PlayAt(this,EMotelSound::Delivery,DropZone[0]);
     }
     ScheduleDelivery();
 }
@@ -272,6 +317,7 @@ FString AMotelSite::PickUp(int32 Index)
     if(Index<0 || Index>=MaxParcels || Parcels[Index].Item==INDEX_NONE || Index==Runner.Carry) return {};
     HeldParcel=Index;
     ShowParcels();
+    AMotelSound::Play(this,EMotelSound::BoxLift);
     return FString::Printf(TEXT("Picked up %s"),FSupplier::Title(Parcels[Index].Item));
 }
 
@@ -287,6 +333,7 @@ FString AMotelSite::ShelveParcel()
     HeldParcel=INDEX_NONE;
     ShowParcels();
     DisplayStock();
+    AMotelSound::Play(this,EMotelSound::BoxDown);
     return FString::Printf(TEXT("%s carton restocked  /  +%d"),FSupplyStock::Name(Item),FSupplyStock::Limit);
 }
 
@@ -323,5 +370,6 @@ FString AMotelSite::DropParcel(const AActor* Who,FRotator Facing)
     P.Yaw=Dir.Rotation().Yaw-GetActorRotation().Yaw;
     HeldParcel=INDEX_NONE;
     ShowParcels();
+    AMotelSound::Play(this,EMotelSound::BoxDown);
     return TEXT("Box put down");
 }

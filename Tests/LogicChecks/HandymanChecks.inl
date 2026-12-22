@@ -100,7 +100,7 @@ static void HandymanChecks()
         Part.Books.Cash = 32;
         CHECK(Part.CheckIn(0, PR[0]) && Part.EndDay() && Part.Books.DayTotal(1, ELedger::Wages) == -12 && Part.HandymanBackPay == 18 && Part.Books.Cash == 0,
             "Paid $12 of $30, the handyman is owed the other $18");
-        CHECK(Part.Collect(0, PR[0]) && !Part.Employs(Crew::Handyman) && (Part.Books.Cash = R::NightlyCost + 47, !Part.Employ(Crew::Handyman)) &&
+        CHECK(Part.Collect(0, PR[0]) && !Part.Employs(Crew::Handyman) && (Part.Stays[3].Visitor = 0, Part.Books.Cash = R::NightlyCost + 47, !Part.Employ(Crew::Handyman)) &&
             (Part.Books.Cash = R::NightlyCost + 48, Part.Employ(Crew::Handyman)), "They come back only when the back pay and today's wage both fit");
     }
     {
@@ -233,6 +233,9 @@ static void HandymanChecks()
         Poor.Employ(Crew::Housekeeper);
         Poor.Employ(Crew::Handyman);
         Thrifty.Hire();
+        // Somebody is staying, so nothing is kept back for supplies.
+        Poor.Stays[3].Visitor = 0;
+        PR[3].Occupy();
         Poor.Books.Cash = R::NightlyCost + 65 + 14;
         Dark.Break(Fault::Sign, Poor, Machines);
         CHECK(RunHandyman(Thrifty, Poor, Machines, Dark, PR, 60) == 0 && Poor.Books.Cash == R::NightlyCost + 79 && Thrifty.NeedsOwner() &&
@@ -243,6 +246,7 @@ static void HandymanChecks()
         Poor.Books.Cash = R::NightlyCost + 65 + 15;
         CHECK(RunHandyman(Thrifty, Poor, Machines, Dark, PR, 60) == 1 && Poor.Spendable() == 0 && Poor.Books.Cash == R::NightlyCost + 65,
             "With $15 to spare the sign is mended, and tonight's power and wages are still in the till");
+        Poor.Stays[3].Visitor = INDEX_NONE;
         CHECK(Poor.CheckIn(0, PR[0]) && Poor.EndDay() && !Poor.WalkedOut && !Poor.OwedWages && Poor.Books.Cash == 0, "So buying parts never costs anyone their wage");
         // An empty motel with nobody staying can still buy a case of everything after paying for parts.
         FReception Empty;
@@ -251,9 +255,9 @@ static void HandymanChecks()
         FRoomTurnover ER[R::MaxRooms];
         Empty.Employ(Crew::Handyman);
         Alone.Hire();
-        Empty.Books.Cash = R::NightlyCost + FHandyman::Wage + 10;
+        Empty.Books.Cash = R::NightlyCost + FHandyman::Wage + R::SupplyReserve + 10;
         Drip.Break(0, Empty, Machines);
-        CHECK(RunHandyman(Alone, Empty, Machines, Drip, ER, 60) == 1 && Empty.Spendable() == 0 && Empty.Budget(ELedger::Supplies) >= FSupplier::Price(0) + FSupplier::Price(1) + FSupplier::Price(2),
+        CHECK(RunHandyman(Alone, Empty, Machines, Drip, ER, 60) == 1 && Empty.ProjectBudget() == 0 && Empty.Budget(ELedger::Supplies) >= FSupplier::Price(0) + FSupplier::Price(1) + FSupplier::Price(2),
             "Parts never take the last of an empty motel's supply money");
     }
     {

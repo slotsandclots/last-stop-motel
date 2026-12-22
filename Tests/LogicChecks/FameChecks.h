@@ -15,6 +15,21 @@ static FReception FameDesk(int32 Day, std::initializer_list<int32> Stars, int32 
     return Desk;
 }
 
+// Everything on the road to five stars that isn't in the reviews, already done. The level is still the desk's own.
+static FRoadToFive FameRoad(const FReception& Desk)
+{
+    FRoadToFive Road;
+    Road.Level = Desk.Level();
+    Road.Rating = Desk.Rating();
+    Road.StarsToGo = FMath::Max(0, FMotelGrowth::StarsFor(FRoadToFive::GateLevel) - Desk.LifetimeStars());
+    Road.Wing = Road.Donut = true;
+    Road.Suites = FRoadToFive::NeedSuites;
+    Road.Photos = FRoadToFive::NeedPhotos;
+    Road.Golden = FRoadToFive::NeedStars;
+    Road.Events = FRoadToFive::NeedEvents;
+    return Road;
+}
+
 // Puts a guest in a room overnight, ready to check out on the desk's day, at the given rate.
 static void FameGuest(FReception& Desk, FRoomTurnover* Rooms, int32 Room, int32 Visitor, int32 Rate)
 {
@@ -48,8 +63,8 @@ static FFameRun FameRun(FReception& Desk, FFame& Fame, FToolkit& Kit, int32 Days
             const int32 I = Desk.Due();
             if (!Desk.Collect(I, Rooms[I])) { Run.Ended = false; return Run; }
             const bool MorningDone = Desk.Due() == INDEX_NONE;
-            const bool Five = FFame::Reached(Desk);
-            if (Fame.Check(Desk))
+            const bool Five = FFame::Reached(Desk, FameRoad(Desk));
+            if (Fame.Check(Desk, FameRoad(Desk)))
             {
                 ++Run.Fired;
                 if (!Run.FirstDay) Run.FirstDay = Desk.Day;
@@ -92,25 +107,25 @@ static void FameChecks()
         FReception Almost = FameDesk(9, {4, 5, 5, 5, 5, 5, 5, 5});
         FReception All = FameDesk(9, {5, 5, 5, 5, 5, 5, 5, 5});
         FReception Old = FameDesk(9, {1, 2, 5, 5, 5, 5, 5, 5, 5, 5});
-        CHECK(Seven.Rating() == 49 && !FFame::Reached(Seven), "Seven five-star reviews are not enough: the missing eighth counts as the old 4.0");
-        CHECK(Almost.Rating() == 49 && !FFame::Reached(Almost), "One four-star review among the last eight keeps the rating at 4.9");
-        CHECK(All.Rating() == FFame::Goal && FFame::Reached(All), "Eight five-star reviews in a row are 5.0 stars");
-        CHECK(Old.Rating() == FFame::Goal && FFame::Reached(Old), "Older reviews past the last eight don't count against it");
+        CHECK(Seven.Rating() == 49 && !FFame::Reached(Seven, FameRoad(Seven)), "Seven five-star reviews are not enough: the missing eighth counts as the old 4.0");
+        CHECK(Almost.Rating() == 49 && !FFame::Reached(Almost, FameRoad(Almost)), "One four-star review among the last eight keeps the rating at 4.9");
+        CHECK(All.Rating() == FFame::Goal && FFame::Reached(All, FameRoad(All)), "Eight five-star reviews in a row are 5.0 stars");
+        CHECK(Old.Rating() == FFame::Goal && FFame::Reached(Old, FameRoad(Old)), "Older reviews past the last eight don't count against it");
         // The gate: eight five-star reviews in the first week aren't fame yet.
         FReception Early = FameDesk(3, {5, 5, 5, 5, 5, 5, 5, 5}, 0);
         FFame Soon;
-        CHECK(Early.Rating() == FFame::Goal && Early.Level() < FFame::GateLevel && !Soon.Check(Early) && !Soon.Famous(),
+        CHECK(Early.Rating() == FFame::Goal && Early.Level() < FRoadToFive::GateLevel && !Soon.Check(Early, FameRoad(Early)) && !Soon.Famous(),
             "5.0 stars below motel level 4 doesn't make the motel famous yet");
-        CHECK(FFame::HoldLine(Early) == FString(TEXT("Fame also needs motel level 4 (now level 1)")), "The road says the level is what is missing");
+        CHECK(FameRoad(Early).Line(RoadStep::Level) == FString(TEXT("Motel level 4  /  410 more review stars")), "The road says how far off the level is");
         FFame Fame;
-        CHECK(!Fame.Famous() && !Fame.Check(Almost) && !Fame.Famous(), "4.9 stars doesn't make the motel famous");
-        CHECK(Fame.Check(All) && Fame.Famous() && Fame.Day == 9, "5.0 stars makes the motel famous, on that day");
+        CHECK(!Fame.Famous() && !Fame.Check(Almost, FameRoad(Almost)) && !Fame.Famous(), "4.9 stars doesn't make the motel famous");
+        CHECK(Fame.Check(All, FameRoad(All)) && Fame.Famous() && Fame.Day == 9, "5.0 stars makes the motel famous, on that day");
         All.Day = 10;
         All.Receipts.Add({2, 0, 70, 9, 5});
-        CHECK(!Fame.Check(All) && Fame.Day == 9, "It fires only once: the next five-star morning doesn't celebrate again");
+        CHECK(!Fame.Check(All, FameRoad(All)) && Fame.Day == 9, "It fires only once: the next five-star morning doesn't celebrate again");
         All.Receipts.Add({2, 0, 70, 9, 3});
         All.Receipts.Add({2, 0, 70, 9, 5});
-        CHECK(!Fame.Check(All) && Fame.Famous() && Fame.Day == 9, "A famous motel stays famous after a bad review");
+        CHECK(!Fame.Check(All, FameRoad(All)) && Fame.Famous() && Fame.Day == 9, "A famous motel stays famous after a bad review");
     }
     {
         // Two bills due in one morning. The first lifts the rating to 5.0, the second takes it back down:
@@ -121,19 +136,19 @@ static void FameChecks()
         FameGuest(Desk, Rooms, 3, 4, R::Profile(4).Budget + 5);
         FFame Fame;
         const bool First = Desk.Collect(2, Rooms[2]);
-        CHECK(First && Desk.Rating() == FFame::Goal && Desk.Due() == 3 && !Fame.Check(Desk),
+        CHECK(First && Desk.Rating() == FFame::Goal && Desk.Due() == 3 && !Fame.Check(Desk, FameRoad(Desk)),
             "A rating that reaches 5.0 with a bill still due doesn't fire yet");
         const bool Second = Desk.Collect(3, Rooms[3]);
-        CHECK(Second && Desk.Receipts.Last().Stars == 4 && Desk.Rating() == 49 && !Fame.Check(Desk) && !Fame.Famous(),
+        CHECK(Second && Desk.Receipts.Last().Stars == 4 && Desk.Rating() == 49 && !Fame.Check(Desk, FameRoad(Desk)) && !Fame.Famous(),
             "If the morning's last review takes it back to 4.9, the motel isn't famous");
         FReception Good = FameDesk(12, {4, 5, 5, 5, 5, 5, 5, 5});
         FRoomTurnover Clean[R::MaxRooms];
         FameGuest(Good, Clean, 2, 2, R::Profile(2).Budget);
         FameGuest(Good, Clean, 3, 4, R::Profile(4).Budget);
         Good.Collect(2, Clean[2]);
-        const bool Early = Fame.Check(Good);
+        const bool Early = Fame.Check(Good, FameRoad(Good));
         Good.Collect(3, Clean[3]);
-        CHECK(!Early && Good.Rating() == FFame::Goal && Fame.Check(Good) && Fame.Day == 12,
+        CHECK(!Early && Good.Rating() == FFame::Goal && Fame.Check(Good, FameRoad(Good)) && Fame.Day == 12,
             "When the morning's last review keeps it at 5.0, it fires once that bill is in");
     }
     {
@@ -143,11 +158,11 @@ static void FameChecks()
         Snap.Fame.Day = 11;
         FMotelSnapshot Back;
         CHECK(Back.Read(Snap.Write()) && Back.Fame.Famous() && Back.Fame.Day == 11, "The day the motel became famous comes back from the save");
-        CHECK(!Back.Fame.Check(Back.Desk) && Back.Fame.Day == 11, "Loading an already famous save at 5.0 doesn't celebrate again");
+        CHECK(!Back.Fame.Check(Back.Desk, FameRoad(Back.Desk)) && Back.Fame.Day == 11, "Loading an already famous save at 5.0 doesn't celebrate again");
         FMotelSnapshot Fresh;
         Fresh.Desk = FameDesk(14, {5, 5, 5, 5, 5, 5, 5, 5});
         FMotelSnapshot FreshBack;
-        CHECK(FreshBack.Read(Fresh.Write()) && !FreshBack.Fame.Famous() && FreshBack.Fame.Check(FreshBack.Desk) && FreshBack.Fame.Day == 14,
+        CHECK(FreshBack.Read(Fresh.Write()) && !FreshBack.Fame.Famous() && FreshBack.Fame.Check(FreshBack.Desk, FameRoad(FreshBack.Desk)) && FreshBack.Fame.Day == 14,
             "A save from before the ending, already at 5.0, celebrates once its morning's bills are in");
         FMotelSnapshot Odd;
         CHECK(Odd.Read(TEXT("version=1\nday=6\nfame.day=4\n")) && !Odd.Fame.Famous(), "A save without eight reviews can't be famous");
@@ -195,7 +210,9 @@ static void FameChecks()
         FVending Corner;
         Corner.Owned = 1;
         Desk.Refurbished = 0b0101;
-        const FFameStory Run = FFame::Story(Desk, Book, Finds, Kit, Decor, Corner);
+        FGoldStars Gold;
+        Gold.Rooms = 0b0100;
+        const FFameStory Run = FFame::Story(Desk, Book, Finds, Kit, Decor, Corner, Gold);
         int32 In = 0, Out = 0, Other = 0, Fives = 0;
         for (const FLedgerEntry& E : Desk.Books.Entries)
         {
@@ -208,7 +225,7 @@ static void FameChecks()
             "The story's day, guests and five-star reviews match the desk's reviews");
         CHECK(Run.Earned == In && Run.Spent == Out && Run.Spent > 0 && Run.Cash == Desk.Books.Cash &&
             FLedger::StartingCash + Run.Earned - Run.Spent + Other == Run.Cash, "The story's money matches the ledger, and adds up to the cash in the till");
-        CHECK(Run.Level == Desk.Level() && Run.Bought == FToolkit::Count + 2 + 1 + 1, "The story counts the level and every purchase still standing");
+        CHECK(Run.Level == Desk.Level() && Run.Bought == FToolkit::Count + 2 + 1 + 1 + 1, "The story counts the level and every purchase still standing");
         CHECK(Run.Found == 2 && Run.Displayed == 1, "The story counts things that turned up and the ones on display");
         const TArray<FString> Lines = FFame::Lines(Run);
         bool Fits = Lines.Num() == 6, Regulars = false;
@@ -311,9 +328,9 @@ static void FameChecks()
         Desk.Receipts.Add(Column);
         CHECK(FFame::FiveStarRun(Desk) == 6 && FFame::Worst(Desk) == StarLoss::Care && FFame::HoldLine(Desk).Contains(TEXT("broken or empty (2 of 8)")),
             "The road counts a critic's review twice, as the rating does, and names what they marked down");
-        const FFameStory Plain = FFame::Story(Desk, FRegulars(), FLostAndFound(), FToolkit(), FRoomThemes(), FVending());
+        const FFameStory Plain = FFame::Story(Desk, FRegulars(), FLostAndFound(), FToolkit(), FRoomThemes(), FVending(), FGoldStars());
         Desk.Books.Record(40, ELedger::Souvenirs, 25);
-        const FFameStory Sold = FFame::Story(Desk, FRegulars(), FLostAndFound(), FToolkit(), FRoomThemes(), FVending());
+        const FFameStory Sold = FFame::Story(Desk, FRegulars(), FLostAndFound(), FToolkit(), FRoomThemes(), FVending(), FGoldStars());
         CHECK(Sold.Earned == Plain.Earned + 25, "The five-star card counts the donut's souvenirs");
     }
 }

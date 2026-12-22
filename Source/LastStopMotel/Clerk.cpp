@@ -92,13 +92,8 @@ int32 AMotelSite::OwnerDoorway() const
     const APlayerController* PC=World?World->GetFirstPlayerController():nullptr;
     const APawn* OwnerPawn=PC?PC->GetPawn():nullptr;
     if(!OwnerPawn) return INDEX_NONE;
-    // Wider than InsideRoom: it takes in the doorway, so a door never shuts on the owner.
     const FVector P=GetActorTransform().InverseTransformPosition(OwnerPawn->GetActorLocation());
-    if(P.X<-60 || P.X>510 || P.Y<0 || P.Y>=1840) return INDEX_NONE;
-    const int32 Near=FMath::Clamp(int32(FMath::FloorToInt(P.Y/460.)),0,3);
-    // Outside the wall only the door opening counts, not the walkway along the rooms.
-    if(P.X<0 && FMath::Abs(P.Y-100.-460*Near)>=104) return INDEX_NONE;
-    return Near;
+    return FDeskClerk::RoomHolding(P.X,P.Y);
 }
 
 bool AMotelSite::TickClerk(float Dt)
@@ -108,7 +103,7 @@ bool AMotelSite::TickClerk(float Dt)
     const bool Free=!Walking() && Hands.Task!=Chore::Reception;
     const int32 Avoid=OwnerDoorway();
     const float Rate=FDeskClerk::ServeSeconds/FMath::Max(.1f,ClerkServeSeconds);
-    const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free,&Regulars);
+    const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free,&Regulars,&Themes);
     if(Task.Job!=EClerkJob::None && Free)
     {
         // The figure at the counter is always the guest the desk is dealing with.
@@ -215,8 +210,8 @@ void AMotelSite::ClerkClick()
     const int32 Back=Register.BackPay;
     if(!Register.Employ(Crew::Clerk))
     {
-        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d."),
-                Back,FDeskClerk::Wage,Register.Spendable()):
+        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d.%s"),
+                Back,FDeskClerk::Wage,Register.ProjectBudget(),*Register.ReserveWhy()):
             FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
                 FDeskClerk::Wage,Register.Spendable());
         return;

@@ -1,5 +1,6 @@
 #include "Machines.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
@@ -50,7 +51,7 @@ void AMotelSite::BuildMachines()
         Item->SetCastShadow(false);
         VendingItems[K]=Item;
     }
-    VendingPrice=Label(TEXT("$2"),{122,1924.4,152},7.f,"FFF1CA",90);
+    VendingPrice=Label(TEXT("$2"),{122,1925.5,152},7.f,"FFF1CA",90);
     ShowMachines();
 }
 
@@ -86,9 +87,9 @@ void AMotelSite::MachineClick(int32 I)
             S.Note=FString::Printf(TEXT("Up to %d cases at a time. %d already waiting or on the way."),FVending::MaxBoxes,Have);
             return;
         }
-        if(FVending::CasePrice>Register.Spendable() || !Register.Buy(ELedger::Supplies,FVending::CasePrice))
+        if(!FVending::OrderCase(Register))
         {
-            S.Note=FString::Printf(TEXT("Not enough cash. A case costs $%d and you can spend $%d."),FVending::CasePrice,Register.Spendable());
+            S.Note=FString::Printf(TEXT("Not enough cash. A case costs $%d and you can spend $%d.%s"),FVending::CasePrice,Register.ProjectBudget(),*Register.ReserveWhy());
             return;
         }
         FShipment Order;
@@ -101,7 +102,7 @@ void AMotelSite::MachineClick(int32 I)
     }
     if(!Vending.Buy(I,Register))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d."),FVending::Price(I),Register.Spendable());
+        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d.%s"),FVending::Price(I),Register.ProjectBudget(),*Register.ReserveWhy());
         return;
     }
     ShowMachines();
@@ -165,5 +166,6 @@ FString AMotelSite::UseMachine(int32 I)
     HeldParcel=INDEX_NONE;
     ShowParcels();
     ShowMachines();
+    AMotelSound::Play(this,EMotelSound::Can);
     return FString::Printf(TEXT("Drinks machine stocked  /  %d of %d"),Vending.Stock,FVending::Capacity);
 }

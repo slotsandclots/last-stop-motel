@@ -126,6 +126,9 @@ struct FVending
         ItemPrice = Price;
         return true;
     }
+    // Pays for a case of cans and snacks. It is written down as supplies, but never touches what an empty motel
+    // keeps back for the supplies that clean its rooms.
+    static bool OrderCase(FReception& Desk) { return CasePrice <= Desk.ProjectBudget() && Desk.Buy(ELedger::Supplies, CasePrice); }
     // A full case only goes in when all twelve fit, like a supply carton that must be used up first.
     bool CanLoad() const { return Has(Machine::Vending) && Stock + CaseUnits <= Capacity; }
     bool Load()

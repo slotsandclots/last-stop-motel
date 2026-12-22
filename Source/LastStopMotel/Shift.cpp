@@ -1,4 +1,6 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
+#include "QuietLine.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -121,6 +123,10 @@ FString AMotelSite::Objective(int32 Inside) const
         return {};
     };
 
+    // Standing by a dark lamp with the chores done. It comes before the inspection, since a room that passes
+    // can be sold at once.
+    if(Inside!=INDEX_NONE && Bulbs.Dark(Inside) && (Rooms[Inside].Available() || Rooms[Inside].CanInspect()))
+        return TEXT("Fit a new bulb in the bedside lamp");
     if(Inside!=INDEX_NONE && Rooms[Inside].State()==ERoomState::Dirty)
     {
         const auto& R=Rooms[Inside];
@@ -132,6 +138,8 @@ FString AMotelSite::Objective(int32 Inside) const
         }
         return TEXT("Clean in any order");
     }
+    // What the ending still asks for, for the goals below.
+    const FRoadToFive Ahead=RoadAhead();
     // A clerk on staff looks after bills, check-ins and wake-up calls, so those only come up here
     // when the clerk has no room to give the waiting guest.
     const bool DeskCovered=Clerk.Hired();
@@ -141,8 +149,7 @@ FString AMotelSite::Objective(int32 Inside) const
     {
         const TCHAR* Guest=FReception::Profile(Register.Customer()).Name;
         if(Clerk.Hold==EClerkHold::Noise) return FString::Printf(TEXT("%s wants quiet  /  Ready Room 103 or 104"),Guest);
-        return FDeskClerk::CanLower(Register,Rooms)?FString::Printf(TEXT("%s is waiting  /  Lower a rate at the desk"),Guest):
-            FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),Guest);
+        return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),Guest);
     }
     // A regular is waiting for the room they wish for and none of those is left to clean: the owner decides.
     if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
@@ -169,20 +176,32 @@ FString AMotelSite::Objective(int32 Inside) const
     // A dead sign or machine costs sales today, so it comes before the cleaning. A dripping tap waits
     // until the rooms are done, but comes before ending the night.
     if(const FString Urgent=MendLine(true); !Urgent.IsEmpty()) return Urgent;
+    // A suite playing up costs its fans' tips, and takes one press to put right.
+    if(const FString Odd=SuiteLine(); !Odd.IsEmpty()) return Odd;
     if(Done())
+    {
         if(const FString Drip=MendLine(false); !Drip.IsEmpty()) return Drip;
+        // A dark lamp costs nothing by itself, so it comes last.
+        if(const FString Dim=BulbLine(); !Dim.IsEmpty()) return Dim;
+    }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
     {
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
         if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
+        // A weekend event: an offer to answer, something to set up, or what its day still needs.
+        if(const FString Event=Events.ToDo(EventView()); !Event.IsEmpty()) return Event;
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
         // The same goes for the giant donut, the biggest building work of all.
         if(!Register.HasWork(SiteWork::Donut) && Register.WorkEarned(SiteWork::Donut) && Register.ProjectBudget()>=FSiteWorks::Plan(SiteWork::Donut).Price)
             return FString::Printf(TEXT("Advance to morning  /  Or raise the giant donut by the lobby: $%d"),FSiteWorks::Plan(SiteWork::Donut).Price);
-        return TEXT("Advance to morning at the desk");
+        // And for the next themed suite, sold on the computer.
+        if(const int32 Grand=Themes.ToBuild(Register); Grand!=Suite::None)
+            return FString::Printf(TEXT("Advance to morning  /  Or build the %s on the Themes page: $%d"),FSuites::Plan(Grand).Name,FSuites::Plan(Grand).Price);
+        // Otherwise the day ends with the big thing the motel is saving for.
+        return TEXT("Advance to morning  /  ")+FQuietLine::Goal(Register,Vending,Themes,&Ahead);
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
@@ -207,7 +226,6 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(M)) return FString::Printf(TEXT("More %s is on the way for the housekeeper"),*What);
         return FString::Printf(TEXT("Housekeeper is out of %s  /  Order on the desk computer"),*What);
     }
-    if(KeeperRoom!=INDEX_NONE) return FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom);
     if(Vending.Has(Machine::Vending) && !Vending.Stock)
     {
         if(Runner.Bringing(Parcels)==FVending::BoxItem) return TEXT("The runner is taking cans to the drinks machine");
@@ -215,7 +233,10 @@ FString AMotelSite::Objective(int32 Inside) const
         if(BoxesOf(FVending::BoxItem)) return TEXT("Cans and snacks are on the way");
         return TEXT("Drinks machine is empty  /  Order a case on the Machines page");
     }
-    return {};
+    // The staff have the rest in hand: say who is busy with what, and what the motel could go for next.
+    const FString Busy=KeeperRoom!=INDEX_NONE?FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom):
+        DeskCovered?TEXT("Clerk: ")+ClerkStatus():FString(TEXT("Everything is in hand"));
+    return Busy+TEXT("  /  ")+FQuietLine::Next(Register,Vending,Themes,&Ahead);
 }
 
 FString AMotelSite::MendLine(bool Urgent) const
@@ -228,7 +249,7 @@ FString AMotelSite::MendLine(bool Urgent) const
         // A tap in a guest's room waits until they check out, and one over a dirty vanity until it is scrubbed.
         if(const int32 TapRoom=FRepairs::TapRoom(Thing); TapRoom!=INDEX_NONE && (Rooms[TapRoom].State()==ERoomState::Occupied || Rooms[TapRoom].Needs(Chore::Sink))) continue;
         // Parts the till can't spare yet are no use pointing at.
-        if(!Repairs.NextStep(Thing) && Register.Spendable()<FRepairs::Parts(Thing)) continue;
+        if(!Repairs.NextStep(Thing) && Register.ProjectBudget()<FRepairs::Parts(Thing)) continue;
         return FString::Printf(TEXT("Mend %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
     }
     return {};
@@ -244,8 +265,11 @@ FString AMotelSite::Prompt(FName T) const
         return FString::Printf(TEXT("Pick up %s"),FSupplier::Title(Parcels[I].Item));
     }
     if(Tag.StartsWith(TEXT("Machine"))) return MachinePrompt(FCString::Atoi(*Tag.RightChop(7)));
+    // A suite's centrepiece, while it plays up.
+    if(Tag.StartsWith(TEXT("Suite"))) return HeldParcel==INDEX_NONE?SuitePrompt(FCString::Atoi(*Tag.RightChop(5))):FString();
     // A building work's sign board. Hands full of a box, the owner can't pay for one.
     if(Tag.StartsWith(TEXT("Work"))) return HeldParcel==INDEX_NONE?WorkPrompt(FCString::Atoi(*Tag.RightChop(4))):FString();
+    if(Tag.StartsWith(TEXT("Event"))) return HeldParcel==INDEX_NONE?EventPrompt(Tag):FString();
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return Carrying()==FVending::BoxItem?FString(TEXT("Cans + snacks go in the drinks machine")):
@@ -277,6 +301,7 @@ FString AMotelSite::Prompt(FName T) const
         return FString::Printf(TEXT("%s  /  %d"),Verb,101+S.Index);
     }
     if(R.State()==ERoomState::Occupied) return {};
+    if(S.Action=="Lamp" && Bulbs.Dark(S.Index)) return FString::Printf(TEXT("Fit a new bulb  /  %s"),*FLampBulbs::CostText(Register));
     if(S.Action=="Lamp") return Fixtures[S.Index].Lamp->IsVisible()?TEXT("Turn off lamp"):TEXT("Turn on lamp");
     if(S.Action=="Inspect") return R.CanInspect()?TEXT("Mark room ready"):TEXT("Inspect room");
     if(S.Action=="Bed" && R.Needs(Chore::Bed)) return TEXT("Change linens");
@@ -294,8 +319,12 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     const FString Tag=T.ToString();
     if(Tag.StartsWith(TEXT("Parcel"))) return PickUp(FCString::Atoi(*Tag.RightChop(6)));
     if(Tag.StartsWith(TEXT("Machine"))) return UseMachine(FCString::Atoi(*Tag.RightChop(7)));
+    if(Tag.StartsWith(TEXT("Suite")))
+        return HeldParcel==INDEX_NONE?SettleSuite(FCString::Atoi(*Tag.RightChop(5)),Visitor):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(Tag.StartsWith(TEXT("Work")))
         return HeldParcel==INDEX_NONE?WorkClick(FCString::Atoi(*Tag.RightChop(4))):FString(TEXT("Hands full  /  Right mouse puts the box down"));
+    if(Tag.StartsWith(TEXT("Event")))
+        return HeldParcel==INDEX_NONE?EventUse(Tag):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return ShelveParcel();
@@ -313,7 +342,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     {
         if(Walking()) return DeskStatus();
         // Coming to the desk wakes a napping clerk; the next press opens the desk as usual.
-        if(Clerk.Wake()) return TEXT("You tap the bell  /  The clerk jolts awake");
+        if(Clerk.Wake())
+        {
+            AMotelSound::Play(this,EMotelSound::DeskBell);
+            return TEXT("You tap the bell  /  The clerk jolts awake");
+        }
         if(!HasKey)
         {
             HasKey=true;
@@ -349,6 +382,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(!Bag.Towels) return TEXT("No towel sets in your bag  /  Fill bag at the shelf");
         if(!Register.Answer(I,GuestAsk::Towels)) return {};
         --Bag.Towels;
+        AMotelSound::Play(this,EMotelSound::Pat);
+        AMotelSound::Play(this,EMotelSound::Happy,.35f);
         return FString::Printf(TEXT("Towels handed over  /  %d"),101+I);
     }
     // With a clerk selling rooms, the owner can be caught inside one as its guest arrives. They can
@@ -356,7 +391,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(R.State()==ERoomState::Occupied && S.Action=="Door" && (Doors[I].Open || InsideRoom(Visitor)==I))
     {
         FVector Local=GetActorTransform().InverseTransformPosition(Visitor);
-        if(Doors[I].Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-100.-460*I)<104)
+        if(Doors[I].Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-MotelPlan::DoorY(I))<104)
             return TEXT("Step clear of the doorway");
         Doors[I].Open=!Doors[I].Open;
         // The guest's privacy screen in the doorway stands aside while their door is open.
@@ -377,11 +412,17 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return FString::Printf(TEXT("Room %d  /  %s"),101+I,*StatusText(I));
     }
     if(InsideRoom(Visitor)!=I) return TEXT("Step inside the room first");
+    if(S.Action=="Lamp" && Bulbs.Dark(I))
+    {
+        BeginWork(I,Chore::Bulb);
+        return {};
+    }
     if(S.Action=="Lamp")
     {
         auto& F=Fixtures[I];
         const bool On=!F.Lamp->IsVisible();
         F.Lamp->SetVisibility(On);
+        AMotelSound::Play(this,EMotelSound::Lamp);
         SetShade(F,On?TEXT("FFDC81"):TEXT("BBBBA4"));
         return On?TEXT("Lamp on"):TEXT("Lamp off");
     }
@@ -391,6 +432,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         if(!R.Inspect()) return TEXT("Complete the remaining chores first");
         RevealFind(I,0);
         ++OwnerInspections;
+        AMotelSound::Play(this,EMotelSound::Inspected);
         Refresh(I);
         return FString::Printf(TEXT("Room %d is ready for a guest"),101+I);
     }

@@ -1,4 +1,6 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
+#include "RoadSigns.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
@@ -120,7 +122,7 @@ void AMotelSite::BuildDonut()
         Strut->SetRelativeRotation(FRotator(28,0,0));
     }
     // The billing hangs on the posts under the donut, high enough to read over the canopy from the drive.
-    Box({222,Side,Roof+104},{12,424,72},TEXT("FFEECE"),NAME_None,Built,nullptr,false);
+    Box(FRoadSigns::Billing().Middle,FRoadSigns::Billing().Size,TEXT("FFEECE"),NAME_None,Built,nullptr,false);
     Box({216,Side,Roof+104},{8,408,56},TEXT("1D8283"),NAME_None,Built,nullptr,false)->SetCastShadow(false);
     Label(TEXT("WORLD'S LARGEST DONUT"),{210,Side,Roof+104},30,TEXT("FFEECE"),180,Built);
     // A pink wash over the road side. It hangs off the work like the rest, so it shows and hides with it.
@@ -178,7 +180,11 @@ FString AMotelSite::WorkClick(int32 I)
     }
     if(!Vending.WorkReady(I)) return TEXT("Drivers stop for a cold can  /  Buy the drinks machine first");
     const FString Short=FString::Printf(TEXT("%s costs $%d  /  You can spend $%d"),Plan.Short,Plan.Price,Register.ProjectBudget());
-    if(Register.ProjectBudget()<Plan.Price) return Short;
+    if(Register.ProjectBudget()<Plan.Price)
+    {
+        AMotelSound::Play(this,EMotelSound::Refused);
+        return Short;
+    }
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     // As with the wing: the first press names the price, and a second one a moment later pays.
     if(Now>=WorkConfirmUntil[I] || Now<WorkConfirmFrom[I])
@@ -189,8 +195,10 @@ FString AMotelSite::WorkClick(int32 I)
     }
     WorkConfirmUntil[I]=0;
     if(!Vending.BuyWork(I,Register)) return Short;
+    AMotelSound::Play(this,EMotelSound::Purchase);
     ShowWorks();
     // The donut can bring one more walk-in the moment it is up, so put them at the counter.
     if(!Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
+    NoteFame();
     return Plan.Done;
 }
