@@ -17,6 +17,7 @@
 #include "StockRunner.h"
 #include "Repairs.h"
 #include "SoundBook.h"
+#include "VoiceBook.h"
 
 // The numbers the debug menu (F8) can change while the game runs, and the text file that remembers them.
 //
@@ -384,6 +385,7 @@ private:
         Part(P::Look, TEXT("look.lamps"), TEXT("Bedside lamps"), Percent, FFeel::Lamps, 0, 500, 10);
         Part(P::Look, TEXT("look.bloom"), TEXT("Glow round bright things"), None, FFeel::Bloom, 0, 3, .025f);
 
+        Part(P::Sound, TEXT("voices"), TEXT("Voices"), None, FVoiceBook::Gain, 0, 3, .05f);
         for (int32 I = 0; I < FSoundBook::Count; ++I)
         {
             const TCHAR* Name = FSoundBook::Cue(EMotelSound(I)).Name;

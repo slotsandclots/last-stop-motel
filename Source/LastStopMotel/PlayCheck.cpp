@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -1433,6 +1434,9 @@ void ACaretaker::RunCheck()
         }
         PauseDemo();
         Expect(Steps && !Paused,TEXT("M steps the sound through off, low, medium and high, and it is remembered"));
+        int32 Mute=0;
+        for(const FVoiceLine& Line:FVoiceBook::Script()) Mute+=AMotelSound::Recording(Line.Speaker,Line.Text).IsEmpty();
+        Expect(Mute==0,TEXT("Every spoken line has a recording that loads"));
         Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
         break;
     }
@@ -1476,12 +1480,45 @@ void ACaretaker::RunCheck()
         Expect(!Site->InOpening() && Site->SceneryPutAway()==0 && !Site->TruckParked(),TEXT("The cinematic ends by itself and leaves the lot to the car show"));
         Photo("OpeningEnd");
         break;
-    // The debug menu: a number moved with the mouse and put back, the light, then a few shortcuts and the way back.
+    // Pictures of what the steps above don't reach: the other two suites, when a room is free, and the convention.
+    // CheckStep has already moved on to the next step here.
     case 178:
+    case 182:
+    {
+        const bool Cowboy=CheckStep==179;
+        const int32 Room=Site->StageSuite(Cowboy?Suite::Cowboy:Suite::Ufo);
+        if(Room==INDEX_NONE)
+        {
+            UE_LOG(LogTemp,Display,TEXT("MOTEL no free room for a picture of the %s suite"),Cowboy?TEXT("cowboy"):TEXT("UFO"));
+            CheckStep+=3;
+            break;
+        }
+        const double Side=MotelPlan::RoomY(Room);
+        Move(-1000,Side+60,{-150,Side+230,300});
+        break;
+    }
+    case 179: Photo("CowboyLot"); break;
+    case 183: Photo("UfoLot"); break;
+    case 180:
+    case 184:
+    {
+        const double Side=MotelPlan::RoomY(FMath::Max(Site->RoomThemes().RoomOf(CheckStep==181?Suite::Cowboy:Suite::Ufo),0));
+        Move(190,Side+250,{215,Side+430,95});
+        break;
+    }
+    case 181: Photo("CowboySuite"); break;
+    case 185: Photo("UfoSuite"); break;
+    case 186:
+        Expect(Site->StageEvent(MotelEvent::Bigfoot),TEXT("The Bigfoot convention takes its place"));
+        Move(-700,700,{-1400,700,120});
+        break;
+    case 187: Photo("EventBigfoot"); break;
+    // The debug menu: a number moved with the mouse and put back, the light, then a few shortcuts and the way back.
+    case 188:
         Move(-1110,-195,{0,80,163});
         KeyEvent(EKeys::F8,IE_Pressed);
         break;
-    case 179:
+    case 189:
     {
         KeyEvent(EKeys::F8,IE_Released);
         Expect(Debug.Open && Focus().IsNone() && !Paused,TEXT("F8 opens the debug menu and nothing behind it can be used"));
@@ -1494,7 +1531,7 @@ void ACaretaker::RunCheck()
         Photo("DebugMenu");
         break;
     }
-    case 180:
+    case 190:
     {
         UsualDebug();
         Expect(FReception::NightlyCost==20,TEXT("Backspace puts the picked number back"));
@@ -1504,8 +1541,8 @@ void ACaretaker::RunCheck()
         DebugChanged(INDEX_NONE);
         break;
     }
-    case 181: Photo("DebugLook"); break;
-    case 182:
+    case 191: Photo("DebugLook"); break;
+    case 192:
     {
         if(FTuning::Get().ResetPage(EDebugPage::Look)) DebugChanged(INDEX_NONE);
         LetGoDebug();
@@ -1531,13 +1568,13 @@ void ACaretaker::RunCheck()
         CheckNotes[2]=Reviews;
         break;
     }
-    case 183:
+    case 193:
         RunDebug();
         Expect(D.Books.Cash==CheckNotes[0] && D.Day==CheckNotes[1] && D.Receipts.Num()==CheckNotes[2] && !Site->Debugged(),TEXT("A second press goes back to before every shortcut"));
         Photo("DebugShortcuts");
         break;
-    case 184: KeyEvent(EKeys::Escape,IE_Pressed); break;
-    case 185:
+    case 194: KeyEvent(EKeys::Escape,IE_Pressed); break;
+    case 195:
         KeyEvent(EKeys::Escape,IE_Released);
         Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
         break;

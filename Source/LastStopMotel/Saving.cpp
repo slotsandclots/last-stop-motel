@@ -1,5 +1,6 @@
 #include "MotelSite.h"
 #include "MotelSave.h"
+#include "MotelSound.h"
 #include "SaveState.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
@@ -66,6 +67,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
 {
     EndOpening();
     PutAway();
+    // Nobody finishes a sentence from the motel that was just left.
+    AMotelSound::ForgetLine(this,true);
     Hands=FHandWork{};
     Register=S.Desk;
     Register.Report=0;

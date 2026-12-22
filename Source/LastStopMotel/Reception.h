@@ -118,7 +118,8 @@ struct FReception
     static constexpr int32 MinRate=55;
     // One unit each of sheets, cleaner and towels: a quarter of each case at the supply store.
     static inline int32 RoomSupplies=12;
-    static inline int32 MaxRate=120;
+    static constexpr int32 UsualMaxRate=120;
+    static inline int32 MaxRate=UsualMaxRate;
     static constexpr int32 RateStep=5;
     // A guest takes a room up to this much over their budget, losing a star for every $10 or part of it.
     static inline int32 Stretch=20;

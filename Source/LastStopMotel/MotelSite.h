@@ -477,6 +477,8 @@ private:
     // Turns the guest at the counter toward the player. True while there is someone there to turn.
     bool FacePlayer(float Dt);
     void OpenReception();
+    // The guest at the counter says what their card shows.
+    void GuestSpeaks();
     FString DeskClick(int32 Button);
     // Collects the bill due from a room, or checks the waiting guest into one, with everything the world
     // shows for it. The owner's desk clicks and the clerk both come through here.

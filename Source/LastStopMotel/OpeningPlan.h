@@ -646,6 +646,14 @@ struct FOpeningPlan
         if (T >= H + 1.9 && T < H + 4.6) return TEXT("All right. Let's fix this place up.");
         return TEXT("");
     }
+    // When the owner says each of those out loud, and how far the music steps back while they do, 0 to 1.
+    static constexpr double SighsAt = 16.95;
+    static double BeginsAt() { return Start(OpeningShot::Hero) + 1.9; }
+    static double Hush(double T)
+    {
+        const auto Around = [T](double At) { return Ease(At - .3, At, T) * (1. - Ease(At + 1.9, At + 2.5, T)); };
+        return FMath::Max(Around(SighsAt), Around(BeginsAt()));
+    }
     // The motel's own sign is the title. This is the small line under it, 0 to 1.
     static double Title(double T) { return Ease(42.8, 43.4, T) * (1. - Ease(44.2, 44.6, T)); }
 };

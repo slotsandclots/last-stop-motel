@@ -4,6 +4,7 @@
 #include "HudLayout.h"
 #include "OpeningPlan.h"
 #include "Misc/ScopeExit.h"
+#include "VoiceBook.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -484,13 +485,10 @@ void AShiftHUD::DrawHUD()
                 Line(V.Kind,BX+397,BY+22,18,Gold,true);
                 // A regular says hello according to how their last stay went.
                 const int32 Regular=Due>=0?INDEX_NONE:FRegulars::Waiting(D);
-                const int32 Leaving=Due>=0?FRegulars::Of(Guest):INDEX_NONE;
                 // So does a VIP, whose card also says how famous they are.
-                const int32 Vip=FVips::Waiting(D), VipLeaving=Due>=0?FVips::Of(Guest):INDEX_NONE;
-                const FString Hello=Regular>=0?Site.Guestbook().Greeting(Regular):Vip>=0?FString(Site.VipBook().Greeting(Vip)):FString(V.Request);
-                const FString Bye=Leaving>=0?FString(Site.Guestbook().Checkout(Leaving)):
-                    VipLeaving>=0?FString(Site.VipBook().Checkout(VipLeaving)):FString(TEXT("I'm ready to check out. Could I get my bill?"));
-                Line(Due>=0?Bye:Hello,BX+23,BY+58,21,Cream);
+                const int32 Vip=FVips::Waiting(D);
+                // The same words they say out loud.
+                Line(FVoiceBook::Card(D,Site.Guestbook(),Site.VipBook()),BX+23,BY+58,21,Cream);
                 // Say the number behind every review: what this guest hopes to pay at today's rating, and with a
                 // themed suite selected, what they would pay for that.
                 const int32 Hopes=D.WillPayIn(Guest,D.Selected);
