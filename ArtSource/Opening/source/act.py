@@ -300,7 +300,7 @@ def looking(t):
             S=R.fk(g); w=S['upperarm_r'].translation+q@V((.02,-.20,-.485)); put(g,'r',w.lerp(MARK+q@BOX,dn),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72*(1-ease(16.18,16.3,t))+20*ease(16.18,16.3,t),40)
             put(g,'l',(S['upperarm_l'].translation+q@V((.05,.10,-.50))).lerp(MARK+q@V((.30,.15,.60)),dn),q@V((-.6,.8,-.2)),q@V((.7,-.1,-.7)),q@V((-.3,-.5,-1)),30,14)
         fr=blend(fr,g,b) if fr else g
-    sc=ease(17.4,17.75,t)-ease(18.95,19.25,t); rubk=ease(17.75,17.87,t)-ease(18.75,18.91,t); rub=math.sin((t-17.75)*2*math.pi*2.4)*rubk
+    sc=ease(17.4,17.75,t)-ease(19.04,19.36,t); rubk=ease(17.75,17.87,t)-ease(18.75,18.91,t); rub=math.sin((t-17.75)*2*math.pi*2.4)*rubk
     head_look(fr,yawk,2-10*up+7*sc+.9*rub,roll=10*sc+2.2*rub,body=.38)
     # a hand up to the back of the cap: out and up in one arc, palm on it, three rubs, and down again
     if 16.97<t<19.9:
@@ -308,7 +308,7 @@ def looking(t):
         w,dd,pp,curls=WRAP; loc=lambda x:I@(x-S); on=loc(hp+h@(w+V((.016,.0,.010))*rub)); d1=I@h@dd; p1=I@h@pp; hg=V((.05,-.085,-.505)); hd_,hp_=V((.22,.08,-1)),V((.12,1,0)); P0,P1=V((-.9,-.35,-.1)),V((.55,-1,-.30))
         off=on-p1*.05+I@h@V((.02,-.02,.0))
         ks=[(16.97,hg,P0,hd_,hp_,30),(17.17,(.27,-.05,-.30),(-.35,-.6,-.9),(.75,.25,-.1),(-.1,.9,.1),28),(17.38,(.26,-.09,.02),(.1,-.7,-.9),(.15,.25,.95),(-.5,.8,.1),24),(17.60,off,P1,d1,p1,16),(17.74,on,P1,d1,p1,20),
-            (18.88,on,P1,d1,p1,20),(19.06,on+V((.09,-.07,.03)),(.35,-.8,-.9),(.05,.35,.9),(-.5,.8,-.1),22),(19.28,(.27,-.09,-.06),(-.15,-.45,-1),(.5,.2,.75),(-.3,.9,-.1),26),(19.58,(.20,-.10,-.38),(-.65,-.45,-.7),(.7,.05,-.55),(.0,1,0),32),(19.9,hg,P0,hd_,hp_,30)]
+            (18.88,on,P1,d1,p1,20),(18.99,on-p1*.055+V((.01,-.02,.0)),P1,d1,p1,20),(19.12,on-p1*.09+V((.07,-.08,.02)),(.35,-.8,-.9),(.05,.35,.9),(-.5,.8,-.1),22),(19.31,(.27,-.09,-.06),(-.15,-.45,-1),(.5,.2,.75),(-.3,.9,-.1),26),(19.58,(.20,-.10,-.38),(-.65,-.45,-.7),(.7,.05,-.55),(.0,1,0),32),(19.9,hg,P0,hd_,hp_,30)]
         path(fr,'r',ks,t,q,S); k=sc*ease(17.55,17.74,t)*(1-ease(18.88,19.0,t)); 
         if k>0: wrapfingers(fr,curls,k)
         soft(fr,old,'r',min(ease(16.97,17.13,t),1-ease(19.7,19.9,t)))
@@ -410,7 +410,7 @@ def hammer(t,L=.43,hz=1.46,rise=0):
     """A slow wind-up over the shoulder and a quick hit that the hips and chest drive."""
     u=(t/L)%1; k=ease(0,.62,u)*(1-ease(.70,.90,u)); fr=base0(); fr['P']+=V((-.06*k,-.02*k,-.02*(1-k)+rise)); turn_all(fr,rot(UZ,10-8*k)); turn(fr,'spine_01',rot(UZ,-16*k+4)@rot(UY,9-14*k)); turn(fr,'spine_03',rot(UZ,-8*k)); head_look(fr,2+18*k,-4 if hz<1.6 else -20,body=0)
     leg(fr,'l',V((.20,.15,ANK)),UX,0,rot(UZ,10)@UX); leg(fr,'r',V((-.20,-.15,ANK)),UX,0,rot(UZ,-20)@UX)
-    S=R.fk(fr)['upperarm_r'].translation; hit=V((.46,-.05,hz-.04)); back=S+V((-.02,-.20,.22)); w=hit.lerp(back,k)+V((.0,0,.10))*math.sin(math.pi*k)
+    S=R.fk(fr)['upperarm_r'].translation; hit=V((.46,-.05,hz-.04)); back=S+V((-.04,-.31,.20)); w=hit.lerp(back,k)+V((.0,0,.10))*math.sin(math.pi*k)
     put(fr,'r',w,slerpv(V((-.2,-.5,-1)),V((.2,-1,-.4)),k),slerpv(V((.95,.1,.1)),V((-.1,.25,.95)),k),slerpv(V((0,1,.0)),V((.1,1,0)),k),74,45)
     kk=-(hq_of(fr,'r')@K0['r']); dd=hq_of(fr,'r')@D0['r']; props(fr,Matrix((dd,kk.cross(dd),kk)).transposed().to_quaternion())
     put(fr,'l',V((.47,.20,hz-.10)),V((-.2,.7,-1)),V((.25,-.1,.95)),V((1,0,-.2)),10,8); return fr
@@ -433,7 +433,7 @@ def cheer(t):
     look=ease(.15,.6,t)*(1-ease(3.9,4.4,t)); t0=t; t=t-CH; fr=base0(); q=Quaternion(); dn=ease(0,.18,t)-ease(.2,.34,t); up=ease(.2,.34,t)-ease(.78,1.0,t); la=ease(.86,1.0,t)-ease(1.05,1.35,t); fin=ease(1.0,1.6,t)
     gasp=ease(-.75,-.35,t)-ease(-.05,.2,t); bn=.018*math.sin((t-.34)*2*math.pi*3.2)*up; side=.9*fin-1.7*ease(2.1,2.9,t)
     fr['P']+=V((0,.042*side,-.13*dn+(.075+bn)*up-.05*la-.012*side)); turn_all(fr,rot(UX,-2.6*side)); turn(fr,'spine_01',rot(UY,16*dn-7*up+4*la-3*gasp)@rot(UX,2.4*side)); turn(fr,'spine_03',rot(UX,2.6*side)@rot(UY,-7*up-4*gasp)); shrug(fr,q,7*gasp+5*up); breathe(fr,q,t0,1.4*fin)
-    nd=8*(ease(2.0,2.15,t)-ease(2.2,2.45,t)); head_look(fr,14*look,6*dn-12*look-10*up+nd,body=.1)
+    nd=8*(ease(2.0,2.15,t)-ease(2.2,2.45,t)); sml=ease(.92,1.5,t0)-ease(1.9,2.2,t0); head_look(fr,14*look-3*sml,6*dn-12*look-10*up+nd+3*sml*math.sin((t0-.92)*3.2),roll=5*sml,body=.1)
     for s in 'lr': leg(fr,s,V((.03*SGN[s],SGN[s]*.13,ANK+.06*up)),UX,-24*up,rot(UZ,SGN[s]*9)@UX)
     W=R.fk(fr); pq=fr['Q']['pelvis']@rq['pelvis'].inverted()
     for s in 'lr':
@@ -483,7 +483,7 @@ def faces(name,fr,t0):
         t=t0+i/FPS; a=b=c=0; jw=br=wo=sm=sr=0
         if not loop:
             j=min(n-1,i+4); dy=(yw[j][0]-yw[i][0]+math.pi)%(2*math.pi)-math.pi; a=max(-16,min(16,math.degrees(dy)*.9)); b=max(-10,min(12,math.degrees(yw[j][1]-yw[i][1])*.9))
-            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.5,.93,2.9]
+            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.45,2.9]
             c=max([ease(x-.07,x,t)*(1-ease(x+.05,x+.16,t)) for x in bl])
         if name=='A_Arrive':
             jw=syl(t,SAY); hm=ease(H+.1,H+.4,t)-ease(H+1.2,H+1.7,t); on_=ease(H+1.7,H+2.0,t)-ease(H+4.2,H+4.5,t); ad=ease(16.8,17.0,t)-ease(19.4,19.7,t)
@@ -491,7 +491,7 @@ def faces(name,fr,t0):
             sm=.45*(ease(H+3.15,H+3.5,t)-ease(H+4.5,H+4.9,t)); sr=.15*sm
             dart=lambda x0,x1:ease(x0,x0+.05,t)-ease(x1,x1+.05,t)
             a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
-        if name=='A_Cheer': gl=ease(1.0,1.35,t)-ease(3.6,4.2,t); br=.9*gl; sm=sr=1.4*ease(1.02,1.5,t); jw=1.0*(ease(1.05,1.35,t)-ease(3,3.6,t)); b-=6*gl; c+=.16*gl
+        if name=='A_Cheer': gl=ease(1.0,1.35,t)-ease(3.6,4.2,t); br=.9*gl; sm=1.4*ease(.90,1.32,t); sr=1.4*ease(.95,1.42,t); jw=1.0*(ease(1.05,1.35,t)-ease(3,3.6,t)); b-=6*gl; c+=.16*gl
         if name=='A_Arrive' and (H+1.7<t<H+4 or 16.95<t<19.4): c-=.12
         b=max(-14,min(18,b)); c=min(1,c+(1-c)*max(0,face.lid_for_pitch(b)))
         for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('smile_l',face.smile(sm,'l')),('smile_r',face.smile(sr,'r')),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]

@@ -44,7 +44,9 @@ namespace
     const FVector LetterHook(-291,-512,326);
     constexpr double LetterDrop=43;
     // Where the O belongs, from that hook.
-    const FVector LetterHome(5,-10,11);
+    const FVector LetterHome(5,-6,11);
+    // How far through its repair the O is home, and the finished word takes over from it.
+    constexpr double LetterLands=.6;
     // How a run-down piece goes: pulled off and dropped, shrunk away, lifted off, put back straight, or tossed aside.
     namespace OpeningWay { enum EWay : uint8 { Drop, Shrink, Lift, Straighten, Toss }; }
     // How long each repair takes to happen. It has to be over before the next one starts.
@@ -132,6 +134,7 @@ void AMotelSite::PlayOpening()
     BuildOpeningTruck();
     BuildOpeningOwner();
     BuildOpeningWreck();
+    LightSignBulbs(false);
     // Whoever was talking stops, and the owner may say their lines again.
     AMotelSound::ForgetLine(this,true);
     OpeningTime=0;
@@ -652,7 +655,8 @@ void AMotelSite::BuildOpeningWreck()
     On(Gutter,{-224,372,279},{26,300,40},TEXT("5A4636"));
     Way=OpeningWay::Drop;
     On(Gutter,{-232,1000,196},{10,10,168},TEXT("8D8A84"),FRotator(0,0,-14));
-    Way=OpeningWay::Lift;
+    // Out of sight behind the edge of the roof, so it goes without flying up into the picture.
+    Way=OpeningWay::Shrink;
     On(Gutter,{180,640,310},{330,300,5},TEXT("3C6C9A"),FRotator(2,8,3));
     for(double X:{60.,300.}) On(Gutter,{X,640,318},{20,42,16},TEXT("A85B3E"),FRotator(0,20,0));
     // The sign: the O hangs by a wire, half the bulbs are dead, and a board covers VACANCY.
@@ -849,8 +853,9 @@ void AMotelSite::MoveOpening()
     MoveOpeningLoose();
     MoveOpeningRepairs();
     MoveOpeningBulbs();
-    // The mended O takes its place among the letters once it has swung home.
-    const bool Whole=Repaired(OpeningWreck::Letters,T)>=1;
+    // The mended O takes its place among the letters the moment it is home, and its hook goes with it.
+    const bool Whole=Repaired(OpeningWreck::Letters,T)>=LetterLands;
+    if(Whole) Set.Letter->SetVisibility(false,true);
     if(Whole!=Set.SignWhole)
     {
         Set.SignWhole=Whole;
@@ -907,7 +912,7 @@ void AMotelSite::MoveOpeningLoose()
     }
     Set.SparkGlow->SetIntensity(float(600.*Flash));
     // Its repair pulls it up to its place, where it rocks straight.
-    const double Home=Repaired(OpeningWreck::Letters,T), Pull=FOpeningPlan::Ease(0,.6,Home);
+    const double Home=Repaired(OpeningWreck::Letters,T), Pull=FOpeningPlan::Ease(0,LetterLands,Home);
     const double Wind=-8.+5.*FMath::Sin(T*2.1)+2.5*FMath::Sin(T*3.4+1.)+Kick;
     Set.Letter->SetRelativeRotation(FRotator(0,0,Wind*(1.-Pull)));
     Set.LetterFace->SetRelativeLocationAndRotation(FOpeningPlan::Mix({0,0,-LetterDrop},LetterHome,Pull),
@@ -1014,6 +1019,8 @@ void AMotelSite::MoveOpeningRepairs()
 void AMotelSite::MoveOpeningBulbs()
 {
     auto& Set=OpeningSet;
+    // The cinematic's bulbs go as the picture moves into the owner's eyes, so the game's own take over there.
+    if(OpeningTime>=FOpeningPlan::EyesAt) LightSignBulbs(true);
     const double On=OpeningTime-FOpeningPlan::JobStart(OpeningWreck::Power)-.12;
     for(int32 I=0;I<UE_ARRAY_COUNT(Set.Bulbs);++I)
     {
@@ -1025,6 +1032,14 @@ void AMotelSite::MoveOpeningBulbs()
         const double Size=.16*(FOpeningPlan::Ease(0,.08,Lit)+.5*FMath::Exp(-Lit*9.)+.14*FMath::Sin(On*5.-I*.9));
         Set.Bulbs[I]->SetRelativeScale3D({Size,Size,Size});
     }
+}
+
+// The game's own bulbs down the sides of the sign: glowing while the motel is open for business, dull while the
+// cinematic has the power off.
+void AMotelSite::LightSignBulbs(bool bOn)
+{
+    UMaterialInterface* Bright=bOn?OpeningAsset<UMaterialInterface>(TEXT("Materials/"),TEXT("M_Opening_Bulb")):nullptr;
+    for(UStaticMeshComponent* C:SignBulbs) if(C) C->SetMaterial(0,Bright?Bright:Color(TEXT("FFDC82")));
 }
 
 void AMotelSite::ShowGameAgain(bool bKeepLabels)
@@ -1079,6 +1094,7 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     }
     AMotelSound::ForgetLine(this,true);
     OpeningTime=-1;
+    LightSignBulbs(true);
     ShowGameAgain();
     SunLight->SetRelativeRotation(FRotator(FOpeningPlan::DayPitch,FOpeningPlan::DayYaw,0));
     SunLight->SetIntensity(SunStrength);
