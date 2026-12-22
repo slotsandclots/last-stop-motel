@@ -716,7 +716,7 @@ struct FReception
             if(S.Visitor!=INDEX_NONE && S.AskState==EAskState::Quiet) S.AskState=EAskState::Dropped;
         // The day's donut souvenirs are counted first, so they can help pay the bills.
         TrippersClosed=DayTrippers();
-        if(const int32 Trippers=TrippersClosed; Trippers*FSiteWorks::SouvenirPrice) Books.Record(Day,ELedger::Souvenirs,Trippers*FSiteWorks::SouvenirPrice);
+        if(const int32 Sales=TrippersClosed*FSiteWorks::SouvenirPrice; Sales>0) Books.Record(Day,ELedger::Souvenirs,Sales);
         // Pay what the till holds now; the rest waits for the morning's first bill.
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);
