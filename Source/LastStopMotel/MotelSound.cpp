@@ -128,6 +128,8 @@ void AMotelSound::Ask(EMotelSound Sound,const FVector& Where,bool Placed,float D
     if(Silent() || !World || FSoundBook::IsLoop(Sound)) return;
     // Setting up a loaded motel moves doors and guests about. That happens while paused or as the level starts.
     if(!FSoundBook::Cue(Sound).Screen && (World->IsPaused() || World->GetTimeSeconds()<.05)) return;
+    // The phone and deliveries keep their own time, but the cinematic has the only sound while it plays.
+    if(!FSoundBook::Cue(Sound).Screen && Motel.IsValid() && Motel->InOpening()) return;
     if(Delay>0) Queue.Add(FQueued{Sound,Where,Placed,Delay});
     else Start(Sound,Where,Placed);
 }

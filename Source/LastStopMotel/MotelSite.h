@@ -384,6 +384,9 @@ public:
     bool InOpening() const { return OpeningTime>=0; }
     // Seconds into the cinematic, or -1 when it isn't playing.
     double OpeningClock() const { return OpeningTime; }
+    int32 SceneryPutAway() const;
+    bool StageOpeningEnd();
+    bool TruckParked() const { return ParkedTruck!=nullptr; }
 
 private:
     double OpeningTime=-1;

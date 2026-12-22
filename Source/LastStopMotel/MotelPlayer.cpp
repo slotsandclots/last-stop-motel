@@ -202,6 +202,11 @@ void ACaretaker::ReplayOpening()
         PauseNote=TEXT("Finish what's in your hands first, then watch the opening.");
         return;
     }
+    if(Site->FameCardUp())
+    {
+        PauseNote=TEXT("Close the five-star card first, then watch the opening.");
+        return;
+    }
     PauseDemo();
     InventoryOpen=false;
     NoticeEnd=0.f;

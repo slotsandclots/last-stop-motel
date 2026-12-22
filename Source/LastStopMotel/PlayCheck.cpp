@@ -1440,8 +1440,9 @@ void ACaretaker::RunCheck()
     case 171:
         InventoryOpen=false;
         Move(-1110,-195,{0,80,163});
+        Expect(Site->StageEvent(MotelEvent::CarShow) && Site->SceneryPutAway()==0,TEXT("A car show has the lot before the opening is watched again"));
         Site->PlayOpening();
-        Expect(Site->InOpening(),TEXT("The opening cinematic starts"));
+        Expect(Site->InOpening() && Site->SceneryPutAway()==6,TEXT("The opening cinematic starts, with everything added since put away"));
         break;
     case 172: Photo("OpeningRoad"); break;
     case 173:
@@ -1454,7 +1455,7 @@ void ACaretaker::RunCheck()
     }
     case 174:
         Use();
-        Expect(!Site->InOpening(),TEXT("E skips the cinematic"));
+        Expect(!Site->InOpening() && Site->SceneryPutAway()==0,TEXT("E skips the cinematic and what was put away is back"));
         break;
     case 175:
     {
@@ -1464,6 +1465,17 @@ void ACaretaker::RunCheck()
         Photo("AfterOpening");
         break;
     }
+    // And once more to its own end, with the car show still in the lot.
+    case 176:
+        Site->PlayOpening();
+        Expect(Site->StageOpeningEnd(),TEXT("The cinematic plays again"));
+        WaitChecks=0;
+        break;
+    case 177:
+        if(Site->InOpening() && ++WaitChecks<12) { --CheckStep; break; }
+        Expect(!Site->InOpening() && Site->SceneryPutAway()==0 && !Site->TruckParked(),TEXT("The cinematic ends by itself and leaves the lot to the car show"));
+        Photo("OpeningEnd");
+        break;
     default:
         // The walkthrough leaves some step numbers unused.
         if(CheckStep<=170) break;

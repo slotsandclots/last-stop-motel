@@ -15,6 +15,8 @@
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Sound/SoundWaveProcedural.h"
 
 // The opening cinematic: the new owner's pickup pulls in at dawn, they look over the wreck they bought,
@@ -87,7 +89,7 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:ParcelRigs) Hide(Rig.Root);
     for(int32 I=0;I<SiteWork::Count;++I) { Hide(WorkBoards[I],true); Hide(WorkDone[I],true); }
     for(auto& Card:MachineCards) Hide(Card,true);
-    for(auto& Suite:Fixtures) Hide(Suite.Sign,true);
+    for(auto& Fixture:Fixtures) Hide(Fixture.Sign,true);
     for(auto& Rail:FrontFence) Hide(Rail);
     // Watched again later: what the owner has added since, and an event in the lot, where the pickup drives in.
     for(auto& Rig:SuiteRigs) Hide(Rig,true);
@@ -99,6 +101,10 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:EventSets) Hide(Rig,true);
     for(auto& Rig:EventDays) Hide(Rig,true);
     Hide(EventBunting,true);
+    // Fireworks still in the air wait, and a blinking roadside sign isn't caught in a dark moment.
+    for(auto& Spark:FameSparks) Hide(Spark,true);
+    for(auto& Bit:FameConfetti) Hide(Bit,true);
+    SignLetters->SetVisibility(true);
     // Nobody is staying: the station wagon outside Room 104 goes. Its parts hang straight off the motel and nothing
     // else stands in that stall, so where a part is says whether it belongs to the car.
     TArray<UStaticMeshComponent*> Shapes;
@@ -714,7 +720,13 @@ void AMotelSite::TickOpening(float Dt)
         Wave->bLooping=false;
         const TArray<int16> Track=FOpeningSound::Make();
         Wave->QueueAudio(reinterpret_cast<const uint8*>(Track.GetData()),Track.Num()*int32(sizeof(int16)));
-        OpeningSet.Sound=UGameplayStatics::SpawnSound2D(this,Wave,OpeningLoudness());
+        // A paused game holds the track too, so it never runs ahead of the picture.
+        OpeningSet.Sound=UGameplayStatics::CreateSound2D(this,Wave,OpeningLoudness(),1.f,0.f,nullptr,false,true);
+        if(OpeningSet.Sound)
+        {
+            OpeningSet.Sound->SetUISound(false);
+            OpeningSet.Sound->Play();
+        }
     }
     // The pause screen's volume key works on the cinematic too.
     else if(OpeningSet.Sound) OpeningSet.Sound->SetVolumeMultiplier(OpeningLoudness());
@@ -722,7 +734,10 @@ void AMotelSite::TickOpening(float Dt)
     // The game's own first morning is back in place on the cut to the finished motel, and its boards and prices
     // while the cap has the screen dark, so nothing pops up in view.
     if(OpeningTime>=FOpeningPlan::JobStart(OpeningWreck::Power)) ShowGameAgain(OpeningTime<FOpeningPlan::EyesAt);
-    if(OpeningTime>=FOpeningPlan::Length) EndOpening(true); else MoveOpening();
+    // An event has the lot: the pickup is gone by the time the cap comes off the screen.
+    const bool bLotTaken=Events.Booked();
+    if(OpeningTime>=FOpeningPlan::EyesAt && bLotTaken && OpeningSet.Truck) OpeningSet.Truck->SetHiddenInGame(true,true);
+    if(OpeningTime>=FOpeningPlan::Length) EndOpening(!bLotTaken); else MoveOpening();
 }
 
 void AMotelSite::MoveOpening()
@@ -985,6 +1000,23 @@ void AMotelSite::ShowGameAgain(bool bKeepLabels)
     if(bKeepLabels) return;
     for(auto& C:OpeningSet.HiddenLabels) if(C) C->SetHiddenInGame(false);
     OpeningSet.HiddenLabels.Reset();
+}
+
+// For the scripted playtest: how much of what a grown motel adds is out of sight.
+int32 AMotelSite::SceneryPutAway() const
+{
+    int32 Count=0;
+    for(const USceneComponent* C:{FameBanner.Get(),EventBunting.Get(),EventCrates[0].Get(),EventHeaps[0].Get(),GoldRigs[0].Get(),SuiteRigs[0].Get()})
+        Count+=C && C->bHiddenInGame;
+    return Count;
+}
+
+// For the scripted playtest: skip to the cinematic's last second and let it end by itself.
+bool AMotelSite::StageOpeningEnd()
+{
+    if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck")) || !InOpening()) return false;
+    OpeningTime=FOpeningPlan::Length-1.;
+    return true;
 }
 
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
