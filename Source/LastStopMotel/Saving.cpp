@@ -48,6 +48,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Fame.Unread=FameCardDue;
     S.Events=Events;
     S.Breakfast=Kitchen;
+    S.Night=LateDesk;
     S.DebugUsed=DebugUsed;
     S.DebugLevels=DebugLevels;
     // A box in the owner's or the runner's hands is kept where it was picked up from.
@@ -203,6 +204,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     ShowEvents();
     ClearBreakfast();
     BreakfastNews.Empty();
+    LateDesk=S.Night;
+    ShowNightDesk();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);

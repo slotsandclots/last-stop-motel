@@ -230,7 +230,7 @@ On the pause screen (**Esc**):
 - **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 - **O** plays the opening again, then hands the motel back as it was.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, how far the swimming pool has got, what floats in it and who swam, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the breakfast counter with its sign, the patterns you have seen and who has had breakfast this morning, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore or a breakfast you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, how far the swimming pool has got, what floats in it and who swam, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the breakfast counter with its sign, the patterns you have seen and who has had breakfast this morning, the housekeeper, the clerk, the handyman, the stock runner with their order switch and the night auditor, the night log with every entry and the switch that keeps a room for 3 AM, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore or a breakfast you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -491,6 +491,22 @@ The runner has one quirk:
 If the till can't cover the runner's whole wage when you end the night, they take what's there and go home, like the clerk, and the summary says so. The clerk and the handyman are paid first. What the runner was left short is back pay on a tab of their own: it is due, with that day's wage, before they'll come back. With the whole crew on staff the lowest room rate is still $70, so one cheap room a night always keeps the motel running, though not the whole crew.
 
 **Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. A box they were carrying goes back where they picked it up, and the same happens if you load a save made while they had one. The day summary's *Wages* line shows how many boxes they put away.
+
+## The night auditor and the 3 AM guests
+
+From night 4, somebody odd turns up at 3 AM one night in every three. If a clean room is standing empty when you close, they may take it. They pay **$40**, are gone by morning and leave the room to clean, usually just the bed and towels. The day summary has a line about it, and the money is in the **Room payments** row.
+
+- **On your own** you sleep through most of them. You hear the bell about one time in four and let them in yourself in your slippers. The rest drive on, and the summary says what you missed.
+- **With a night auditor** nobody is missed. Once a stock runner is on staff, the **Staff** tab offers an auditor for **$25** a night: click **Stock runner >**, then **Night auditor >**. You never see them, only a lit lamp, a mug and a jacket on the stool behind the desk. If the till can't pay them, they go home.
+- **Quirk:** the auditor has a feeling the morning before somebody comes, and tells you to keep a clean room free. The downside is that about one guest in five gets the room for half price, for a good story.
+
+A 3 AM guest never costs you a star, and never takes a room that someone staying has, or that a regular or VIP due that morning needs. Nobody comes the night before a weekend event. They drive on if you don't have the supplies to redo the room afterwards. The auditor costs more than the late guests bring in: about half the wage comes back. What you are buying is the log.
+
+**The night log** is a navy book on your side of the front desk, there from the first odd guest you know of. Press **E** to read it. It has twelve pages, one for each visitor, with the night they first stayed and what the desk made of them. A blank page has a hint. Four can come any night. The others want something first: a working ice machine, the neon sign, the giant donut, one of the three themed suites clean and empty, a 4.7 rating or a weekend event. Visitors you haven't met are more likely to come. Filling the log puts a gold thermos on the front desk.
+
+On a night with a feeling, a clerk won't give a walk-in the last clean room while someone else is already staying. That can mean one evening guest fewer, so **Switch off** on the auditor's sheet stops it, and you can still sell that room yourself. It stops by itself once the log is full.
+
+Closing the same night again after loading brings the same visitor at the same bill. Nobody comes at 3 AM while the scripted playtest runs.
 
 ## When things break
 

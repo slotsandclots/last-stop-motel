@@ -93,7 +93,8 @@ struct FFame
         Out.Guests = Desk.Receipts.Num();
         for (const FReceipt& Bill : Desk.Receipts) Out.FiveStars += Bill.Stars >= 5;
         const FLedger& Books = Desk.Books;
-        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs) + Books.Total(ELedger::Events);
+        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs) + Books.Total(ELedger::Events) +
+            Books.Total(ELedger::NightDesk);
         Out.Spent = -Books.Total(ELedger::Upgrades);
         Out.Cash = Books.Cash;
         Out.Level = Desk.Level();

@@ -157,6 +157,9 @@ FString AMotelSite::Objective(int32 Inside) const
     if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
         Regulars.RoomToReady(Register,Rooms)==INDEX_NONE && FVips::RoomToReady(Register,Rooms)==INDEX_NONE)
         return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
+    // Everything else is done and the clerk is keeping the last room for tonight's odd guest: the night can end.
+    if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Saved && Done() && MendLine(false).IsEmpty())
+        return TEXT("Advance to morning  /  A room is kept for a 3 AM guest");
     // When the clerk is only waiting for a room, the cleaning steps below say what to do.
     // Breakfast is only ever offered beside the bills, never in their place.
     const FString Treat=BreakfastLine();
@@ -295,6 +298,7 @@ FString AMotelSite::Prompt(FName T) const
         const int32 InBox=Finds.Box().Num();
         return InBox?FString::Printf(TEXT("Lost and found  /  %d in the box"),InBox):FString(TEXT("Lost and found"));
     }
+    if(T=="NightLog") return NightLogPrompt();
     if(T=="Fame") return FString::Printf(TEXT("Guest hall of fame  /  %d of %d"),Hall.Photos(),FHallOfFame::Count);
     FStation S(T);
     if(S.Index==INDEX_NONE) return {};
@@ -376,6 +380,11 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(T=="Finds")
     {
         OpenFinds();
+        return {};
+    }
+    if(T=="NightLog")
+    {
+        OpenNightLog();
         return {};
     }
     if(T=="Fame")

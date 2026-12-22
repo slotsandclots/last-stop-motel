@@ -1756,6 +1756,7 @@ static void RepairChecks()
 
 // The whole economy, day 1 to the ending.
 #include "BreakfastChecks.inl"
+#include "NightChecks.inl"
 #include "PacingChecks.inl"
 #include "PlayReviewChecks.inl"
 // The debug menu and the numbers it changes.
@@ -1812,6 +1813,7 @@ int main(int Many, char** Words)
     RoadChecks();
     PoolChecks();
     BreakfastChecks();
+    NightChecks();
     PacingChecks();
     PlayReviewChecks();
     TuningChecks();

@@ -27,6 +27,7 @@
 #include "Events.h"
 #include "Pool.h"
 #include "Breakfast.h"
+#include "NightDesk.h"
 #include "Tuning.h"
 #include "MotelSite.generated.h"
 
@@ -323,6 +324,16 @@ public:
     bool CanHireRunner() const { return FStockRunner::Offered(Register) || Runner.Hired() || ((Register.Worked>>Crew::Runner)&1)!=0; }
     // One line on what the runner is doing, for the HUD and the Staff page.
     FString RunnerStatus() const;
+    // The night auditor, on the Staff page's third sheet, and the night log (NightDesk.h).
+    const FNightDesk& NightLog() const { return LateDesk; }
+    bool CanHireAuditor() const { return FNightDesk::Offered(Register) || Register.Employs(Crew::Auditor) || ((Register.Worked>>Crew::Auditor)&1)!=0; }
+    FString AuditorStatus() const;
+    // What the auditor expects of the coming night, for the page that closes the day. Empty without one or on a quiet night.
+    FString NightEve() const;
+    // Whether the clerk keeps a room back tonight.
+    bool HoldsRoom() const;
+    // The scripted playtest's pictures of the night desk. Does nothing in the real game.
+    bool StageNight(bool Full);
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
     // Lamps with a blown bulb (Bulbs.h), and whether a room's lamp is lit now.
@@ -886,6 +897,21 @@ private:
     FString PoolUse(const FString& Tag);
     // The to-do line for leaves in the water, or nothing.
     FString PoolLine() const;
+    // The night desk (NightDesk.cpp): the log, what the auditor leaves about, and the thermos for a full log.
+    FNightDesk LateDesk;
+    UPROPERTY() TObjectPtr<USceneComponent> NightBook;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> NightBookAim[2];
+    UPROPERTY() TObjectPtr<USceneComponent> NightKit;
+    UPROPERTY() TObjectPtr<UPointLightComponent> NightGlow;
+    UPROPERTY() TObjectPtr<USceneComponent> NightThermos;
+    void BuildNightDesk();
+    void ShowNightDesk();
+    void OpenNightLog();
+    FString NightLogPrompt() const;
+    void AuditorClick(int32 Button);
+    // Whether somebody odd is due once today closes, and what happens when they are.
+    bool OddNight() const;
+    void SettleNight();
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();

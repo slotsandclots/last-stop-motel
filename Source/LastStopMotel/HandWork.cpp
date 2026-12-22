@@ -230,7 +230,7 @@ FString AMotelSite::Grip(bool Pressed)
     }
     if(H.Task==Chore::Finds)
     {
-        if(H.Fame) return {};
+        if(H.Fame || H.NightLog) return {};
         const int32 Button=FLostAndFound::Button(H.Cursor);
         if(Pressed) H.Grab=Button;
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)

@@ -68,6 +68,9 @@ namespace PacingSim
         FGoldStars Gold;
         FSwimPool Pool;
         FBreakfast Kitchen;
+        FNightDesk Late;
+        // Hires all the way up to the night auditor, and keeps a clean room free on the nights they have a feeling about.
+        bool NightOwl = false;
         TArray<FString> News;
         std::vector<FDayLine> Days;
         int32 BoughtOn[Goals] = {};
@@ -98,7 +101,10 @@ namespace PacingSim
             M.Rooms[0].Restore(int32(ERoomState::Dirty), Chore::Full);
             M.Rooms[1].Restore(int32(ERoomState::Dirty), Chore::Full);
         }
-        static bool Slip(int32& Count, int32 OneIn) { return OneIn && ++Count % OneIn == 0; }
+        // With the whole road done and only the 5.0 missing, which the game says in so many words, anyone minds every
+        // guest until they have it. Without this the last wait is a throw of the dice, and one run in eight never ends.
+        bool Minding() const { return RoadDone && !Fame.Famous(); }
+        bool Slip(int32& Count, int32 OneIn) const { return OneIn && ++Count % OneIn == 0 && !Minding(); }
 
         int32 PriceOf(int32 G) const
         {
@@ -313,7 +319,10 @@ namespace PacingSim
             Note();
             while (M.Corner.CanLoad() && FVending::OrderCase(D)) M.Corner.Load();
             if (M.Corner.Has(Machine::Vending)) M.Corner.ItemPrice = 3;
-            while (Seat()) {}
+            const int32 Units[3] = {4, 4, 4};
+            FNightView ThreeAm{D, M.Rooms, M.Book, M.Themes, M.Corner, Units, Events.Today(D), Events.Booked() && Events.Date == D.Day + 1};
+            const bool Hold = NightOwl && !Late.Complete() && D.Employs(Crew::Auditor) && Late.Coming(D, D.Day, ThreeAm.PartyTonight, ThreeAm.PartyTomorrow);
+            while ((!Hold || !D.Staying() || FNightDesk::Clean(ThreeAm) > 1) && Seat()) {}
             // Never stuck: somebody is staying every night, so every night can end.
             if (!D.Staying()) { Sound = false; return; }
             FSupplyStock Shelf;
@@ -332,6 +341,8 @@ namespace PacingSim
             M.Vips.Morning(D, M.Corner, M.Book.News);
             Events.Morning(D, M.Corner, M.Book.News);
             Pool.Morning(D, D.Employs(Crew::Handyman) && !Faults.Count(), M.Book.News);
+            ThreeAm.PartyTomorrow = Events.Today(D);
+            Late.Close(ThreeAm);
             for (int32 I = Before; I < D.Books.Entries.Num(); ++I) Line.Takings += D.Books.Entries[I].Amount;
             Line.Takings += Line.Spent;
             Line.Cash = D.Books.Cash;
@@ -408,7 +419,7 @@ static void PacingChecks()
                 }
                 // The money goes somewhere the whole way: about two days of late takings in the till on an ordinary night.
                 Spends &= Run.UsualCash() <= 3500;
-                Arrives &= Run.RoadDone > 0 && Run.RoadDone <= 95 && Run.Fame.Day >= Run.RoadDone && Run.Fame.Day <= 125;
+                Arrives &= Run.RoadDone > 0 && Run.RoadDone <= 95 && Run.Fame.Day >= Run.RoadDone && Run.Fame.Day <= Run.RoadDone + 10;
                 Steady &= Run.LongestWait(Run.LastBuy()) <= 11 && Run.LongestIdle(Run.LastBuy() - 1) <= 6;
                 Near &= Run.Farthest() <= 12;
                 Lasts &= Run.BoughtOn[Ufo] >= 23 && Run.BoughtOn[Ufo] <= 80;
@@ -420,10 +431,39 @@ static void PacingChecks()
     CHECK(OneAtATime, "Nobody buys two things of $1,000 or more on one day, even an owner who skips the wing and the works to save for suites");
     CHECK(Lasts, "The dearest suite takes at least three weeks, and an average owner gets it within 80 days, gold stars, pool and all");
     CHECK(Climbs, "A careful owner takes 60 to 90 days to the five-star ending, and is still buying things in its last week");
-    CHECK(Arrives, "An average owner finishes the road to five stars within 95 days, and has the 5.0 to go with it within 125");
+    CHECK(Arrives, "An average owner finishes the road to five stars within 95 days, and has the 5.0 to go with it ten days later at most");
     CHECK(Spends, "On the way there the till holds $3,500 or less on an ordinary night, so the money never piles up");
     CHECK(Works, "A sloppy owner gets the lot, the wing, the neon, the donut and the cowboy suite within 60 days");
     CHECK(Ignored, "A sloppy owner who accepts events and ignores them loses a little on them, $40 each at most");
+
+    // The night desk, for an owner who hires everyone and keeps a room for it, against the same owner with four staff.
+    {
+        int32 With = 0, Without = 0, Log = 0, Full = 0, Took = 0, Paid = 0, Pay = 0;
+        bool Fine = true;
+        for (FHabits Who : {Careful, Average})
+            for (int32 Luck = 0; Luck < Lucks; ++Luck)
+            {
+                Who.Crew = Crew::Runner + 1;
+                FRun Four(Who, ETaste::Cheapest, Luck);
+                Four.Play(130);
+                Who.Crew = Crew::Count;
+                FRun Five(Who, ETaste::Cheapest, Luck);
+                Five.NightOwl = true;
+                Five.Play(130);
+                Fine &= Four.Sound && Five.Sound && Four.Fame.Famous() && Five.Fame.Famous() && FMath::Abs(Five.Fame.Day - Four.Fame.Day) <= 14;
+                With += Five.Fame.Day;
+                Without += Four.Fame.Day;
+                Log += Five.Late.Entries();
+                Full += Five.Late.Complete();
+                for (int32 Since : Five.Late.Since) if (Five.Late.Complete()) Took = FMath::Max(Took, Since);
+                Paid += Five.M.Desk.Books.Total(ELedger::NightDesk);
+                Pay += FNightDesk::Wage * 120;
+            }
+        std::printf("        (the ending comes on day %d on average with a night auditor and a room kept for them, day %d without; by day 130 the log has %.1f of 12 entries, %d of 8 are full, the last on day %d; 3 AM guests paid $%d a motel)\n",
+            With / 8, Without / 8, Log / 8., Full, Took, Paid / 8);
+        CHECK(Fine, "The night auditor never moves the ending by more than two weeks, and nobody is stuck");
+        CHECK(Paid < Pay, "Over a whole game 3 AM guests pay less than the auditor costs");
+    }
 
     // A tidy owner who never invests has the 5.0 and the level, and that is not enough.
     {

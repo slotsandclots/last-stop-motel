@@ -75,7 +75,8 @@ ACaretaker::ACaretaker()
     CarryLabel->SetHorizontalAlignment(EHTA_Center);
     CarryLabel->SetVerticalAlignment(EVRTA_TextCenter);
     CarryLabel->SetWorldSize(8);
-    CarryLabel->SetTextRenderColor(FColor(58,42,30));
+    // The text material takes the colour as linear, so sRGB (58,42,30) is decoded first or the label comes out pale.
+    CarryLabel->SetTextRenderColor(FLinearColor::FromSRGBColor(FColor(58,42,30)).ToFColor(false));
     CarryLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     CarryRig->SetVisibility(false,true);
     bUseControllerRotationYaw=true;

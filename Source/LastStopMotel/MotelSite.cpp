@@ -137,6 +137,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildPool();
     BuildHandyExtras();
     BuildBreakfast();
+    BuildNightDesk();
     ScatterScrub();
     // Last, once every box is built.
     SkinScenery();

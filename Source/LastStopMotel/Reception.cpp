@@ -207,6 +207,9 @@ FString AMotelSite::DeskClick(int32 Button)
         // An organiser may leave an offer, and yesterday's event leaves the lot. None comes during the scripted
         // playtest, which counts cash.
         if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) Events.Morning(D,Vending,Regulars.News);
+        // Whoever turned up at 3 AM, now that everyone due by name is known. Nobody does during the scripted playtest,
+        // which counts rooms and cash.
+        if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) SettleNight();
         ShowEvents();
         // The builders finish a stage of the pool, or leaves blow in. A handyman with nothing to mend skims it in time.
         if(SwimPool.Morning(D,D.Employs(Crew::Handyman) && !Repairs.Count(),Regulars.News))

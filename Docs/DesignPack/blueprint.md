@@ -299,6 +299,8 @@ Each hire takes one chore off the player's hands, in roughly the order those cho
 
 **Stock runner (built as a first answer, not yet decided):** rules in `Source/LastStopMotel/StockRunner.h`, player guide in the main `README.md`. $30 a night, offered once the handyman is on staff (`FStockRunner::After`). The runner carries deliveries in, tops up the shelf, loads the drinks machine and orders one case when a supply is down to 4 units, by a rule the player can read and switch off. Automatic orders never use money kept for the night. The lowest room rate still counts only the housekeeper's wage: the runner is paid from the till at night or goes home. Quirk: jogs everywhere, with a harmless ten-second victory lap one day in six. The wage and every number are placeholder tuning.
 
+**Night auditor (built as a first answer, not yet decided):** rules in `Source/LastStopMotel/NightDesk.h`, player guide in the main `README.md`. $25 a night, offered once the stock runner is on staff (`FNightDesk::After`). One night in three somebody odd turns up at 3 AM and takes a clean spare room for $40. Without an auditor the owner sleeps through three in four. The reward is the night log, twelve visitors to collect, and a gold thermos on the desk, not income: late guests pay back about half the wage. Quirk: a feeling about the coming night, against half price now and then for a good story. The auditor has no figure, only a lamp, a mug and a jacket. Every number is placeholder tuning.
+
 ### Staff quirks (decided)
 
 Each staff member can have one quirk with an upside and a downside, for comedy. For example, a clerk who is great with guests but naps on slow days, or a handyman who fixes anything but always leaves something "improved."

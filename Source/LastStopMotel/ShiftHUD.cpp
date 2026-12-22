@@ -251,10 +251,12 @@ void AShiftHUD::DrawHUD()
                 Short&&Several?FString::Printf(TEXT("Till $%d short, first bill pays. The %s went home."),Short,*Crew::Names(D.WalkedOut)):
                 Short?FString::Printf(TEXT("Till $%d short: the first bill covers it. The %s went home unpaid."),Short,*Crew::Names(D.WalkedOut)):
                 FString::Printf(TEXT("The till couldn't pay the %s in full, so they went home."),*Crew::Names(D.WalkedOut));
+            // Who turned up at 3 AM last night, and what the auditor expects of the coming one (NightDesk.h).
+            const FString Late=Closed?Site.NightLog().Summary(Closed):Morning?Site.NightEve():FString();
             const FString Intro=Closed&&!Left.IsEmpty()?Left:Closed?(Short?FString::Printf(TEXT("The till was $%d short. It comes out of this morning's first bill."),Short):
                 D.CarriedDay==Closed&&D.Carried?FString::Printf(TEXT("Includes $%d of power and wages left over from the night before."),D.Carried):
-                FString(TEXT("Guests pay at checkout. Last night's rooms pay this morning."))):
-                Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
+                !Late.IsEmpty()?Late:FString(TEXT("Guests pay at checkout. Last night's rooms pay this morning."))):
+                Morning&&!Late.IsEmpty()?Late:Morning?FString::Printf(TEXT("%d staying tonight. Cleaning progress will carry over."),D.Staying()):
                 Due>=0?FString::Printf(TEXT("Room %d   /   One night   /   Payment due"),Due+101):
                 Guest<0?(D.Staying()>=Open?FString::Printf(TEXT("All %s rooms are occupied."),Open>FReception::FirstRooms?TEXT("six"):TEXT("four")):FString::Printf(TEXT("All %d of today's guests are in. %s"),D.Walkins,D.NoMoreWhy())):
                 Radio.Ordinary()?FString::Printf(TEXT("Guest %d of %d today   /   Click a ready room to offer it."),D.Walkins+1,D.Arrivals()):
@@ -266,7 +268,9 @@ void AShiftHUD::DrawHUD()
             {
                 // Every figure comes from the ledger entries dated with the day that just ended.
                 const FLedger& B=D.Books;
-                const int32 Rooms=B.DayTotal(Closed,ELedger::RoomPayment), Stock=B.DayTotal(Closed,ELedger::Supplies);
+                // A 3 AM guest pays at the desk before the summary, in the same row as the other rooms.
+                const int32 Odd=B.DayTotal(Closed,ELedger::NightDesk);
+                const int32 Rooms=B.DayTotal(Closed,ELedger::RoomPayment)+Odd, Stock=B.DayTotal(Closed,ELedger::Supplies);
                 const int32 Bought=B.DayTotal(Closed,ELedger::Upgrades);
                 const int32 Running=B.DayTotal(Closed,ELedger::Operating), Paid=B.DayTotal(Closed,ELedger::Wages);
                 const int32 Vended=B.DayTotal(Closed,ELedger::Machines);
@@ -296,7 +300,7 @@ void AShiftHUD::DrawHUD()
                 };
                 Panel(L,CY+FSummaryLayout::Top,516,FSummaryLayout::Bottom-FSummaryLayout::Top,Tile);
                 Row(TEXT("Opening cash"),Money(B.Opening(Closed),false),Muted);
-                Row(TEXT("Room payments"),Money(Rooms),Rooms?Mint:Muted);
+                Row(Odd?FString::Printf(TEXT("Room payments  /  $%d of it at 3 AM"),Odd):FString(TEXT("Room payments")),Money(Rooms),Rooms?Mint:Muted);
                 // Ice and vending takings, with how many items and bags of ice the guests bought.
                 const FNightSales& Vend=Site.Machines().Last;
                 const FString VendLabel=Vended&&Vend.Night==Closed?FString::Printf(TEXT("Ice and vending  /  %d sold, %d ice"),
@@ -534,6 +538,40 @@ void AShiftHUD::DrawHUD()
                 Line(Have?FString::Printf(TEXT("\"%s\""),FHallOfFame::SignOff(V)):FHallOfFame::Missing(V),CX-140,Y+18,Have?19:16,Have?Ink:Soft);
             }
             Line("Right mouse   /   Leave the hall of fame",CX,CY+258,17,Soft,true);
+            return;
+        }
+        if(Job.Task==Chore::Finds && Job.NightLog)
+        {
+            // The night log: a card for each odd guest, with a hint on the blanks.
+            const FNightDesk& Log=Site.NightLog();
+            const float CX=Centre.X, CY=Centre.Y;
+            const FLinearColor Page(.96f,.94f,.89f,.99f), Ink(.03f,.02f,.015f), Soft(.12f,.1f,.08f), Cover(.024f,.033f,.08f);
+            const FLinearColor Tile(.9f,.86f,.78f), Gap(.84f,.81f,.75f);
+            Panel(CX-560,CY-290,1120,580,Page);
+            Panel(CX-560,CY-290,1120,58,Cover);
+            Line("THE NIGHT LOG",CX-535,CY-275,26,White);
+            Line(FString::Printf(TEXT("Entries  %d / %d"),Log.Entries(),FNightDesk::Count),CX+450,CY-273,22,Gold,true);
+            Snug(Log.Tally(),CX-540,CY-221,16,420,Cover);
+            Snug(FNightDesk::Line(Log.Last),CX-100,CY-221,16,640,Soft);
+            for(int32 V=0;V<FNightDesk::Count;++V)
+            {
+                const float X=CX+(V%2?6:-540), Y=CY-194+(V/2)*73;
+                const bool Have=Log.Logged(V);
+                const FNightCaller& Who=FNightDesk::Caller(V);
+                Panel(X,Y,534,67,Have?Tile:Gap);
+                Panel(X,Y,6,67,Have?Gold:Soft);
+                Line(Have?FString(Who.Name):FString(TEXT("Blank page")),X+18,Y+5,19,Have?Ink:Soft);
+                if(!Have)
+                {
+                    Snug(Who.Hint,X+18,Y+34,15,504,Soft);
+                    continue;
+                }
+                const FString When=Log.When(V);
+                Line(When,X+522-Wide(When,14),Y+8,14,Cover);
+                Snug(Who.Entry[0],X+18,Y+28,15,504,Ink);
+                Snug(Who.Entry[1],X+18,Y+46,15,504,Ink);
+            }
+            Line("Right mouse   /   Close the log",CX,CY+260,17,Soft,true);
             return;
         }
         if(Job.Task==Chore::Finds)
@@ -894,14 +932,66 @@ void AShiftHUD::DrawHUD()
                 Panel(Point.X-2,Point.Y-2,4,4,Ink);
                 return;
             }
-            // The button between the Staff page's two sheets, drawn before either of them.
+            // The button between the Staff page's three sheets, drawn before any of them.
             if(Shop.StaffPage)
             {
                 const float BX=CX+FSupplier::RunnerTabX, BY=CY+FSupplier::RunnerTabY;
                 const bool Over=Hot==FSupplier::RunnerTab;
                 Panel(BX-FSupplier::RunnerTabHalfWidth,BY-FSupplier::RunnerTabHalfHeight,2*FSupplier::RunnerTabHalfWidth,
                     2*FSupplier::RunnerTabHalfHeight,Over?Gold:Key);
-                Line(Shop.RunnerPage?TEXT("<   Rest of the crew"):TEXT("Stock runner   >"),BX,BY-9,17,Ink,true);
+                Line(Shop.AuditorPage?TEXT("<   Rest of the crew"):Shop.RunnerPage?TEXT("Night auditor   >"):TEXT("Stock runner   >"),BX,BY-9,17,Ink,true);
+            }
+            if(Shop.StaffPage && Shop.AuditorPage)
+            {
+                const FNightDesk& Log=Site.NightLog();
+                const FReception& Desk=Site.Desk();
+                Line("Hire help   /   Wages are paid when you end each night",CX-515,CY-218,18,Soft);
+                const FLinearColor Coat=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("3D4A66")));
+                const bool Hired=Desk.Employs(Crew::Auditor), Offered=Site.CanHireAuditor();
+                const int32 Wage=FNightDesk::Wage, Back=Hired?0:Desk.AuditorBackPay;
+                const bool Afford=Hired || (Offered && Back+(((Desk.Worked>>Crew::Auditor)&1)?0:Wage)<=Cash);
+                {
+                    const float Y=CY+FSupplier::UpgradeTop;
+                    const bool Over=Hot==FSupplier::AuditorButton;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,Coat);
+                    Line("Night auditor",CX-495,Y-37,22,Ink);
+                    Snug(FString::Printf(TEXT("Lets a 3 AM guest into a clean spare room for $%d, and writes them in the log."),FNightDesk::NightRate),CX-495,Y-7,17,600,Soft);
+                    Snug(TEXT("Has a feeling the morning before. Now and then takes half for a good story."),CX-495,Y+16,17,600,Brand);
+                    Line(FString::Printf(TEXT("$%d a night"),Wage),CX+215,Y-21,23,Ink,true);
+                    Line(Back?*FString::Printf(TEXT("Plus $%d back pay to return"),Back):TEXT("Paid for any day you hire, even late"),CX+215,Y+10,14,Back?Warn:Soft,true);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Hired?(Over?Gold:Owns):Afford?(Over?Gold:Brand):Key);
+                    Line(Hired?TEXT("Let go"):TEXT("Hire"),CX+FSupplier::BuyX,Y-13,23,Hired&&!Over?Brand:FPagePaint::ButtonText(Afford,Over),true);
+                }
+                {
+                    // Whether the clerk keeps the last clean room back, and what that costs.
+                    const float Y=CY+FSupplier::UpgradeTop+FSupplier::UpgradeStep;
+                    const bool Over=Hot==FSupplier::AuditorHold;
+                    Panel(CX-520,Y-44,1040,88,RowTint);
+                    Panel(CX-520,Y-44,8,88,Log.Hold?Coat:Key);
+                    Line(FString::Printf(TEXT("Keep a room for 3 AM   /   %s"),Log.Hold?TEXT("On"):TEXT("Off")),CX-495,Y-37,22,Ink);
+                    Snug(TEXT("On a night with a feeling, your clerk won't give a walk-in the last clean room."),CX-495,Y-7,17,800,Soft);
+                    Snug(TEXT("It can mean one evening guest fewer. It stops once the log is full, and you can still sell the room."),CX-495,Y+16,17,800,Brand);
+                    Panel(CX+FSupplier::BuyX-90,Y-28,180,56,Over?Gold:Log.Hold?Owns:Brand);
+                    Line(Log.Hold?TEXT("Switch off"):TEXT("Switch on"),CX+FSupplier::BuyX,Y-13,23,Log.Hold&&!Over?Brand:FPagePaint::ButtonText(true,Over),true);
+                }
+                const float StatusY=CY+FSupplier::UpgradeTop+FSupplier::UpgradeStep+56;
+                Panel(CX-520,StatusY,1040,122,RowTint);
+                Line("AUDITOR",CX-495,StatusY+10,14,Soft);
+                Line(Site.AuditorStatus(),CX-360,StatusY+7,19,Ink);
+                if(Hired) Line("Comes in once you've gone to bed. Goes home if the till can't pay them at night.",CX-360,StatusY+31,16,Soft);
+                Line("LOG",CX-495,StatusY+68,14,Soft);
+                Line(Log.Tally(),CX-360,StatusY+65,19,Ink);
+                Line("Read it on the front desk, on your side.",CX-360,StatusY+89,16,Soft);
+                if(!Shop.Note.IsEmpty())
+                    Snug(Shop.Note,CX-515,CY+150,18,1030,Shop.Note.StartsWith(TEXT("Not enough"))?Warn:Brand);
+                Line("A room someone has booked, or a regular or VIP is due to need, is never given away.",CX-515,CY+190,17,Soft);
+                Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
+                const FVector2D Point=Centre+Job.Cursor;
+                Ring(Job.Cursor,8,Ink);
+                Ring(Job.Cursor,6,White);
+                Panel(Point.X-2,Point.Y-2,4,4,Ink);
+                return;
             }
             if(Shop.StaffPage && Shop.RunnerPage)
             {

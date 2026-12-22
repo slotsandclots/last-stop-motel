@@ -54,6 +54,7 @@ bool AMotelSite::StageCrew()
     ShowHandyman(true);
     Runner.Hire();
     ShowRunner(true);
+    ShowNightDesk();
     SetActorTickEnabled(true);
     return true;
 }
@@ -63,7 +64,7 @@ bool AMotelSite::StageSummary()
 {
     if(!StagingAllowed() || Register.Day<2) return false;
     const int32 Night=Register.Day-1;
-    for(const ELedger Kind:{ELedger::Machines,ELedger::Souvenirs,ELedger::Events,ELedger::LostAndFound})
+    for(const ELedger Kind:{ELedger::Machines,ELedger::Souvenirs,ELedger::Events,ELedger::LostAndFound,ELedger::NightDesk})
         Register.Books.Record(Night,Kind,Kind==ELedger::Events?450:50);
     Register.StaffRoomsClosed=6;
     Register.DeskServedClosed=12;
