@@ -91,7 +91,8 @@ void AMotelSite::BuildEventSets()
         EventCrates[I]=Crate;
         Box({0,0,28},{70,70,56},TEXT("B98A54"),Tag,Crate);
         for(double Z:{8.,48.}) Box({0,0,Z},{73,73,7},TEXT("8A5634"),Tag,Crate);
-        Box({0,0,84},{4,4,56},TEXT("8A5634"),Tag,Crate);
+        // The stick stops at the card, so it never shows through the lettering.
+        Box({0,0,76},{4,4,40},TEXT("8A5634"),Tag,Crate);
         Box({0,0,112},{4,86,32},TEXT("F2EBD8"),Tag,Crate);
         for(int32 Face=0;Face<2;++Face)
         {
@@ -249,7 +250,7 @@ void AMotelSite::BuildEventDays()
     const TCHAR* Flags[]={TEXT("B93F29"),TEXT("FFF0D0"),TEXT("1D8283"),TEXT("F7B451")};
     for(double X:{-1180.,-1660.})
     {
-        for(double Y:{100.,700.,1300.}) Solid({X,Y,150},{9,9,300},TEXT("FFF0D0"));
+        Solid({X,100,150},{9,9,300},TEXT("FFF0D0")); Solid({X,1300,150},{9,9,300},TEXT("FFF0D0"));
         for(int32 Half=0;Half<2;++Half)
         {
             Piece({X,400+Half*600.,284},{2,600,2},TEXT("5E3828"))->SetCastShadow(false);
@@ -261,6 +262,10 @@ void AMotelSite::BuildEventDays()
             }
         }
     }
+
+    // The back row has one post in the middle. The front has one at each end of the banner, clear of what is behind it.
+    Solid({-1660,700,150},{9,9,300},TEXT("FFF0D0"));
+    for(double Y:{480.,920.}) Solid({-1180,Y,150},{9,9,300},TEXT("FFF0D0"));
 
     // The wedding: a white tent over a dance floor, two long tables, and the couple in cardboard for photos.
     Group=EventDays[MotelEvent::Wedding]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);

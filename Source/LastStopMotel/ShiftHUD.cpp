@@ -385,7 +385,7 @@ void AShiftHUD::DrawHUD()
                 {
                     const FReceipt& Critique=D.Receipts[Printed];
                     const float NX=Centre.X-576, NY=CY-112;
-                    const FLinearColor Paper(.93f,.9f,.82f,.98f), Ink(.05f,.045f,.04f), Faded(.33f,.3f,.26f);
+                    const FLinearColor Paper(.93f,.9f,.82f,.98f), Ink(.05f,.045f,.04f), Faded(.15f,.13f,.105f);
                     Panel(NX,NY,539,222,Paper);
                     Panel(NX+20,NY+34,499,2,Ink);
                     Line(TEXT("THE ROADSIDE GAZETTE   /   UNDERCOVER CRITIC"),NX+23,NY+13,15,Faded);
@@ -725,7 +725,7 @@ void AShiftHUD::DrawHUD()
                     {
                         Line(FString::Printf(TEXT("%d of %d inside"),V.Stock,FVending::Capacity),CX+250,Y-21,20,V.Stock?Ink:Warn,true);
                         const int32 Coming=Site.BoxesOf(FVending::BoxItem);
-                        Line(Coming?FString::Printf(TEXT("%d %s waiting or on the way"),Coming,Coming==1?TEXT("case"):TEXT("cases")):
+                        Line(Coming?FString::Printf(TEXT("%d %s ordered"),Coming,Coming==1?TEXT("case"):TEXT("cases")):
                             FString::Printf(TEXT("Case of %d for $%d"),FVending::CaseUnits,FVending::CasePrice),CX+250,Y+8,14,Soft,true);
                     }
                     else Line(FString::Printf(TEXT("$%d"),FVending::Price(I)),CX+250,Y-13,23,Owned?Soft:Ink,true);

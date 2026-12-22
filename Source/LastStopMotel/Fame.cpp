@@ -49,6 +49,8 @@ void AMotelSite::BuildFame()
     Label(TEXT("FIVE STARS"),Banner.Middle-FVector(5.5,0,0),38,TEXT("FFF5C8"),180,FameBanner);
     Label(TEXT("FIVE STARS"),Banner.Middle+FVector(5.5,0,0),38,TEXT("FFF5C8"),0,FameBanner);
     Piece(Wire.Middle,Wire.Size,TEXT("704335"));
+    // Two hangers hold the string up to the trim under RECEPTION.
+    for(double Side:{-1.,1.}) Piece(Wire.Middle+FVector(-3,Side*(Wire.Size.Y/2-2),6),{2,2,13},TEXT("704335"));
     for(int32 I=0;I<FRoadSigns::Stars;++I)
     {
         Star(FRoadSigns::BannerStarAt(I),FRoadSigns::BannerStar);
