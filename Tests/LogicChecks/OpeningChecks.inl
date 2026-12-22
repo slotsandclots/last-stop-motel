@@ -36,7 +36,7 @@ static void OpeningChecks()
     {
         const FOpeningAct Act = P::Act(T);
         const FString Clip(Act.Clip);
-        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 22.4 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .434 :
+        const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 25.8 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .434 :
             Clip == TEXT("A_Pull") || Clip == TEXT("A_Pry") ? .867 : Clip == TEXT("A_Cheer") ? 5.7 : -1.;
         Known &= Act.Time >= 0 && Act.Time <= Long;
         if (T >= P::Start(OpeningShot::Boots) && T < P::Start(OpeningShot::FixUp)) OneTake &= Clip == TEXT("A_Arrive") && FMath::Abs(Act.Time - T + P::Start(OpeningShot::Boots)) < 1e-6;
@@ -60,7 +60,7 @@ static void OpeningChecks()
     CHECK(Fixed && Broken, "Every run-down piece is there until the time-lapse and gone by the title");
     const P::FSun Sun = P::Sun(P::CheerAt, 6, 1.4);
     CHECK(FMath::Abs(Sun.Pitch + 360 - P::DayPitch) < .01 && FMath::Abs(Sun.Yaw - P::DayYaw) < .01 && FMath::Abs(Sun.Strength - 6) < .01 && FMath::Abs(Sun.Sky - 1.4) < .01,
-        "The sun is back where the game keeps it before the camera pulls back");
+        "The sun is back where the game keeps it before the camera moves on");
     CHECK(P::Fade(0) == 1 && P::Fade(3) == 0 && P::Bars(P::Length) == 0 && P::Title(P::Length) == 0, "It fades up from black and leaves a clear screen");
 
     const TArray<int16> Track = FOpeningSound::Make();

@@ -268,7 +268,7 @@ def travel(a,b,t0,t1,t,y0,y1,yw,cad0=0):
         ft=R.fk(fr); sw=(q.inverted()@(ft['foot_l'].translation-ft['foot_r'].translation)).x; loose(fr,sd,q,1,max(-24,min(24,-SGN[sd]*sw*38))*mv,.085)
     fr['mv']=mv; return fr
 YW1=math.degrees(math.atan2((MARK-B0).y,(MARK-B0).x)); YW2=math.degrees(math.atan2((LEAVE-MARK).y,(LEAVE-MARK).x))
-W0=28.7; H=24.3
+W0=32.4; H=27.6
 def relax(fr,yaw):
     return fr
 FEET0={'l':((.131,.233),10),'r':((-.277,-.17),-14)}
@@ -394,11 +394,11 @@ def carry(t):
     if t<W0+.92: return blend(lift(t),carried(t),ease(W0+.72,W0+.92,t))
     return carried(t)
 def carried(t):
-    fr=travel(MARK,LEAVE,29.6,34.1,t,YW2,YW2,YW2,4); q=rot(UZ,YW2); W=R.fk(fr); sw=(q.inverted()@(W['foot_l'].translation-W['foot_r'].translation)).x/.6
+    fr=travel(MARK,LEAVE,W0+.9,W0+5.4,t,YW2,YW2,YW2,4); q=rot(UZ,YW2); W=R.fk(fr); sw=(q.inverted()@(W['foot_l'].translation-W['foot_r'].translation)).x/.6
     # leaning away from the load: hips under it, shoulders the other way, right shoulder pulled down
     g_=max(-1,min(1,sw)); fr['P']+=q@V((0,-.018*math.cos(math.pi*.5*g_)*0,-.012*abs(g_))); turn_all(fr,rot(q@UX,-1.5)); turn(fr,'pelvis' if False else 'spine_01',rot(q@UX,-4.5)@rot(UZ,-5*g_)); turn(fr,'spine_03',rot(UZ,9*g_)@rot(q@UX,-1.5)); turn(fr,'clavicle_r',rot(q@UX,4)); head_look(fr,-3+2*math.sin(t*1.6),-3+2*math.sin(t*2),roll=3,body=.1)
     S=R.fk(fr)['upperarm_r'].translation; swing=.018*max(-1,min(1,sw)); put(fr,'r',S+q@V((.02+swing,-.17,-.49)),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72,40)
-    lag=(math.sin((t-29.6)*5.6)); props(fr,q@rot(UY,2.5*lag)@rot(UX,1.5)); return fr
+    lag=(math.sin((t-W0-.9)*5.6)); props(fr,q@rot(UY,2.5*lag)@rot(UX,1.5)); return fr
 def arrive(t):
     if t<13.99: return climb(t)      # the cut hides the toolbox coming off the truck
     if t<H-.01: return looking(t)
@@ -427,7 +427,7 @@ def pulling(t,L=.86):
     leg(fr,'l',V((.18,.18,ANK)),UX,0,rot(UZ,10)@UX,.25); leg(fr,'r',V((-.20,-.17,ANK)),UX,0,rot(UZ,-18)@UX,.25)
     for s in 'lr': g=SGN[s]; put(fr,s,V((.46-.22*k-.02*sw_,g*.07+.26*sw_,.52+.42*k+.16*sw_)),V((-.5,g*.9,-.3)),V((.55,-g*.1,-.8)),V((0,-g,-.1)),66-46*ease(.70,.84,u),40-26*ease(.70,.84,u))
     follow(fr,['toolbox','hammer']); return fr
-CH=1.86
+CH=.8
 def cheer(t):
     """The light hits them first: a look up, a breath in. Then a dip, both fists up, a bounce, and hands down to a proud stand."""
     look=ease(.15,.6,t)*(1-ease(3.9,4.4,t)); t0=t; t=t-CH; fr=base0(); q=Quaternion(); dn=ease(0,.18,t)-ease(.2,.34,t); up=ease(.2,.34,t)-ease(.78,1.0,t); la=ease(.86,1.0,t)-ease(1.05,1.35,t); fin=ease(1.0,1.6,t)
@@ -471,7 +471,7 @@ def lock(frames,t0):
             S0,K,F0=hd(f'thigh_{s}'),hd(f'calf_{s}'),hd(f'foot_{s}'); n0=((K+UX*.05)-S0).cross(F0-(K+UX*.05)).normalized(); chain(f,f'thigh_{s}',f'calf_{s}',f'foot_{s}',q,pole,n0,.999); f['Q'][f'foot_{s}'],f['Q'][f'ball_{s}']=fq,bq
     return frames
 FB=('eye_l','eye_r','lid_l','lid_r','jaw','brow_l','brow_r')
-BLINK=(11.3,12.9,15.6,16.62,16.85,19.6,21,23,H+.32,H+1.05,H+1.62,H+4.3,29.4,31.4)
+BLINK=(11.3,12.9,15.6,16.62,16.85,19.6,21,23,H+.32,H+1.05,H+1.62,H+4.3,W0+.7,W0+2.7)
 def syl(t,ks): return max(0,sum(a*max(0,1-abs(t-c)/w)**.8 for c,w,a in ks))
 SAY=[(17.12,.14,6),(17.46,.07,3),(17.62,.09,5),(17.84,.09,5),(18.0,.07,4),(18.16,.08,3),(18.42,.15,8),
      (H+2.0,.11,6),(H+2.27,.14,7),(H+2.78,.09,5),(H+2.98,.09,4),(H+3.14,.07,3),(H+3.32,.10,7),(H+3.54,.11,7)]
@@ -491,7 +491,7 @@ def faces(name,fr,t0):
             sm=.45*(ease(H+3.15,H+3.5,t)-ease(H+4.5,H+4.9,t)); sr=.15*sm
             dart=lambda x0,x1:ease(x0,x0+.05,t)-ease(x1,x1+.05,t)
             a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
-        if name=='A_Cheer': gl=ease(1.0,1.35,t)-ease(3.6,4.2,t); br=.9*gl; sm=1.4*ease(.90,1.32,t); sr=1.4*ease(.95,1.42,t); jw=1.0*(ease(1.05,1.35,t)-ease(3,3.6,t)); b-=6*gl; c+=.16*gl
+        if name=='A_Cheer': gl=ease(1.0,1.35,t)-ease(3.6,4.2,t); br=.35*gl+1.5*(ease(.80,1.02,t)-ease(1.25,1.6,t)); sm=1.4*ease(.90,1.32,t); sr=1.4*ease(.95,1.42,t); jw=1.0*(ease(1.05,1.35,t)-ease(3,3.6,t)); b+=-9*(ease(.5,.8,t)-ease(1.28,1.5,t))-2*gl; a+=7*(1-ease(1.28,1.45,t))*(t>.6)-5*(ease(1.62,1.72,t)-ease(2.2,2.4,t)); c+=.30*(ease(1.2,1.55,t)-ease(3.6,4.2,t))
         if name=='A_Arrive' and (H+1.7<t<H+4 or 16.95<t<19.4): c-=.12
         b=max(-14,min(18,b)); c=min(1,c+(1-c)*max(0,face.lid_for_pitch(b)))
         for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('smile_l',face.smile(sm,'l')),('smile_r',face.smile(sr,'r')),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]
@@ -515,7 +515,7 @@ def bake(name,fn,t0,t1,dolock=False):
     act=bpy.data.actions.new(name); act.use_fake_user=True; R.key(act,fr); ground(name,act,fr,t0); print(name,n+1,'frames'); return fr
 if __name__=='__main__':
     A={}
-    A['A_Drive']=bake('A_Drive',drive,0,10.4); A['A_Arrive']=bake('A_Arrive',arrive,10.4,32.8,True)
+    A['A_Drive']=bake('A_Drive',drive,0,10.4); A['A_Arrive']=bake('A_Arrive',arrive,10.4,36.2,True)
     bake('A_Hammer',hammer,0,.4333); bake('A_Ladder',ladder,0,.4333); bake('A_Pull',pulling,0,.8667); bake('A_Pry',pry,0,.8667); bake('A_Cheer',cheer,0,5.7)
     print('RAW',[x for x in RAW if abs(x[2])>85 or x[3]>60][::3][:60])
     print('out of reach:',[m for m in MISS if m[0]>9.7 and m[2]>.1][::2],len(MISS))
@@ -534,7 +534,7 @@ if __name__=='__main__':
         if a.name not in('A_Drive','A_Arrive','A_Hammer','A_Ladder','A_Pull','A_Pry','A_Cheer'): bpy.data.actions.remove(a)
     arm.animation_data.action=bpy.data.actions['A_Arrive']; bpy.context.scene.render.fps=30
     bpy.ops.wm.save_as_mainfile(filepath='/tmp/own/tk/owner.blend')
-    for nm,fn,a,b,st in(('drive',drive,0,10.4,.4),('arrive',arrive,10.4,32.8,.1),('hammer',hammer,0,.5,.05),('ladder',ladder,0,.5,.05),('pull',pulling,0,.8,.1),('pry',pry,0,.72,.1),('cheer',cheer,0,5.7,.1)):
+    for nm,fn,a,b,st in(('drive',drive,0,10.4,.4),('arrive',arrive,10.4,36.2,.1),('hammer',hammer,0,.5,.05),('ladder',ladder,0,.5,.05),('pull',pulling,0,.8,.1),('pry',pry,0,.72,.1),('cheer',cheer,0,5.7,.1)):
         t=a; bad=[]
         while t<b:
             f=fn(t); t+=st
