@@ -63,7 +63,7 @@ struct FOpeningPlan
     // The time-lapse is quick: one repair a Beat, starting a moment after its picture comes up. The owner's clips are
     // made for a beat of ClipBeat and run faster to fit. Power is when the last job, the power box, comes round.
     static constexpr double Works = 36, Lead = .2, Beat = .44, ClipBeat = .86, Power = Works + Lead + OpeningWreck::Power * Beat;
-    static constexpr double Length = Power + 6.7;
+    static constexpr double Length = Power + 6.;
     static constexpr double Start(int32 Shot)
     {
         constexpr double At[OpeningShot::Count + 1] = {0, 6, 10.4, 14, 20, 22.6, 25.2, 27.6, 32.4, Works, Power + .9, Length};
@@ -164,10 +164,8 @@ struct FOpeningPlan
     // title. The game then keeps it until the player looks away.
     static bool TruckHere(double T)
     {
-        // Out of the way of the time-lapse's close views, and there in every wide one.
-        if (T < Start(OpeningShot::FixUp)) return true;
-        const int32 Job = JobAt(T);
-        return Job == OpeningWreck::SaleBoard || Job == OpeningWreck::Entrance || Job == OpeningWreck::Room102 || Job == OpeningWreck::Junk || Job == OpeningWreck::Power;
+        // Off for supplies once the work is going, which leaves the rooms in the clear, and back when it is done.
+        return T < JobStart(OpeningWreck::Room101) || T >= Power;
     }
 
     // ---- The new owner -----------------------------------------------------------------------------
@@ -175,7 +173,7 @@ struct FOpeningPlan
     static constexpr double SeatX = 12, SeatY = -42;
     static constexpr double StandX = -960, StandY = -150;
     // The top of the lot, where they stand, and where the game puts the player's eyes at the start.
-    static constexpr double LotZ = -2, EyesAt = Power + 5., HomeX = -1110, HomeY = -195, HomeZ = 161;
+    static constexpr double LotZ = -2, EyesAt = Power + 4.5, HomeX = -1110, HomeY = -195, HomeZ = 161;
     static void Walk(FOpeningPose& P, FVector From, FVector To, double Begin, double End, double T)
     {
         const double Alpha = Ease(Begin, End, T), Span = FVector::Dist(From, To);
@@ -267,7 +265,7 @@ struct FOpeningPlan
         {
             // X, Y, Z, yaw, arms raised
             {-694, -589, 0, 0, 105}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 622, 0, 0, 105}, {-85, 1190, 0, 0, 105},
-            {-605, 250, LotZ, 0, 50}, {-386, 60, LotZ, 0, 66}, {-318, 330, 118, 0, 118}, {-352, -322, 118, 0, 118}, {HomeX, HomeY, LotZ, 14, 150}
+            {-605, 250, LotZ, 0, 50}, {-386, 60, LotZ, 0, 66}, {-318, 330, 118, 0, 118}, {-352, -322, 118, 0, 118}, {-560, -300, LotZ, -33, 150}
         };
         const int32 At = JobAt(T);
         P.X = Spots[At][0]; P.Y = Spots[At][1]; P.Z = Spots[At][2]; P.Yaw = Spots[At][3];
@@ -436,44 +434,18 @@ struct FOpeningPlan
     // The time-lapse's wide view.
     static FVector Wide(double A) { return Mix(FVector(-1470, -400, 262), FVector(-1440, -385, 252), A); }
     static FVector WideAim() { return FVector(1000, 250, -70); }
-    // The last shot, one move from the time-lapse to the game: across to stand behind the owner while the title is up,
-    // then down behind their cap, through it, and out of their own eyes.
+    // The last shot, one move from the time-lapse into the owner's own eyes. They are up ahead admiring the sign until
+    // the picture blinks, and then it is us standing there.
     static FOpeningCamera Ending(double T, const FVector& HomeEye, const FVector& HomeLook, double HomeFov)
     {
-        constexpr double Opens = Power + 1.7, Dive = Power + 3.4, Near = EyesAt - .16, Settled = EyesAt + .84;
-        constexpr double Gap = 34, Inside = 19, Pace = (Gap - Inside) / (EyesAt - Near);
-        const FVector Ahead = (HomeLook - HomeEye).GetSafeNormal();
-        const FVector High = HomeEye - Ahead * 430. + FVector(0, 0, 44);
+        const double Glide = Ease(Power + 1.7, EyesAt, T);
         FOpeningCamera C;
-        if (T < Dive)
-        {
-            const double Back = Ease(Opens, Dive, T);
-            C.Eye = Mix(Wide(Clamp01((T - Works) / (CheerAt - Works))), High, Back);
-            C.Look = C.Eye + Mix(WideAim().GetSafeNormal(), (Ahead + FVector(0, 0, -.02)).GetSafeNormal(), Back) * 1000.;
-            C.Fov = Mix(78, 72, Back);
-            return C;
-        }
-        // How far behind their eyes: in to the cap, steadily through it, and to a stop.
-        double Left = 0;
-        if (T < Near)
-        {
-            const double S = (T - Dive) / (Near - Dive), S2 = S * S, S3 = S2 * S;
-            Left = (2 * S3 - 3 * S2 + 1) * 430. + (3 * S2 - 2 * S3) * Gap - (S3 - S2) * (Near - Dive) * Pace;
-        }
-        else if (T < EyesAt) Left = Gap - Pace * (T - Near);
-        else
-        {
-            const double S = Clamp01((T - EyesAt) / .5);
-            Left = Inside * (1. - S) * (1. - S);
-        }
-        const double Down = Ease(Dive, Near - .25, T);
-        C.Eye = HomeEye - Ahead * Left + FVector(0, 0, 44) * (1. - Down);
-        C.Look = C.Eye + Mix((Ahead + FVector(0, 0, -.02)).GetSafeNormal(), Ahead, Down) * 1000.;
-        C.Fov = T < EyesAt ? Mix(72, 48, Ease(Dive, Near, T)) : Mix(48, HomeFov, Ease(EyesAt, Settled, T));
+        C.Eye = Mix(Wide(Clamp01((T - Works) / (CheerAt - Works))), HomeEye, Glide);
+        C.Look = C.Eye + Mix(WideAim().GetSafeNormal(), (HomeLook - HomeEye).GetSafeNormal(), Glide) * 1000.;
+        C.Fov = Mix(78, HomeFov, Glide);
         return C;
     }
-    // Which set-up the camera is on. It cuts whenever this changes: at every shot but the title, and for each job of
-    // the time-lapse.
+    // Which set-up the camera is on. It cuts whenever this changes: at every shot but the title.
     static int32 ViewAt(double T)
     {
         const int32 Shot = ShotAt(T);
@@ -531,7 +503,7 @@ struct FOpeningPlan
         const FLinearColor Low(3.6f, 1.6f, 1.6f), Midnight(.035f, .055f, .13f), Noon(1.f, 1.f, 1.f);
         // The night sky holds until the moon is almost down: any sooner and it goes pink, dark and pink again.
         // The pink they started in clears to the day's blue, and the new morning does the same up to the game's own sky.
-        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, Go < .62 ? .22 : .07, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
+        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, Go < .62 ? .4 : .1, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
             Blend(Low, Blend(FLinearColor(2.4f, 2.2f, 2.4f), Noon, Ease(.84, .97, Go)), Ease(0, .46, Height)));
         return S;
     }
@@ -560,7 +532,7 @@ struct FOpeningPlan
     // How much of the picture is black.
     static double Fade(double T)
     {
-        // Up from black at the start, and one blink as the camera arrives behind the owner's eyes.
+        // Up from black at the start, and one blink as the camera arrives where the owner's eyes will be.
         if (T < 10) return 1. - Ease(.1, 1.2, T);
         return Ease(EyesAt - .07, EyesAt - .01, T) * (1. - Ease(EyesAt + .05, EyesAt + .3, T));
     }
@@ -583,6 +555,6 @@ struct FOpeningPlan
         const auto Around = [T](double At) { return Ease(At - .3, At, T) * (1. - Ease(At + 1.9, At + 2.5, T)); };
         return FMath::Max(Around(SighsAt), Around(BeginsAt()));
     }
-    // The motel's own sign is the title. This is the small line under it, 0 to 1.
-    static double Title(double T) { return Ease(Power + 1.2, Power + 1.8, T) * (1. - Ease(Power + 3.4, Power + 3.8, T)); }
+    // The title over the last shot, 0 to 1.
+    static double Title(double T) { return Ease(Power + 1.2, Power + 1.8, T) * (1. - Ease(Power + 3.6, Power + 4.2, T)); }
 };
