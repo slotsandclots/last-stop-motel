@@ -784,7 +784,7 @@ void AMotelSite::MoveOpening()
     SunLight->SetLightColor(Sun.Tint);
     SkyFill->SetIntensity(float(Sun.Sky));
     SkyFill->SetLightColor(Sun.SkyTint);
-    SkyDome->SetSkyLuminanceFactor(Sun.Dome);
+    if(SkyDome) SkyDome->SetSkyLuminanceFactor(Sun.Dome);
     // Pickup.
     const FOpeningTruck Car=FOpeningPlan::Truck(T);
     Set.Truck->SetVisibility(FOpeningPlan::TruckHere(T),true);
@@ -1053,6 +1053,18 @@ bool AMotelSite::StageOpeningEnd()
     return true;
 }
 
+void AMotelSite::RestoreCulling()
+{
+    if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
+}
+
+// Starting over from the pause screen can leave the level in the middle of the cinematic, and the setting outlives it.
+void AMotelSite::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if(InOpening()) RestoreCulling();
+    Super::EndPlay(Reason);
+}
+
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
 void AMotelSite::EndOpening(bool bLeaveTruck)
 {
@@ -1073,8 +1085,8 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     SunLight->SetLightColor(FColor(255,222,176));
     SkyFill->SetIntensity(SkyStrength);
     SkyFill->SetLightColor(FLinearColor::White);
-    SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
-    if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
+    if(SkyDome) SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
+    RestoreCulling();
     SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
     if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);
     if(USceneComponent* Root=OpeningSet.Root)

@@ -261,6 +261,7 @@ public:
     FString DeskStatus() const;
     FString StatusText(int32 Index) const;
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     bool IsOpen(int32 Room) const { return Doors[Room].Open; }
     // Seconds the housekeeper spends on each chore. The final inspection takes a little under half that.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
@@ -406,6 +407,7 @@ private:
     void BuildOpeningWreck();
     float OpeningLoudness() const;
     void TickOpening(float DeltaSeconds);
+    void RestoreCulling();
     void MoveOpening();
     void MoveOpeningLoose();
     void MoveOpeningRepairs();

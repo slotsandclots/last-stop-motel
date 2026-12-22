@@ -99,6 +99,8 @@ FString AMotelSound::StepVolume(const UObject* Context)
     Sound->Volume=FSoundVolume::Next(Sound->Volume);
     // Off stops everything now. Any other setting reaches new sounds at once and the loops as the game resumes.
     if(Sound->Silent()) Sound->Hush();
+    // A line already being spoken carries on at the new level.
+    else if(Sound->Talker.IsValid()) Sound->Talker->SetVolumeMultiplier(FVoiceBook::Gain*FSoundVolume::Scale(Sound->Volume));
     Play(Context,EMotelSound::Purchase);
     bool Kept=false;
     if(auto* Saved=Cast<UMotelSettings>(UGameplayStatics::CreateSaveGameObject(UMotelSettings::StaticClass())))
@@ -208,6 +210,12 @@ void AMotelSound::ForgetLine(const UObject* Context,bool Cut)
     if(!Player) return;
     Player->Said.Empty();
     if(Cut && Player->Talker.IsValid()) Player->Talker->Stop();
+}
+
+void AMotelSound::FollowSpeaker(const AActor* Site,const FVector& Spot)
+{
+    const AMotelSound* Player=SoundFor(Site);
+    if(Player && Player->Talker.IsValid()) Player->Talker->SetWorldLocation(Site->GetActorTransform().TransformPosition(Spot));
 }
 
 TArray<int16> AMotelSound::Recording(int32 Speaker,const FString& Text)

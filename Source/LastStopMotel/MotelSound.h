@@ -59,6 +59,8 @@ public:
     static void Say(const AActor* Site, int32 Speaker, const FString& Text, const FVector& Spot);
     // Lets the last line be said again, for when its speaker leaves the counter. Cut also stops them mid-word.
     static void ForgetLine(const UObject* Context, bool Cut = false);
+    // The voice goes along with whoever is talking as they walk off.
+    static void FollowSpeaker(const AActor* Site, const FVector& Spot);
     // The samples of a line's recording, or nothing when there isn't one.
     static TArray<int16> Recording(int32 Speaker, const FString& Text);
     // Steps the volume through off, low, medium and high, remembers it and returns a line for the pause screen.
