@@ -205,6 +205,7 @@ static void NightChecks()
         for (int32 Setup = 0; Setup < 8; ++Setup)
         {
             FEvening E(true, 10, true);
+            E.M.Desk.Books.Record(1, ELedger::RoomPayment, 60000);
             if (Setup & 1) { E.M.Corner.Owned |= 1 << Machine::Ice; E.M.Desk.Works |= 1 << SiteWork::Sign; }
             if (Setup & 2) for (int32 S = 0; S < Suite::Count; ++S) E.M.Themes.Rooms[3 + S] = RoomTheme::FirstSuite + S;
             if (Setup & 4) E.M.Desk.Works |= 1 << SiteWork::Donut;
@@ -233,7 +234,7 @@ static void NightChecks()
         for (int32 Run = 0; Run < 40; ++Run)
         {
             FEvening E(true, 20 + Run, true);
-            E.M.Desk.Books.Record(1, ELedger::RoomPayment, 5000 + Run * 7);
+            E.M.Desk.Books.Record(1, ELedger::RoomPayment, 200000 + Run * 7);
             E.M.Corner.Owned |= 1 << Machine::Ice;
             E.M.Desk.Works = 7;
             for (int32 S = 0; S < Suite::Count; ++S) E.M.Themes.Rooms[3 + S] = RoomTheme::FirstSuite + S;

@@ -81,7 +81,7 @@ struct FNightDesk
     static inline const int32& Wage = FReception::WagePay[Crew::Auditor];
     // Nobody comes before this night, so a new owner's first mornings stay simple.
     static constexpr int32 FirstNight = 4;
-    // Somebody odd comes one night in VisitOdds. The auditor always knows by the morning before.
+    // Somebody odd comes one night in every VisitOdds. The auditor always knows by the morning before.
     static inline int32 VisitOdds = 3;
     // What they pay, whatever the room: well under what an evening guest pays.
     static inline int32 NightRate = 40;
@@ -180,7 +180,14 @@ struct FNightDesk
     bool Coming(const FReception& Desk, int32 Night, bool PartyTonight, bool PartyTomorrow) const
     {
         if (Night < FirstNight || PartyTomorrow) return false;
-        return (PartyTonight && !Logged(Count - 1)) || OneIn(Desk, Night, 1, VisitOdds);
+        return (PartyTonight && !Logged(Count - 1)) || Drops(Desk, Night);
+    }
+    // Every run of VisitOdds nights has exactly one with a visitor, on a night the dice pick, so there is never a long
+    // wait. A run's dice hang on the day it began.
+    static bool Drops(const FReception& Desk, int32 Night)
+    {
+        const int32 Odds = FMath::Max(1, VisitOdds), From = Night / Odds * Odds;
+        return Night - From == int32(Dice(Fate(Desk, FMath::Max(1, From)), 1) % uint32(Odds));
     }
 
     // ----- Rooms -----
