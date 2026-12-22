@@ -1,0 +1,143 @@
+{
+ "name": "Groom",
+ "seed": "brief",
+ "sub_seed": 3060918,
+ "attempt": 24,
+ "sex": "m",
+ "age": 31,
+ "ethnicity_group": "african",
+ "race_macros": {
+  "african": 0.9,
+  "caucasian": 0.1,
+  "asian": 0.0
+ },
+ "height_m": 1.9588,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.546,
+  "muscle": 0.55,
+  "weight": 0.55,
+  "height": 0.6,
+  "proportions": 0.461,
+  "race": {
+   "african": 0.9,
+   "caucasian": 0.1,
+   "asian": 0.0
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.158,
+  "r-eye-scale-incr": 0.158,
+  "mouth-angles-up": 0.5,
+  "head-invertedtriangular": 0.298,
+  "l-cheek-bones-incr": 0.387,
+  "r-cheek-bones-incr": 0.387,
+  "nose-flaring-decr": 0.284,
+  "nose-point-up": 0.253,
+  "l-eye-corner1-up": 0.134,
+  "r-eye-corner1-up": 0.134,
+  "nose-scale-vert-incr": 0.335,
+  "mouth-scale-horiz-incr": 0.246,
+  "l-eye-height2-decr": 0.091,
+  "r-eye-height2-decr": 0.091,
+  "nose-scale-horiz-incr": 0.231,
+  "mouth-lowerlip-volume-incr": 0.246,
+  "mouth-corner-puller": 0.7,
+  "eyebrows-left-up": 0.5,
+  "eye-left-slit": 0.25,
+  "eye-left-opened-up": 0.4,
+  "eyebrows-right-up": 0.5,
+  "eye-right-slit": 0.25,
+  "eye-right-opened-up": 0.4
+ },
+ "look": "suit_tie",
+ "assets": {
+  "skin": "young_african_male",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes01",
+  "hair": "short02",
+  "receding": 0.0,
+  "garments": [
+   "toigo_male_suit_tie_and_jacket"
+  ],
+  "shoes": "shoes04",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Ben_Prop (plastic_char)"
+ },
+ "colours": {
+  "skin": "7A4A32",
+  "brows": "1F1A1C",
+  "hair": "1F1A1C",
+  "toigo_male_suit_tie_and_jacket:0": "brief EFE4CE",
+  "toigo_male_suit_tie_and_jacket:1": "brief F6F1E8",
+  "toigo_male_suit_tie_and_jacket:2": "char_atlas:tie_burgundy",
+  "toigo_male_suit_tie_and_jacket:3": "brief 26262C",
+  "shoes": "2A2624",
+  "bag": "plastic_char__2E3034"
+ },
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__1F1A1C",
+  "fabric_cotton__26262C",
+  "fabric_cotton__EFE4CE",
+  "gen_eyebrow010_eyelashes01_browlash__231E20",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF",
+  "gen_shoes_shoes04__35302E",
+  "gen_short02_hair__221C1F",
+  "gen_skin_young_african_male__90583C",
+  "plastic_char__4F7A4C",
+  "plastic_char__B23A26"
+ ],
+ "tris": 35674,
+ "hurry_cycle_m": 2.94,
+ "qa": {
+  "ok": false,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0,
+   "A_Brisk": -0.001,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 5,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.0816,
+   "brows": 0.4937,
+   "leaf": 0.4609,
+   "outfit": 0.0185,
+   "rose": 0.4443,
+   "scalp": 0.0,
+   "shoes": 0.1011
+  },
+  "rejected_attempts": [
+   [
+    "FAILED at genbuild (see /home/claude/art/phase2/generated/build/logs/Groom_genbuild.log)"
+   ],
+   [
+    "bag in legs (6 verts)"
+   ],
+   [
+    "bag in legs (6 verts)"
+   ],
+   [
+    "bag in legs (5 verts)"
+   ]
+  ]
+ },
+ "who": "the groom"
+}
