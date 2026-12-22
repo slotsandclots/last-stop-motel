@@ -73,8 +73,8 @@ void AShiftHUD::DrawHUD()
         if(Title>.01f)
         {
             // Low over the empty lot, clear of the sign and the rooms.
-            Shadowed(TEXT("LAST STOP MOTEL"),H*.62f,64,FLinearColor(Gold.R,Gold.G,Gold.B,Title));
-            Shadowed(TEXT("Opening day"),H*.62f+70,29,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            Shadowed(TEXT("LAST STOP MOTEL"),H*.72f,60,FLinearColor(Gold.R,Gold.G,Gold.B,Title));
+            Shadowed(TEXT("Opening day"),H*.72f+62,28,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
         }
         const float Dark=float(FOpeningPlan::Fade(T));
         if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));
