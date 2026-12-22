@@ -1514,8 +1514,9 @@ void ACaretaker::RunCheck()
         break;
     case 187: Photo("EventBigfoot"); break;
     default:
-        // The walkthrough leaves some step numbers unused.
-        if(CheckStep<=170) break;
+        // The walkthrough leaves some step numbers unused. 187 is its last step: move this along when adding one, or the
+        // steps past it never run and the check still passes.
+        if(CheckStep<=187) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }
