@@ -8,8 +8,10 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "Clerk.h"
+#include "Offer.h"
 #include "Repairs.h"
 #include "Critics.h"
+#include "Bulbs.h"
 #include "Handyman.h"
 #include "SaveState.h"
 #include "Machines.h"
@@ -18,17 +20,26 @@
 #include "Themes.h"
 #include "Vip.h"
 #include "HallOfFame.h"
+#include "GoldStars.h"
+#include "RoadToFive.h"
 #include "Fame.h"
 #include "StockRunner.h"
+#include "Events.h"
 #include "MotelSite.generated.h"
 
+class UAudioComponent;
+class UDirectionalLightComponent;
 class UPointLightComponent;
+class USkyAtmosphereComponent;
+class USkyLightComponent;
 class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
 class UMaterialInterface;
 class UPrimitiveComponent;
 class USkeletalMeshComponent;
+class UAnimSequence;
+struct FOpeningTruck;
 
 USTRUCT()
 struct FTravelerRig
@@ -91,6 +102,8 @@ struct FRoomFixtures
     UPROPERTY() TObjectPtr<USceneComponent> Tray;
     UPROPERTY() TObjectPtr<UPointLightComponent> Lamp;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Shade;
+    // The spare bulb on the nightstand, shown only while the owner fits it (Bulbs.h).
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Bulb;
     UPROPERTY() TObjectPtr<UTextRenderComponent> Sign;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Board;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Privacy;
@@ -111,6 +124,81 @@ struct FParcelRig
     UPROPERTY() TObjectPtr<USceneComponent> Root;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Stripes[2];
     UPROPERTY() TObjectPtr<UTextRenderComponent> Labels[4];
+};
+
+// One run-down piece of the opening's set: how it goes when its repair comes, and how it stands until then.
+USTRUCT()
+struct FOpeningBit
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Part;
+    FVector Spot=FVector::ZeroVector;
+    FRotator Turn=FRotator::ZeroRotator;
+    FVector Size=FVector::OneVector;
+    int32 Item=0;
+    // One of OpeningWay in Opening.cpp.
+    uint8 Way=0;
+    bool bHeld=false;
+};
+
+// The opening cinematic's set (Opening.cpp). Empty except while it plays.
+USTRUCT()
+struct FOpeningSet
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Root;
+    UPROPERTY() TObjectPtr<USceneComponent> Truck;
+    UPROPERTY() TObjectPtr<USceneComponent> TruckBody;
+    UPROPERTY() TObjectPtr<USceneComponent> Door;
+    UPROPERTY() TObjectPtr<USceneComponent> Wheels[4];
+    UPROPERTY() TObjectPtr<USceneComponent> Spins[4];
+    UPROPERTY() TObjectPtr<UPointLightComponent> Beams[2];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Dust[40];
+    // The modelled owner and their clips. Without them the owner is built from plain shapes, as below.
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> Actor;
+    UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> Clips;
+    FName Playing;
+    UPROPERTY() TObjectPtr<USceneComponent> Owner;
+    UPROPERTY() TObjectPtr<USceneComponent> Torso;
+    UPROPERTY() TObjectPtr<USceneComponent> Head;
+    UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Fores[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Shins[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Toolbox;
+    UPROPERTY() TObjectPtr<USceneComponent> Ladder;
+    UPROPERTY() TObjectPtr<USceneComponent> Weed;
+    // One group for each repair the time-lapse makes, in OpeningWreck's order.
+    UPROPERTY() TObjectPtr<USceneComponent> Wreck[10];
+    UPROPERTY() TArray<FOpeningBit> Bits;
+    // How far each repair was when its pieces were last moved, 0 to 1.
+    double Fixed[10]={};
+    // Dust where a repair lands. Two repairs' worth, because one is still settling when the next begins.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Puffs[28];
+    // What moves in the wind: the for-sale board on its chains, the sign's O on its wire, and the two planks that slip.
+    UPROPERTY() TObjectPtr<USceneComponent> Board;
+    UPROPERTY() TObjectPtr<USceneComponent> Letter;
+    UPROPERTY() TObjectPtr<USceneComponent> LetterFace;
+    UPROPERTY() TObjectPtr<USceneComponent> LetterWire;
+    UPROPERTY() TObjectPtr<USceneComponent> Planks[2];
+    // Sparks from the sign's bad wiring.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Sparks[12];
+    UPROPERTY() TObjectPtr<UPointLightComponent> SparkGlow;
+    UPROPERTY() TObjectPtr<UPointLightComponent> SignGlow;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Fill;
+    // What the owner works by at night, and the sign's bulbs coming back on.
+    UPROPERTY() TObjectPtr<USceneComponent> LanternRigs[3];
+    UPROPERTY() TObjectPtr<UPointLightComponent> Lanterns[3];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Bulbs[14];
+    // Dust is a card with a see-through material that faces the camera. Null without the imported art.
+    UPROPERTY() TObjectPtr<UMaterialInterface> DustPaint;
+    UPROPERTY() TObjectPtr<UStaticMesh> DustCard;
+    UPROPERTY() TObjectPtr<UAudioComponent> Sound;
+    // What the game was showing before the cinematic put it away.
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> Hidden;
+    // Its boards, prices and notices, which stay away until the bars open.
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> HiddenLabels;
+    bool SignWhole=true;
 };
 
 UCLASS()
@@ -153,6 +241,9 @@ public:
     const FVending& Machines() const { return Vending; }
     // The decor theme each room wears, bought on the Themes page of the desk computer.
     const FRoomThemes& RoomThemes() const { return Themes; }
+    // For the scripted playtest only: puts a suite, playing up, in the first room without a guest, for nothing.
+    // Returns the room, or INDEX_NONE when every room has a guest or this isn't the playtest.
+    int32 StageSuite(int32 S);
     const FParcel& Parcel(int32 Index) const { return Parcels[Index]; }
     // Boxes of one product waiting outside or being carried, plus those on the way when Shipped is set.
     int32 BoxesOf(int32 Item, bool Shipped=true) const;
@@ -170,6 +261,7 @@ public:
     FString DeskStatus() const;
     FString StatusText(int32 Index) const;
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     bool IsOpen(int32 Room) const { return Doors[Room].Open; }
     // Seconds the housekeeper spends on each chore. The final inspection takes a little under half that.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Motel", meta=(ClampMin="0.1"))
@@ -206,6 +298,10 @@ public:
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
     FString TakeDeskNews();
+    // Has the store send a free case of what an owner with no guest, no ready room and too little cash is missing
+    // (Rescue.h). Returns the notice, or nothing when no help is needed. The playtest calls SendRescue itself.
+    FString SendRescue();
+    FString TakeStoreNews();
     // The handyman, the third hire on the Staff page (Handyman.h).
     const FHandyman& Fixer() const { return Handyman; }
     // Seconds the handyman takes over each of a repair's three goes with the toolbox.
@@ -226,6 +322,11 @@ public:
     FString RunnerStatus() const;
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
+    // Lamps with a blown bulb (Bulbs.h), and whether a room's lamp is lit now.
+    const FLampBulbs& LampBulbs() const { return Bulbs; }
+    bool LampLit(int32 Room) const;
+    // The scripted playtest's blown bulb in Room 101. Does nothing in the real game.
+    bool StageBulb();
     // The undercover critic (Critics.h). Only the guest card's small tell and the reviews may show who it is.
     const FCritics& CriticBook() const { return Critics; }
     // What broke overnight, given once, then empty.
@@ -248,12 +349,30 @@ public:
     FString CloseFameCard();
     // The scripted playtest's way to see the ending. Does nothing in the real game or a second time.
     bool StageFame();
+    // Everything a famous motel has besides its rating, as it stands now (RoadToFive.h), and the rooms finished with
+    // a gold star (GoldStars.h).
+    FRoadToFive RoadAhead() const;
+    const FGoldStars& GoldBook() const { return GoldRooms; }
+    // The scripted playtest's picture of the road. Does nothing in the real game.
+    bool StageRoad();
     // Regulars and what they remember of earlier stays.
     const FRegulars& Guestbook() const { return Regulars; }
     // VIP guests and how their stays went.
     const FVips& VipBook() const { return Vips; }
     // Signed photos of happy VIPs on the lobby wall.
     const FHallOfFame& FameWall() const { return Hall; }
+    // Weekend events (Events.h): the offer or booking, and what its checklist looks at.
+    const FMotelEvents& EventBook() const { return Events; }
+    FMotelEventView EventView() const { return FMotelEventView{Register,Rooms,Vending,Repairs,Store}; }
+    // The scripted playtest's way to see an event's day. Does nothing in the real game.
+    bool StageEvent(int32 Kind);
+    // More scenes for the scripted playtest's pictures (Staging.cpp). They do nothing in the real game.
+    bool StageRunner();
+    bool StageCrew();
+    bool StageSummary();
+    bool StageDonut();
+    // Where the stock runner figure stands now, in the site's own space.
+    FVector RunnerSpot() const;
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
     // on screen, else empty. See FRegulars::NextNews.
     FString NextRegularNews(const FString& OnScreen, double Now, double NoticeEnd)
@@ -261,7 +380,53 @@ public:
         return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working() && !FameCardUp());
     }
 
+    // The opening cinematic (Opening.cpp): plays before the first shift, and again from the pause screen.
+    void PlayOpening();
+    void EndOpening(bool bLeaveTruck=false);
+    bool InOpening() const { return OpeningTime>=0; }
+    // Seconds into the cinematic, or -1 when it isn't playing.
+    double OpeningClock() const { return OpeningTime; }
+    int32 SceneryPutAway() const;
+    bool StageOpeningEnd();
+    bool TruckParked() const { return ParkedTruck!=nullptr; }
+
 private:
+    double OpeningTime=-1;
+    UPROPERTY() FOpeningSet OpeningSet;
+    // The pickup, left standing after the cinematic until the player looks away.
+    UPROPERTY() TObjectPtr<USceneComponent> ParkedTruck;
+    bool TickParkedTruck();
+    void DropParkedTruck();
+    static constexpr int32 DustPuffs=40;
+    USceneComponent* SetPiece(FVector Pos, USceneComponent* Parent=nullptr);
+    void BuildOpeningTruck();
+    bool DressOpeningTruck();
+    bool DressOpeningOwner();
+    void MoveOpeningActor(const FOpeningTruck& Car);
+    void BuildOpeningOwner();
+    void BuildOpeningWreck();
+    float OpeningLoudness() const;
+    void TickOpening(float DeltaSeconds);
+    void RestoreCulling();
+    void MoveOpening();
+    void MoveOpeningLoose();
+    void MoveOpeningRepairs();
+    void MoveOpeningBulbs();
+    UStaticMeshComponent* MakeDust(const TCHAR* Hex);
+    void MoveDust(UStaticMeshComponent* Puff,FVector At,double Wide,double Alpha,double Spin);
+    // Where this tick's camera is, for the dust to face.
+    FVector OpeningEye=FVector::ZeroVector;
+    void ShowGameAgain(bool bKeepLabels=false);
+    // The game's daylight, which the cinematic moves and then puts back.
+    static constexpr float SunStrength=6.f;
+    static constexpr float SkyStrength=1.4f;
+    UPROPERTY() TObjectPtr<UDirectionalLightComponent> SunLight;
+    UPROPERTY() TObjectPtr<USkyLightComponent> SkyFill;
+    UPROPERTY() TObjectPtr<USkyAtmosphereComponent> SkyDome;
+    // Whether the game was skipping what it thinks is hidden, before the cinematic turned that off.
+    int32 OldCulling=1;
+    // The lot's front fence, which the pickup needs a gap in.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> FrontFence[2];
     struct FDoor
     {
 
@@ -275,6 +440,8 @@ private:
     // One figure for each walk-in, regular and VIP.
     static constexpr int32 GuestFigures=FReception::Everyone;
     UPROPERTY() FTravelerRig Figures[GuestFigures];
+    // The guest at the counter is part way through a turn toward the player.
+    bool bGuestTurning=false;
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;
@@ -283,18 +450,23 @@ private:
     void ShowCustomer();
     void SendGuest(int32 Room);
     bool WalkGuest(float Dt);
+    // Turns the guest at the counter toward the player. True while there is someone there to turn.
+    bool FacePlayer(float Dt);
     void OpenReception();
+    // The guest at the counter says what their card shows.
+    void GuestSpeaks();
     FString DeskClick(int32 Button);
     // Collects the bill due from a room, or checks the waiting guest into one, with everything the world
     // shows for it. The owner's desk clicks and the clerk both come through here.
     FString CollectBill(int32 Room, bool ByClerk);
-    FString CheckInGuest(int32 Room, bool ByClerk);
+    // At is a rate for this stay only (Offer.h), or 0 for the room's own. The clerk sets their own.
+    FString CheckInGuest(int32 Room, bool ByClerk, int32 At=0);
     FRoomTurnover Rooms[MotelPlan::MaxRooms];
     FSupplyBag Bag;
     FHandWork Hands;
     FWorkProgress Partial[MotelPlan::MaxRooms];
     UPROPERTY() TObjectPtr<USceneComponent> Cloth;
-    void BeginWork(int32 Index, uint8 Task);
+    void BeginWork(int32 Index, uint16 Task);
     void UpdateTools(int32 Index);
     void UpdateGuide();
     void Toss(int32 Item);
@@ -410,6 +582,15 @@ private:
     void ShowKeeper(bool Visible);
     FRepairs Repairs;
     FCritics Critics;
+    // Blown lamp bulbs (Bulbs.cpp).
+    FLampBulbs Bulbs;
+    // Puts a room's lamp out if its bulb has blown.
+    void ShowBulb(int32 Room);
+    // A guest has just left the room: now and then one who stays up late has blown the bulb.
+    void LateNight(int32 Room, int32 Visitor);
+    FString FitBulb();
+    // The line pointing at a dark lamp the owner can see to now, or nothing.
+    FString BulbLine() const;
     // A puddle and a hanging drop at each room's vanity, shown while its tap drips.
     UPROPERTY() TObjectPtr<USceneComponent> DripRigs[MotelPlan::MaxRooms];
     // The big MOTEL letters on the roadside sign, which flicker while the sign is broken.
@@ -500,6 +681,30 @@ private:
     // Shows the decor of the theme each room wears and hides the rest.
     void ShowThemes();
     void ThemeClick(int32 Theme);
+    // The themed suites (Suites.cpp): one hidden rig each, moved to whichever room has it, with a group in it
+    // for each mood of its centrepiece (MotelSuites::EPieceMood) and a panel to aim at while that plays up.
+    UPROPERTY() TObjectPtr<USceneComponent> SuiteRigs[Suite::Count];
+    UPROPERTY() TObjectPtr<USceneComponent> SuiteGroups[FSuites::Groups];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SuitePanels[Suite::Count];
+    void BuildSuites();
+    void ShowSuites();
+    void SuiteClick(int32 Button);
+    FString SuitePrompt(int32 S) const;
+    FString SettleSuite(int32 S,FVector Visitor);
+    // The to-do line for a centrepiece that needs the owner, or nothing.
+    FString SuiteLine() const;
+    // World time before which a second click on a suite's button is too soon to pay.
+    double SuiteAskFrom=0;
+    // Gold star rooms (GoldStars.cpp): the star beside each finished room's door, and the sheet that sells them.
+    FGoldStars GoldRooms;
+    UPROPERTY() TObjectPtr<USceneComponent> GoldRigs[MotelPlan::MaxRooms];
+    void BuildGoldStars();
+    void ShowGoldStars();
+    void StarClick(int32 Button);
+    // World time before which a second click on a star's button is too soon to pay.
+    double StarAskFrom=0;
+    // The lines of the road to five stars that already had their tick, one bit each, so each is announced once.
+    int32 KnownRoad=0;
     void BuildRefurb(int32 Room);
     // The five-star ending (Fame.cpp).
     static constexpr int32 FameShells=4, ShellSparks=16, ConfettiPieces=48;
@@ -520,6 +725,33 @@ private:
     void StartFameShow();
     void NoteFame();
     bool TickFame(float DeltaSeconds);
+    // Weekend events (Events.cpp): the board by the lobby, the crates to set up out in the lot, what stands there once
+    // they are, what only the day itself brings, and the heaps of cans the convention leaves.
+    FMotelEvents Events;
+    UPROPERTY() TObjectPtr<USceneComponent> EventPlaques;
+    // Three lines on each face of the board, and one on each face of a crate's card.
+    UPROPERTY() TObjectPtr<UTextRenderComponent> EventBoardText[6];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> EventCrateText[FMotelEvents::Cards];
+    UPROPERTY() TObjectPtr<USceneComponent> EventCrates[FMotelEvents::Spots];
+    UPROPERTY() TObjectPtr<USceneComponent> EventHeaps[FMotelEvents::Spots];
+    // Each kind's three set-ups: kind * Spots + spot.
+    UPROPERTY() TObjectPtr<USceneComponent> EventSets[FMotelEvents::Sets];
+    UPROPERTY() TObjectPtr<USceneComponent> EventDays[FMotelEvents::Count];
+    // The bride and groom: 0 is the groom.
+    UPROPERTY() FTravelerRig Couple[2];
+    UPROPERTY() TObjectPtr<USceneComponent> EventBunting;
+    void BuildEvents();
+    void BuildEventBoard();
+    void BuildEventSets();
+    void BuildEventDays();
+    // Brings the board and the lot in line with the event on offer, booked or on today.
+    void ShowEvents();
+    FString EventPrompt(const FString& Tag) const;
+    FString EventUse(const FString& Tag);
+    // As at the other boards, the first press asks and a second a moment later answers: 1 yes, 2 no.
+    int32 EventAnswer=0;
+    double EventConfirmUntil=0;
+    double EventConfirmFrom=0;
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();
@@ -558,9 +790,14 @@ private:
     // textured, world-aligned stand-in for a flat colour; SkinScenery() gives the plain boxes that stay one each.
     UStaticMeshComponent* PlaceArt(const TCHAR* Slot, FVector Pivot, int32 From, FVector Scale=FVector::OneVector,
         double Yaw=0, UMaterialInterface* Skin=nullptr);
+    // Takes a placeholder out of sight and keeps it solid.
+    static void Retire(UPrimitiveComponent* Placeholder);
     UMaterialInterface* Surface(const TCHAR* Name, const FString& Hex);
     void SkinScenery();
     void ScatterScrub();
+    // The fence along the road, with its opening at the drive. FrontBays is empty when the art isn't imported.
+    void RoadFence();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FrontBays;
     void SetShade(FRoomFixtures& Room, const FString& Hex);
     void SetBoard(FRoomFixtures& Room, const FString& Hex);
     // Characters. Look is the asset name: a guest's comes from GuestLook(), the staff are "Dot" and "Clerk".

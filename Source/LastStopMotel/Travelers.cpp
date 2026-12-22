@@ -1,10 +1,14 @@
 #include "MotelSite.h"
+#include "LobbyWay.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 namespace
 {
     // Guests wait in front of the counter, in line with the lobby entrance.
-    const FVector Counter(144,-281+FReception::DeskShift,0);
+    const FVector Counter=FLobbyWay::Guest();
 }
 
 void AMotelSite::BuildGuests()
@@ -131,13 +135,22 @@ void AMotelSite::BuildGuests()
 
 void AMotelSite::ShowCustomer()
 {
+    const int32 Before=VisibleGuest;
     if(VisibleGuest!=INDEX_NONE)
     {
         Figures[VisibleGuest].Body->SetVisibility(false,true);
         Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
     VisibleGuest=Register.Customer();
+    // Nobody speaks with the last guest's voice.
+    if(VisibleGuest!=Before) AMotelSound::ForgetLine(this,true);
     if(VisibleGuest==INDEX_NONE) return;
+    // Someone new at the counter rings the bell. Someone notable gets a little more.
+    if(VisibleGuest!=Before)
+    {
+        if(VisibleGuest==Register.Vip) AMotelSound::Play(this,EMotelSound::VipArrival);
+        else AMotelSound::PlayAt(this,EMotelSound::DeskBell,Counter+FVector(80,0,110));
+    }
     auto& Rig=Figures[VisibleGuest];
     Rig.Body->SetRelativeLocationAndRotation(Counter,FRotator::ZeroRotator);
     for(int J=0;J<2;++J)
@@ -148,6 +161,32 @@ void AMotelSite::ShowCustomer()
     Rig.Body->SetVisibility(true,true);
     Rig.Hit->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Animate(Rig,Rig.Idle);
+    bGuestTurning=false;
+    // Keeps the site ticking while someone waits, so they can follow the player with a turn.
+    if(Rig.Mesh && HasActorBegunPlay()) SetActorTickEnabled(true);
+}
+
+bool AMotelSite::FacePlayer(float Dt)
+{
+    if(VisibleGuest==INDEX_NONE || Walking()) return false;
+    auto& Rig=Figures[VisibleGuest];
+    if(!Rig.Mesh) return false;
+    const APlayerController* PC=GetWorld()->GetFirstPlayerController();
+    const APawn* Player=PC?PC->GetPawn():nullptr;
+    if(!Player) return true;
+    const FVector To=GetActorTransform().InverseTransformPosition(Player->GetActorLocation())-Rig.Body->GetRelativeLocation();
+    // Only as far as someone standing at a counter would turn, and straight ahead when the player is behind them or away.
+    const double Angle=FMath::RadiansToDegrees(FMath::Atan2(To.Y,To.X));
+    // At the desk the view is the counter's own, whichever side the owner opened it from.
+    const bool Near=Hands.Task!=Chore::Reception && To.Size2D()<600 && FMath::Abs(Angle)<100;
+    const float Goal=Near?FMath::Clamp(float(Angle),-38.f,38.f):0.f;
+    const float Yaw=Rig.Body->GetRelativeRotation().Yaw;
+    const float Off=FMath::Abs(Goal-Yaw);
+    // A small step to the side isn't worth a turn; once started, a turn is finished.
+    if(Off>9) bGuestTurning=true;
+    if(Off<.5f) bGuestTurning=false;
+    if(bGuestTurning) Rig.Body->SetRelativeRotation(FRotator(0,FMath::FInterpTo(Yaw,Goal,Dt,3.5f),0));
+    return true;
 }
 
 void AMotelSite::SendGuest(int32 Room)
@@ -156,6 +195,8 @@ void AMotelSite::SendGuest(int32 Room)
     if(VisibleGuest==INDEX_NONE) return;
     Destination=Room;
     Pace=0;
+    // The next time they are at the counter they speak again, even if the words are the same.
+    AMotelSound::ForgetLine(this);
     Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Route.Reset();
     Route.Add({-100,Counter.Y,0});
@@ -181,8 +222,11 @@ bool AMotelSite::WalkGuest(float Dt)
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
     const float Speed=Destination<0?265.f:204.f;
     const float Travel=Turning?0.f:Speed*Dt;
+    const float PaceWas=Pace;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
     Pace+=Travel*UE_PI/79.f;
+    AMotelSound::Walk(this,PaceWas,Pace,Pos);
+    AMotelSound::FollowSpeaker(this,Pos+FVector(0,0,160));
     // The placeholder bobs as it swings its limbs; a skinned character's walk has its own rise and fall.
     Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
     Stride(Rig,Pace*79.f/UE_PI);

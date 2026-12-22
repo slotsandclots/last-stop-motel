@@ -328,7 +328,9 @@ static void CriticJudgeChecks()
         CHECK(One.Critic == (CriticNote::Seen | CriticNote::Sign), "With cash for only one fix, only one is marked down");
         FMotel Paid = Doing(5, FReception::NightlyCost + 15);
         Paid.Fix.Break(Fault::Sign, Paid.Desk, Paid.Corner);
+        Paid.Desk.Books.Cash += FReception::SupplyReserve;
         Paid.Fix.Fix(Fault::Sign, Paid.Desk, Paid.Corner);
+        Paid.Desk.Books.Cash -= FReception::SupplyReserve;
         CHECK(Paid.Desk.Spendable() == 0 && (Visit(Paid).Critic & CriticNote::Sign), "Parts already paid for only needed the owner's time");
     }
     {

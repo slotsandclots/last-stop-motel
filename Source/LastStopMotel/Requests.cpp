@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -26,6 +27,7 @@ void AMotelSite::ScheduleAsks()
 
 void AMotelSite::RaiseAsks()
 {
+    const int32 Rang=Calls;
     const double Now=GetWorld()->GetTimeSeconds();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
@@ -37,6 +39,8 @@ void AMotelSite::RaiseAsks()
             LastCall=I;
         }
     }
+    // The phone on the front desk, loud enough to hear from the far rooms.
+    if(Calls!=Rang) AMotelSound::PlayAt(this,EMotelSound::Phone,{230,-270+FReception::DeskShift,115});
     ScheduleAsks();
 }
 

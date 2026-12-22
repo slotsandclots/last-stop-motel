@@ -37,6 +37,10 @@ public:
     UPROPERTY() TObjectPtr<AMotelSite> Site;
     FString Notice;
     float NoticeEnd = 0;
+    // The last notice that chimed and when, so one that comes back after being cut short stays quiet.
+    FString Chimed;
+    double ChimedAt = 0;
+    static constexpr double ChimeAgain = 30;
     // A new motel level being announced, and the seconds it still has on screen (see ShiftHUD.cpp).
     FString LevelNotice;
     float LevelNoticeLeft = 0;
@@ -52,9 +56,18 @@ public:
     int32 SeenFinds = 0;
     int32 RevealFind = INDEX_NONE;
     float RevealEnd = 0;
-    void Announce(FString Text, float Seconds = 1.95f);
+    // Chime is for news the game brings up by itself. Answers to the owner's own actions have their own sounds.
+    void Announce(FString Text, float Seconds = 1.95f, bool Chime = true);
     void RefreshCarry();
+    // Seconds of black left to clear after the opening cinematic is skipped.
+    float SkipFade = 0;
 private:
+    // The owner can't walk, look or reach during close-up work or the opening cinematic.
+    bool Held() const;
+    void SkipOpening();
+    void ReplayOpening();
+    // The cinematic shot drawn last, so each cut is a clean one.
+    int32 LastShot = INDEX_NONE;
     void Forward(const FInputActionValue& Value);
     void Strafe(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
@@ -74,6 +87,7 @@ private:
     void SaveDemo();
     void LoadDemo();
     void StartOverDemo();
+    void StepSound();
     // Load and start over each need a second press, so one stray key never throws away play.
     bool ConfirmLoad = false;
     bool ConfirmStartOver = false;

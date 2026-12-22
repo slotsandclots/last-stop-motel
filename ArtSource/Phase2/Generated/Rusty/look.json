@@ -1,63 +1,70 @@
 {
  "name": "Rusty",
  "seed": "brief",
- "sub_seed": 2860908,
- "attempt": 22,
+ "sub_seed": 3060908,
+ "attempt": 24,
  "sex": "m",
- "age": 47,
+ "age": 57,
  "ethnicity_group": "caucasian",
  "race_macros": {
-  "caucasian": 0.863,
-  "african": 0.056,
-  "asian": 0.081
+  "caucasian": 0.894,
+  "african": 0.061,
+  "asian": 0.045
  },
- "height_m": 1.7719,
+ "height_m": 1.7734,
  "phenotype": {
   "gender": 1.0,
-  "age": 0.669,
+  "age": 0.746,
   "muscle": 0.45,
-  "weight": 0.72,
+  "weight": 0.84,
   "height": 0.5,
-  "proportions": 0.63,
+  "proportions": 0.675,
   "race": {
-   "caucasian": 0.863,
-   "african": 0.056,
-   "asian": 0.081
+   "caucasian": 0.894,
+   "african": 0.061,
+   "asian": 0.045
   }
  },
  "face_targets": {
   "head-scale-vert-incr": 0.35,
   "head-scale-horiz-incr": 0.35,
   "head-scale-depth-incr": 0.3,
-  "l-eye-scale-incr": 0.182,
-  "r-eye-scale-incr": 0.182,
-  "mouth-angles-up": 1.0,
-  "head-invertedtriangular": 0.384,
-  "forehead-scale-vert-decr": 0.088,
-  "mouth-lowerlip-volume-decr": 0.191,
-  "mouth-scale-horiz-incr": 0.297,
-  "chin-width-decr": 0.061,
-  "chin-height-decr": 0.192,
-  "nose-point-up": 0.189,
-  "nose-flaring-incr": 0.148,
-  "head-age-incr": 0.237,
-  "l-eye-bag-incr": 0.23,
-  "r-eye-bag-incr": 0.23,
-  "mouth-laugh-lines-out": 0.23,
-  "l-cheek-volume-incr": 0.036,
-  "r-cheek-volume-incr": 0.036,
-  "eyebrows-angle-up": 1.0,
-  "head-fat-incr": 0.04,
-  "neck-double-incr": 0.03
+  "l-eye-scale-incr": 0.291,
+  "r-eye-scale-incr": 0.291,
+  "mouth-angles-up": 0.5,
+  "head-oval": 0.463,
+  "nose-scale-vert-incr": 0.085,
+  "chin-height-incr": 0.148,
+  "l-ear-scale-incr": 0.185,
+  "r-ear-scale-incr": 0.185,
+  "nose-point-up": 0.212,
+  "forehead-scale-vert-decr": 0.27,
+  "nose-point-width-incr": 0.14,
+  "l-cheek-bones-decr": 0.267,
+  "r-cheek-bones-decr": 0.267,
+  "nose-flaring-decr": 0.218,
+  "head-age-incr": 0.422,
+  "l-eye-bag-incr": 0.378,
+  "r-eye-bag-incr": 0.378,
+  "mouth-laugh-lines-out": 0.378,
+  "mouth-corner-puller": 1.0,
+  "eyebrows-left-up": 0.6,
+  "eye-left-opened-up": 0.6,
+  "eyebrows-right-up": 0.6,
+  "eye-right-opened-up": 0.6,
+  "head-fat-incr": 0.28,
+  "neck-double-incr": 0.21,
+  "l-cheek-volume-incr": 0.252,
+  "r-cheek-volume-incr": 0.252
  },
  "look": "jacket_jeans",
  "assets": {
-  "skin": "middleage_caucasian_male",
+  "skin": "old_caucasian_male",
   "beard": null,
-  "eyes": "brown_dark",
+  "eyes": "green",
   "eyebrows": "eyebrow010",
   "eyelashes": "eyelashes01",
-  "hair": "short01",
+  "hair": "culturalibre_hair_05",
   "receding": 0.0,
   "garments": [
    "male_casualsuit05"
@@ -80,45 +87,53 @@
  },
  "slots": [
   "char_atlas",
+  "fabric_cotton__7A3E1C",
+  "gen_culturalibre_hair_05_hair__904E24",
   "gen_eyebrow010_eyelashes01_browlash__7A4122",
-  "gen_eyes_brown_dark__FFFFFF",
+  "gen_eyes_green__FFFFFF",
   "gen_outfit_male_casualsuit05__465C7D",
   "gen_outfit_male_casualsuit05__E76333",
   "gen_outfit_male_casualsuit05__FFFCDD",
   "gen_shoes_shoes02__FFFFFF",
-  "gen_short01_hair__995327",
-  "gen_skin_middleage_caucasian_male__EBA274",
-  "plastic_char__7A4420",
-  "plastic_char__C2493C",
+  "gen_skin_old_caucasian_male__EBA274",
   "plastic_char__D8CDB4"
  ],
- "tris": 29636,
- "hurry_cycle_m": 2.942,
+ "tris": 51493,
+ "hurry_cycle_m": 2.943,
  "qa": {
   "ok": true,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
   "lowest_foot_z": {
-   "A_Hurry": -0.0,
+   "A_Hurry": 0.0,
    "A_Brisk": -0.0,
    "A_Idle": -0.0001
   },
   "bag_verts_inside": 0,
   "hair_through_hat": 0,
   "clipping": {
-   "body_through_outfit": 17
+   "body_through_outfit": 14
   },
   "inward_area_fraction": {
-   "body": 0.0592,
-   "hpCups": 0.2563,
-   "hpPads": 0.561,
-   "moustache": 0.3803,
-   "outfit": 0.0425,
-   "scalp": 0.0,
-   "shoes": 0.0996
+   "body": 0.0628,
+   "brows": 0.4931,
+   "HeldL": 0.2129,
+   "hpCups": 0.4523,
+   "hpPads": 0.4468,
+   "hpTrim": 0.5006,
+   "moustache": 0.4908,
+   "outfit": 0.0407,
+   "shoes": 0.0992,
+   "vestIn": 0.042
   },
   "rejected_attempts": [
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 43693"
+   ],
    [
     "bag in legs (2 verts)"
    ]

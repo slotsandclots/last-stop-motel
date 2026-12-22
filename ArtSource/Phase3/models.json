@@ -369,5 +369,309 @@
    "paint__236668",
    "metal__F3B456"
   ]
+ },
+ "Site_Wagon": {
+  "min": [
+   -240.0,
+   -104.5,
+   -0.1
+  ],
+  "max": [
+   240.0,
+   104.5,
+   162.4
+  ],
+  "tris": 19030,
+  "slots": [
+   "paint__C9A44A",
+   "paint__1E1F23",
+   "glass__2B3A44",
+   "metal__C9D1CF",
+   "planks__7C4A33",
+   "paint__D9C08A",
+   "paint__6E5A2C",
+   "paint__B9A47A",
+   "paint__EDE6D2",
+   "paint__FFF3C4",
+   "paint__B32A1E",
+   "paint__E08A2E",
+   "paint__33373A",
+   "paint__7C4A33",
+   "paint__4E2D1F",
+   "carpet__4B6B5A"
+  ]
+ },
+ "Site_Sofa": {
+  "min": [
+   -37.2,
+   -118.7,
+   0.0
+  ],
+  "max": [
+   37.4,
+   118.7,
+   88.8
+  ],
+  "tris": 6580,
+  "slots": [
+   "carpet__2F6E73",
+   "carpet__3F8A8F",
+   "planks__5E3828",
+   "carpet__D9743D"
+  ]
+ },
+ "Site_CoffeeTable": {
+  "min": [
+   -28.0,
+   -45.0,
+   -0.3
+  ],
+  "max": [
+   28.0,
+   45.0,
+   40.0
+  ],
+  "tris": 904,
+  "slots": [
+   "planks__8A5634",
+   "planks__5E3828",
+   "metal__F3B456"
+  ]
+ },
+ "Site_LobbyPlant": {
+  "min": [
+   -43.7,
+   -42.4,
+   0.0
+  ],
+  "max": [
+   41.3,
+   46.8,
+   129.6
+  ],
+  "tris": 4992,
+  "slots": [
+   "paint__B5603C",
+   "sand__4A3426",
+   "plant__6E7A46",
+   "plant__6B9155",
+   "plant__4F7A4C"
+  ]
+ },
+ "Site_CoffeeBar": {
+  "min": [
+   -20.0,
+   -40.0,
+   0.0
+  ],
+  "max": [
+   20.0,
+   40.0,
+   115.0
+  ],
+  "tris": 2584,
+  "slots": [
+   "planks__5B3626",
+   "paint__2A2D31",
+   "metal__C9D1CF",
+   "paint__B93F29",
+   "glass__3A2418",
+   "paint__F7F3E8",
+   "paint__D9743D"
+  ]
+ },
+ "Site_Bench": {
+  "min": [
+   -20.9,
+   -48.0,
+   -0.4
+  ],
+  "max": [
+   24.4,
+   48.0,
+   82.3
+  ],
+  "tris": 1476,
+  "slots": [
+   "planks__C98954",
+   "metal__2A2D31"
+  ]
+ },
+ "Site_NewsBox": {
+  "min": [
+   -22.0,
+   -18.0,
+   0.0
+  ],
+  "max": [
+   18.0,
+   18.0,
+   106.0
+  ],
+  "tris": 1372,
+  "slots": [
+   "paint__2A5D8F",
+   "paint__21486F",
+   "metal__C9D1CF",
+   "paint__E8E1CF",
+   "paint__3B3F44",
+   "paint__9A8A6A",
+   "paint__2A2D31"
+  ]
+ },
+ "Site_DrinksMachine": {
+  "min": [
+   -45.4,
+   -36.0,
+   0.0
+  ],
+  "max": [
+   43.0,
+   47.0,
+   180.0
+  ],
+  "tris": 3076,
+  "slots": [
+   "paint__B93F29",
+   "paint__2A2D31",
+   "paint__FFE3B8__glow",
+   "metal__C9D1CF",
+   "paint__8E2E1E",
+   "paint__F7B451",
+   "paint__4A4F55"
+  ]
+ },
+ "Site_IceMachine": {
+  "min": [
+   -42.0,
+   -35.0,
+   0.0
+  ],
+  "max": [
+   42.0,
+   40.9,
+   152.5
+  ],
+  "tris": 1392,
+  "slots": [
+   "metal__D9DEDB",
+   "paint__2A2D31",
+   "paint__1D5557",
+   "paint__F7B451",
+   "metal__A6B7B8"
+  ]
+ },
+ "Site_Chair": {
+  "min": [
+   -22.2,
+   -20.0,
+   -0.2
+  ],
+  "max": [
+   23.8,
+   20.0,
+   88.2
+  ],
+  "tris": 640,
+  "slots": [
+   "paint__E8E1CF",
+   "metal__B8B4A6"
+  ]
+ },
+ "Site_AshCan": {
+  "min": [
+   -12.2,
+   -12.2,
+   0.0
+  ],
+  "max": [
+   12.2,
+   12.2,
+   74.5
+  ],
+  "tris": 1932,
+  "slots": [
+   "metal__9AA7A6",
+   "paint__4A4F55",
+   "metal__C9D1CF",
+   "sand__D9C7A0",
+   "paint__F7F3E8"
+  ]
+ },
+ "Site_PotCactus": {
+  "min": [
+   -18.0,
+   -22.9,
+   0.0
+  ],
+  "max": [
+   18.0,
+   23.1,
+   115.0
+  ],
+  "tris": 2616,
+  "slots": [
+   "paint__B5603C",
+   "paint__9B4E32",
+   "sand__C2A37E",
+   "plant__5E8C5A",
+   "paint__E8739A"
+  ]
+ },
+ "Site_PayPhone": {
+  "min": [
+   -23.5,
+   -25.0,
+   -35.0
+  ],
+  "max": [
+   23.5,
+   9.0,
+   41.5
+  ],
+  "tris": 2820,
+  "slots": [
+   "metal__9AA7A6",
+   "metal__C9D1CF",
+   "paint__2A2D31",
+   "paint__1D5557",
+   "paint__F7B451",
+   "paint__F7D46B"
+  ]
+ },
+ "Site_Bin": {
+  "min": [
+   -22.0,
+   -22.0,
+   1.0
+  ],
+  "max": [
+   22.0,
+   22.0,
+   76.0
+  ],
+  "tris": 2504,
+  "slots": [
+   "metal__4F7A4C",
+   "metal__3B5F3A",
+   "paint__1E1F23"
+  ]
+ },
+ "Site_CeilingFan": {
+  "min": [
+   -68.0,
+   -68.0,
+   -6.0
+  ],
+  "max": [
+   68.0,
+   68.0,
+   17.0
+  ],
+  "tris": 684,
+  "slots": [
+   "metal__C79A4A",
+   "planks__8A5634"
+  ]
  }
 }

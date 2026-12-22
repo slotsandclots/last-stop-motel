@@ -19,6 +19,7 @@
 #include "SaveState.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "OpeningSound.h"
 #include "Handyman.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
@@ -239,11 +240,16 @@ static void SimulationChecks()
         "The motel earns enough to buy every upgrade");
 }
 
+// Puts a guest in a room, so the desk no longer keeps the money for a case of each supply back.
+static void Lodge(FReception& Desk, int32 Room = 3) { Desk.Stays[Room].Visitor = 0; }
+
 static void UpgradeChecks()
 {
     Section("Upgrades");
     FToolkit Kit;
     FReception Desk;
+    CHECK(!Kit.Buy(Upgrade::Cart, Desk) && Desk.Books.Entries.IsEmpty(), "With nobody staying, the cart would take the money for supplies, so it waits");
+    Lodge(Desk);
     CHECK(Kit.Buy(Upgrade::Cart, Desk) && Desk.Books.Cash == FLedger::StartingCash - FToolkit::Price(Upgrade::Cart) &&
         !Kit.Buy(Upgrade::Cart, Desk) && !Kit.Buy(Upgrade::Express, Desk) && !Kit.Buy(FToolkit::Count, Desk) && !Kit.Buy(-1, Desk) &&
         Desk.Books.Entries.Num() == 1 && Desk.Books.Total(ELedger::Upgrades) == -FToolkit::Price(Upgrade::Cart) &&
@@ -251,6 +257,7 @@ static void UpgradeChecks()
         "Upgrades are paid once and need enough cash");
     FToolkit Spare;
     FReception Tight;
+    Lodge(Tight);
     Tight.Books.Cash = FToolkit::Price(Upgrade::Cloth) + FReception::NightlyCost - 1;
     const bool Refused = !Spare.Buy(Upgrade::Cloth, Tight) && Tight.Books.Entries.IsEmpty();
     ++Tight.Books.Cash;
@@ -317,12 +324,15 @@ static void VendingChecks()
     CHECK(!V.Has(Machine::Ice) && !V.Has(Machine::Vending) && !V.Stock && V.ItemPrice == FVending::StartPrice,
         "The drinks corner starts out of order, empty, at $2 an item");
     CHECK(!V.Load() && !V.CanLoad() && !V.Stock, "Nothing loads into a machine the motel does not own");
+    CHECK(!V.Buy(Machine::Vending, Desk) && !V.Owned, "With nobody staying, a machine never takes the money for supplies");
+    Lodge(Desk);
     CHECK(V.Buy(Machine::Vending, Desk) && !V.Buy(Machine::Vending, Desk) && !V.Buy(FVending::Count, Desk) && !V.Buy(-1, Desk) &&
         Desk.Books.Cash == FLedger::StartingCash - FVending::Price(Machine::Vending) && Desk.Books.Entries.Num() == 1 &&
         Desk.Books.Total(ELedger::Upgrades) == -FVending::Price(Machine::Vending),
         "A machine is paid for once, as a tools and upgrades line");
     FVending Spare;
     FReception Tight;
+    Lodge(Tight);
     Tight.Books.Cash = FVending::Price(Machine::Ice) + FReception::NightlyCost - 1;
     const bool Refused = !Spare.Buy(Machine::Ice, Tight) && Tight.Books.Entries.IsEmpty();
     ++Tight.Books.Cash;
@@ -1070,21 +1080,20 @@ static void ClerkRegularChecks()
             !M.Desk.Receipts.Last().Snubbed, "The clerk takes Dale's bill and he remembers a stay with his wish granted");
     }
     {
-        // Dot's wish is about the price, so the clerk asks the owner to lower a rate instead.
+        // Dot's wish is about the price, so the clerk asks no more than the rate in her book.
         FMotel M;
         FDeskClerk Clerk;
         Clerk.Hire();
         const bool Came = M.Until(G::Dot);
         M.Desk.Report = 0;
         M.Book.Memory[G::Dot].LastRate = M.Desk.Lowest(0);
-        bool Over = true;
-        for (int32 I = 0; I < 4; ++I) Over &= M.Rooms[I].Available() && M.Desk.Price(I) > FMath::Max(M.Desk.Lowest(0), M.Desk.Lowest(I));
-        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 30, INDEX_NONE, true, &M.Book);
-        if (Over)
-            CHECK(Came && Jobs == 0 && M.Desk.Staying() == 0 && Clerk.Hold == EClerkHold::Price && Clerk.NeedsDecision() && FDeskClerk::CanLower(M.Desk, M.Rooms),
-                "With every rate over Dot's book the clerk asks the owner to lower one");
-        else
-            CHECK(Came && Jobs >= 1 && M.Book.Memory[G::Dot].Seated == 1, "The clerk seats Dot at a rate no higher than her book");
+        const int32 Book = M.Book.Memory[G::Dot].LastRate;
+        for (int32 I = 0; I < 4; ++I) M.Desk.Prices[I] = 80;
+        const int32 Jobs = RunClerk(Clerk, M.Desk, M.Rooms, 6, INDEX_NONE, true, &M.Book);
+        int32 Paid = 0;
+        for (const FStay& S : M.Desk.Stays) if (S.Visitor == G::Visitor(G::Dot)) Paid = S.Rate;
+        CHECK(Came && Jobs == 1 && M.Book.Memory[G::Dot].Seated == 1 && Paid == Book && M.Desk.Price(0) == 80 && M.Desk.Price(1) == 80,
+            "The clerk seats Dot at the rate in her book, whatever the board says, and leaves the board alone");
     }
     {
         // Vern only gets a room he hasn't investigated.
@@ -1243,8 +1252,8 @@ static void ClerkChecks()
             "A check-in takes the clerk a few seconds");
         const FClerkTask First = Clerk.Work(1, Desk, Rooms, INDEX_NONE, true);
         CHECK(First.Job == EClerkJob::CheckIn && First.Room == 1 && FDeskClerk::Do(First, Desk, Rooms) && Desk.Stays[1].Visitor == 0 &&
-            Desk.Stays[1].Rate == 70 && Rooms[1].State() == ERoomState::Occupied && Desk.DeskServed == 1,
-            "The clerk checks June into Room 102 at the owner's rate");
+            Desk.Stays[1].Rate == 80 && Desk.Price(1) == 70 && Rooms[1].State() == ERoomState::Occupied && Desk.DeskServed == 1,
+            "The clerk checks June into Room 102 at what she hopes to pay, and the board keeps the owner's $70");
         CHECK(Desk.Stays[1].Budget == Desk.WillPay(0) + FDeskClerk::Charm, "Great with guests: June now hopes to pay $5 more than she walked in with");
         // Ben wants quiet: only 103 and 104 will do.
         CHECK(FDeskClerk::BestRoom(Desk, Rooms, INDEX_NONE) == 3 && FDeskClerk::BestRoom(Desk, Rooms, 3) == 2,
@@ -1276,21 +1285,16 @@ static void ClerkChecks()
         CHECK(FiveStars && Desk.Receipts[1].Missed == GuestAsk::Towels, "Only the towels nobody took cost a star");
     }
     {
-        // Rooms the clerk won't sell: priced past what the guest hopes for, or beside the office for a quiet guest.
+        // Rates set by hand past what the guest hopes for don't get in the clerk's way.
         FReception Desk;
         FRoomTurnover Rooms[4];
         FDeskClerk Clerk;
         Clerk.Hire();
         for (int32 I = 0; I < 4; ++I) Desk.SetRate(I, 6);
-        CHECK(Desk.Price(0) == 95 && !Desk.TooDear(0) && FDeskClerk::BestRoom(Desk, Rooms, INDEX_NONE) == INDEX_NONE && FDeskClerk::NeedsOwner(Desk, Rooms, INDEX_NONE),
-            "The owner could sell June a $95 room for a lost star or two; the clerk won't");
-        CHECK(RunClerk(Clerk, Desk, Rooms, 60) == 0 && Clerk.State == EClerkState::Stuck && Clerk.Hold == EClerkHold::Price && Clerk.NeedsDecision() &&
-            FDeskClerk::CanLower(Desk, Rooms) && Desk.Staying() == 0,
-            "The clerk waits for the owner instead, and says it is the price");
-        while (Desk.Price(0) > 84) Desk.SetRate(0, -1);
-        CHECK(Desk.Price(0) == 80 + 0 && RunClerk(Clerk, Desk, Rooms, 10) == 1 && Desk.Stays[0].Rate == 80,
-            "Once a rate drops within $5 of what she hoped, the clerk sells the room");
-        for (int32 I = 1; I < 4; ++I) { Rooms[I].Occupy(); Rooms[I].Checkout(Chore::Full); }
+        CHECK(Desk.Price(0) == 95 && !Desk.TooDear(0) && FDeskClerk::BestRoom(Desk, Rooms, INDEX_NONE) == 1 && FDeskClerk::Asks(Desk, 1) == 80,
+            "The owner could sell June a $95 room for a lost star or two; the clerk asks her for $80");
+        CHECK(RunClerk(Clerk, Desk, Rooms, 6) == 1 && Desk.Stays[1].Rate == 80 && Desk.Price(1) == 100, "The clerk sells Room 102 for $80, and its own rate stays $100");
+        for (int32 I : {0, 2, 3}) { Rooms[I].Occupy(); Rooms[I].Checkout(Chore::Full); }
         CHECK(RunClerk(Clerk, Desk, Rooms, 20) == 0 && Clerk.State == EClerkState::Stuck && Clerk.Hold == EClerkHold::NoRoom && !Clerk.NeedsDecision(),
             "With no room ready the clerk says so, and that needs cleaning, not a decision");
         // Ben wants quiet and only the rooms beside the office are ready; then the owner is standing in the one that would do.
@@ -1316,7 +1320,7 @@ static void ClerkChecks()
         for (int32 I = 0; I < R::ReviewWindow; ++I) Low.Receipts.Add({0, 0, 65, 1, 2});
         for (int32 I = 0; I < 4; ++I) while (Low.SetRate(I, -1)) {}
         Low.Next = 2;
-        CHECK(Low.WillPay(2) == 50 && FDeskClerk::Holding(Low, LowRooms, INDEX_NONE) == EClerkHold::Price && !FDeskClerk::CanLower(Low, LowRooms) && !Low.TooDear(0),
+        CHECK(Low.WillPay(2) == 50 && FDeskClerk::Holding(Low, LowRooms, INDEX_NONE) == EClerkHold::Price && !Low.TooDear(0),
             "At a two-star rating with rates on the floor, Maya is the owner's to check in: the clerk won't cost a star");
         FReception Quiet;
         FRoomTurnover QR[4];
@@ -1732,14 +1736,29 @@ static void RepairChecks()
     }
 }
 
+#include "OpeningChecks.inl"
 #include "CriticChecks.inl"
 // VIP guests have their own file too.
 #include "VipChecks.inl"
+#include "SuiteChecks.inl"
 #include "HallChecks.inl"
 #include "HandymanChecks.inl"
+// Weekend events.
+#include "EventChecks.inl"
+#include "SoundChecks.inl"
+#include "VoiceChecks.inl"
+#include "PolishChecks.inl"
+#include "BulbChecks.inl"
+// The road to five stars and the gold star rooms.
+#include "RoadChecks.inl"
 
-int main()
+// The whole economy, day 1 to the ending.
+#include "PacingChecks.inl"
+#include "PlayReviewChecks.inl"
+
+int main(int Many, char** Words)
 {
+    if (Many > 1 && std::string(Words[1]) == "--voice-lines") return ListVoiceLines();
     std::printf("Last Stop Motel logic checks\n");
     LedgerChecks();
     RoomChecks();
@@ -1769,10 +1788,25 @@ int main()
     ClerkChecks();
     RepairChecks();
     ClerkRegularChecks();
+    OpeningChecks();
     VipChecks();
     HallChecks();
     HandymanChecks();
     RunnerChecks();
+    SuiteChecks();
+    EventChecks();
+    SoundRecipeChecks();
+    SoundRuleChecks();
+    VoiceChecks();
+    ScreenChecks();
+    QuietLineChecks();
+    LobbyWayChecks();
+    RoadSignChecks();
+    BulbChecks();
+    GoldStarChecks();
+    RoadChecks();
+    PacingChecks();
+    PlayReviewChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");

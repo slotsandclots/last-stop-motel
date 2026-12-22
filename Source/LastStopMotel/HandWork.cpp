@@ -1,5 +1,6 @@
 #include "HandWork.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 
 namespace
@@ -8,6 +9,9 @@ namespace
     const FVector Litter[2]={{198,345,11},{97,345,9}};
     const FVector OnTray[2]={{300,82,76},{380,82,76}};
     const FVector OnShelf[2]={{310,28,112},{372,28,112}};
+    // The spare bulb standing on the nightstand, and the lamp's socket up inside the shade.
+    const FVector SpareBulb(440,145,81.5);
+    const FVector Socket(457,173,120);
     int32 CountPair(uint8 Flags) { return (Flags&1)+((Flags>>1)&1); }
 
     double DistanceToStroke(FVector2D P,FVector2D A,FVector2D B)
@@ -18,7 +22,7 @@ namespace
     }
 }
 
-void AMotelSite::BeginWork(int32 I,uint8 Task)
+void AMotelSite::BeginWork(int32 I,uint16 Task)
 {
     Hands=FHandWork{};
     Hands.Room=I;
@@ -39,6 +43,11 @@ void AMotelSite::BeginWork(int32 I,uint8 Task)
     {
         Hands.Frame({148,210,178},{148,378,45},775);
         Hands.Title=TEXT("WASTE BIN");
+    }
+    else if(Task==Chore::Bulb)
+    {
+        Hands.Frame({318,128,168},{452,166,104},760);
+        Hands.Title=TEXT("BEDSIDE LAMP");
     }
     else
     {
@@ -65,7 +74,7 @@ void AMotelSite::PutAway()
 FString AMotelSite::FinishWork()
 {
     const int32 I=Hands.Room;
-    const uint8 Task=Hands.Task;
+    const uint8 Task=uint8(Hands.Task);
     FString Message;
     if(Rooms[I].Complete(Task))
     {
@@ -76,6 +85,11 @@ FString AMotelSite::FinishWork()
         case Chore::Towels: --Bag.Towels; Message=TEXT("Fresh towels and soap set out"); break;
         case Chore::Sink: --Bag.Cleaner; Message=TEXT("Sink and mirror cleaned"); break;
         }
+        AMotelSound::Play(this,EMotelSound::ChoreDone);
+        // The last of something in the whole motel: a nudge to order more.
+        const int32 Used=Task==Chore::Bed?0:Task==Chore::Sink?1:Task==Chore::Towels?2:INDEX_NONE;
+        if(Used!=INDEX_NONE && FSoundBook::RunningLow(Bag.Item(Used)+Store.Rack[Used]+Store.Cases[Used],BoxesOf(Used)))
+            AMotelSound::Play(this,EMotelSound::LowStock,.7f);
         RevealFind(I,Task);
     }
     PutAway();
@@ -112,6 +126,14 @@ void AMotelSite::UpdateGuide()
         const FVector2D Head=H.Project({427,317,85}),Foot=H.Project({263,317,86});
         const FVector2D Handle=Strip?FMath::Lerp(Head,Foot,P.Strip):FMath::Lerp(Foot,Head,P.Spread);
         H.Guides.Add({Handle,Strip?Foot:Head,Strip?TEXT("Pull down"):TEXT("Pull up"),88,0});
+        return;
+    }
+    if(H.Task==Chore::Bulb)
+    {
+        H.Hint=TEXT("Drag the new bulb from the nightstand up into the lamp");
+        H.Meter=FString::Printf(TEXT("New bulb  /  %s"),*FLampBulbs::CostText(Register));
+        H.Fraction=0;
+        H.Guides.Add({H.Project(SpareBulb),H.Project(Socket),TEXT("New bulb"),80,0});
         return;
     }
     const bool Trash=H.Task==Chore::Trash;
@@ -157,6 +179,7 @@ void AMotelSite::Toss(int32 Item)
     H.Flight[Item]=0;
     Partial[H.Room].Collected|=1<<Item;
     H.Grab=INDEX_NONE;
+    AMotelSound::Play(this,EMotelSound::Toss);
     UpdateGuide();
     SetActorTickEnabled(true);
 }
@@ -179,9 +202,13 @@ FString AMotelSite::Grip(bool Pressed)
     if(Pressed) { H.Down=H.Cursor; H.Dragged=false; }
     if(H.Task==Chore::Reception)
     {
-        const int32 Button=FReception::Button(H.Cursor,Register.Rooms());
+        const int32 Button=FReception::Button(H.Cursor,Register.Rooms(),FDeskOffer::Shown(Register,&Regulars)>0);
         if(Pressed) H.Grab=Button;
-        else if(H.Grab!=INDEX_NONE && Button==H.Grab) return DeskClick(Button);
+        else if(H.Grab!=INDEX_NONE && Button==H.Grab)
+        {
+            AMotelSound::Play(this,EMotelSound::Click);
+            return DeskClick(Button);
+        }
         return {};
     }
     if(H.Task==Chore::Computer)
@@ -191,7 +218,10 @@ FString AMotelSite::Grip(bool Pressed)
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
         {
             H.Grab=INDEX_NONE;
-            return ShopClick(Button);
+            const int32 Cash=Register.Books.Cash;
+            const FString Reply=ShopClick(Button);
+            AMotelSound::Play(this,FSoundBook::Press(Cash,Register.Books.Cash,Supplier.Note));
+            return Reply;
         }
         return {};
     }
@@ -203,7 +233,10 @@ FString AMotelSite::Grip(bool Pressed)
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
         {
             H.Grab=INDEX_NONE;
-            return FindsClick(Button);
+            const int32 Cash=Register.Books.Cash;
+            const FString Reply=FindsClick(Button);
+            AMotelSound::Play(this,FSoundBook::Press(Cash,Register.Books.Cash,FindsNote));
+            return Reply;
         }
         return {};
     }
@@ -264,11 +297,16 @@ FString AMotelSite::MoveTool(FVector2D Delta)
     if(H.Holding && H.Task==Chore::Sink)
     {
         Wipe(Previous,H.Cursor);
+        if((Previous-H.Cursor).Size()>4.) AMotelSound::Play(this,EMotelSound::Wipe);
         if(P.Wiped.Num()==H.Spots) return FinishWork();
     }
     else if(H.Grab!=INDEX_NONE)
     {
-        if(H.Task==Chore::Bed || (H.Task==Chore::Trash && H.Grab==2))
+        if(H.Task==Chore::Bulb)
+        {
+            if(DistanceToStroke(H.Project(Socket),Previous,H.Cursor)<45) return FitBulb();
+        }
+        else if(H.Task==Chore::Bed || (H.Task==Chore::Trash && H.Grab==2))
         {
             const bool Bed=H.Task==Chore::Bed;
             const bool Strip=Bed && P.Strip<1;
@@ -276,7 +314,9 @@ FString AMotelSite::MoveTool(FVector2D Delta)
             const double Distance=Bed?
                 (H.Project({263,317,86})-H.Project({427,317,85})).Size():100.;
             const float Pull=(H.Cursor.Y-H.Down.Y)*(Strip?1:-1)/Distance;
+            const float Before=Amount;
             Amount=FMath::Clamp(H.StartAmount+Pull,0.f,1.f);
+            if(FMath::Abs(Amount-Before)>.004f) AMotelSound::Play(this,EMotelSound::Rustle);
             if(Amount>=.89f)
             {
                 Amount=1;
@@ -296,6 +336,7 @@ FString AMotelSite::MoveTool(FVector2D Delta)
             else if(DistanceToStroke(Target,Previous,H.Cursor)<62)
             {
                 P.Placed|=1<<H.Grab;
+                AMotelSound::Play(this,EMotelSound::Pat);
                 H.Grab=INDEX_NONE;
                 if(P.Placed==3) return FinishWork();
             }
@@ -317,6 +358,20 @@ void AMotelSite::UpdateTools(int32 I)
     // The desk, computer and shelf also use room 0; only a hands-on chore counts as working in a room.
     const uint8 Task=(I==H.Room && !(H.Task&~Chore::Full))?H.Task:0;
     const bool Idle=Task==0;
+    // The spare bulb is only there while the owner is fitting it. It moves back toward the socket as it rises.
+    const bool Fitting=I==H.Room && H.Task==Chore::Bulb;
+    F.Bulb->SetVisibility(Fitting);
+    if(Fitting)
+    {
+        FVector At=SpareBulb;
+        if(H.Grab==0)
+        {
+            const FVector2D Start=H.Project(SpareBulb),Up=H.Project(Socket)-Start;
+            const double Along=FMath::Clamp(FVector2D::DotProduct(H.Cursor-Start,Up)/FMath::Max(1.,Up.SizeSquared()),0.,1.);
+            At=H.AtDepth(H.Cursor,FMath::Lerp(SpareBulb,Socket,Along));
+        }
+        F.Bulb->SetRelativeLocation(Origin+At);
+    }
     if(Idle || Task==Chore::Sink)
     {
         const auto& Marks=F.Grime->GetAttachChildren();

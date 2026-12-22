@@ -24,6 +24,7 @@ using uint64 = uint64_t;
 using TCHAR = char;
 #define TEXT(x) x
 #define UE_ARRAY_COUNT(Array) (sizeof(Array) / sizeof((Array)[0]))
+#define UE_PI 3.1415926535897932f
 #ifndef INDEX_NONE
 #define INDEX_NONE (-1)
 #endif
@@ -40,6 +41,7 @@ public:
     bool IsValidIndex(int32 I) const { return I >= 0 && I < Num(); }
     void Empty() { Data.clear(); }
     void Reset() { Data.clear(); }
+    void SetNumZeroed(int32 Count) { Data.resize(size_t(Count)); }
     void RemoveAt(int32 I) { Data.erase(Data.begin() + I); }
     void Insert(const T& Item, int32 I) { Data.insert(Data.begin() + I, Item); }
     bool Contains(const T& Item) const { return std::find(Data.begin(), Data.end(), Item) != Data.end(); }
@@ -111,9 +113,24 @@ struct FMath
     template <typename T> static T Square(T A) { return A * A; }
     template <typename T> static T Clamp(T A, T Low, T High) { return A < Low ? Low : A > High ? High : A; }
     template <typename T, typename U> static T Lerp(T A, T B, U Alpha) { return T(A + (B - A) * Alpha); }
+    static double Sin(double A) { return std::sin(A); }
+    static double Cos(double A) { return std::cos(A); }
+    static double Exp(double A) { return std::exp(A); }
+    static double Pow(double A, double B) { return std::pow(A, B); }
+    static double Fmod(double A, double B) { return std::fmod(A, B); }
+    static double Frac(double A) { return A - std::floor(A); }
+    static int32 FloorToInt(double A) { return int32(std::floor(A)); }
     static double Sqrt(double A) { return std::sqrt(A); }
     static bool IsNearlyEqual(double A, double B, double Tolerance = 1e-8) { return std::fabs(A - B) <= Tolerance; }
     static bool IsNearlyZero(double A, double Tolerance = 1e-8) { return std::fabs(A) <= Tolerance; }
+};
+
+// Unreal's colour in linear light.
+struct FLinearColor
+{
+    float R = 0, G = 0, B = 0, A = 1;
+    FLinearColor() = default;
+    FLinearColor(float InR, float InG, float InB, float InA = 1.f) : R(InR), G(InG), B(InB), A(InA) {}
 };
 
 struct FVector2D
@@ -148,6 +165,7 @@ struct FVector
     FVector& operator+=(const FVector& O) { X += O.X; Y += O.Y; Z += O.Z; return *this; }
     bool operator==(const FVector& O) const { return X == O.X && Y == O.Y && Z == O.Z; }
     double Size() const { return std::sqrt(X * X + Y * Y + Z * Z); }
+    FVector GetSafeNormal() const { const double S = Size(); return S > 1e-8 ? *this / S : FVector(); }
     static double Dist(const FVector& A, const FVector& B) { return (A - B).Size(); }
     FRotator Rotation() const;
 };

@@ -6,6 +6,7 @@
 #include "Staff.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "Bulbs.h"
 #include "Critics.h"
 #include "Handyman.h"
 #include "Machines.h"
@@ -14,8 +15,10 @@
 #include "Themes.h"
 #include "Vip.h"
 #include "HallOfFame.h"
+#include "GoldStars.h"
 #include "Fame.h"
 #include "StockRunner.h"
+#include "Events.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -123,6 +126,8 @@ struct FMotelSnapshot
     FRepairs Repairs;
     // The undercover critic: when the next may come, and a visit in progress.
     FCritics Critics;
+    // Which lamps have a blown bulb, and since when (Bulbs.h).
+    FLampBulbs Bulbs;
     // The handyman is on staff when the desk's books say so. Kept: what they have mended and improved, and
     // where their dice left off. They start again from the drinks corner.
     FHandyman Handyman;
@@ -140,8 +145,12 @@ struct FMotelSnapshot
     FHallOfFame Hall;
     // The decor theme each room wears.
     FRoomThemes Themes;
-    // The day the motel reached five stars, if it has (Fame.h).
+    // Which rooms are finished with a gold star (GoldStars.h).
+    FGoldStars Gold;
+    // The day the motel reached five stars, if it has, and which events have gone well (Fame.h).
     FFame Fame;
+    // The weekend event on offer or booked, and when the next may come (Events.h).
+    FMotelEvents Events;
 
     FString Write() const
     {
@@ -260,6 +269,7 @@ struct FMotelSnapshot
         S.Set(TEXT("repairs.seed.hi"), int32(Repairs.Seed >> 16));
         S.Set(TEXT("repairs.seed.lo"), int32(Repairs.Seed & 0xFFFF));
         Critics.Write(S);
+        Bulbs.Write(S);
         S.Set(TEXT("haskey"), HasKey);
         S.Set(TEXT("hired"), Hired);
         S.Set(TEXT("turned"), Turned);
@@ -299,7 +309,9 @@ struct FMotelSnapshot
         Regulars.Write(S, Desk);
         Vips.Write(S, Desk);
         Hall.Write(S);
+        Gold.Save(S);
         Fame.Save(S);
+        Events.Write(S);
         return S.ToText();
     }
 
@@ -339,10 +351,11 @@ struct FMotelSnapshot
         D.DeskServedClosed = S.Get(TEXT("deskservedclosed"), 0, 0, Big);
         D.CarriedDay = S.Get(TEXT("carriedday"), 0, 0, D.Day);
         D.Carried = S.Get(TEXT("carried"), 0, 0, FReception::NightlyCost + FHousekeeper::Wage);
-        // Rates stay on the desk's $5 steps between the lowest and highest rate.
+        // Rates stay on the desk's $5 steps. A suite's room can go above the usual top rate, so the themes, read
+        // further down, bring every rate back to its own room's top.
         for (int32 I = 0; I < FReception::MaxRooms; ++I)
         {
-            const int32 Price = S.Get(Key(TEXT("price"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, FReception::MaxRate);
+            const int32 Price = S.Get(Key(TEXT("price"), I, TEXT("rate")), FReception::Rate(I), FReception::MinRate, FReception::MaxRate + FSuites::BestExtra);
             D.Prices[I] = FReception::MinRate + (Price - FReception::MinRate) / FReception::RateStep * FReception::RateStep;
         }
         // Cash is never stored: it is the starting cash plus every ledger entry, so the books always reconcile.
@@ -350,7 +363,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::Souvenirs)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::Events)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -422,7 +435,7 @@ struct FMotelSnapshot
         }
         Out.Tools.Owned = uint8(S.Get(TEXT("upgrades"), 0, 0, (1 << FToolkit::Count) - 1));
         D.Refurbished = uint8(S.Get(TEXT("refurbished"), 0, 0, (1 << FReception::FirstRooms) - 1));
-        Out.Themes.Load(S);
+        Out.Themes.Load(S, D);
         D.Decor = FVips::Decor(Out.Themes);
         Out.Bag.Capacity = Out.Tools.BagCapacity();
         FVending& V = Out.Vending;
@@ -466,6 +479,7 @@ struct FMotelSnapshot
         Fix.Tell(D, V);
         // The critic too: whoever they are must still be an ordinary walk-in in that room.
         Out.Critics.Read(S, D);
+        Out.Bulbs.Read(S, D);
         // Older saves have no handyman and nothing improved. Only things that are there can wear an improvement.
         FHandyman& H = Out.Handyman;
         H.Mends = S.Get(TEXT("handyman.mends"), 0, 0, Big);
@@ -556,6 +570,8 @@ struct FMotelSnapshot
         Out.Hall.Read(S, D, Out.Vips);
         // A motel that was famous when it was saved stays famous, and never celebrates again.
         Out.Fame.Load(S, D);
+        Out.Gold.Load(S, D);
+        Out.Events.Read(S, D, V);
         *this = Out;
         return true;
     }

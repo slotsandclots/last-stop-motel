@@ -1,5 +1,7 @@
 #include "StockRunner.h"
 #include "MotelSite.h"
+#include "LobbyWay.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -14,23 +16,6 @@ namespace
     const FVector ShelfCentre(119,-790,0);
     // In front of the drinks machine past Room 104, a step back from where the handyman mends it.
     const FVector MachineFront(45,1985,0);
-    // Lobby side of the entrance, the walkway outside it, and where the walkway meets the drinks corner.
-    const FVector LobbyIn(150,-381,0), WalkOut(-100,-381,0);
-    const FVector CornerOut(-100,1985,0), SouthOut(-100,-900,0);
-    // Round the lobby end of the front desk, for a box left on the staff side.
-    const FVector DeskFront(150,-540,0), DeskBack(330,-540,0);
-    // The victory lap: once round the roadside sign.
-    const FVector LapPoints[]={{-180,-330,0},{-400,-330,0},{-400,-660,0},{-180,-660,0},{-180,-330,0}};
-    constexpr int32 LapCount=UE_ARRAY_COUNT(LapPoints);
-
-    // The parts of the property the runner crosses between: the open walkway and lot, the lobby, the drinks
-    // corner, and the strip south of the building. Boxes are never left in guest rooms.
-    enum class EGround : uint8 { Open, Lobby, Corner, South };
-    EGround GroundAt(const FVector& P)
-    {
-        return P.X<=0?EGround::Open:P.Y>0?EGround::Corner:P.Y<-827?EGround::South:EGround::Lobby;
-    }
-    bool BehindDesk(const FVector& P) { return P.X>190 && P.Y>-500; }
     // Where a box that no longer fits is put down: along the lobby's window wall, or beside the ice machine.
     FVector PutDownSpot(int32 Item)
     {
@@ -48,16 +33,13 @@ void AMotelSite::BuildRunner()
     {
         return Box(P,D,Tint,NAME_None,Parent?Parent:Body,Ball,false);
     };
-    auto Trim=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
-    {
-        return Box(P,D,Tint,NAME_None,Parent?Parent:Body,nullptr,false);
-    };
     // A bright yellow work vest over a blue shirt, grey shorts and a cream sweatband, so the runner never reads as
     // a guest, one of the other staff.
     Round({0,0,111},{34,50,68},Vest);
     Round({0,0,89},{31,45,31},Shorts);
-    Trim({16.5,0,112},{2,36,5},"FFF1CA");
-    Trim({16.5,0,98},{2,34,5},"FFF1CA");
+    // The vest's stripes are hoops cut to its own outline at that height, so they lie on it all the way round.
+    Box({0,0,112},{34.8,50.8,5},"FFF1CA",NAME_None,Body,Tube,false);
+    Box({0,0,98},{32.8,48.2,5},"FFF1CA",NAME_None,Body,Tube,false);
     Round({0,0,140},{18,19,25},Skin);
     Round({0,0,157},{36,40,44},Skin);
     Round({-5,0,168},{36,43,28},Hair);
@@ -133,7 +115,7 @@ FVector AMotelSite::RunnerPlace() const
         return Runner.Target!=INDEX_NONE?FVector(Parcels[Runner.Target].Spot.X,Parcels[Runner.Target].Spot.Y,0):RunnerHome;
     case ERunnerGoal::Shelf: return ShelfSide;
     case ERunnerGoal::Machine: return MachineFront;
-    case ERunnerGoal::Lap: return LapPoints[LapCount-1];
+    case ERunnerGoal::Lap: return FLobbyWay::Lap(FLobbyWay::LapCount-1);
     // Wherever they are: no need to go anywhere.
     case ERunnerGoal::Here: return RunnerAim;
     default: return RunnerHome;
@@ -146,45 +128,9 @@ void AMotelSite::RouteRunner()
     RunnerGoal=Runner.Goal;
     RunnerRoute.Reset();
     if(RunnerGoal==ERunnerGoal::Here || !RunnerRig.Body) return;
-    const bool Lap=RunnerGoal==ERunnerGoal::Lap;
+    // Round the guest at the desk, never through them (LobbyWay.h).
     const FVector Here=RunnerRig.Body->GetRelativeLocation()*FVector(1,1,0);
-    const FVector To=Lap?LapPoints[0]:RunnerAim;
-    const EGround From=GroundAt(Here), Into=GroundAt(To);
-    if(From!=Into)
-    {
-        // Out to the walkway by the nearest way, along it, then in where the job is.
-        if(From==EGround::Lobby)
-        {
-            if(BehindDesk(Here)) { RunnerRoute.Add(DeskBack); RunnerRoute.Add(DeskFront); }
-            RunnerRoute.Add(LobbyIn);
-            RunnerRoute.Add(WalkOut);
-        }
-        else if(From==EGround::Corner) RunnerRoute.Add(CornerOut);
-        else if(From==EGround::South) RunnerRoute.Add(SouthOut);
-        if(Into==EGround::Lobby)
-        {
-            RunnerRoute.Add(WalkOut);
-            RunnerRoute.Add(LobbyIn);
-            if(BehindDesk(To)) { RunnerRoute.Add(DeskFront); RunnerRoute.Add(DeskBack); }
-        }
-        else if(Into==EGround::Corner) RunnerRoute.Add(CornerOut);
-        else if(Into==EGround::South) RunnerRoute.Add(SouthOut);
-    }
-    else if(From==EGround::Lobby && BehindDesk(Here)!=BehindDesk(To))
-    {
-        RunnerRoute.Add(BehindDesk(Here)?DeskBack:DeskFront);
-        RunnerRoute.Add(BehindDesk(Here)?DeskFront:DeskBack);
-    }
-    if(Lap)
-    {
-        for(const FVector& Point:LapPoints) RunnerRoute.Add(Point);
-        return;
-    }
-    if(RunnerGoal!=ERunnerGoal::Box) { RunnerRoute.Add(To); return; }
-    // Stop at arm's length from a box, on the side the runner comes from.
-    const FVector Before=RunnerRoute.Num()?RunnerRoute.Last():Here;
-    const FVector Back=Before-To;
-    if(Back.Size()>50) RunnerRoute.Add(To+Back.GetSafeNormal()*50);
+    FLobbyWay::Route(Here,RunnerAim,RunnerGoal==ERunnerGoal::Lap,RunnerGoal==ERunnerGoal::Box,RunnerRoute);
 }
 
 bool AMotelSite::TickRunner(float Dt)
@@ -225,6 +171,9 @@ bool AMotelSite::TickRunner(float Dt)
                 ShowMachines();
                 if(RunnerNews.IsEmpty()) RunnerNews=FString::Printf(TEXT("Runner filled the drinks machine  /  %d"),Vending.Stock);
             }
+            const FVector ArmSpot=Root->GetRelativeLocation()+FVector(0,0,100);
+            if(Task.Job==ERunnerJob::Load) AMotelSound::PlayAt(this,EMotelSound::Can,ArmSpot);
+            else if(Task.Job==ERunnerJob::Shelve || Task.Job==ERunnerJob::PutDown) AMotelSound::PlayAt(this,EMotelSound::BoxDown,ArmSpot);
             DisplayStock();
             ShowParcels();
             ShowRunnerBox();
@@ -251,7 +200,9 @@ bool AMotelSite::TickRunner(float Dt)
         const bool Turning=!Dir.IsNearlyZero(.1) && FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
         const float Travel=Turning?0.f:(Holding?FStockRunner::CarrySpeed:FStockRunner::JogSpeed)*Dt;
         const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
+        const float PaceWas=RunnerPace;
         RunnerPace+=Travel*UE_PI/88.f;
+        AMotelSound::Walk(this,PaceWas,RunnerPace,Pos);
         Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,RunnerRig.Mesh?0.:4*FMath::Abs(FMath::Sin(RunnerPace))),Facing);
         RunnerRig.Gait=Holding?TEXT("A_Carry"):Cheering?TEXT("A_Cheer"):TEXT("A_Walk");
         Stride(RunnerRig,RunnerPace*88.f/UE_PI);
@@ -338,8 +289,8 @@ void AMotelSite::RunnerClick(int32 Button)
     const int32 Back=Register.RunnerBackPay;
     if(!Register.Employ(Crew::Runner))
     {
-        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d."),
-                Back,FStockRunner::Wage,Register.Spendable()):
+        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d.%s"),
+                Back,FStockRunner::Wage,Register.ProjectBudget(),*Register.ReserveWhy()):
             FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
                 FStockRunner::Wage,Register.Spendable());
         return;

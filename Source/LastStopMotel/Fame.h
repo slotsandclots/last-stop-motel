@@ -6,15 +6,18 @@
 #include "Upgrades.h"
 #include "Machines.h"
 #include "Themes.h"
+#include "GoldStars.h"
+#include "RoadToFive.h"
 
 // The five-star ending (blueprint section 6, "Long-term goal: one famous motel"). The motel rating is the
 // average of the last 8 reviews (FReception::Rating), so it reads 5.0 only when all eight gave five stars.
-// A careful owner can do that within the first week, so fame also needs the top motel level, which only a
-// long run of good reviews brings. The first time both hold, once the morning's bills are all in, the motel is famous: fireworks over the sign
-// and the lot, the sign's bulbs chase, a FIVE STARS banner goes up over the lobby door and a card tells the
+// A careful owner can do that within the first week, so a famous motel also has everything on the road to five
+// stars (RoadToFive.h): the top level, the wing, the donut, suites, photos, events and a gold star on every room.
+// The first time it has all of it at 5.0, with the morning's bills all in, the motel is famous: fireworks over the
+// sign and the lot, the sign's bulbs chase, a FIVE STARS banner goes up over the lobby door and a card tells the
 // story of the run. The owner keeps running the motel afterwards and the banner stays up as a trophy.
-// It happens once per save. This header holds the rule, the run's story and the "road to five stars"
-// lines for the Tab panel; Fame.cpp shows them. Every number here is placeholder tuning.
+// It happens once per save. This header holds the rule, the run's story and the lines about the
+// rating for the Tab panel; Fame.cpp shows them. Every number here is placeholder tuning.
 
 // Why a review lost stars, for the road to five stars. The order breaks ties.
 namespace StarLoss
@@ -31,13 +34,13 @@ struct FFameStory
     int32 Guests = 0;
     int32 FiveStars = 0;
     // From the ledger: everything guests and passers-by paid (rooms with tips, the machines, the lost and
-    // found, donut souvenirs), and everything spent on the place (tools, rooms, themes, machines, the wing, works and repair parts).
+    // found, donut souvenirs, events after what they cost up front), and everything spent on the place (tools, rooms, themes, machines, the wing, works and repair parts).
     int32 Earned = 0;
     int32 Spent = 0;
     int32 Cash = 0;
     int32 Level = 1;
     // One-time purchases standing in the motel now: tools, refurbished rooms, themed rooms, machines, the
-    // wing and building works.
+    // wing, building works and gold stars.
     int32 Bought = 0;
     // Things guests left behind that turned up, and how many of the 12 are in the display case.
     int32 Found = 0;
@@ -50,8 +53,6 @@ struct FFame
 {
     // The rating that makes the motel famous, in tenths of a star.
     static constexpr int32 Goal = 50;
-    // The motel level it also needs, so eight lucky reviews in the first week don't end the climb.
-    static constexpr int32 GateLevel = FMotelGrowth::Levels;
     // Seconds the fireworks and the chasing bulbs keep going after the owner closes the card.
     static constexpr float AfterSeconds = 30.f;
     static constexpr int32 NotYet = FRegulars::MinFond - 1;
@@ -60,38 +61,44 @@ struct FFame
     int32 Day = 0;
     // The card hasn't been read and closed yet. Saved, so quitting before reading it doesn't lose the story.
     bool Unread = false;
+    // How many weekend events have gone well here (Events.h).
+    int32 Hosted = 0;
     bool Famous() const { return Day > 0; }
 
-    // Five stars: a full window of reviews, every one of them at five stars, at a motel of the gate's level.
-    static bool Reached(const FReception& Desk)
+    // The rating's half of it: a full window of reviews, every one of them at five stars.
+    static bool Rated(const FReception& Desk) { return Desk.Receipts.Num() >= FReception::ReviewWindow && Desk.Rating() >= Goal; }
+    // Five stars, and everything on the road there.
+    static bool Reached(const FReception& Desk, const FRoadToFive& Road) { return Rated(Desk) && Road.All(); }
+    // Call once when an event has been judged. One that went fine or better counts for good.
+    void Host(const FMotelEventResult& Event)
     {
-        return Desk.Receipts.Num() >= FReception::ReviewWindow && Desk.Rating() >= Goal && Desk.Level() >= GateLevel;
+        Hosted += Event.Grade >= FRoadToFive::GoodGrade;
     }
-    // Called after each bill. Fires once, when the last bill of the morning is in and the rating is 5.0,
-    // so a rating that touches 5.0 halfway through the morning and drops again with the next review
-    // doesn't count. Returns true only the once; the day is kept in the save.
-    bool Check(const FReception& Desk)
+    // Called after each bill, and after anything on the road is bought. Fires once, when the last bill of the
+    // morning is in and the rating is 5.0, so a rating that touches 5.0 halfway through the morning and drops again
+    // with the next review doesn't count. Returns true only the once; the day is kept in the save.
+    bool Check(const FReception& Desk, const FRoadToFive& Road)
     {
-        if (Famous() || Desk.Due() != INDEX_NONE || !Reached(Desk)) return false;
+        if (Famous() || Desk.Due() != INDEX_NONE || !Reached(Desk, Road)) return false;
         Day = Desk.Day;
         return true;
     }
 
     // The story of the run, from the desk's ledger and reviews and what the motel holds now.
     static FFameStory Story(const FReception& Desk, const FRegulars& Regulars, const FLostAndFound& Finds,
-        const FToolkit& Tools, const FRoomThemes& Themes, const FVending& Machines)
+        const FToolkit& Tools, const FRoomThemes& Themes, const FVending& Machines, const FGoldStars& Gold)
     {
         FFameStory Out;
         Out.Day = Desk.Day;
         Out.Guests = Desk.Receipts.Num();
         for (const FReceipt& Bill : Desk.Receipts) Out.FiveStars += Bill.Stars >= 5;
         const FLedger& Books = Desk.Books;
-        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs);
+        Out.Earned = Books.Total(ELedger::RoomPayment) + Books.Total(ELedger::Machines) + Books.Total(ELedger::LostAndFound) + Books.Total(ELedger::Souvenirs) + Books.Total(ELedger::Events);
         Out.Spent = -Books.Total(ELedger::Upgrades);
         Out.Cash = Books.Cash;
         Out.Level = Desk.Level();
         auto Bits = [](uint32 Mask) { int32 N = 0; for (; Mask; Mask >>= 1) N += int32(Mask & 1u); return N; };
-        Out.Bought = Bits(Tools.Owned) + Bits(Desk.Refurbished) + Themes.Themed() + Bits(Machines.Owned) + int32(Desk.Wing) + Bits(Desk.Works);
+        Out.Bought = Bits(Tools.Owned) + Bits(Desk.Refurbished) + Themes.Themed() + Bits(Machines.Owned) + int32(Desk.Wing) + Bits(Desk.Works) + Gold.Count();
         for (const FFind& Find : Finds.Finds) Out.Found += Find.State != EFindState::Hidden;
         Out.Displayed = Finds.Collected();
         for (int32 R = 0; R < FRegulars::Count; ++R)
@@ -216,22 +223,29 @@ struct FFame
         if (Of < FReception::ReviewWindow)
             return FString::Printf(TEXT("The old %d.0 counts until %d reviews are in: %d to go"), FReception::StartingStars, FReception::ReviewWindow,
                 FReception::ReviewWindow - Of);
-        if (Desk.Level() < GateLevel) return FString::Printf(TEXT("Fame also needs motel level %d (now level %d)"), GateLevel, Desk.Level());
         return TEXT("Nothing is costing stars. Keep every guest happy.");
     }
 
     // Saving. TSave is FSaveText (SaveState.h); a template so this header doesn't need that one.
-    template <typename TSave> void Save(TSave& S) const 
+    template <typename TSave> void Save(TSave& S) const
     {
         S.Set(TEXT("fame.day"), Day);
         S.Set(TEXT("fame.unread"), Unread);
+        S.Set(TEXT("fame.hosted"), Hosted);
     }
     // A day after the save's own day can't have happened yet, and a motel can only be famous if its saved
-    // reviews ever filled a window. Anything else reads as not famous yet.
+    // reviews ever filled a window. Anything else reads as not famous yet. What the road asks for now is never
+    // looked at: a motel that became famous before there was one stays famous.
     template <typename TSave> void Load(const TSave& S, const FReception& Desk)
     {
         Day = S.Get(TEXT("fame.day"), 0, 0, Desk.Day);
         if (Desk.Receipts.Num() < FReception::ReviewWindow) Day = 0;
         Unread = Famous() && S.Get(TEXT("fame.unread"), 0, 0, 1) != 0;
+        // A save from before this was counted only says how many of each kind were held, so all of them are taken to
+        // have gone well.
+        constexpr int32 Big = 100000;
+        int32 Held = 0;
+        for (int32 K = 0; K < FMotelEvents::Count; ++K) Held += S.Get(FString::Printf(TEXT("event.%d.held"), K), 0, 0, Big);
+        Hosted = S.Get(TEXT("fame.hosted"), Held, 0, FMotelEvents::Count * Big);
     }
 };

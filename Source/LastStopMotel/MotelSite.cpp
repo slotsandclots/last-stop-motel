@@ -1,4 +1,5 @@
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
@@ -64,7 +65,8 @@ UTextRenderComponent* AMotelSite::Label(FString Text, FVector P, float H, FStrin
     auto* C = NewObject<UTextRenderComponent>(this);
     C->SetText(FText::FromString(Text));
     C->SetWorldSize(H);
-    C->SetTextRenderColor(FColor::FromHex(Hex));
+    // Text takes its colour as plain numbers, not sRGB: undecoded, dark ink came out as pale tan on the boards.
+    C->SetTextRenderColor(FLinearColor::FromSRGBColor(FColor::FromHex(Hex)).ToFColor(false));
     C->SetHorizontalAlignment(EHTA_Center);
     C->SetVerticalAlignment(EVRTA_TextCenter);
     C->SetRelativeRotation(FRotator(0,Yaw,0));
@@ -92,14 +94,17 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuiltParts.Empty();
     auto* Sun = NewObject<UDirectionalLightComponent>(this);
     Sun->SetAtmosphereSunLight(true);
-    Sun->SetIntensity(6.f);
+    SunLight=Sun;
+    Sun->SetIntensity(SunStrength);
     Sun->SetLightColor(FColor(255,222,176));
     Sun->SetRelativeRotation(FRotator(-29,37,0));
     Sun->SetDynamicShadowDistanceMovableLight(8000);
     Part(Sun,{0,0,900});
-    Part(NewObject<USkyAtmosphereComponent>(this),{0,0,0});
+    SkyDome=NewObject<USkyAtmosphereComponent>(this);
+    Part(SkyDome,{0,0,0});
     auto* Sky = NewObject<USkyLightComponent>(this);
-    Sky->SetIntensity(1.4f);
+    SkyFill=Sky;
+    Sky->SetIntensity(SkyStrength);
     Sky->SetLowerHemisphereColor(FLinearColor(0.13f,0.1f,0.08f));
     Part(Sky,{0,0,800});
     auto* Fog = NewObject<UExponentialHeightFogComponent>(this);
@@ -121,11 +126,14 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
         BuildThemes(i);
         if(i>=MotelPlan::FirstRooms) BuildBoards(i);
     }
+    BuildSuites();
     Dressing();
     BuildMachines();
     BuildRepairs();
     BuildWorks();
     BuildFame();
+    BuildGoldStars();
+    BuildEvents();
     BuildHandyExtras();
     ScatterScrub();
     // Last, once every box is built.
@@ -163,8 +171,14 @@ void AMotelSite::Grounds()
         for(int i=0;i<10;i++) PlaceArt(TEXT("Site_FenceBay"),{-1755+i*235.,Y,0},i?BuiltParts.Num():Fence);
         PlaceArt(TEXT("Site_FenceBay"),{595,Y,0},BuiltParts.Num(),FVector::OneVector,180);
     }
-    Box({-1755,471+North/2,40},{18,3218+North,88},"925941");
-    Box({-1755,471+North/2,88},{25,3218+North,10},"E1B67E");
+    // The front fence keeps the player on the lot. The art opens at the drive, where the fence stays solid but unseen.
+    const int32 Front=BuiltParts.Num();
+    FrontFence[0]=Box({-1755,471+North/2,40},{18,3218+North,88},"925941");
+    FrontFence[1]=Box({-1755,471+North/2,88},{25,3218+North,10},"E1B67E");
+    RoadFence();
+    if(FrontBays.Num()) for(int32 I=Front;I<Front+2;++I) Retire(BuiltParts[I]);
+    // A strip of sand between that fence and the road.
+    Box({-1822,471+North/2,-1.8},{104,3218+North,.4},"B39674",NAME_None,nullptr,nullptr,false);
     Box({590,472.5+North/2,49},{20,3265+North,110},"925941");
     // Layered desert ridgelines.
     FRandomStream R(1728);
@@ -175,9 +189,14 @@ void AMotelSite::Grounds()
         double H = R.FRandRange(1200,2450);
         const TCHAR* Shade=D>10500?TEXT("967F81"):(i%2?TEXT("BC7351"):TEXT("B97254"));
         const int32 Mark=BuiltParts.Num();
-        auto* Rock = Box({D*FMath::Cos(A),D*FMath::Sin(A),-H*.19},
-            {R.FRandRange(3800,8400),R.FRandRange(3200,5400),H*1.95},
-            Shade,NAME_None,nullptr,Ball,false);
+        const double Long=R.FRandRange(3800,8400), Wide=R.FRandRange(3200,5400);
+        auto* Rock = Box({D*FMath::Cos(A),D*FMath::Sin(A),-H*.19},{Long,Wide,H*1.95},Shade,NAME_None,nullptr,Ball,false);
+        // None on the road: it runs clear to the horizon both ways.
+        if(FMath::Abs(D*FMath::Cos(A)+2200)<FMath::Max(Long,Wide)/2+500)
+        {
+            Retire(Rock);
+            continue;
+        }
         Rock->SetRelativeRotation(FRotator(0,A*57,0));
         static const TCHAR* const Hills[]={TEXT("Site_Ridge_A"),TEXT("Site_Ridge_B"),TEXT("Site_Ridge_C")};
         PlaceArt(Hills[i%3],Rock->GetRelativeLocation(),Mark,Rock->GetRelativeScale3D(),A*57,Surface(TEXT("rock"),Shade));
@@ -363,16 +382,22 @@ void AMotelSite::Office()
     Label("LAST STOP",{495,-232+D,175},33,"FFF2CB");
     Label("M O T E L",{495,-232+D,132},26,"F7AA5B");
     // Waiting corner in the back of the lobby.
+    Mark=BuiltParts.Num();
     Box({470,-660,22},{70,200,44},"2F6E73");
     Box({497,-660,62},{18,200,50},"2F6E73");
     for(double Y:{-710.,-610.}) Box({460,Y,48},{56,92,10},"3F8A8F");
     for(double Y:{-770.,-550.}) Box({470,Y,40},{70,18,52},"245457");
+    PlaceArt(TEXT("Site_Sofa"),{470,-660,0},Mark);
+    Mark=BuiltParts.Num();
     Box({370,-660,38},{56,90,4},"8A5634");
     for(double X:{350.,390.}) for(double Y:{-695.,-625.})
         Box({X,Y,18},{4,4,36},"5E3828");
+    PlaceArt(TEXT("Site_CoffeeTable"),{370,-660,0},Mark);
+    Mark=BuiltParts.Num();
     Box({400,-790,24},{36,36,48},"B5603C",NAME_None,nullptr,Tube);
     Box({400,-790,82},{58,58,70},"4F7A4C",NAME_None,nullptr,Ball);
     Box({400,-790,122},{40,40,44},"658455",NAME_None,nullptr,Ball);
+    PlaceArt(TEXT("Site_LobbyPlant"),{400,-790,0},Mark);
     BuildShelves();
     BuildCart();
     BuildFindCase();
@@ -420,6 +445,9 @@ void AMotelSite::Room(int32 Index)
         // The owner's own door colour.
         const int32 Slot=Leaf->GetMaterialIndex(TEXT("paint__Door"));
         if(UMaterialInterface* Coat=Slot==INDEX_NONE?nullptr:Surface(TEXT("paint"),TEXT("Door"))) Leaf->SetMaterial(Slot,Coat);
+        // The grain rides with the door as it slides, instead of staying where it is in the world.
+        for(int32 I=0;I<Leaf->GetNumMaterials();++I)
+            if(auto* Skin=Leaf->CreateDynamicMaterialInstance(I)) Skin->SetScalarParameterValue(TEXT("Local"),1);
     }
     Label(Number,{-7,0,151},27,"FFE8BA",180,Pivot);
     Mark=BuiltParts.Num();
@@ -491,6 +519,8 @@ void AMotelSite::Room(int32 Index)
     Parts.ShadeArt=Dress(TEXT("Room_Lamp_Shade"),{457,Y+173,131},Mark);
     Parts.Lamp=Glow({425,Y+173,140},1000,290,FColor(255,183,85));
     Parts.Lamp->SetVisibility(false);
+    Parts.Bulb=Box({440,Y+145,81.5},{8,8,11},"FFF6D8",NAME_None,nullptr,Ball,false);
+    Parts.Bulb->SetVisibility(false);
     CleaningStations(Index);
     // A framed desert print above the headboard and a wall-mounted TV.
     Mark=BuiltParts.Num();
@@ -510,8 +540,12 @@ void AMotelSite::Room(int32 Index)
 void AMotelSite::Tick(float Dt)
 {
     Super::Tick(Dt);
+    // The motel stands still while the opening cinematic plays.
+    if(InOpening()) { TickOpening(Dt); return; }
     bool Moving=TickTrash(Dt);
+    Moving|=TickParkedTruck();
     Moving|=WalkGuest(Dt);
+    Moving|=FacePlayer(Dt);
     Moving|=TickStaff(Dt);
     Moving|=TickClerk(Dt);
     Moving|=TickHandyman(Dt);
@@ -522,7 +556,12 @@ void AMotelSite::Tick(float Dt)
     {
         auto& D=Doors[i];
         float Goal=D.Open?1.f:0.f;
+        const float Was=D.Time;
         D.Time=FMath::FInterpConstantTo(D.Time,Goal,Dt,1.f/FMath::Max(.1f,DoorSeconds));
+        // Whoever moves it, a door slides as it sets off from one end and bumps when it comes home.
+        const FVector DoorSpot(-2,MotelPlan::DoorY(i),110);
+        if(Was!=Goal && (Was==0.f || Was==1.f)) AMotelSound::PlayAt(this,EMotelSound::DoorSlide,DoorSpot);
+        if(Was>0.f && D.Time==0.f) AMotelSound::PlayAt(this,EMotelSound::DoorShut,DoorSpot);
         float Alpha=FMath::SmoothStep(0.f,1.f,D.Time);
         Pivots[i]->SetRelativeLocation({-2,MotelPlan::DoorY(i)+125*Alpha,0});
         Moving |= D.Time!=Goal;

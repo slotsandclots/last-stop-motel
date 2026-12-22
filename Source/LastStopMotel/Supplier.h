@@ -28,6 +28,14 @@ struct FSupplier
     bool RoomsPage = false;
     bool MachinesPage = false;
     bool ThemesPage = false;
+    // Whether the Themes page is on its Suites sheet, and the suite whose button now says what it will charge
+    // and pays on the next click, or INDEX_NONE. Any other click calls that off.
+    bool SuitesPage = false;
+    int32 SuiteAsked = INDEX_NONE;
+    // Whether the Rooms page is on its Gold stars sheet, and the room whose button now says what it will charge, or
+    // INDEX_NONE, the same way.
+    bool StarsPage = false;
+    int32 StarAsked = INDEX_NONE;
     // The Staff page's second sheet, for the stock runner.
     bool RunnerPage = false;
     // The room the Themes page is dressing: 0 for Room 101.
@@ -122,6 +130,19 @@ struct FSupplier
     static constexpr double RunnerTabY = -215;
     static constexpr double RunnerTabHalfWidth = 110;
     static constexpr double RunnerTabHalfHeight = 15;
+    // The Themes page's button to and from the Suites sheet, in the same place as the Staff page's, and that
+    // sheet's rows: 71 + n builds suite n in the picked room, or moves it there.
+    static constexpr int32 SuitesTab = 70;
+    static constexpr int32 FirstSuite = 71;
+    static constexpr double SuiteTop = -108;
+    static constexpr double SuiteStep = 84;
+    // The Rooms page's button to and from the Gold stars sheet, in the same place again, and that sheet's six rows:
+    // 81 + n gives room n its gold star.
+    static constexpr int32 StarsTab = 80;
+    static constexpr int32 FirstStar = 81;
+    static constexpr double StarTop = -168;
+    static constexpr double StarStep = 56;
+    static constexpr double StarHalf = 22;
     int32 Button(FVector2D Cursor) const
     {
         if (FMath::Abs(Cursor.Y - TabY) <= 22)
@@ -138,6 +159,13 @@ struct FSupplier
             for (int32 I = 0; I < ThemeRooms && I < 6; ++I)
                 if (FMath::Abs(Cursor.X - PickX(I, ThemeRooms)) <= PickHalf(ThemeRooms) && FMath::Abs(Cursor.Y - PickY) <= PickHalfHeight)
                     return PickButton(I);
+            if (FMath::Abs(Cursor.X - RunnerTabX) <= RunnerTabHalfWidth && FMath::Abs(Cursor.Y - RunnerTabY) <= RunnerTabHalfHeight) return SuitesTab;
+            if (SuitesPage)
+            {
+                for (int32 I = 0; I < Suite::Count; ++I)
+                    if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (SuiteTop + I * SuiteStep)) <= 26) return FirstSuite + I;
+                return INDEX_NONE;
+            }
             for (int32 I = 0; I < FRoomThemes::Count; ++I)
                 if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (ThemeTop + I * ThemeStep)) <= 26) return FirstTheme + I;
             return INDEX_NONE;
@@ -156,6 +184,13 @@ struct FSupplier
         }
         if (RoomsPage)
         {
+            if (FMath::Abs(Cursor.X - RunnerTabX) <= RunnerTabHalfWidth && FMath::Abs(Cursor.Y - RunnerTabY) <= RunnerTabHalfHeight) return StarsTab;
+            if (StarsPage)
+            {
+                for (int32 I = 0; I < FReception::MaxRooms; ++I)
+                    if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (StarTop + I * StarStep)) <= StarHalf) return FirstStar + I;
+                return INDEX_NONE;
+            }
             for (int32 I = 0; I < 4; ++I)
                 if (FMath::Abs(Cursor.X - BuyX) <= 90 && FMath::Abs(Cursor.Y - (RoomTop + I * RoomStep)) <= 26) return FirstRoom + I;
             return INDEX_NONE;

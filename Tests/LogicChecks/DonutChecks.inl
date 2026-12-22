@@ -1,4 +1,4 @@
-// The World's Largest Donut (Growth.h, Reception.h): the last and dearest of the building works.
+// The World's Largest Donut (Growth.h, Reception.h): the dearest of the building works.
 // Included after GrowthChecks.h, whose AtLevel it uses.
 
 // The same motel with eight more reviews that add up to Sum stars, so its rating is Sum / 8.
@@ -59,15 +59,15 @@ static void DonutChecks()
     Section("The World's Largest Donut");
     using R = FReception;
     const FSiteWorkPlan& Plan = FSiteWorks::Plan(SiteWork::Donut);
-    CHECK(Plan.Price == 1200 && Plan.Level == 4 && Plan.Rating == 45 && FSiteWorks::DonutWalkins == 1 && FSiteWorks::SouvenirPrice == 5 &&
+    CHECK(Plan.Price == 2400 && Plan.Level == 3 && Plan.Rating == 40 && FSiteWorks::DonutWalkins == 1 && FSiteWorks::SouvenirPrice == 5 &&
         Plan.Price > MotelPlan::WingPrice && Plan.Price > FSiteWorks::Plan(SiteWork::Lot).Price + FSiteWorks::Plan(SiteWork::Sign).Price,
         "The donut costs what the board and the README say, and is the motel's biggest building work");
 
     // The gates, each just missed and then just met.
-    FReception Three = AtLevel(3, 5000), Under = Reviewed(AtLevel(4, 5000), 35), Edge = Reviewed(AtLevel(4, 5000), 36);
-    CHECK(Three.Rating() == 50 && !Three.BuyWork(SiteWork::Donut) && Under.Level() == 4 && Under.Rating() == 44 && !Under.BuyWork(SiteWork::Donut) &&
-        Three.Works == 0 && Under.Works == 0 && Three.Books.Cash == 5000 && Under.Books.Cash == 5000 && Edge.Rating() == 45 && Edge.BuyWork(SiteWork::Donut),
-        "It needs level 4 and 4.5 stars: level 3 at 5.0 or level 4 at 4.4 is refused and pays nothing");
+    FReception Two = AtLevel(2, 5000), Under = Reviewed(AtLevel(3, 5000), 31), Edge = Reviewed(AtLevel(3, 5000), 32);
+    CHECK(Two.Rating() == 50 && !Two.BuyWork(SiteWork::Donut) && Under.Level() == 3 && Under.Rating() == 39 && !Under.BuyWork(SiteWork::Donut) &&
+        Two.Works == 0 && Under.Works == 0 && Two.Books.Cash == 5000 && Under.Books.Cash == 5000 && Edge.Level() == 3 && Edge.Rating() == 40 && Edge.BuyWork(SiteWork::Donut),
+        "It needs level 3 and 4.0 stars: level 2 at 5.0 or level 3 at 3.9 is refused and pays nothing");
     const int32 Kept = R::NightlyCost + 4 * R::RoomSupplies;
     FReception Short = AtLevel(4, Plan.Price + Kept - 1), Just = AtLevel(4, Plan.Price + Kept);
     const bool Bought = !Short.BuyWork(SiteWork::Donut) && Just.BuyWork(SiteWork::Donut);
@@ -130,9 +130,9 @@ static void DonutChecks()
     Keep.Rooms[0] = Beds[0];
     CHECK(Back.Read(Keep.Write()) && Back.Desk.HasWork(SiteWork::Donut) && Back.Desk.Books.Total(ELedger::Souvenirs) == 50 && Back.Desk.Books.Cash == Shop.Books.Cash &&
         Back.Desk.Arrivals() == Shop.Arrivals() && Back.Write() == Keep.Write(), "The donut and its souvenir sales survive a save");
-    Keep.Desk = AtLevel(3, 5000);
+    Keep.Desk = AtLevel(2, 5000);
     CHECK(Cheat.Read(Keep.Write() + TEXT("works=5\n")) && Cheat.Desk.Works == 1 && Older.Read(Keep.Write()) && !Older.Desk.HasWork(SiteWork::Donut),
-        "A save from before has no donut, and an edited one can't add it below level 4");
+        "A save from before has no donut, and an edited one can't add it below level 3");
 
     // Sixty days at level 4 with the wing and the lot, with and without the donut.
     FReception Rich = AtLevel(4, 4000);
@@ -146,7 +146,7 @@ static void DonutChecks()
     // From a brand new motel: when does a well-run one raise the donut?
     const FDonutRun Climb = DonutDays(FReception(), 90, true, 0);
     std::printf("    a new motel that sells well raises the donut on day %d\n", Climb.BoughtOn);
-    CHECK(Climb.Sound && Climb.BoughtOn >= 18 && Climb.BoughtOn <= 60, "A new motel that buys the wing and the lot first can still save up for the donut");
+    CHECK(Climb.Sound && Climb.BoughtOn >= 8 && Climb.BoughtOn <= 60, "A new motel that buys the wing and the lot first can still save up for the donut");
 
     // No soft lock: bought with the least cash allowed, then run badly for a hundred days.
     bool Safe = true;

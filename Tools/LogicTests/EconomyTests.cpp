@@ -7,7 +7,7 @@ int main(){
   // Reviewer's case: empty motel, every room dirty, no stock, $65 in the till.
   FReception E; FRoomTurnover R[4]; E.Books.Cash=65;
   const int32 Kit=FSupplier::Price(0)+FSupplier::Price(1)+FSupplier::Price(2);
-  CHECK(E.Spendable()<Kit && E.Budget(ELedger::Supplies)==65 && E.Budget(ELedger::Upgrades)==45);
+  CHECK(E.Spendable()<Kit && E.Budget(ELedger::Supplies)==65 && E.Budget(ELedger::Upgrades)==0);
   CHECK(E.Buy(ELedger::Supplies,Kit) && E.Books.Cash==17);
   CHECK(E.CheckIn(0,R[0]) && E.Spendable()==0 && !E.Buy(ELedger::Supplies,1));
   CHECK(E.EndDay() && E.Books.Cash==0 && E.OwedPower==3 && E.Books.Closing(1)==0);

@@ -1,5 +1,6 @@
 #include "Growth.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 
 // Motel levels (Growth.h): tells the owner once when the motel reaches a new level and who it brings.
 void AMotelSite::NoteLevel()
@@ -14,12 +15,23 @@ void AMotelSite::NoteLevel()
     KnownLevel=Level;
     LevelNews=FString::Printf(TEXT("Level %d: %s  /  %s now stop by"),Level,FMotelGrowth::Title(Level),FMotelGrowth::Brings(Level));
     // A level that lets the owner buy something new out on the property says so, briefly.
-    FString New;
-    auto Add=[&New](const TCHAR* Thing) { New+=(New.IsEmpty()?TEXT(""):TEXT(" and "))+FString(Thing); };
+    TArray<FString> Things;
+    auto Add=[&Things](const TCHAR* Thing) { Things.Add(FString(Thing)); };
     if(Was<MotelPlan::WingLevel && Level>=MotelPlan::WingLevel && !Register.Wing) Add(TEXT("the closed wing"));
     if(Was<FSiteWorks::Plan(SiteWork::Lot).Level && Level>=FSiteWorks::Plan(SiteWork::Lot).Level && !Register.HasWork(SiteWork::Lot)) Add(TEXT("a repaved lot"));
     if(Was<FSiteWorks::Plan(SiteWork::Sign).Level && Level>=FSiteWorks::Plan(SiteWork::Sign).Level && !Register.HasWork(SiteWork::Sign)) Add(TEXT("a neon sign"));
     if(Was<FSiteWorks::Plan(SiteWork::Donut).Level && Level>=FSiteWorks::Plan(SiteWork::Donut).Level && !Register.HasWork(SiteWork::Donut)) Add(TEXT("a giant donut"));
+    // The suites are sold on the desk computer, not out on the property, but they are the biggest thing in there.
+    int32 Grand=0;
+    for(int32 S=0;S<Suite::Count;++S) Grand+=Was<FSuites::Plan(S).Level && Level>=FSuites::Plan(S).Level && !Themes.Built(S);
+    if(Grand) Add(Grand==1?TEXT("a themed suite"):TEXT("themed suites"));
+    // "a", "a and b" or "a, b and c".
+    FString New;
+    for(int32 I=0;I<Things.Num();++I)
+    {
+        if(I) New+=I==Things.Num()-1?TEXT(" and "):TEXT(", ");
+        New+=Things[I];
+    }
     // Kept to one line: the title gives way to what there is to buy.
     if(!New.IsEmpty()) LevelNews=FString::Printf(TEXT("Level %d  /  %s now stop by  /  New to buy: %s"),Level,FMotelGrowth::Brings(Level),*New);
 }
@@ -28,6 +40,7 @@ FString AMotelSite::TakeLevelNews()
 {
     FString News=LevelNews;
     LevelNews.Empty();
+    if(!News.IsEmpty()) AMotelSound::Play(this,EMotelSound::LevelUp);
     return News;
 }
 

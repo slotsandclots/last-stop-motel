@@ -4,6 +4,12 @@ Double-click **Play Demo.cmd** in this folder. The game opens in a window using 
 
 Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and press **E** to work up close. Hold the **left mouse button** and drag to do the work. **Right-click** or press **E** to step back. **Esc** pauses or resumes. To quit the game, press **Esc** and then **Q**.
 
+## The opening
+
+A new motel starts with a cinematic of about 48 seconds: your pickup pulls in at sunrise, you look over the wreck you bought, and a time-lapse fixes it up into the motel you start with. Press **E** or click to skip it. To see it again, press **Esc** and then **O**. It doesn't play when you carry on from a save.
+
+It is made in code, with no video or sound files, so it always shows the motel as the game draws it. `OpeningPlan.h` holds the timing: shots, camera moves, captions and the order things get fixed. `Opening.cpp` builds the pickup, the new owner and the run-down pieces, and takes them away at the end. `OpeningSound.h` makes the sound, which follows the **M** volume setting.
+
 ## Your first shift
 
 1. Go into the reception lobby and press **E** on the guest or the counter. You can also walk around either end of the counter and serve guests from behind it. You'll get the master key. Click Room 103, the first ready room, and confirm its $75 rate. The guest walks to the room. Room 104 already has a guest.
@@ -20,16 +26,16 @@ Walk with **W A S D** and look with the **mouse**. Aim the dot at an object and 
 
 ## Room rates and reviews
 
-Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, up to $120 a night ($10 more for a refurbished room). The lowest rate is $55, or $70 while a housekeeper is on the books: enough for one room to pay a night's power, the wages and its own supplies, so a motel selling one cheap room a night never runs out of money to restock. Every guest will take a room at its lowest rate. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
+Each room starts at its usual rate: $65, $70, $75 and $80 for Rooms 101 to 104. At the desk, click **-** or **+** beside a room's price to change it by $5, up to $120 a night ($10 more for a refurbished room, and $30 to $60 more for a themed suite). The lowest rate is $55, or $70 while a housekeeper is on the books: enough for one room to pay a night's power, the wages and its own supplies, so a motel selling one cheap room a night never runs out of money to restock. Every guest will take a room at its lowest rate. A guest already in the room keeps the rate they agreed to; the new rate is for the next guest.
 
 The guest at the counter shows what they hope to pay. When you click a room, the line under the room list tells you how it will go:
 
 - **At or under their budget:** a happy guest.
 - **Over their budget:** they take the room but lose a star for every $10 (or part of it) over, and the desk says how many.
-- **More than $20 over:** they won't take it. Lower the rate or pick another room.
+- **More than $20 over:** they won't take it at that rate. Match them, lower the rate or pick another room.
 - **A quiet guest in Room 101 or 102:** one star off for noise, unless the room is refurbished.
 - **A guest call nobody answered:** one star off (see Guest calls).
-- **A room whose theme the guest loves:** a tip, and one star for noise or an unanswered call is forgiven (see Room themes).
+- **A room whose theme the guest loves:** a tip, and one star for noise or an unanswered call is forgiven (see Room themes and Themed suites).
 
 Guests pay and leave their stars at checkout. The notice says why any stars were lost, for example *Wanted a quiet room, $15 over budget* or *Never got a wake-up call*, and **Tab** shows the last review.
 
@@ -37,6 +43,8 @@ The **motel rating** is the average of the last 8 reviews (a new motel counts as
 
 - **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1 (up to 6 once the wing is open: see The closed wing). The morning road report can add or take away one (see Morning road report). Once today's guests are in, the desk says *No more guests today* and you can close the night.
 - **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
+
+**Match** saves you setting a rate for every guest. Click a room, and if its rate isn't already the best for the guest at the counter, a second button appears beside **Check in**, for example **Match $75**. One press checks them in at the highest $5 step they'll pay without losing you a star for the price, for this stay only. The room's own rate stays where you set it. It earns exactly what the most careful owner would with **-** and **+**, and it keeps to Dot's book and Marge Pettibone's prize money. If even the lowest rate is over their budget, the button says **Lowest** and offers that.
 
 So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
 
@@ -59,9 +67,9 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | Level | Review stars needed | Who starts stopping by |
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
-| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) |
-| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. The closed wing can open (see The closed wing) and a neon sign can go up (see Fixing up the place) |
-| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The World's Largest Donut can go up on the lobby roof (see Fixing up the place) |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) and the closed wing can open (see The closed wing) |
+| 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. A neon sign and the World's Largest Donut can go up (see Fixing up the place). The cowboy suite is for sale (see Themed suites) |
+| 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The haunted and UFO suites are for sale (see Themed suites) |
 
 Each new guest joins the others in turn at the desk and hopes to pay more than the first six, so you can raise a room's rate for them without losing stars. None of them asks for a quiet room. With four happy guests a day, level 2 comes in about four days, level 3 in about twelve and level 4 in about twenty-five. A notice tells you when the motel reaches a level, and **Tab** shows the level and how many stars the next one needs, under the room list. The level comes from your saved reviews, so it is kept in your save.
 
@@ -70,13 +78,25 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 The motel's long-term goal is to become famous, and that is the game's ending. It happens the first time both of these are true once the morning's last bill is in:
 
 - **The rating is 5.0:** every one of the last 8 reviews gave five stars.
-- **The motel is level 4,** Talk of the highway (450 review stars). A careful owner can reach 5.0 in the first week, so the level is what makes it a climb. If every guest from day 1 leaves five stars, it takes about a month of motel days.
+- **The motel is built up:** all seven things on the **road to five stars** are done.
 
-A bad review in the last 8 only delays it. Keep going and it drops out of the count.
+| On the road | What it takes |
+|---|---|
+| **Level 4** | Talk of the highway, 450 review stars |
+| **The closed wing** | Rooms 105 and 106 are open |
+| **The giant donut** | it is bought and standing |
+| **Themed suites** | two of the three, whichever you like |
+| **Signed VIP photos** | five of the seven |
+| **Weekend events** | three that went fine or better, of any kind |
+| **Gold star rooms** | all six (see Gold star rooms) |
 
-**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the last 8 reviews gave five stars, and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). When nothing is, it says if the level is still missing.
+Do them in any order. Once one is done it stays done, and nothing you choose can rule one out: a VIP who left unhappy comes back, and an event that went badly is followed by another offer. A bad review in the last 8 only delays the ending. Keep going and it drops out of the count. The last thing on the list can also finish the climb the moment you buy it, if the rating is 5.0 just then.
 
-On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on the roof over Room 101, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, level, how the regulars feel, and things found. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
+**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the seven are done, how many of the last 8 reviews gave five stars and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). Below that is the list itself, each line with a tick or the one thing it needs next. The list makes way while you stand in a room that needs cleaning. A notice says when a line gets its tick.
+
+A motel that was already famous in an older save stays famous. A save from before this list counts every weekend event you have already held as one that went well.
+
+On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on top of the roadside sign, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, gold star rooms, level, how the regulars feel, and things found, with a row of ticks for the road. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
 
 Then keep running the motel for as long as you like. The banner and the stars stay up, even if the rating drops. It happens once per save, and the day is kept in your save.
 
@@ -84,8 +104,8 @@ Then keep running the motel for as long as you like. The banner and the stars st
 
 Past the drinks corner, at the far end of the building, stand Rooms **105** and **106** with boards across their doors and windows. They are the motel's first big purchase.
 
-- **What it needs:** motel level 3 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for a new level also tells you what it lets you buy.
-- **What it costs:** $600, once. Like other purchases it leaves tonight's power, water and wages in the till. If no guest is staying it also leaves $48, a case of each product, so you can always clean a room and sell it.
+- **What it needs:** motel level 2 and a rating of 4.0 stars or better. Money alone can't open it. The card on each boarded door says so, and aiming at a door names the one thing still missing: the level, the rating or the cash. The notice for a new level also tells you what it lets you buy.
+- **What it costs:** $1,200, once. Like other purchases it leaves tonight's power, water and wages in the till. If no guest is staying it also leaves $48, a case of each product, so you can always clean a room and sell it.
 - **How to buy it:** press **E** on either boarded door. The first press names the price; press **E** again within 8 seconds to pay. A quick double tap doesn't pay. Once you have earned the wing and can afford it, the objective line mentions it whenever the day's work is done.
 - **What you get:** the boards come down and both rooms join the desk, the room list and the housekeeper's rounds. They have stood empty for years, so each needs a full clean and an inspection before its first guest. They are at the quiet end, and their usual rates are $85 and $90.
 - **More guests:** with the wing open, a motel rated 3.8 or better gets one more walk-in a day, and 4.4 or better gets two more, so a well-run motel can fill all six rooms.
@@ -100,9 +120,9 @@ Three sandwich boards stand out on the property, each where a building work will
 
 | Work | Where its board stands | Needs | Price | What it does |
 |---|---|---|---|---|
-| Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 4.0 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more. Raise your room rates at the desk to collect it |
+| Repaved parking lot | By the wheel stops in front of Room 102 | Level 2 and 3.5 stars | $250 | Fresh asphalt and bright stall lines cover the cracks and oil. Guests arrive in a better mood: each hopes to pay $5 more. Raise your room rates at the desk to collect it |
 | Neon sign | Under the LAST STOP MOTEL sign by the drive | Level 3, 4.3 stars and the drinks machine | $350 | Pink neon round the sign, seen from the highway. Each night, drivers pull in for cold cans from the drinks machine and drive on |
-| World's Largest Donut | In front of the lobby windows, between the roadside sign and Room 101 | Level 4 and 4.5 stars | $1,200 | A four-metre pink donut with sprinkles stands on the lobby roof. It fills a room on slow days, and day-trippers buy souvenirs every day |
+| World's Largest Donut | In front of the lobby windows, between the roadside sign and Room 101 | Level 3 and 4.0 stars | $2,400 | A four-metre pink donut with sprinkles stands on the lobby roof. It fills a room on slow days, and day-trippers buy souvenirs every day |
 
 Aim at a board to see the one thing still missing (the level, the rating, the drinks machine or the cash), and press **E** to buy: the first press names the price, and a second within 8 seconds pays. A quick double tap doesn't pay. Like the wing, a work leaves tonight's power, water and wages in the till, and $48 more if no guest is staying. Once it is paid for, the board goes and the work shows. The notice for a new level tells you when a work can be bought.
 
@@ -123,6 +143,12 @@ All three works are kept in your save.
 
 Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
 
+The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works, a themed suite or a gold star room: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
+
+In a quiet moment while your staff have everything in hand, it says who is busy with what, and then the next person to hire, or a big thing you can already pay for. With everyone hired it is the same goal as at the day's end. A long line takes two rows.
+
+The lines at the **bottom left** say what is going on: the desk, deliveries, each of your staff and any box you're carrying, one slim line each. A line turns gold, with a bar beside it, when it needs you.
+
 **Fill bag** takes only what you need from shelves, then cartons. Click a product to pack one unit or click a bag row to put one back. Click a carton to unpack as much as fits. You can also drag between cartons, shelves and your bag. Each shelf holds four units.
 
 ## Ordering supplies
@@ -137,7 +163,7 @@ The computer's website has a **Tools** tab. Click it to see three things you can
 - **Cleaning cart ($120)** parks beside the supply shelf. Your bag then holds four of each product instead of two, enough for four rooms. **Fill bag** packs up to four.
 - **Express shipping ($60)** brings supply boxes to the lobby entrance in about 20 seconds instead of a minute.
 
-Click **Buy** next to an upgrade. Like supply orders, upgrades keep $20 in the till for the night's power and water, so the store shows what you can spend. The button turns to **Owned** and you can't be charged twice. The **Supplies** tab takes you back to ordering. Upgrade purchases show as their own line, **Tools and upgrades**, in the day's summary at the desk.
+Click **Buy** next to an upgrade. Upgrades keep the night's $20 for power and water in the till, and any wages. While nobody is staying they also keep **$48**, enough for a case of each supply, so you can always clean a room and sell it. The top of the page shows what that leaves you to spend, and a line below says so when the $48 is being kept. Check a guest in and it is yours again. The same goes for everything else you buy except the supplies themselves: refurbishing, themes, machines, cans, repair parts and the big projects. The button turns to **Owned** and you can't be charged twice. The **Supplies** tab takes you back to ordering. Upgrade purchases show as their own line, **Tools and upgrades**, in the day's summary at the desk.
 
 ## Lost and found
 
@@ -153,6 +179,27 @@ Everything you find goes into the **lost and found case** in the lobby, against 
 
 Tips and sales go into your cash. The day summary shows them as **Lost and found** on its last line, and they're counted in the day's profit. Finds are kept in your save.
 
+## Sound
+
+The motel has sound. On the pause screen (**Esc**), press **M** to step it through off, low, medium and high. It starts at medium. The game remembers your choice, and saving, loading or starting over doesn't change it. If the PC has no speakers or headphones, the game plays as usual without sound.
+
+What to listen for:
+
+- **The desk bell** rings when someone new is at the counter. A VIP gets a short horn call instead.
+- **The phone** rings at the front desk when a guest calls from their room. You can hear it from the far rooms.
+- **The till** rings when a bill is paid. Then a guest who left five stars goes out on three rising notes, and one who left three stars or fewer on a low droop. An undercover critic has a tune of their own.
+- **Cleaning** answers your hands: the cloth, the sheets, the litter, the towels. Two notes mean a chore is done, and three mean a room passed inspection, whether you or the housekeeper did it. A new lamp bulb clicks on first.
+- **On the desk computer**, two quick rising notes mean you paid or hired, and two falling ones mean no: not enough cash, already owned or a limit reached.
+- **Two low, level notes** after a chore mean you're down to the last one of something in the whole motel, counting your bag, the shelf and the carton, with no box on the way. The housekeeper running out sounds the same.
+- **A springy clatter** goes with the notice about something that broke overnight. Each go with the toolbox is a tap, and three rising notes mean it is mended.
+- **News** has a soft chime. A new motel level gets a longer run of notes, and the five-star ending has a fanfare and fireworks.
+
+Footsteps, doors and boxes make their own sounds, and the staff and guests can be heard walking when they are close. Behind it all are the highway, a breeze and a couple of crickets, all quieter indoors, and an old radio in the lobby.
+
+**Guests talk.** Open the desk and whoever is at the counter says what their card shows, once. Regulars and VIPs have a last word as they leave. The owner speaks twice in the opening. Voices follow the same volume setting, and only one person speaks at a time. Buck the Jackalope never says a thing.
+
+Everything except the voices is made by the game itself while it runs. The voices are recordings in Content/Voices, made with a free AI voice model; Tools/Voices/README.md says how, and covers the licence.
+
 ## Saving
 
 The motel saves itself every time you close a night at the desk. When you start the game again it carries on from that save, and a notice says which day it is.
@@ -161,8 +208,10 @@ On the pause screen (**Esc**):
 - **S** saves right now.
 - **L**, pressed twice, goes back to the last save. Anything you did since then is lost.
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
+- **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
+- **O** plays the opening again, then hands the motel back as it was.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme, which VIPs have stayed and their signed photos, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -204,7 +253,7 @@ Once the motel has made a name for itself, strange and notable people start to t
 | Marge Pettibone | county fair pie champion | a room at $70 or less | $30 |
 | Buck the Jackalope | minor league mascot, in costume | extra towels | $25 |
 | The Gravel Saints | one-hit wonders on a comeback tour | 6 or more in a working drinks machine when the night ends | $60 |
-| Pip Larkin | travel vlogger | a room with any theme | $45 |
+| Pip Larkin | travel vlogger | a room with any theme or suite | $45 |
 | Ghost O'Clock | ghost-hunting TV crew | a quiet room: 103 and up, or any refurbished room | $50 |
 | Lorenzo Dashwell | film star, definitely called Norman | the farthest room: 104, or 106 once the wing is open | $80 |
 
@@ -227,13 +276,51 @@ The wall beside the lost and found case has seven frames, one for each VIP. A VI
 
 Photos are kept in your save, and nothing takes one down. If a VIP left happy before the motel had this wall, their photo is already up.
 
+## Weekend events
+
+Once the motel has a name, people ask to hold things in its parking lot. The teal **EVENTS** board stands outside the lobby, between the roadside sign and the lobby windows. Until organisers have heard of you, aim at it to see what is missing: **level 3**, a **4.0 rating**, and **two staff on the books or the closed wing open**. Nobody asks before day 10.
+
+About every two weeks an organiser leaves an offer on the board, **three days ahead**. A notice says so in the morning. Aim at the board for their note, the price, the checklist and what a great day pays, then press **E** on **YES** or **NO THANKS**, and once more to confirm. Saying no is free. An offer stays up for two days. The money up front is only taken from cash you can spend, never from what is kept back for the night.
+
+| Event | Up front | Pays: shambles / fine / great | What it wants |
+| --- | --- | --- | --- |
+| A wedding (Hattie Blum) | $90 | $70 / $220 / $240 and $60 in tips | Every room clean, no guest call left ringing, nothing broken, 2 sheets and 2 towel sets in the lobby, the flower arch, chairs and cake table set up |
+| Tri-County Bigfoot Convention (Wendell Crisp) | $50 | $20 / $110 / $130 and $15 in tips | 2 clean rooms, 12 cans in a working drinks machine, 4 cleaner, the photo cut-out, evidence table and blurry photo set up |
+| Chrome and Pie Car Show (Loretta Spokes) | $80 | $25 / $140 / $160, and visitors | 3 clean rooms, nothing broken, 3 cleaner, the winners' steps, rope line and pie stand set up |
+
+- **Getting ready:** the checklist is on **Tab**, and the objective line says what is next when the rooms and desk are done. A clean room counts whether or not a guest is in it. Supplies count on the shelf or in their cartons, and aren't used up. A dripping tap in a guest's room doesn't count against you.
+- **Setting up:** once you say yes, three crates wait out in the lot. Press **E** at each one, on any day up to the event.
+- **With staff:** your housekeeper, clerk, handyman and stock runner help by doing their own jobs. The crates are yours.
+- **On the day:** the lot is dressed with bunting and a banner, and a wedding tent, two small tents and three cardboard Bigfoots, or four polished cars. Your usual guests, regulars and VIPs still come. It is all gone the next morning.
+- **How it went:** the event is judged when you close that night, by what is done at that moment. Everything done is **A great day**, one thing missing is **It went fine**, and more is **A bit of a shambles**. Each crate you leave shut counts as one thing missing, so opening one of the three isn't enough. The convention doesn't mind one missing thing, as long as it isn't a crate. If nothing at all is set up in the lot, it is a shambles however tidy the rest is. The day summary shows the result, what was paid and what someone said about it.
+- **After a great day** every guest hopes to pay **$5 more** for three days. **Tab** shows it, with the last day it counts.
+- **A shambles** pays back less than the money up front, so saying yes and doing nothing for it always loses you a little, between $6 and $31. It gets a funny review, never costs stars, and they will ask again.
+
+**The convention** needs a drinks machine. It buys up to 12 cans at your price, if that is $3 or less, but only the ones tonight's guests and the neon sign's drivers don't want. A full machine and no neon sign usually means all 12. With the sign up it is more like 5 to 11 with four rooms full, and 1 to 7 with six. The next day a heap of cans is left at each thing you set up, three at most. Clear each with **E** for a **$5** deposit. They are gone the day after. **The car show** needs the repaved parking lot. Its visitors pay $4 each to look: 12 of them below 3.8 stars, 16 from 3.8, 20 from 4.4 and 24 from 4.8, or half as many at a shambles.
+
+Your save remembers an offer, a booking and what is set up, so loading brings the same event. No organiser asks while the scripted playtest runs.
+
 ## When money is tight
 
-While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
+While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. Nothing else you buy may touch the last $48 of that (see Upgrades).
+
+If you still end up with no guest, no room ready and too little for what the easiest room needs, Roadside Supply sends a case of each missing product, on the house. A save that was already stuck gets the same help when you load it. Anyone who can still pay for the cases gets nothing.
+
+If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
 
 ## Refurbishing rooms
 
-The computer's **Rooms** tab refurbishes one of Rooms 101 to 104 for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+The computer's **Rooms** tab refurbishes one of Rooms 101 to 104 for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. It leaves the same money in the till as other upgrades do. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+
+## Gold star rooms
+
+From motel level 4, **Gold stars >** on the computer's **Rooms** tab opens a page where you finish a room for good. A room gets one small luxury, from proper bathrobes to a mattress called Harold, and a gold star on the wall beside its door.
+
+- **The price** is **$2,400** for the first room and **$700** more for each one after it: $3,100, $3,800, $4,500, $5,200 and $5,900. All six come to $24,900. Any room can be next.
+- **Before you can buy it,** Rooms 101 to 104 must be refurbished, Rooms 105 and 106 need the wing open, and the room can't have a guest in it. Click twice to pay. The night's power, water and wages stay in the till, and $48 for supplies while nobody is staying.
+- **What it does:** a guest in a gold star room gives back the star for a call nobody answered. A VIP's request still counts, and so does a rate over the guest's budget. It doesn't change the room's rate.
+
+The star stays for good, whatever theme or suite the room wears later. All six are needed for the five-star ending.
 
 ## Room themes
 
@@ -246,13 +333,35 @@ The computer's **Themes** tab sells four decor kits. Click a room along the top 
 
 A guest who stays in a room whose theme they love adds a tip to their bill: $5 for Flamingo and Fishin', $6 for the Parlor and $10 for Atomic. They also forgive one star they would have taken off for office noise or, if there was no noise, for a call nobody answered. A star lost to a rate over their budget is never forgiven. A ready room's row at the desk shows its theme and whether it is quiet or hears the office, and when you click a room for a guest who loves it, the line under the room list says so. The Collect button and the morning's bills include the tip, and the checkout notice says when a theme earned one or won a star back, for example *Fishing fan: +$5, star back*.
 
-A room wears one theme at a time. Buying another replaces it at the full price, and you can't redecorate a room while a guest is staying in it. Themes work in refurbished rooms too. Like other upgrades, they keep the night's power, water and wages in the till, show under **Upgrades and rooms** in the day's summary and are kept in your save.
+A room wears one theme at a time. Buying another replaces it at the full price, and you can't redecorate a room while a guest is staying in it. Themes work in refurbished rooms too. Like other upgrades, they keep the night's power, water and wages in the till, and $48 for supplies while nobody is staying. They show under **Upgrades and rooms** in the day's summary and are kept in your save.
+
+## Themed suites
+
+The three big makeovers, sold on the computer's **Themes** tab behind the **Themed suites >** button. They are savings goals: with a full motel, each costs days of takings.
+
+| Suite | Price | Needs | Every guest pays up to | Fans tip | Who loves it |
+|---|---|---|---|---|---|
+| Cowboy | $1800 | level 3 and 4.3 stars | $30 more | $15 | June, Ria, Lena, Dale and Marge Pettibone |
+| Haunted | $3200 | level 4 and 4.4 stars | $40 more | $20 | Maya, Sam, Gus, Vern and the Ghost O'Clock crew |
+| UFO | $4800 | level 4 and 4.7 stars | $60 more | $25 | Ben, Cal, Opal, Rusty Dial and Pip Larkin |
+
+Pick a room along the top, then click **Build**. The first click says what it costs and what goes with it, and a second one pays. If you can't have one yet, the row says the one thing that is missing. A suite leaves tonight's power, water and wages in the till, and a case of each supply too if nobody is staying.
+
+- **What it replaces:** the room's kit, for good and with no refund. A refurbished room keeps its curtains, its quiet and its $10, and Rooms 101 to 104 can still be refurbished later. A kit can't go over a suite.
+- **Changing your mind:** there is one of each suite and no refund, but a suite can move to another empty room for $150. The room it leaves is plain again.
+- **Which rooms:** any room without a guest, Rooms 105 and 106 included once the wing is open. Two suites can't share a room.
+- **The rate:** every guest hopes to pay more for that room, whether they love it or not, so its rate goes up by the same amount when the suite is built and its top rate rises too: $150, $160 or $180 instead of $120. The lowest rate doesn't change, so a suite can always be sold, and Dot's book and Marge's prize money can still be met there. With a suite selected, the guest's card shows what they would pay for it.
+- **Fans:** guests who love a suite tip and forgive a star the way a kit's fans do. A VIP's missed wish is still a missed wish.
+
+Each suite has a centrepiece on the luggage rack, and **once in every five stays it plays up**: Sheriff Prickles loses his hat, Gerald the bedsheet turns to face the wall, or the model saucer takes off. A notice says which room. Go in once the guest has left and press **E** on it. Until you do, the room sells as usual, but its fans keep their tip and forgive nothing. The housekeeper won't touch it.
+
+From the lot, a suite has its name along the canopy, a landmark on the roof and a plaque by the door.
 
 ## Hiring a housekeeper
 
 After you've turned over at least one room yourself, open the desk computer and click the **Staff** tab. **Hire** puts a housekeeper on staff for $35 a night. You pay when you end each night, and the summary shows it under *Staff wages*. Until then, today's wage stays in the till like the power and water money, so upgrades, rooms and staff can't use it. Only supply orders in an empty motel may, as described above.
 
-The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. The day summary shows how many rooms they made ready.
+The housekeeper waits in the lobby in a teal tunic and gold cap. When a room is dirty they walk over, do each chore in about 10 seconds, inspect the room and mark it ready. The **STAFF** line at the bottom left says what they're doing. They use stock from the supply shelf and its carton, never your bag. If a product runs out they do every chore that doesn't need it, move to another room if they can, and otherwise stop and the objective line tells you what to shelve or order. They won't walk into the room you're standing in and never finish the chore in your hands, so you can still clean by hand. A blown lamp bulb is left to you. The day summary shows how many rooms they made ready.
 
 **Let go** on the same page stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more.
 
@@ -263,21 +372,22 @@ Once a housekeeper is on staff, the **Staff** tab offers the next hire: a **fron
 The clerk stands behind the counter in a burgundy vest and takes over the desk's routine whenever you are away from the desk, so you can leave the lobby:
 
 - **Bills:** each morning, once you have clicked **Start day** on the summary and stepped away (right mouse), they check out every guest and collect the bills, one at a time.
-- **Check-ins:** they give each walk-in a room at the rates you set. They never sell a room that would cost a star for its price or for office noise. Guests who don't mind the office get Room 101 or 102, which keeps the quiet end free.
-- **Regulars:** the clerk only gives a regular what they wish for. Dale waits for Room 104, Vern for a room he hasn't investigated, and Dot for a rate no higher than her book (the clerk asks you to lower one). You can still check a regular into any room yourself.
+- **Check-ins:** they give each walk-in a room at what that guest hopes to pay, like the desk's **Match** button, and up to $5 more (see Great with guests). The rates you set are for your own check-ins, and the clerk leaves them alone. They never sell a room that would cost a star for its price or for office noise.
+- **The right room:** a guest gets the room whose theme or suite they love, if it is ready. Otherwise guests who don't mind the office get Room 101 or 102, which keeps the quiet end free, and they never get the last quiet room just for its theme.
+- **Regulars:** the clerk only gives a regular what they wish for. Dale waits for Room 104, Vern for a room he hasn't investigated, and Dot pays no more than the rate in her book. You can still check a regular into any room yourself.
 - **Wake-up calls:** they book them a few seconds after the phone rings. Any call still waiting when you end the night is booked too, so a wake-up call never costs a star while a clerk is on staff.
 
-Each job takes them about six seconds. Towel runs, room rates and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you about each bill, check-in and call. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in. If a guest arrives at a room while you're still inside, press **E** on the door to let yourself out.
+Each job takes them about six seconds. Towel runs and ending the night stay with you. The **CLERK** line at the bottom left says what they're doing, and a notice tells you about each bill, check-in and call. You can use the desk at any time, and the clerk stands by while you do. They never sell the room you're standing in, Rooms 105 and 106 included. If a guest arrives at a room while you're still inside, press **E** on the door to let yourself out.
 
 When a guest is waiting and the clerk has no room for them, the CLERK line says why:
 
 - **Waiting for a room:** nothing is ready yet. Clean a room and the clerk carries on.
 - **Needs a quiet room** (gold): only rooms beside the office are ready and this guest wants quiet. Get Room 103 or 104 ready, or check them in yourself.
-- **Needs you at the desk** (gold): every ready room costs more than the guest will pay without minding. Lower a rate, or check them in yourself and accept the lost star.
+- **Needs you at the desk** (gold): even the lowest rate is more than the guest will pay without minding, which only happens when a poor rating has cut what guests will pay. Check them in yourself and accept the lost star.
 
 The clerk has one quirk:
 
-- **Great with guests:** anyone they check in doesn't mind paying up to $5 more than they hoped, so the clerk can sell a room priced up to $5 over a guest's budget with no star lost. The notice says *charmed* when that happens.
+- **Great with guests:** anyone they check in doesn't mind paying up to $5 more than they hoped, so the clerk asks for it, with no star lost. The notice says *charmed* when that happens.
 - **Naps on slow days:** one day in every six (never their first two), after 20 quiet seconds, they nod off at the desk, once. A ringing phone, a bill or a waiting guest wakes them within 12 seconds, and pressing **E** on the desk wakes them at once (press again to open the desk).
 
 If the till can't cover the clerk's whole wage when you end the night, they take what's there and go home, and the summary says so. What they were left short is back pay: it never comes out of the till by itself, but it is due, with that day's wage, before they'll come back. The same goes for a clerk you let go on a day the till then can't pay for. The housekeeper's wage is different: it can wait for the morning's first bill, as before. With both on staff the lowest room rate is still $70.
@@ -290,8 +400,8 @@ Once a clerk is on staff, the **Staff** tab offers the third hire: a **handyman*
 
 The handyman waits in the drinks corner in an orange shirt, blue dungarees and a red cap. When something breaks (see the next section) they walk to it and mend it with the same three steps you would use, about 8 seconds each:
 
-- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do.
-- **Parts:** they buy them from the till at the usual price, $10 for a tap, $15 for the sign and $20 for a machine. They only use cash you could spend yourself, so the night's power, water and wages stay put. Parts show under **Upgrades and rooms** in the day summary.
+- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do, so blown lamp bulbs stay your job.
+- **Parts:** they buy them from the till at the usual price, $10 for a tap, $15 for the sign and $20 for a machine. They only use cash you could spend yourself, so the night's power, water and wages stay put, and so does the $48 for supplies while nobody is staying. Parts show under **Upgrades and rooms** in the day summary.
 - **Working together:** you can still mend anything yourself, or finish a repair they started. The parts are only ever paid for once.
 
 The **HANDYMAN** line at the bottom left says what they're doing, and a notice tells you about each repair. While a handyman is on staff the objective line no longer sends you to broken things. When nothing broken can be mended yet, the HANDYMAN line says why:
@@ -322,6 +432,8 @@ The runner waits by the lobby door in a bright yellow vest and a sweatband, and 
 
 Automatic orders only use what the store says you can spend. They never touch the money kept for the night's power, water and wages, even in an empty motel where your own supply orders may. They also keep to four boxes of each product, counting the cases in your cart, and wait while you're at the computer or haven't started the day yet.
 
+The runner walks round a guest at the front desk, by the wall, and so does the housekeeper.
+
 The runner never takes a box you're carrying, never uses your bag and stays away from the shelf while you're using it. The **RUNNER** line at the bottom left says what they're doing, or why something isn't getting done:
 
 - **Sheets low / $20, and $8 to spend** (gold): not enough cash for the case.
@@ -347,9 +459,22 @@ From day 3 on, something around the motel gives out every three or four nights. 
 - **The ice machine** or **the drinks machine** (once you own them): the OUT OF ORDER card goes back up and it sells nothing overnight. The drinks machine keeps its stock.
 - **The roadside sign:** the big MOTEL letters flicker, and one walk-in fewer finds the motel each day. A motel already down to two walk-ins or fewer loses none.
 
-To mend something, walk up to it and press **E** three times: at the room's vanity, at the machine, or at the grey service box on the sign's post. The first press buys the parts ($10 for a tap, $15 for the sign, $20 for a machine), keeping tonight's power, water and wages in the till like any other purchase. The third press mends it. Parts show under **Upgrades and rooms** in the day summary.
+To mend something, walk up to it and press **E** three times: at the room's vanity, at the machine, or at the grey service box on the sign's post. The first press buys the parts ($10 for a tap, $15 for the sign, $20 for a machine), keeping the same money in the till as any other purchase. The third press mends it. Parts show under **Upgrades and rooms** in the day summary.
 
 A tap in a room with a guest in it waits until they check out, and a tap over a dirty vanity is mended after the vanity is scrubbed, so cleaning never waits on a repair. Nothing that breaks stops you from selling rooms, so a repair can always wait until you have the cash. A handyman does all of this for you (see the section above). What is broken, and how far each repair has got, is kept in your save.
+
+## Blown lamp bulbs
+
+Some guests stay up late, and now and then one of them leaves with the bedside lamp's bulb blown. Sam works past midnight, Gus plays the accordion, Vern leaves the light on for the ghosts and the Ghost O'Clock crew films all night. It starts on day 3 at the earliest and happens about once a week. A notice at checkout says whose fault it was and which room.
+
+The lamp stays dark, with a scorched shade, until you fit a new bulb. Step into the room once the guest has gone, press **E** on the lamp and drag the spare bulb from the nightstand up into the shade. The lamp comes on when it's in.
+
+- **It costs $4**, shown under **Upgrades and rooms** in the day summary. It only ever comes out of cash you can spare. If the till has less than $4 to spare it takes what there is, and if there's nothing to spare the bulb is free.
+- **It never holds a room up.** You can clean, inspect and sell a room with its lamp dark, before or after fitting the bulb. Ordinary guests don't take off a star for it.
+- **It's your job.** The housekeeper and the handyman leave bulbs to you. The room's checklist and the **Tab** room list show which lamp needs one, and the to-do line mentions it once the rooms are clean and nothing that costs you money is waiting.
+- **A critic notices.** If the lamp in an undercover critic's room had already been dark since the day before, it counts as something left broken (see the next section). A weekend event's *nothing broken* doesn't count lamps.
+
+At most two lamps are dark at once, and a few days always pass between one blown bulb and the next. Dark lamps are kept in your save. No guest blows a bulb while the scripted playtest runs, until its last steps stage one.
 
 ## Undercover critics
 
@@ -359,7 +484,7 @@ There is one small clue. From level 2 the guest card says what each walk-in is c
 
 A critic judges what any guest would: a rate over their budget, office noise if they asked for quiet, and a call nobody answered. They also mark down what you left undone that day:
 
-- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before.
+- **Something left broken:** one star, however many things are broken. The sign and any machine you own count if they are still broken when you end the night. A dripping tap counts only in the critic's own room, and only if it was already dripping when you closed the night before. The same goes for a dark lamp in their room.
 - **An empty drinks machine:** one star if it has nothing in it when you end the night. A motel without one loses nothing.
 
 They never mark down what you couldn't help: a repair or a case of cans the till couldn't pay for, something that broke after you closed, or a rate over their budget that is already the lowest the motel can charge.
@@ -389,6 +514,9 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
+- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button, the road to five stars and the opening cinematic.
+- Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.
+- The three themed suites come from the same script, which also writes Source/LastStopMotel/SuiteData.h; `--suite-previews SomeFolder` renders them, playing up included. Suites.cpp builds each one once, hidden, and moves it to the room that has it. Prices, gates and lines are in Source/LastStopMotel/Suites.h, and buying, fans and centrepieces in Themes.h.

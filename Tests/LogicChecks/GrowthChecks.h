@@ -547,10 +547,10 @@ static void WorksChecks()
     };
     FVending Machines;
     Machines.Owned = 1 << Machine::Vending;
-    FReception Edge39 = Rated(AtLevel(3, 5000), 39), Edge40 = Rated(AtLevel(3, 5000), 40), Edge42 = Rated(AtLevel(3, 5000), 42), Edge43 = Rated(AtLevel(3, 5000), 43);
-    const bool Ratings = Edge39.Rating() <= 39 && Edge39.Rating() >= 38 && Edge40.Rating() == 40 && Edge42.Rating() <= 42 && Edge42.Rating() >= 41 && Edge43.Rating() >= 43 && Edge43.Rating() <= 44;
-    CHECK(Ratings && !Edge39.BuyWork(SiteWork::Lot) && Edge40.BuyWork(SiteWork::Lot) && !Machines.BuyWork(SiteWork::Sign, Edge42) && Edge42.BuyWork(SiteWork::Lot) &&
-        Machines.BuyWork(SiteWork::Sign, Edge43), "The lot needs 4.0 stars and the sign 4.3: just under either is refused, and the lot is still sold between them");
+    FReception Edge34 = Rated(AtLevel(3, 5000), 34), Edge35 = Rated(AtLevel(3, 5000), 35), Edge42 = Rated(AtLevel(3, 5000), 42), Edge43 = Rated(AtLevel(3, 5000), 43);
+    const bool Ratings = Edge34.Rating() <= 34 && Edge34.Rating() >= 33 && Edge35.Rating() == 35 && Edge42.Rating() <= 42 && Edge42.Rating() >= 41 && Edge43.Rating() >= 43 && Edge43.Rating() <= 44;
+    CHECK(Ratings && !Edge34.BuyWork(SiteWork::Lot) && Edge35.BuyWork(SiteWork::Lot) && !Machines.BuyWork(SiteWork::Sign, Edge42) && Edge42.BuyWork(SiteWork::Lot) &&
+        Machines.BuyWork(SiteWork::Sign, Edge43), "The lot needs 3.5 stars and the sign 4.3: just under either is refused, and the lot is still sold between them");
 
     // A big purchase with a guest in the house and a housekeeper on the payroll keeps the night's bills back.
     FReception Busy = AtLevel(2, 5000);

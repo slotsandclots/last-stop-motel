@@ -13,6 +13,9 @@ namespace Chore
     constexpr uint8 Computer = 64;
     // The lost and found case in the lobby.
     constexpr uint8 Finds = 128;
+    // Fitting a new lamp bulb (Bulbs.h). It is a close-up like the others but never a chore a room keeps, so
+    // it sits above the bits a room can hold.
+    constexpr uint16 Bulb = 256;
 }
 
 struct FRoomTurnover

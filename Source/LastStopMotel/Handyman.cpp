@@ -1,5 +1,6 @@
 #include "Handyman.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -182,7 +183,10 @@ bool AMotelSite::TickHandyman(float Dt)
     const bool Busy=Handyman.State==EHandyState::Mending;
     const FRotator Turn=(FHandyman::Facing(HandyGoal)-FHandyman::Spot(HandyGoal)).Rotation();
     Root->SetRelativeLocationAndRotation(Here,FMath::RInterpConstantTo(Root->GetRelativeRotation(),Turn,Dt,300));
+    const float PaceWas=HandyPace;
     HandyPace=Busy?HandyPace+Dt*7.f:0.f;
+    // One tap for each full swing of the wrench.
+    if(Busy && FFootfall::Landed(PaceWas*.5f,HandyPace*.5f)) AMotelSound::PlayAt(this,EMotelSound::RepairTap,Here+FVector(0,0,100));
     Animate(HandyRig,Busy?FName(TEXT("A_Fix")):HandyRig.Idle);
     for(int32 J=0;J<2;++J) HandyRig.Legs[J]->SetRelativeRotation(FRotator::ZeroRotator);
     HandyRig.Arms[0]->SetRelativeRotation(FRotator::ZeroRotator);
@@ -224,8 +228,8 @@ void AMotelSite::HandymanClick()
     const int32 Back=Register.BackPayOf(Crew::Handyman);
     if(!Register.Employ(Crew::Handyman))
     {
-        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d."),
-                Back,FHandyman::Wage,Register.Spendable()):
+        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d.%s"),
+                Back,FHandyman::Wage,Register.ProjectBudget(),*Register.ReserveWhy()):
             FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
                 FHandyman::Wage,Register.Spendable());
         return;

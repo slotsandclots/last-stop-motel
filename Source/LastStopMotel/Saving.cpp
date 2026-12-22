@@ -1,5 +1,6 @@
 #include "MotelSite.h"
 #include "MotelSave.h"
+#include "MotelSound.h"
 #include "SaveState.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
@@ -32,6 +33,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkSeed=Clerk.Seed;
     S.Repairs=Repairs;
     S.Critics=Critics;
+    S.Bulbs=Bulbs;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
     S.Runner=Runner;
@@ -40,8 +42,10 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Regulars=Regulars;
     S.Vips=Vips;
     S.Hall=Hall;
+    S.Gold=GoldRooms;
     S.Fame=Fame;
     S.Fame.Unread=FameCardDue;
+    S.Events=Events;
     // A box in the owner's or the runner's hands is kept where it was picked up from.
     for(int32 I=0;I<MaxParcels;++I)
         if(Parcels[I].Item!=INDEX_NONE)
@@ -59,13 +63,17 @@ FMotelSnapshot AMotelSite::Capture() const
 
 void AMotelSite::Apply(const FMotelSnapshot& S)
 {
+    EndOpening();
     PutAway();
+    // Nobody finishes a sentence from the motel that was just left.
+    AMotelSound::ForgetLine(this,true);
     Hands=FHandWork{};
     Register=S.Desk;
     Register.Report=0;
     Register.Selected=INDEX_NONE;
     Register.ConfirmMorning=false;
     Register.Note.Empty();
+    Bulbs=S.Bulbs;
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
         Rooms[I]=S.Rooms[I];
@@ -73,6 +81,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Doors[I].Open=false;
         Fixtures[I].Lamp->SetVisibility(false);
         SetShade(Fixtures[I],TEXT("BBBBA4"));
+        ShowBulb(I);
     }
     Store=S.Stock;
     Tools=S.Tools;
@@ -101,6 +110,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Vips=S.Vips;
     Hall=S.Hall;
     ShowFame();
+    GoldRooms=S.Gold;
+    ShowGoldStars();
     // A famous motel has its banner back, without celebrating again (unless the card was never read: see below).
     Fame=S.Fame;
     EndFameShow();
@@ -173,9 +184,16 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<SiteWork::Count;++I) WorkConfirmUntil[I]=WorkConfirmFrom[I]=0;
     ShowWing();
     ShowWorks();
+    // The board and the lot show whatever event the save had.
+    Events=S.Events;
+    EventAnswer=0;
+    EventConfirmUntil=EventConfirmFrom=0;
+    ShowEvents();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);
+    // What is already done on the road to five stars is known, so loading never announces it again.
+    KnownRoad=RoadAhead().Mask();
     // Saved before the five-star card was closed: show it now that everything its story counts is loaded.
     if(Fame.Unread) StartFameShow();
 }
