@@ -20,7 +20,8 @@ CARDS = ("_hair", "_browlash")
 # Part: expected size in centimetres (x, y, z).
 PARTS = {"PickupBody": (522, 208, 174), "PickupDoor": (121, 46, 127), "PickupWheel": (74, 25, 74),
          "PickupCargo": (226, 108, 158), "Cactus": (37, 49, 97)}
-CLIPS = {"A_Drive": 10.4, "A_Arrive": 23.2, "A_Hammer": .5, "A_Ladder": .5, "A_Pull": .8, "A_Pry": .72, "A_Cheer": 2.4}
+CLIPS = {"A_Drive": 10.4, "A_Arrive": 22.4, "A_Hammer": .433, "A_Ladder": .433, "A_Pull": .867, "A_Pry": .867,
+         "A_Cheer": 5.2}
 tools = ue.AssetToolsHelpers.get_asset_tools()
 assets = ue.EditorAssetLibrary
 mel = ue.MaterialEditingLibrary
@@ -96,6 +97,51 @@ def instance(slot):
     made[slot] = mi
     return mi
 
+
+# The dust: a soft, uneven, see-through puff that takes the scene's light. Opening.cpp sets Tint, Alpha and Spin.
+def dust_material():
+    path = f"{root}/Materials/M_Opening_Dust"
+    if assets.does_asset_exist(path):
+        assets.delete_asset(path)
+    m = tools.create_asset("M_Opening_Dust", root + "/Materials", ue.Material, ue.MaterialFactoryNew())
+    m.set_editor_property("blend_mode", ue.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("translucency_lighting_mode",
+                          ue.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
+    m.set_editor_property("two_sided", True)
+    tint = mel.create_material_expression(m, ue.MaterialExpressionVectorParameter, -600, -200)
+    tint.set_editor_property("parameter_name", "Tint")
+    alpha = mel.create_material_expression(m, ue.MaterialExpressionScalarParameter, -900, 200)
+    alpha.set_editor_property("parameter_name", "Alpha")
+    spin = mel.create_material_expression(m, ue.MaterialExpressionScalarParameter, -900, 300)
+    spin.set_editor_property("parameter_name", "Spin")
+    uv = mel.create_material_expression(m, ue.MaterialExpressionTextureCoordinate, -900, 100)
+    puff = mel.create_material_expression(m, ue.MaterialExpressionCustom, -500, 150)
+    puff.set_editor_property("output_type", ue.CustomMaterialOutputType.CMOT_FLOAT1)
+    inputs = []
+    for name in ("UV", "Alpha", "Spin"):
+        i = ue.CustomInput()
+        i.set_editor_property("input_name", name)
+        inputs.append(i)
+    puff.set_editor_property("inputs", inputs)
+    puff.set_editor_property("code", """float a = Spin * 6.2832;
+float2 p = (UV - 0.5) * 2;
+p = float2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
+float n = 0.5 + 0.22 * sin(p.x * 5.1 + 1.7 * sin(p.y * 4.3 + a)) + 0.18 * sin(p.y * 8.7 + 2.1 * sin(p.x * 6.9)) + 0.1 * sin((p.x + p.y) * 15.1);
+float edge = saturate(1 - length(p) * (1.02 + 0.3 * (0.5 - n)));
+return saturate(edge * edge * (0.75 + 0.9 * n)) * Alpha;""")
+    for source_node, name in ((uv, "UV"), (alpha, "Alpha"), (spin, "Spin")):
+        if not mel.connect_material_expressions(source_node, "", puff, name):
+            problems.append(f"dust: {name} did not connect")
+    mel.connect_material_property(tint, "", ue.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(puff, "", ue.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(m)
+    assets.save_loaded_asset(m)
+
+
+try:
+    dust_material()
+except Exception as e:
+    problems.append(f"dust material: {e}")
 
 # 3. The pickup's parts.
 for part, size in PARTS.items():

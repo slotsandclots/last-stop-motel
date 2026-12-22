@@ -130,6 +130,7 @@ struct FOpeningBit
     int32 Item=0;
     // One of OpeningWay in Opening.cpp.
     uint8 Way=0;
+    bool bHeld=false;
 };
 
 // The opening cinematic's set (Opening.cpp). Empty except while it plays.
@@ -177,6 +178,13 @@ struct FOpeningSet
     UPROPERTY() TObjectPtr<UPointLightComponent> SparkGlow;
     UPROPERTY() TObjectPtr<UPointLightComponent> SignGlow;
     UPROPERTY() TObjectPtr<UPointLightComponent> Fill;
+    // What the owner works by at night, and the sign's bulbs coming back on.
+    UPROPERTY() TObjectPtr<USceneComponent> LanternRigs[3];
+    UPROPERTY() TObjectPtr<UPointLightComponent> Lanterns[3];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Bulbs[14];
+    // Dust is a card with a see-through material that faces the camera. Null without the imported art.
+    UPROPERTY() TObjectPtr<UMaterialInterface> DustPaint;
+    UPROPERTY() TObjectPtr<UStaticMesh> DustCard;
     UPROPERTY() TObjectPtr<UAudioComponent> Sound;
     // What the game was showing before the cinematic put it away.
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> Hidden;
@@ -355,6 +363,11 @@ private:
     void MoveOpening();
     void MoveOpeningLoose();
     void MoveOpeningRepairs();
+    void MoveOpeningBulbs();
+    UStaticMeshComponent* MakeDust(const TCHAR* Hex);
+    void MoveDust(UStaticMeshComponent* Puff,FVector At,double Wide,double Alpha,double Spin);
+    // Where this tick's camera is, for the dust to face.
+    FVector OpeningEye=FVector::ZeroVector;
     void ShowGameAgain(bool bKeepLabels=false);
     // The game's daylight, which the cinematic moves and then puts back.
     static constexpr float SunStrength=6.f;

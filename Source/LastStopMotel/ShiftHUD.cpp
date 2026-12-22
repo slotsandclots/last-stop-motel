@@ -62,22 +62,17 @@ void AShiftHUD::DrawHUD()
             Line(Text,W/2,Y,Height,Tint,true);
         };
         const TCHAR* Caption=FOpeningPlan::Caption(T);
-        if(*Caption) Shadowed(Caption,H-Bar-48,27,Cream);
+        // In the lower bar, clear of everybody's hands.
+        if(*Caption) Shadowed(Caption,H-Bar/2-17,30,Cream);
         const float Title=float(FOpeningPlan::Title(T));
         if(Title>.01f)
         {
-            // Up in the open sky beside the motel's own sign, between two gold rules that draw themselves outward.
-            const float Top=Bar+H*.035f, Rule=(W*.24f-90)*Title, Mid=W*.68f;
+            // The motel's sign has the name on it. This is the line under it, between two gold rules.
+            const float Y=H-Bar/2-19, Rule=130*Title;
             const FLinearColor Paint(Gold.R,Gold.G,Gold.B,Title);
-            auto Lettered=[&](const TCHAR* Text,float Y,float Height,FLinearColor Tint)
-            {
-                Line(Text,Mid+2,Y+2,Height,FLinearColor(0,0,0,.65f*Tint.A),true);
-                Line(Text,Mid,Y,Height,Tint,true);
-            };
-            Lettered(TEXT("L A S T   S T O P   M O T E L"),Top,54,Paint);
-            Panel(Mid-Rule-90,Top+84,Rule,2,Paint);
-            Panel(Mid+90,Top+84,Rule,2,Paint);
-            Lettered(TEXT("Opening day"),Top+70,27,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            Shadowed(TEXT("Opening day"),Y,34,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            Panel(W/2-Rule-120,Y+18,Rule,2,Paint);
+            Panel(W/2+120,Y+18,Rule,2,Paint);
         }
         const float Dark=float(FOpeningPlan::Fade(T));
         if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));

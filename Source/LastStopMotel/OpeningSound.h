@@ -107,10 +107,12 @@ struct FOpeningSound
         Hit(Sign - .98, .2, 170, 110, .12, .5, .3);
         for (const double At : {.45, .62, 1.2}) Hit(Sign + At, .12, 0, 0, .16, 1., .9);
         Hit(Boards + .2, .06, 190, 240, .4, .1, .3);
-        Hit(Boards + .62, .16, 240, 150, .1, .5, .4);
+        Hit(Boards + .52, .16, 240, 150, .1, .5, .4);
         Hit(Sale + .3, .05, 610, 720, .3, .05, .3);
         Hit(Sale + 1.1, .04, 700, 590, .3, .05, .3);
-        // The toolbox comes up off the ground with a rattle.
+        // The toolbox is set down, and later comes up off the ground with a rattle.
+        Hit(16.25, .22, 210, 130, .1, .5, .4);
+        for (int32 I = 0; I < 3; ++I) Hit(16.27 + I * .05, .07, 1250 - 170 * I, 900, .05, .45, .7);
         const double Lift = FOpeningPlan::Start(OpeningShot::WalkIn) + .35;
         for (int32 I = 0; I < 4; ++I) Hit(Lift + I * .07, .1 - .018 * I, 1150 + 260 * (I % 3), 900, .06, .45, .7);
 
@@ -154,7 +156,7 @@ struct FOpeningSound
             {1.6, 0, .30, 5, 0}, {2.3, 19, .20, 3.5, .06}, {3.3, 22, .20, 3, .06}, {4.0, 19, .16, 3, 0}, {4.8, 15, .20, 4, .06},
             {7.0, 8, .24, 4, 0}, {7.9, 15, .16, 3, .05}, {8.9, 12, .18, 3.5, .05},
             {14.3, 0, .30, 5, 0}, {15.2, 19, .20, 3.5, .06}, {16.1, 22, .20, 3, .06}, {16.9, 24, .20, 3.5, .06}, {18.3, 19, .18, 3.5, .06},
-            {20.3, 5, .24, 4, 0}, {21.2, 17, .16, 3, .05}, {22.0, 8, .24, 4, 0}, {22.8, 15, .16, 3, .05}, {23.7, 10, .24, 4, 0}, {24.5, 14, .16, 3, .05}
+            {20.2, 5, .24, 4, 0}, {20.9, 17, .16, 3, .05}, {21.6, 8, .24, 4, 0}, {22.3, 15, .16, 3, .05}, {23.0, 10, .24, 4, 0}, {23.7, 14, .16, 3, .05}
         };
         for (const FNote& N : Lonely) Pluck(N.At, Note(N.Half), N.Level, N.Ring, N.Slide);
         auto Strum = [&](double At, int32 Root, bool Minor, double Level, double Ring)
@@ -189,6 +191,8 @@ struct FOpeningSound
         Strum(Lit + Beat, 3, false, .34, 4.5);
         Pluck(Lit + 2 * Beat, Note(22), .2, 3, .06);
         Pluck(Lit + 2.5 * Beat, Note(27), .22, 3.5, .06);
+        // One more, softly, as the owner's eyes open.
+        Strum(FOpeningPlan::EyesAt + .1, 3, false, .2, 1.8);
 
         TArray<int16> Track;
         Track.SetNumZeroed(Total);
