@@ -434,7 +434,7 @@ struct FMotelEvents
     FString ToDo(const FMotelEventView& V, const FString& Else = TEXT("Or end the day")) const
     {
         const FMotelEventPlan& P = Plan(Which);
-        if (Offered()) return TEXT("Events board has an offer  /  ") + Else;
+        if (Offered()) return FString::Printf(TEXT("Events board has an offer  /  %s"), *Else);
         if (!Booked()) return {};
         if (Today(V.Desk))
         {

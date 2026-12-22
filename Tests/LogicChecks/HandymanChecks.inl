@@ -100,7 +100,7 @@ static void HandymanChecks()
         Part.Books.Cash = 32;
         CHECK(Part.CheckIn(0, PR[0]) && Part.EndDay() && Part.Books.DayTotal(1, ELedger::Wages) == -12 && Part.HandymanBackPay == 18 && Part.Books.Cash == 0,
             "Paid $12 of $30, the handyman is owed the other $18");
-        CHECK(Part.Collect(0, PR[0]) && !Part.Employs(Crew::Handyman) && (Part.Books.Cash = R::NightlyCost + 47, !Part.Employ(Crew::Handyman)) &&
+        CHECK(Part.Collect(0, PR[0]) && !Part.Employs(Crew::Handyman) && (Part.Stays[3].Visitor = 0, Part.Books.Cash = R::NightlyCost + 47, !Part.Employ(Crew::Handyman)) &&
             (Part.Books.Cash = R::NightlyCost + 48, Part.Employ(Crew::Handyman)), "They come back only when the back pay and today's wage both fit");
     }
     {

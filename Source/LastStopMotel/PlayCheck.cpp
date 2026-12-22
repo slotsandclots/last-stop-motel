@@ -1353,6 +1353,42 @@ void ACaretaker::RunCheck()
         Photo("BulbFitted");
         break;
     }
+    // The Match button at the desk, with whoever is waiting. If nobody is, or no room is ready, the step says so.
+    case 159:
+        Move(380,-320,{220,-320,100});
+        WaitChecks=0;
+        break;
+    case 160:
+    {
+        if(Site->Walking() && ++WaitChecks<60) { --CheckStep; break; }
+        if(!Site->Working()) Site->Use("Desk",GetActorLocation());
+        // The staged summary and any bills come first.
+        if((D.Report || D.Due()!=INDEX_NONE) && ++WaitChecks<60) { ClickDesk(4); --CheckStep; break; }
+        int32 Free=INDEX_NONE;
+        for(int32 I=0;I<D.Rooms() && Free==INDEX_NONE;++I) if(Site->Status(I).Available()) Free=I;
+        if(Free==INDEX_NONE || D.Customer()==INDEX_NONE)
+        {
+            UE_LOG(LogTemp,Display,TEXT("MOTEL no guest or no ready room, so the Match button was not tried"));
+            break;
+        }
+        ClickDesk(Free);
+        // A room already at the guest's own budget shows no button until its rate is moved.
+        if(!FDeskOffer::Shown(D,&Site->Guestbook())) ClickRate(Free,D.Price(Free)==D.Lowest(Free));
+        Expect(D.Selected==Free && FDeskOffer::Shown(D,&Site->Guestbook())>0,TEXT("The desk offers to match the guest's budget"));
+        Photo("DeskMatch");
+        break;
+    }
+    case 161:
+    {
+        const int32 Room=D.Selected, Ask=FDeskOffer::Shown(D,&Site->Guestbook()), Board=D.Price(Room);
+        if(!Ask) break;
+        const FVector2D At(FReception::MatchLeft+FReception::MatchWide/2,FReception::AcceptY);
+        Transfer(At,At);
+        Expect(D.Stays[Room].Visitor!=INDEX_NONE && D.Stays[Room].Rate==Ask && D.Price(Room)==Board,
+            TEXT("One press checks the guest in at their own budget, and the room keeps its rate"));
+        Expect(Site->SendRescue().IsEmpty(),TEXT("The store sends nothing free while a guest is staying"));
+        break;
+    }
     // The sound setting on the pause screen. The playtest itself never plays a sound.
     case 131:
     {

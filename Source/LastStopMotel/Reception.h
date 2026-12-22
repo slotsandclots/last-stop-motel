@@ -454,7 +454,7 @@ struct FReception
         if(!IsOpen(Room) || Guest==INDEX_NONE) return {};
         const FTraveler& G=Profile(Guest);
         const int32 Over=Price(Room)-WillPayIn(Guest,Room);
-        if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Match them, lower the rate or pick another room."),G.Name,Price(Room));
+        if(TooDear(Room)) return FString::Printf(TEXT("%s won't pay $%d. Match them or lower the rate."),G.Name,Price(Room));
         if(Over>0) return FString::Printf(TEXT("$%d over what they hoped. Expect to lose %d %s."),Over,PriceStars(Over),
             PriceStars(Over)==1?TEXT("star"):TEXT("stars"));
         if(G.Quiet && Noisy(Room))
