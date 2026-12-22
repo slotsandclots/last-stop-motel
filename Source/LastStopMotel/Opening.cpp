@@ -23,13 +23,17 @@
 
 namespace
 {
-    const TCHAR* Rust=TEXT("8E4B32");
-    const TCHAR* Cream=TEXT("EFE3C6");
-    const TCHAR* Teal=TEXT("3E8E8C");
-    const TCHAR* Chrome=TEXT("C9D1CF");
-    const TCHAR* Dark=TEXT("23262B");
-    const TCHAR* Wood=TEXT("8A5634");
-    const TCHAR* OldWood=TEXT("7B6A58");
+    // The colours of the set. Named, so they stay out of the other files Unreal compiles together with this one.
+    namespace OpeningPaint
+    {
+        const TCHAR* Rust=TEXT("8E4B32");
+        const TCHAR* Cream=TEXT("EFE3C6");
+        const TCHAR* Teal=TEXT("3E8E8C");
+        const TCHAR* Chrome=TEXT("C9D1CF");
+        const TCHAR* Dark=TEXT("23262B");
+        const TCHAR* Wood=TEXT("8A5634");
+        const TCHAR* OldWood=TEXT("7B6A58");
+    }
     // Where the sign's O hangs from while it is loose, and how far below that its middle is.
     const FVector LetterHook(-291,-512,326);
     constexpr double LetterDrop=43;
@@ -108,6 +112,7 @@ void AMotelSite::PlayOpening()
 
 void AMotelSite::BuildOpeningTruck()
 {
+    using namespace OpeningPaint;
     auto& Set=OpeningSet;
     Set.Truck=SetPiece(FVector::ZeroVector);
     USceneComponent* Body=Set.TruckBody=SetPiece({0,0,48},Set.Truck);
@@ -233,10 +238,10 @@ UStaticMeshComponent* AMotelSite::MakeDust(const TCHAR* Hex)
     C->SetStaticMesh(Set.DustCard);
     C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     C->SetCastShadow(false);
-    auto* Paint=UMaterialInstanceDynamic::Create(Set.DustPaint,this);
-    Paint->SetVectorParameterValue(TEXT("Tint"),FLinearColor::FromSRGBColor(FColor::FromHex(Hex)));
-    Paint->SetScalarParameterValue(TEXT("Alpha"),0.f);
-    C->SetMaterial(0,Paint);
+    auto* Skin=UMaterialInstanceDynamic::Create(Set.DustPaint,this);
+    Skin->SetVectorParameterValue(TEXT("Tint"),FLinearColor::FromSRGBColor(FColor::FromHex(Hex)));
+    Skin->SetScalarParameterValue(TEXT("Alpha"),0.f);
+    C->SetMaterial(0,Skin);
     Part(C,FVector::ZeroVector,Set.Root);
     C->SetVisibility(false);
     return C;
@@ -252,9 +257,9 @@ void AMotelSite::MoveDust(UStaticMeshComponent* Puff,FVector At,double Wide,doub
     const double Yaw=FMath::RadiansToDegrees(FMath::Atan2(To.Y,To.X)), Up=FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(To.Z,-1.,1.)));
     Puff->SetRelativeLocationAndRotation(At,FRotator(Up-90.,Yaw,0));
     Puff->SetRelativeScale3D({Wide*.8/100.,Wide/100.,1.});
-    auto* Paint=Cast<UMaterialInstanceDynamic>(Puff->GetMaterial(0));
-    Paint->SetScalarParameterValue(TEXT("Alpha"),float(Alpha));
-    Paint->SetScalarParameterValue(TEXT("Spin"),float(Spin));
+    auto* Skin=Cast<UMaterialInstanceDynamic>(Puff->GetMaterial(0));
+    Skin->SetScalarParameterValue(TEXT("Alpha"),float(Alpha));
+    Skin->SetScalarParameterValue(TEXT("Spin"),float(Spin));
 }
 
 // The modelled pickup, on the same moving parts as the plain one. False when it was never imported.
@@ -346,6 +351,7 @@ void AMotelSite::MoveOpeningActor(const FOpeningTruck& Car)
 
 void AMotelSite::BuildOpeningOwner()
 {
+    using namespace OpeningPaint;
     OpeningSet.Fill=Glow({FOpeningPlan::StandX+210,FOpeningPlan::StandY-40,172},0,520,FColor(255,214,170));
     OpeningSet.Fill->AttachToComponent(OpeningSet.Root,FAttachmentTransformRules::KeepRelativeTransform);
     if(DressOpeningOwner()) return;
@@ -438,6 +444,7 @@ void AMotelSite::BuildOpeningOwner()
 
 void AMotelSite::BuildOpeningWreck()
 {
+    using namespace OpeningPaint;
     auto& Set=OpeningSet;
     // Each repair is one group, so the time-lapse can take it away in one go.
     const FVector At[OpeningWreck::Count]={{-620,-585,0},{-40,-380,110},{-30,230,120},{-30,690,120},{-30,1230,140},

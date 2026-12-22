@@ -27,7 +27,7 @@ assets = ue.EditorAssetLibrary
 mel = ue.MaterialEditingLibrary
 problems, report = [], []
 
-# The classic FBX importer with a 100x scale for the character, as in Tools/ImportPhase2.py.
+# The classic FBX importer with a 100x scale for everything, as in Tools/ImportPhase2.py.
 ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
 
 
@@ -157,6 +157,7 @@ for part, size in PARTS.items():
     data.set_editor_property("combine_meshes", True)
     data.set_editor_property("auto_generate_collision", False)
     data.set_editor_property("generate_lightmap_u_vs", False)
+    data.set_editor_property("import_uniform_scale", 100.0)
     tools.import_asset_tasks([task(os.path.join(source, f"SM_{part}.fbx"), root, f"SM_{part}", ui)])
     path = f"{root}/SM_{part}"
     if not assets.does_asset_exist(path):
