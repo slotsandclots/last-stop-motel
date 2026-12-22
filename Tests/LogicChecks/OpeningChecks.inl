@@ -58,9 +58,9 @@ static void OpeningChecks()
         Broken &= P::Broken(I, P::Start(OpeningShot::FixUp)) == 1;
     }
     CHECK(Fixed && Broken, "Every run-down piece is there until the time-lapse and gone by the title");
-    const P::FSun Sun = P::Sun(P::Start(OpeningShot::Title), 6, 1.4);
+    const P::FSun Sun = P::Sun(P::CheerAt, 6, 1.4);
     CHECK(FMath::Abs(Sun.Pitch + 360 - P::DayPitch) < .01 && FMath::Abs(Sun.Yaw - P::DayYaw) < .01 && FMath::Abs(Sun.Strength - 6) < .01 && FMath::Abs(Sun.Sky - 1.4) < .01,
-        "The sun is back where the game keeps it before the title");
+        "The sun is back where the game keeps it before the camera pulls back");
     CHECK(P::Fade(0) == 1 && P::Fade(3) == 0 && P::Bars(P::Length) == 0 && P::Title(P::Length) == 0, "It fades up from black and leaves a clear screen");
 
     const TArray<int16> Track = FOpeningSound::Make();

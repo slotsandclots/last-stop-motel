@@ -30,6 +30,7 @@
 class UAudioComponent;
 class UDirectionalLightComponent;
 class UPointLightComponent;
+class USkyAtmosphereComponent;
 class USkyLightComponent;
 class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
@@ -419,6 +420,9 @@ private:
     static constexpr float SkyStrength=1.4f;
     UPROPERTY() TObjectPtr<UDirectionalLightComponent> SunLight;
     UPROPERTY() TObjectPtr<USkyLightComponent> SkyFill;
+    UPROPERTY() TObjectPtr<USkyAtmosphereComponent> SkyDome;
+    // Whether the game was skipping what it thinks is hidden, before the cinematic turned that off.
+    int32 OldCulling=1;
     // The lot's front fence, which the pickup needs a gap in.
     UPROPERTY() TObjectPtr<UStaticMeshComponent> FrontFence[2];
     struct FDoor

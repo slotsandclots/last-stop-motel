@@ -98,6 +98,21 @@ def instance(slot):
     return mi
 
 
+# The sign's bulbs: lit from inside, warm rather than white.
+def bulb_material():
+    path = f"{root}/Materials/M_Opening_Bulb"
+    if assets.does_asset_exist(path):
+        assets.delete_asset(path)
+    m = tools.create_asset("M_Opening_Bulb", root + "/Materials", ue.Material, ue.MaterialFactoryNew())
+    m.set_editor_property("shading_model", ue.MaterialShadingModel.MSM_UNLIT)
+    glow = mel.create_material_expression(m, ue.MaterialExpressionConstant3Vector, -300, 0)
+    glow.set_editor_property("constant", ue.LinearColor(9.0, 5.2, 1.7, 1.0))
+    if not mel.connect_material_property(glow, "", ue.MaterialProperty.MP_EMISSIVE_COLOR):
+        problems.append("bulb: the glow did not connect")
+    mel.recompile_material(m)
+    assets.save_loaded_asset(m)
+
+
 # The dust: a soft, uneven, see-through puff that takes the scene's light. Opening.cpp sets Tint, Alpha and Spin.
 def dust_material():
     path = f"{root}/Materials/M_Opening_Dust"
@@ -140,6 +155,7 @@ return saturate(edge * edge * (0.75 + 0.9 * n)) * Alpha;""")
 
 try:
     dust_material()
+    bulb_material()
 except Exception as e:
     problems.append(f"dust material: {e}")
 
