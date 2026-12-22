@@ -20,14 +20,14 @@ struct FRepairs
     // Presses of the use key that a repair takes. Parts are paid for on the first.
     static constexpr int32 Steps = 3;
     // At most this many things are broken at once, so repairs never pile up into a chore list.
-    static constexpr int32 MostBroken = 2;
+    static inline int32 MostBroken = 2;
     // Nothing breaks in the first days of a new motel, while the owner is still learning the rooms.
     static constexpr int32 FirstDay = 3;
     // After a breakdown nothing else breaks for QuietNights. Then each night has one chance in Odds,
     // and after SureNights with nothing broken new, something gives out for certain.
     static constexpr int32 QuietNights = 1;
-    static constexpr int32 Odds = 3;
-    static constexpr int32 SureNights = 5;
+    static inline int32 Odds = 3;
+    static inline int32 SureNights = 5;
     // A dripping tap adds this much to the night's water bill.
     static constexpr int32 DripCost = 5;
     // A sign nobody can read from the road brings one walk-in fewer, though never fewer than two

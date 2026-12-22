@@ -20,7 +20,8 @@ struct FToolkit
     // Express shipping takes this share of the normal delivery time.
     static constexpr float ExpressShare = 1.f / 3.f;
 
-    static int32 Price(int32 I) { return I == Upgrade::Cloth ? 40 : I == Upgrade::Cart ? 120 : 60; }
+    static inline int32 Prices[Count] = {40, 120, 60};
+    static int32 Price(int32 I) { return Prices[I == Upgrade::Cloth ? Upgrade::Cloth : I == Upgrade::Cart ? Upgrade::Cart : Upgrade::Express]; }
     static const TCHAR* Title(int32 I)
     {
         return I == Upgrade::Cloth ? TEXT("Microfiber cloth") : I == Upgrade::Cart ? TEXT("Cleaning cart") : TEXT("Express shipping");

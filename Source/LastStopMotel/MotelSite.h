@@ -25,6 +25,7 @@
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "Tuning.h"
 #include "MotelSite.generated.h"
 
 class UAudioComponent;
@@ -390,7 +391,31 @@ public:
     bool StageOpeningEnd();
     bool TruckParked() const { return ParkedTruck!=nullptr; }
 
+    // The debug menu (DebugMenu.cpp). Retune brings the world in line after a number in Tuning.h changed, KeepTuning
+    // writes the changed ones to disk, and DebugDo uses a shortcut and returns a line about it.
+    void Retune();
+    bool KeepTuning();
+    FString DebugDo(EDebugDo What);
+    // Whether a shortcut has ever been used on this motel.
+    bool Debugged() const { return DebugUsed; }
+
 private:
+    void StartTuning();
+    void ApplyLook();
+    void ApplySpeed();
+    bool MarkDebug();
+    FString UndoDebug();
+    FString SkipNight();
+    void ShowOwned();
+    // Going back takes a second press: real seconds from which it counts, and until when.
+    double GoBackFrom=0;
+    double GoBackUntil=0;
+    // Kept in the save (SaveState.h).
+    bool DebugUsed=false;
+    bool DebugLevels=false;
+    // Whether the menu's Look page has ever changed the light, and how bright each light indoors was built.
+    bool bLookTouched=false;
+    TMap<TWeakObjectPtr<UPointLightComponent>,float> BuiltGlow;
     double OpeningTime=-1;
     UPROPERTY() FOpeningSet OpeningSet;
     // The pickup, left standing after the cinematic until the player looks away.

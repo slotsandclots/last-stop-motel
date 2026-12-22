@@ -138,6 +138,7 @@ void AMotelSite::PlayOpening()
     // Whoever was talking stops, and the owner may say their lines again.
     AMotelSound::ForgetLine(this,true);
     OpeningTime=0;
+    ApplySpeed();
     MoveOpening();
     SetActorTickEnabled(true);
 }
@@ -1073,13 +1074,6 @@ void AMotelSite::RestoreCulling()
     if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
 }
 
-// Starting over from the pause screen can leave the level in the middle of the cinematic, and the setting outlives it.
-void AMotelSite::EndPlay(const EEndPlayReason::Type Reason)
-{
-    if(InOpening()) RestoreCulling();
-    Super::EndPlay(Reason);
-}
-
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
 void AMotelSite::EndOpening(bool bLeaveTruck)
 {
@@ -1102,6 +1096,9 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     SkyFill->SetIntensity(SkyStrength);
     SkyFill->SetLightColor(FLinearColor::White);
     if(SkyDome) SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
+    // The debug menu may have other ideas about the light.
+    ApplyLook();
+    ApplySpeed();
     RestoreCulling();
     SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
     if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);

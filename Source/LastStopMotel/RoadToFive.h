@@ -22,11 +22,11 @@ struct FRoadToFive
     // All the tuning is here, with GoldStars.h for what the stars cost. Two suites, so the owner still chooses, and
     // the dearest one is never needed. Five photos, so two VIPs can go home unhappy without holding anything up.
     static constexpr int32 GateLevel = FMotelGrowth::Levels;
-    static constexpr int32 NeedSuites = 2;
-    static constexpr int32 NeedPhotos = 5;
+    static inline int32 NeedSuites = 2;
+    static inline int32 NeedPhotos = 5;
     // Of any kind: which one is offered is up to Events.h, and a kind that went badly may not come round for months.
-    static constexpr int32 NeedEvents = 3;
-    static constexpr int32 NeedStars = FReception::MaxRooms;
+    static inline int32 NeedEvents = 3;
+    static inline int32 NeedStars = FReception::MaxRooms;
     // An event counts once it went fine or better: 1 is fair and 2 is great (Events.h).
     static constexpr int32 GoodGrade = 1;
 
@@ -93,6 +93,10 @@ struct FRoadToFive
     {
         static const TCHAR* Names[RoadStep::Count] = {TEXT("Level 4"), TEXT("The wing"), TEXT("The donut"), TEXT("Two suites"),
             TEXT("Five photos"), TEXT("Three events"), TEXT("Gold stars")};
+        // A count changed on the debug menu isn't the one in the name.
+        if (Step == RoadStep::Suites && NeedSuites != 2) return TEXT("Suites");
+        if (Step == RoadStep::Photos && NeedPhotos != 5) return TEXT("Photos");
+        if (Step == RoadStep::Events && NeedEvents != 3) return TEXT("Events");
         return Names[FMath::Clamp(Step, 0, RoadStep::Count - 1)];
     }
     // One line of the list. Done says what stands, and anything else the one thing it needs next.

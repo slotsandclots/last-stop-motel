@@ -200,6 +200,24 @@ Footsteps, doors and boxes make their own sounds, and the staff and guests can b
 
 Everything except the voices is made by the game itself while it runs. The voices are recordings in Content/Voices, made with a free AI voice model; Tools/Voices/README.md says how, and covers the licence.
 
+## Debug menu
+
+Press **F8** while playing to open the debug menu, and **F8** or **Esc** to close it. It changes the game's numbers while the game runs, and every change works at once.
+
+- Move the pointer with the mouse and click **-** or **+**, or hold them to go faster. The arrow keys do the same. **Tab** turns the page, the wheel scrolls, and **Backspace** puts the picked number back to usual.
+- You can still walk with **W A S D**. Hold the **right mouse button** to look around, so you can watch the light change as you set it.
+- A changed number turns green and gets a **reset** button. The line at the bottom says its usual value and how far it goes.
+
+The pages are **Money** (every price, the night's costs and tips), **Guests** (how many come, what they pay, the review stars for each level, VIPs and critics), **Ending** (what the five-star ending asks for), **Events**, **Staff** (wages, speeds and the clerk's naps), **Repairs**, **Feel** (walking, reach, mouse, field of view, waiting times), **Look** (sun, sky, haze, lights and glow) and **Sound** (the loudness of each sound, which plays as you change it).
+
+**Shortcuts** saves waiting: add cash, skip to the next morning, ready every room, fill the shelves, deliver now, add reviews, bring a VIP, offer an event, break or mend things, own everything, see the ending or the opening, and run the game faster.
+
+- Changed numbers are kept in `Saved/DebugTuning.txt`, apart from the motel's save, so they are still there next time. **Put every number back to usual** on the Shortcuts page undoes them all. Deleting the file does the same.
+- The first shortcut that changes the motel keeps a copy of it first. **Go back to before I used shortcuts**, pressed twice, brings that copy back and saves it, so anything played since then is lost.
+- If you make the ending easier, it starts with the next bill or big purchase.
+- Moving the review stars for a level never takes away anything the motel already owns.
+- To make a number you like permanent, send the file along, or change the number where it is defined in the code.
+
 ## Saving
 
 The motel saves itself every time you close a night at the desk. When you start the game again it carries on from that save, and a notice says which day it is.
@@ -516,6 +534,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
 - Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button, the road to five stars and the opening cinematic.
 - Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
+- The debug menu's numbers are the ones marked `static inline` instead of `static constexpr`. Source/LastStopMotel/Tuning.h lists them, one line each, and says how to add another. DebugMenu.h is its layout and DebugMenu.cpp draws it and runs the shortcuts. The scripted playtest opens the menu but never reads or writes the file.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.
 - Room theme decor comes from Tools/Art/room_themes.py in the same way: run `python Tools/Art/room_themes.py` after changing a kit and it rewrites Source/LastStopMotel/ThemeData.h, which Themes.cpp builds, hidden, in every room. `--preview SomeFolder` renders three pictures of each theme. The rules (prices, who loves what, tips) are in Source/LastStopMotel/Themes.h, and the cloud checks make sure no decor piece reaches into the bed, doorway, cleaning spots or anything a refurbished room adds.

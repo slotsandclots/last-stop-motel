@@ -1755,6 +1755,8 @@ static void RepairChecks()
 // The whole economy, day 1 to the ending.
 #include "PacingChecks.inl"
 #include "PlayReviewChecks.inl"
+// The debug menu and the numbers it changes.
+#include "TuningChecks.inl"
 
 int main(int Many, char** Words)
 {
@@ -1807,6 +1809,7 @@ int main(int Many, char** Words)
     RoadChecks();
     PacingChecks();
     PlayReviewChecks();
+    TuningChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);
     if (Failed) std::printf("LOGIC CHECKS FAILED\n");
     else std::printf("LOGIC CHECKS PASSED\n");
