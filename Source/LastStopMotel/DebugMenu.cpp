@@ -84,6 +84,7 @@ void AMotelSite::Retune()
         for(USceneComponent* C:Board->GetAttachChildren())
             if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("$"))) Line->SetText(FText::FromString(Price));
     };
+    ShowBreakfast();
     for(int32 I=0;I<SiteWork::Count;++I) Letter(WorkBoards[I],FString::Printf(TEXT("$%d"),FSiteWorks::Plan(I).Price));
     if(WorkBoards[SiteWork::Lot])
         for(USceneComponent* C:WorkBoards[SiteWork::Lot]->GetAttachChildren())
@@ -216,6 +217,7 @@ void AMotelSite::ShowOwned()
     ShowRepairs();
     ShowWing();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
+    ShowBreakfast();
     if(!Walking()) ShowCustomer();
     SetActorTickEnabled(true);
 }
@@ -354,6 +356,7 @@ FString AMotelSite::DebugDo(EDebugDo What)
         SwimPool.Built=PoolStage::Count;
         SwimPool.Left=0;
         ShowPool();
+        Kitchen.Owned=true;
         if(!Register.Wing)
         {
             Register.Wing=true;

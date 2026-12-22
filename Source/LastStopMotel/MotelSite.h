@@ -26,6 +26,7 @@
 #include "StockRunner.h"
 #include "Events.h"
 #include "Pool.h"
+#include "Breakfast.h"
 #include "Tuning.h"
 #include "MotelSite.generated.h"
 
@@ -366,6 +367,11 @@ public:
     // Weekend events (Events.h): the offer or booking, and what its checklist looks at.
     const FMotelEvents& EventBook() const { return Events; }
     FMotelEventView EventView() const { return FMotelEventView{Register,Rooms,Vending,Repairs,Store}; }
+    // The breakfast counter in the lobby (Breakfast.h), and what is on the go there.
+    const FBreakfast& Breakfast() const { return Kitchen; }
+    const FBreakfastWork& BreakfastWork() const { return Pan; }
+    // The scripted playtest's breakfast counter and three guests to check out. Does nothing in the real game.
+    bool StageBreakfast();
     // The scripted playtest's way to see an event's day. Does nothing in the real game.
     bool StageEvent(int32 Kind);
     // More scenes for the scripted playtest's pictures (Staging.cpp). They do nothing in the real game.
@@ -670,6 +676,60 @@ private:
     void RunnerClick(int32 Button);
     void SendRunnerHome();
     FString TakeRunnerNews();
+    // The breakfast counter (Breakfast.cpp): the crate it comes in until it is bought, then the counter.
+    FBreakfast Kitchen;
+    FBreakfastWork Pan;
+    // How far the things on the counter have moved, and the timers round them. None of it is saved.
+    struct FBreakfastShow
+    {
+        // The lid from shut to open, the waffle's trip to its plate, seconds of steam, and seconds until the owner
+        // steps back from a finished breakfast.
+        float Lid=0;
+        float Hop=0;
+        float Clock=0;
+        float Close=0;
+        // The colours and the pattern showing now.
+        int32 Crust=INDEX_NONE;
+        int32 Pattern=INDEX_NONE;
+        FString Lamp;
+        bool Smoke=false;
+        // How long the clerk has held the first bill today.
+        int32 HeldDay=0;
+        float Held=0;
+        // Paying takes a second press: world time from which it counts and until when, for the counter and its sign.
+        double AskFrom[2]={};
+        double AskUntil[2]={};
+    };
+    FBreakfastShow BreakfastShow;
+    FString BreakfastNews;
+    static constexpr int32 BreakfastBits=10, BreakfastPuffCount=5;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastCover;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastRig;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastPot;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastJug;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastLid;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastWaffle;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastFruit[2];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastCoffee[3];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastFlat;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastLight;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastBumps[BreakfastBits];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastPuffs[BreakfastPuffCount];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> BreakfastCard[3];
+    void BuildBreakfast();
+    void ShowBreakfast();
+    void MoveBreakfast();
+    bool TickBreakfast(float DeltaSeconds);
+    void ClearBreakfast();
+    void OpenBreakfast();
+    void GuideBreakfast();
+    void GripBreakfast(bool Pressed);
+    void StirBreakfast(FVector2D Previous);
+    FString ServeBreakfast();
+    FString BreakfastPrompt(bool ForSign) const;
+    FString UseBreakfast(bool ForSign);
+    bool ClerkWaits(float DeltaSeconds);
+    FString BreakfastLine() const;
     FDeskClerk Clerk;
     UPROPERTY() FTravelerRig ClerkRig;
     // The clerk's head nods forward for a nap, under a small "z z z".

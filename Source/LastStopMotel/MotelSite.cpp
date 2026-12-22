@@ -136,6 +136,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildEvents();
     BuildPool();
     BuildHandyExtras();
+    BuildBreakfast();
     ScatterScrub();
     // Last, once every box is built.
     SkinScenery();
@@ -552,6 +553,7 @@ void AMotelSite::Tick(float Dt)
     Moving|=TickHandyman(Dt);
     Moving|=TickRunner(Dt);
     Moving|=TickSign(Dt);
+    Moving|=TickBreakfast(Dt);
     Moving|=TickFame(Dt);
     for(int32 i=0;i<MotelPlan::MaxRooms;i++)
     {

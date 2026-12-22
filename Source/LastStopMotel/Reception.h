@@ -95,6 +95,8 @@ struct FReceipt
     uint8 Critic=0;
     // They went for a swim in the motel's pool (Pool.h), and the review says so.
     bool Swam=false;
+    // The breakfast this guest had before checking out, as Fed packs it (Breakfast.h), or 0.
+    uint8 Breakfast=0;
 };
 
 struct FReception

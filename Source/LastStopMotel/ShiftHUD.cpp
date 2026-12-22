@@ -312,7 +312,9 @@ void AShiftHUD::DrawHUD()
                         Hosted<0?FString(TEXT("Event booked, paid up front")):FString(TEXT("Deposit on the convention's cans"));
                     Row(HostLabel,Money(Hosted),Hosted<0?Cream:Mint);
                 }
-                Row(TEXT("Supplies ordered"),Money(Stock),Stock?Cream:Muted);
+                // Breakfast's ingredients share the supplies' row, so the summary never outgrows its box.
+                const int32 Batter=B.DayTotal(Closed,ELedger::Breakfast);
+                Row(Batter?FString::Printf(TEXT("Supplies ordered  /  $%d on breakfast"),-Batter):FString(TEXT("Supplies ordered")),Money(Stock+Batter),Stock+Batter?Cream:Muted);
                 Row(TEXT("Upgrades and rooms"),Money(Bought),Bought?Cream:Muted);
                 // What the staff got done for their pay: rooms the housekeeper made ready, guests the clerk saw to.
                 FString WageLabel=TEXT("Staff wages");
@@ -329,7 +331,7 @@ void AShiftHUD::DrawHUD()
                 Entry(TEXT("Closing cash"),Money(B.Closing(Closed),false),FSummaryLayout::ClosingY,White,FSummaryLayout::ClosingSize);
                 Panel(L+15,CY+FSummaryLayout::NoteRuleY,486,1,Muted);
                 Note(TEXT("Rooms occupied overnight"),FString::Printf(TEXT("%d of %d"),D.Sold(Closed),Open),Cream);
-                Note(TEXT("Bills to collect this morning"),Money(Site.RoomThemes().Owed(D)+Site.VipBook().Owed(D)),Mint);
+                Note(TEXT("Bills to collect this morning"),Money(Site.RoomThemes().Owed(D)+Site.VipBook().Owed(D)+Site.Breakfast().Owed(D)),Mint);
                 // The rating moves with this morning's reviews; it sets how many walk in and what they'll pay.
                 FString Expect=FString::Printf(TEXT("Motel rating  /  up to %d %s today"),D.Arrivals(),D.Arrivals()==1?TEXT("guest"):TEXT("guests"));
                 if(D.DonutDrew()) Expect+=FString::Printf(TEXT(", %d for the donut"),D.DonutDrew());
@@ -400,7 +402,7 @@ void AShiftHUD::DrawHUD()
             else if(Due>=0)
             {
                 // The bill with any thank-you for an answered call and any tip for a theme the guest loves.
-                const int32 Tips=(D.Stays[Due].AskState==EAskState::Answered?FReception::ThankYouTip:0)+Site.RoomThemes().TipDue(D,Due)+Site.VipBook().TipDue(D,Due);
+                const int32 Tips=(D.Stays[Due].AskState==EAskState::Answered?FReception::ThankYouTip:0)+Site.RoomThemes().TipDue(D,Due)+Site.VipBook().TipDue(D,Due)+Site.Breakfast().TipDue(D,Due);
                 Primary=Tips?FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+Tips):
                     FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
             }
@@ -1129,7 +1131,8 @@ void AShiftHUD::DrawHUD()
         Panel(26,23,279,79,Navy);
         Panel(26,23,4,79,Gold);
         const bool Supplies=Job.Task==Chore::Stockroom;
-        Line(Supplies?Job.Title:FString::Printf(TEXT("%d   /   %s"),Job.Room+101,*Job.Title),45,32,20,Cream);
+        const bool Cooking=Job.Task==Chore::Breakfast;
+        Line(Supplies || Cooking?Job.Title:FString::Printf(TEXT("%d   /   %s"),Job.Room+101,*Job.Title),45,32,20,Cream);
         Line(Job.Meter,45,58,18,Mint);
         Panel(45,84,241,5,FLinearColor(.12f,.23f,.23f,1.f));
         Panel(45,84,241*Job.Fraction,5,Mint);
@@ -1137,6 +1140,18 @@ void AShiftHUD::DrawHUD()
         Line("Right mouse   Back",W-123,33,19,White,true);
         Panel(W*.5f-387,H-71,774,48,Navy);
         Line(Job.Hint,W*.5f,H-59,22,White,true);
+        if(const FBreakfastWork& Pan=Site.BreakfastWork(); Cooking && Pan.Batter && !Pan.Out)
+        {
+            // How done the waffle is: pale, golden, burnt, and a mark that runs along them.
+            const float BarL=W*.5f-160, BarY=H-101, Scale=320/FBreakfastWork::Coal();
+            const float Gold0=FBreakfastWork::Golden()*Scale, Burnt0=FBreakfastWork::Burnt()*Scale;
+            Panel(BarL-14,BarY-31,348,53,Navy);
+            Line(Pan.Look(),W*.5f,BarY-26,18,Pan.Kind()==Fed::Golden?Gold:Cream,true);
+            Panel(BarL,BarY,Gold0,10,FLinearColor(.74f,.62f,.36f,1.f));
+            Panel(BarL+Gold0,BarY,Burnt0-Gold0,10,Gold);
+            Panel(BarL+Burnt0,BarY,320-Burnt0,10,FLinearColor(.06f,.03f,.02f,1.f));
+            Panel(BarL+Pan.Cook*Scale-2,BarY-4,4,18,White);
+        }
         if(Supplies)
         {
             const float CX=W*.5f,CY=H*.5f;
@@ -1501,9 +1516,14 @@ void AShiftHUD::DrawHUD()
                 Kept=Kept.Left(Comma);
                 Why=Kept+FString::Printf(TEXT("  + %d more"),++Cut);
             }
+            // What they said about breakfast, where there is room for it beside the reasons.
+            const FString Ate=FBreakfast::Praise(Last);
+            const bool Pleased=Why.IsEmpty();
+            if(Pleased) Why=Ate;
+            else if(!Ate.IsEmpty() && Wide(Why+TEXT("  /  ")+Ate,13)<=365) Why+=TEXT("  /  ")+Ate;
             Snug(FString::Printf(TEXT("Last checkout    /    %d    /    $%d%s    /    %d of 5 stars"),
                 101+Last.Room,Last.Amount,Last.Tip?TEXT(" with tip"):TEXT(""),Last.Stars),49,512,18,365,Cream);
-            if(!Why.IsEmpty()) Snug(Why,49,531,16,365,Gold);
+            if(!Why.IsEmpty()) Snug(Why,49,531,16,365,Pleased?Mint:Gold);
             // With nothing to complain about, a guest who swam has something nice to say.
             else if(Last.Swam) Snug(FSwimPool::Praise(Last),49,531,16,365,Mint);
         }

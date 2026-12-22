@@ -30,17 +30,19 @@ namespace PacingSim
         // How many of the crew they hire, and from which day.
         int32 Crew;
         int32 HiresFrom;
+        // How breakfast comes out once there is a counter: one of Fed's, or none for an owner who never makes it.
+        uint8 Cooks;
     };
-    inline constexpr FHabits Careful = {"careful", 0, 0, 0, 0, 0, 6, 0, 2, 0, 1, 5};
-    inline constexpr FHabits Average = {"average", 5, 6, 8, 6, 6, 4, 1, 2, 40, 2, 6};
-    inline constexpr FHabits Sloppy = {"sloppy", 0, 2, 12, 2, 3, 3, 3, 1, 0, 2, 8};
+    inline constexpr FHabits Careful = {"careful", 0, 0, 0, 0, 0, 6, 0, 2, 0, 1, 5, Fed::Golden};
+    inline constexpr FHabits Average = {"average", 5, 6, 8, 6, 6, 4, 1, 2, 40, 2, 6, Fed::Soft};
+    inline constexpr FHabits Sloppy = {"sloppy", 0, 2, 12, 2, 3, 3, 3, 1, 0, 2, 8, Fed::None};
 
     // What an owner buys first when several things are within reach. Each is only an order of the same list.
     // Nothing never buys anything at all.
     enum class ETaste : uint8 { Cheapest, SuitesOnly, BigFirst, Nothing };
 
     // Everything money can buy once, in one list. Wages, stock and repairs are not goals.
-    enum EGoal : int32 { Cloth, Cart, Express, Ice, Drinks, Refurb1, Refurb2, Refurb3, Refurb4, Kit1, Kit2, Lot, Wing, Neon, Donut, Cowboy, Haunted, Ufo, Gold1, Gold2, Gold3, Gold4, Gold5, Gold6, Pool1, Pool2, Pool3, Pool4, Goals };
+    enum EGoal : int32 { Cloth, Cart, Express, Ice, Drinks, Refurb1, Refurb2, Refurb3, Refurb4, Kit1, Kit2, Lot, Wing, Neon, Donut, Cowboy, Haunted, Ufo, Gold1, Gold2, Gold3, Gold4, Gold5, Gold6, Pool1, Pool2, Pool3, Pool4, Counter, HelpYourself, Goals };
     struct FDayLine
     {
         int32 Day = 0, Cash = 0, Level = 0, Stars = 0, Takings = 0;
@@ -65,6 +67,7 @@ namespace PacingSim
         FFame Fame;
         FGoldStars Gold;
         FSwimPool Pool;
+        FBreakfast Kitchen;
         TArray<FString> News;
         std::vector<FDayLine> Days;
         int32 BoughtOn[Goals] = {};
@@ -73,6 +76,7 @@ namespace PacingSim
         int32 EventsHeld = 0, EventsNet = 0;
         // Stars a swim gave back, and mornings the pool was closed.
         int32 Saved = 0, Green = 0;
+        int32 Breakfasts = 0;
         // The day each line of the road to five stars got its tick, and the first day with all of them.
         int32 TickedOn[RoadStep::Count] = {};
         int32 RoadDone = 0;
@@ -98,6 +102,7 @@ namespace PacingSim
 
         int32 PriceOf(int32 G) const
         {
+            if (G >= Counter) return G == Counter ? FBreakfast::Price : FBreakfast::SignPrice;
             if (G <= Express) return FToolkit::Price(G);
             if (G <= Drinks) return FVending::Price(G == Ice ? Machine::Ice : Machine::Vending);
             if (G <= Refurb4) return R::RefurbPrice;
@@ -113,6 +118,8 @@ namespace PacingSim
         bool IsEarned(int32 G) const
         {
             const R& D = M.Desk;
+            if (G == Counter) return D.Level() >= FBreakfast::GateLevel;
+            if (G == HelpYourself) return Kitchen.Owned && Kitchen.Made >= FBreakfast::SignAfter;
             if (G < Lot) return true;
             if (G == Wing) return D.WingEarned();
             if (G < Cowboy) return D.WorkEarned(WorkOf(G)) && M.Corner.WorkReady(WorkOf(G));
@@ -156,7 +163,8 @@ namespace PacingSim
             if (PriceOf(G) > MoneyFor(G)) return false;
             const int32 Cash = D.Books.Cash, Kept = Cash - D.Spendable();
             bool Paid = false;
-            if (G <= Express) Paid = Tools.Buy(G, D);
+            if (G >= Counter) Paid = (G == Counter ? Kitchen.Buy(D) : Kitchen.BuySign(D)) == EBreakfastSale::Done;
+            else if (G <= Express) Paid = Tools.Buy(G, D);
             else if (G <= Drinks) Paid = M.Corner.Buy(G == Ice ? Machine::Ice : Machine::Vending, D);
             else if (G <= Refurb4) Paid = D.Refurbish(G - Refurb1);
             else if (G <= Kit2) { const int32 I = EmptyRoom(false); Paid = I != INDEX_NONE && M.Themes.Buy(I, G - Kit1 + 1, D) == EThemeSale::Done; }
@@ -251,12 +259,14 @@ namespace PacingSim
             FDayLine Line;
             Line.Day = D.Day;
             const int32 Before = D.Books.Entries.Num();
+            if (H.Cooks && Kitchen.Serve(D, H.Cooks)) ++Breakfasts;
             while (D.Due() != INDEX_NONE)
             {
                 const int32 I = D.Due();
                 if (!M.Themes.Collect(D, I, M.Rooms[I])) { Sound = false; return; }
                 Gold.Forgive(D);
                 Saved += Pool.Thank(D);
+                Kitchen.Thank(D);
                 Critics.Review(D, I);
                 M.Book.Remember(D);
                 Hall.Hang(M.Vips.Remember(D, News), D.Day, D);
@@ -362,6 +372,7 @@ namespace PacingSim
         {
             std::printf("        (%s: lot %d, wing %d, neon %d, donut %d, cowboy %d, haunted %d, UFO %d, five stars %d; longest wait between purchases %d days, longest with nothing to save for %d)\n", H.Name,
                 BoughtOn[Lot], BoughtOn[Wing], BoughtOn[Neon], BoughtOn[Donut], BoughtOn[Cowboy], BoughtOn[Haunted], BoughtOn[Ufo], Fame.Day, LongestWait(LastBuy()), LongestIdle(LastBuy() - 1));
+            std::printf("            breakfast: counter %d, sign %d, made by hand %d times\n", BoughtOn[Counter], BoughtOn[HelpYourself], Breakfasts);
             std::printf("            the road: level %d, wing %d, donut %d, suites %d, photos %d, events %d, gold stars %d, pool %d (bought %d, %d, %d, %d; %d stars given back, green on %d mornings); $%d in the till at the end\n", TickedOn[RoadStep::Level], TickedOn[RoadStep::Wing],
                 TickedOn[RoadStep::Donut], TickedOn[RoadStep::Suites], TickedOn[RoadStep::Photos], TickedOn[RoadStep::Events], TickedOn[RoadStep::Stars], TickedOn[RoadStep::Pool],
                 BoughtOn[Pool1], BoughtOn[Pool2], BoughtOn[Pool3], BoughtOn[Pool4], Saved, Green, M.Desk.Books.Cash);

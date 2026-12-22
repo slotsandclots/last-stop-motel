@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Breakfast.h"
 #include "Machines.h"
 #include "Reception.h"
 #include "RoadToFive.h"
@@ -24,12 +25,13 @@ struct FQuietLine
         bool Earned(const FReception& Desk) const { return Desk.Level() >= Level && Desk.Rating() >= Rating; }
     };
     // Everything big the motel doesn't have yet.
-    static TArray<FGoal> Goals(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor, const FRoadToFive* Road = nullptr)
+    static TArray<FGoal> Goals(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor, const FRoadToFive* Road = nullptr, const FBreakfast* Kitchen = nullptr)
     {
         TArray<FGoal> List;
         const int32 Big = Desk.ProjectBudget();
         if (!Vending.Has(Machine::Vending)) List.Add(FGoal{TEXT("a drinks machine"), FVending::Price(Machine::Vending), 0, 0, Big, false});
         if (!Vending.Has(Machine::Ice)) List.Add(FGoal{TEXT("an ice machine"), FVending::Price(Machine::Ice), 0, 0, Big, false});
+        if (Kitchen && !Kitchen->Owned) List.Add(FGoal{TEXT("the breakfast counter"), FBreakfast::Price, FBreakfast::GateLevel, 0, Big});
         if (!Desk.Wing) List.Add(FGoal{TEXT("the closed wing"), MotelPlan::WingPrice, MotelPlan::WingLevel, MotelPlan::WingRating, Big});
         for (int32 I = 0; I < SiteWork::Count; ++I)
         {
@@ -78,9 +80,9 @@ struct FQuietLine
         return Best;
     }
     // The current goal in a few words. Never empty. With everything bought, it is what the road to five stars still asks for.
-    static FString Goal(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor, const FRoadToFive* Road = nullptr)
+    static FString Goal(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor, const FRoadToFive* Road = nullptr, const FBreakfast* Kitchen = nullptr)
     {
-        const TArray<FGoal> List = Goals(Desk, Vending, Decor, Road);
+        const TArray<FGoal> List = Goals(Desk, Vending, Decor, Road, Kitchen);
         const int32 Best = Pick(List, Desk);
         if (Best == INDEX_NONE && Road)
             for (int32 Step = 0; Step < RoadStep::Count; ++Step)
@@ -94,13 +96,13 @@ struct FQuietLine
     }
     // Something big the till can already pay for, or else the next rung of the staff ladder, which frees the owner for
     // everything else, or else the goal to save for. Never empty.
-    static FString Next(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor, const FRoadToFive* Road = nullptr)
+    static FString Next(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor, const FRoadToFive* Road = nullptr, const FBreakfast* Kitchen = nullptr)
     {
-        const TArray<FGoal> List = Goals(Desk, Vending, Decor, Road);
+        const TArray<FGoal> List = Goals(Desk, Vending, Decor, Road, Kitchen);
         const int32 Best = Pick(List, Desk);
         if (Best == INDEX_NONE || !List[Best].Big || !List[Best].Earned(Desk) || List[Best].Purse < List[Best].Price)
             for (int32 Job = 0; Job < Crew::Count; ++Job)
                 if (!Desk.Employs(Job)) return FString::Printf(TEXT("Next hire: a %s, $%d a night"), Crew::Name(Job), FReception::WageOf(Job));
-        return Goal(Desk, Vending, Decor, Road);
+        return Goal(Desk, Vending, Decor, Road, Kitchen);
     }
 };

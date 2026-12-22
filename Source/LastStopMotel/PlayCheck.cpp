@@ -1578,6 +1578,82 @@ void ACaretaker::RunCheck()
         KeyEvent(EKeys::Escape,IE_Released);
         Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
         break;
+    // The breakfast counter: the crate it comes in, then a breakfast made by hand for three guests and the first of them
+    // checking out.
+    case 202:
+        Move(190,-637,{45,-637,55});
+        WaitChecks=0;
+        break;
+    case 203:
+        Photo("BreakfastCrate");
+        Expect(!Site->Breakfast().Owned && Focus()==FName(TEXT("Breakfast")),TEXT("The breakfast counter waits in its crate under the lobby window"));
+        break;
+    case 204:
+        if(WaitChecks==0)
+        {
+            Expect(Site->StageBreakfast() && Site->Breakfast().Ready(D),TEXT("With guests to check out there is breakfast to make"));
+            Expect(Site->Objective(INDEX_NONE).Contains(TEXT("Check guests out")) && Site->Objective(INDEX_NONE).Contains(TEXT("breakfast")),TEXT("The to-do line still asks for the checkouts, and offers breakfast beside them"));
+            Move(170,-600,{34,-637,92});
+            ++WaitChecks; --CheckStep; break;
+        }
+        if(WaitChecks==1) { Photo("BreakfastCounter"); ++WaitChecks; --CheckStep; break; }
+        WaitChecks=0;
+        CheckNotes[0]=D.Books.Cash;
+        Try("Breakfast");
+        Expect(Site->Working() && Site->Work().Task==Chore::Breakfast && Site->Work().Guides.Num()==1,TEXT("Using the counter opens the breakfast close-up, with the batter first"));
+        Drag();
+        Expect(Site->BreakfastWork().Batter,TEXT("Dragging the jug over the iron pours the batter"));
+        for(const FHandGuide& G:TArray<FHandGuide>(Site->Work().Guides))
+        {
+            if(G.Item!=0) continue;
+            Pointer(G.From);
+            Grab();
+            for(int32 I=0;I<3;++I) Pointer(Site->Work().Project(FBreakfastPlan::Mug(I)));
+            ReleaseTool();
+        }
+        Expect(Site->BreakfastWork().Mugs==FBreakfastWork::AllMugs,TEXT("One sweep of the pot fills all three mugs"));
+        for(int32 Go=0;Go<2;++Go)
+            for(const FHandGuide& G:TArray<FHandGuide>(Site->Work().Guides))
+                if(G.Item==3) { Transfer(G.From,G.To); break; }
+        Expect(Site->BreakfastWork().Fruit==FBreakfastWork::AllFruit && !Site->Breakfast().MadeToday(D),TEXT("Two pieces of fruit go in the bowl, and the waffle is still to come"));
+        break;
+    case 205:
+        // Wait for the iron, take its picture, then lift the lid.
+        if(WaitChecks<100)
+        {
+            if(Site->BreakfastWork().Kind()!=Fed::Golden && ++WaitChecks<30) { --CheckStep; break; }
+            Photo("BreakfastIron");
+            WaitChecks=100; --CheckStep; break;
+        }
+        WaitChecks=0;
+        Drag();
+        Expect(Site->BreakfastWork().Out && Site->Breakfast().MadeToday(D) && Site->Breakfast().Kind==Fed::Golden,TEXT("Lifting the lid while it is golden makes a golden waffle"));
+        Expect(D.Books.Cash==CheckNotes[0]-3*FBreakfast::ServingCost && Site->Breakfast().Owed(D)==3*FBreakfast::GoldenTip,TEXT("Breakfast for three is charged once, and three tips are on the way"));
+        break;
+    case 206:
+        if(WaitChecks++==0) { --CheckStep; break; }
+        if(WaitChecks==2) { Photo("BreakfastServed"); --CheckStep; break; }
+        if(Site->Working() && WaitChecks<12) { --CheckStep; break; }
+        WaitChecks=0;
+        Expect(!Site->Working(),TEXT("The owner steps back once breakfast is out"));
+        Move(190,-590,{34,-640,92});
+        break;
+    case 207:
+    {
+        if(WaitChecks==0) { Photo("BreakfastOut"); ++WaitChecks; --CheckStep; break; }
+        if(WaitChecks==1)
+        {
+            const int32 Reviews=D.Receipts.Num();
+            Feedback(Site->Use("Desk",GetActorLocation()));
+            ClickDesk(4);
+            const bool Paid=D.Receipts.Num()==Reviews+1;
+            Expect(Paid && Fed::Kind(D.Receipts.Last().Breakfast)==Fed::Golden && D.Receipts.Last().Tip>=FBreakfast::GoldenTip,TEXT("The first guest checks out with a tip and a word about breakfast"));
+            ++WaitChecks; --CheckStep; break;
+        }
+        WaitChecks=0;
+        Photo("BreakfastThanks");
+        break;
+    }
     // The swimming pool: its board, the hole, then the finished pool with leaves in it, a splash and the opening again.
     case 208:
         Expect(Site->StagePool(0,0,false) && !Site->PoolBook().Fenced(),TEXT("The far end of the lot starts empty but for the pool's board"));

@@ -214,6 +214,8 @@ FString AMotelSite::DeskClick(int32 Button)
             ShowPool();
             NoteFame();
         }
+        // The counter is wiped down for the morning.
+        ClearBreakfast();
         ShowCustomer();
         AMotelSound::Play(this,EMotelSound::NightClose);
         // Cans the machine sold overnight, dropping one after another somewhere outside.
@@ -251,6 +253,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     const bool Forgiven=GoldRooms.Forgive(D);
     // One who swam gives back a star for noise or a call nobody answered.
     const bool Dipped=SwimPool.Thank(D);
+    // Breakfast before checkout: a tip, and for one the owner made, a star back.
+    Kitchen.Thank(D);
     // An undercover critic gives themselves away on the way out. Their notice takes turns with the regulars'.
     const FString Unmasked=Critics.Review(D,Due);
     if(!Unmasked.IsEmpty()) Regulars.News.Add(Unmasked);
@@ -302,6 +306,7 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     if(Forgiven) Notice+=TEXT("   /   Gold star room: star back");
     if(Dipped) Notice+=TEXT("   /   Pool: star back");
     else if(Bill.Swam) { Notice+=TEXT("   /   "); Notice+=FSwimPool::Praise(Bill); }
+    if(const FString Ate=FBreakfast::Praise(Bill); !Ate.IsEmpty()) Notice+=TEXT("   /   ")+Ate;
     return Notice;
 }
 

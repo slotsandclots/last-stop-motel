@@ -67,7 +67,7 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | Level | Review stars needed | Who starts stopping by |
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
-| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) and the closed wing can open (see The closed wing) |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) and the closed wing can open (see The closed wing). The breakfast counter is for sale (see Breakfast) |
 | 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. A neon sign and the World's Largest Donut can go up (see Fixing up the place). The cowboy suite is for sale (see Themed suites) |
 | 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The haunted and UFO suites are for sale (see Themed suites) |
 
@@ -230,7 +230,7 @@ On the pause screen (**Esc**):
 - **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 - **O** plays the opening again, then hands the motel back as it was.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, how far the swimming pool has got, what floats in it and who swam, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, how far the swimming pool has got, what floats in it and who swam, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the breakfast counter with its sign, the patterns you have seen and who has had breakfast this morning, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore or a breakfast you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -546,6 +546,27 @@ The drinks corner past Room 104 has an ice machine and a red drinks machine, bot
 
 Guests use the machines while you sleep, room by room, when you confirm the next morning. The takings go into the till before the night's power and water are paid, and the day summary shows them as **Ice and vending**, with how many items and bags of ice were sold. The Machines page also says which guest found the price too high, or how many sales were lost because the machine ran out. Press **E** on a machine to see its stock and last night's sales.
 
+## Breakfast
+
+From **level 2** a long crate under the lobby's front window is for sale: the **breakfast counter**, $400, waffle iron included. Aim at it and press **E** twice.
+
+On a morning with guests to check out, press **E** at the counter before you collect their bills. Everything is done with the left mouse button and takes about 15 seconds:
+
+1. Drag the **jug** over to the iron. The lid shuts and the waffle starts to cook.
+2. While it cooks, sweep the **coffee pot** over the three mugs and drag two pieces of **fruit** from the crate to the bowl.
+3. Drag the iron's handle up to **lift the lid**. The waffle holds together after 4 seconds, turns golden after 8 (a bell rings) and burns after 14. The bar above the hint shows where it has got to.
+
+- **Ingredients** cost $2 for each guest still to check out, taken when breakfast goes out. That never touches tonight's power and wages or the $48 kept for supplies. If the till is that low, collect a bill first: finished food waits for you. There is nothing to stock.
+- Every guest who had breakfast **tips**: $6 for a golden waffle, $5 for a pale or burnt one. They also give back **one star** lost to office noise or a call nobody answered, though a VIP's call stays theirs to forgive. The checkout notice and the review say what they thought of it.
+- **Skipping it costs nothing.** Guests check out, pay and rate exactly as they would without a counter.
+- The iron presses one of **eight patterns** into the waffle. You don't get to choose, and it shows all eight before one comes round again.
+- You can step away with the right mouse button and come back. The iron doesn't wait for you.
+- A **clerk** holds the first bill for 20 seconds each morning so you can get to the counter, and stops for as long as you are making breakfast.
+
+After **five breakfasts** you can hang a **Help Yourself** sign: $90, on the card at the right-hand end of the counter. On mornings you don't make breakfast, each guest then makes a plain waffle on the way out, pays for the batter and tips $3. No star comes back for those, so your own is still worth making.
+
+Breakfast's cost shares the **Supplies ordered** row of the day summary, and the tips are part of **Room payments**.
+
 ## Project notes
 
 The starting folder was empty. The supplied ZIP contained five planning documents. This project uses the installed Unreal Engine 5.9.0 build 61469031. No third-party assets are required.
@@ -555,7 +576,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
-- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button, the road to five stars and the opening cinematic.
+- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button, the road to five stars, the opening cinematic, the debug menu and a breakfast made by hand (Breakfast.cpp).
 - Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
 - The debug menu's numbers are the ones marked `static inline` instead of `static constexpr`. Source/LastStopMotel/Tuning.h lists them, one line each, and says how to add another. DebugMenu.h is its layout and DebugMenu.cpp draws it and runs the shortcuts. The scripted playtest opens the menu but never reads or writes the file.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
