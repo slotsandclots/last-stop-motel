@@ -5,6 +5,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Animation/AnimSequence.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -18,7 +19,7 @@
 // The opening cinematic: the new owner's pickup pulls in at dawn, they look over the wreck they bought,
 // and a time-lapse fixes it up into the motel the player starts with. OpeningPlan.h says where everything
 // is at each second. The set is built when the cinematic starts and taken away when it ends, so the
-// game itself carries none of it. Nothing on the set has collision.
+// game itself carries none of it, apart from the pickup until the player looks away. Nothing on the set has collision.
 
 namespace
 {
@@ -57,6 +58,7 @@ USceneComponent* AMotelSite::SetPiece(FVector P, USceneComponent* Parent)
 void AMotelSite::PlayOpening()
 {
     if(InOpening() || Working() || FameCardUp()) return;
+    DropParkedTruck();
     OpeningSet.Root=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);
     // Put away what the game shows on its first morning, and remember exactly what was put away.
     auto Hide=[this](USceneComponent* C,bool bLabel=false)
@@ -695,9 +697,9 @@ void AMotelSite::TickOpening(float Dt)
     }
     OpeningTime+=FMath::Clamp(Dt,.001f,.1f);
     // The game's own first morning is back in place on the cut to the finished motel, and its boards and prices
-    // once the bars open.
-    if(OpeningTime>=FOpeningPlan::JobStart(OpeningWreck::Power)) ShowGameAgain(OpeningTime<FOpeningPlan::Opened);
-    if(OpeningTime>=FOpeningPlan::Length) EndOpening(); else MoveOpening();
+    // while the cap has the screen dark, so nothing pops up in view.
+    if(OpeningTime>=FOpeningPlan::JobStart(OpeningWreck::Power)) ShowGameAgain(OpeningTime<FOpeningPlan::EyesAt);
+    if(OpeningTime>=FOpeningPlan::Length) EndOpening(true); else MoveOpening();
 }
 
 void AMotelSite::MoveOpening()
@@ -783,7 +785,7 @@ void AMotelSite::MoveOpening()
         SignLetters->SetText(FText::FromString(Whole?TEXT("MOTEL"):TEXT("M   TEL")));
     }
     const bool Lit=FOpeningPlan::SignLit(T);
-    Set.SignGlow->SetIntensity(Lit?(Whole?float((2600+2600*FMath::Exp(-FMath::Max(0.,T-FOpeningPlan::FixedAt(OpeningWreck::Power))*1.6))*(1-FOpeningPlan::Ease(FOpeningPlan::Length-1.6,FOpeningPlan::Length,T))):900.f):0.f);
+    Set.SignGlow->SetIntensity(Lit?(Whole?float((2600+2600*FMath::Exp(-FMath::Max(0.,T-FOpeningPlan::FixedAt(OpeningWreck::Power))*1.6))*(T<FOpeningPlan::EyesAt?1.:0.)):900.f):0.f);
     double Roll=0;
     const FVector Weed=FOpeningPlan::Tumbleweed(T,Roll);
     Set.Weed->SetVisibility(FOpeningPlan::ShotAt(T)==OpeningShot::Look,true);
@@ -963,9 +965,17 @@ void AMotelSite::ShowGameAgain(bool bKeepLabels)
 }
 
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
-void AMotelSite::EndOpening()
+void AMotelSite::EndOpening(bool bLeaveTruck)
 {
+    DropParkedTruck();
     if(!InOpening()) return;
+    if(bLeaveTruck && OpeningSet.Truck)
+    {
+        ParkedTruck=OpeningSet.Truck;
+        ParkedTruck->AttachToComponent(GetRootComponent(),FAttachmentTransformRules::KeepRelativeTransform);
+        // Something to bump into while it stands there.
+        Box({0,0,80},{400,170,160},TEXT("2A8F86"),NAME_None,ParkedTruck)->SetHiddenInGame(true);
+    }
     OpeningTime=-1;
     ShowGameAgain();
     SunLight->SetRelativeRotation(FRotator(FOpeningPlan::DayPitch,FOpeningPlan::DayYaw,0));
@@ -984,4 +994,26 @@ void AMotelSite::EndOpening()
     }
     OpeningSet=FOpeningSet{};
     SetActorTickEnabled(true);
+}
+
+// The owner's pickup is still in view when the player takes over. It drives round the back once nobody is looking.
+// True while it is still there to watch.
+bool AMotelSite::TickParkedTruck()
+{
+    if(!ParkedTruck) return false;
+    const APlayerCameraManager* Eyes=UGameplayStatics::GetPlayerCameraManager(this,0);
+    if(!Eyes) return true;
+    const FVector To=(ParkedTruck->GetComponentLocation()-Eyes->GetCameraLocation()).GetSafeNormal2D();
+    if(FVector::DotProduct(To,Eyes->GetCameraRotation().Vector().GetSafeNormal2D())<-.2) DropParkedTruck();
+    return ParkedTruck!=nullptr;
+}
+
+void AMotelSite::DropParkedTruck()
+{
+    if(!ParkedTruck) return;
+    TArray<USceneComponent*> Parts;
+    ParkedTruck->GetChildrenComponents(true,Parts);
+    for(USceneComponent* C:Parts) C->DestroyComponent();
+    ParkedTruck->DestroyComponent();
+    ParkedTruck=nullptr;
 }

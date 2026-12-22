@@ -42,8 +42,8 @@ static void OpeningChecks()
         if (T >= P::Start(OpeningShot::Boots) && T < P::Start(OpeningShot::FixUp)) OneTake &= Clip == TEXT("A_Arrive") && FMath::Abs(Act.Time - T + P::Start(OpeningShot::Boots)) < 1e-6;
     }
     CHECK(Known && OneTake, "The modelled owner always has a clip to play, in step with the shots");
-    CHECK(P::ViewAt(P::Length) == P::ViewAt(P::Start(OpeningShot::Title) - .01) && P::OwnerHere(P::Start(OpeningShot::Title) + 1) && !P::OwnerHere(P::Length),
-        "The title carries on without a cut, and the owner is gone before the camera reaches them");
+    CHECK(P::ViewAt(P::Length) == P::ViewAt(P::CheerAt) && P::TruckHere(P::Length) && P::OwnerHere(P::Start(OpeningShot::Title) + 1) && !P::OwnerHere(P::Length),
+        "The title carries on without a cut, the pickup stays put, and the owner is gone before the camera reaches them");
     CHECK(Held, "The camera only jumps at a cut, and the title carries on from the time-lapse");
 
     const FOpeningCamera End = P::Camera(P::Length, Eye, Look, 90);

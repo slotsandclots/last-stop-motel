@@ -5,7 +5,7 @@ import bpy, math, numpy as np
 from mathutils import Matrix, Vector, Quaternion
 import rig as RG, face
 bpy.ops.wm.open_mainfile(filepath='/tmp/own/tk/owner_rig_face.blend')
-arm=bpy.data.objects['Armature']; keep=set(bpy.data.objects)
+arm=bpy.data.objects['Armature']; face.add_smile(arm); keep=set(bpy.data.objects)
 R=RG.Rig(arm); src,made=RG.import_ual(); rt=RG.Retarget(R,src)
 rest,rq=R.rest,R.restq; V=Vector; FPS=30
 def hd(n): return rest[n].translation.copy()
@@ -285,7 +285,7 @@ def standing(t):
 def looking(t):
     b=ease(15.55,15.95,t); fr=None
     if b<1:
-        fr=travel(B0,MARK,13.95,15.75,t,2,-4,YW1,8); qq=rot(UZ,YW1); S=R.fk(fr)['upperarm_r'].translation; turn(fr,'spine_01',rot(qq@UX,-3)); S=R.fk(fr)['upperarm_r'].translation; put(fr,'r',S+qq@V((.02,-.10,-.51)),qq@V((-.9,-.4,0)),qq@V((.03,.05,-1)),qq@V((0,1,0)),72,40)
+        fr=travel(B0,MARK,13.95,15.75,t,2,-4,YW1,8); qq=rot(UZ,YW1); S=R.fk(fr)['upperarm_r'].translation; turn(fr,'spine_01',rot(qq@UX,-3)); S=R.fk(fr)['upperarm_r'].translation; up_=1-ease(14.05,14.6,t); turn(fr,'spine_01',rot(qq@UX,9*up_)); turn(fr,'spine_03',rot(UZ,-14*up_)); head_look(fr,-34*up_,14*up_,body=.1); S=R.fk(fr)['upperarm_r'].translation; put(fr,'r',S+qq@V((.02,-.10,-.51)).lerp(V((-.02,-.30,-.30)),up_),qq@V((-.9,-.4,0)),qq@V((.03,.05,-1)),qq@V((0,1,0)),72,40)
     yawk=26*ease(16.35,16.8,t)-52*ease(17.9,18.9,t)+22*ease(19.4,20,t); up=ease(16.4,16.85,t)-ease(19.3,20,t); dn=ease(15.62,16.05,t)*(1-ease(16.22,16.66,t))
     if b>0:
         g,f,side=standing(t); q=QM; weight(g,q,MARK,side,f)
@@ -361,7 +361,7 @@ def hips(t):
     global TOGETHER
     fr,f,side=standing(t); q=QM; k=1-ease(H+2.4,H+2.85,t); pu=lambda a,w:math.exp(-((t-a)/w)**2)
     side=.95-1.5*ease(H+.95,H+1.7,t)+.55*ease(H+2.5,H+3.0,t); weight(fr,q,MARK,side,f); breathe(fr,q,t)
-    br=ease(H+1.15,H+1.7,t)-ease(H+1.85,H+2.3,t); nod=9*(ease(H+2.3,H+2.46,t)-ease(H+2.52,H+2.8,t)); end=ease(H+4.4,H+4.8,t); hit=pu(H+3.28,.055); pre=pu(H+3.08,.10)
+    br=ease(H+1.15,H+1.7,t)-ease(H+1.85,H+2.3,t); nod=9*(ease(H+2.3,H+2.46,t)-ease(H+2.52,H+2.8,t))+10*(ease(H+3.62,H+3.78,t)-ease(H+3.84,H+4.1,t)); end=ease(H+4.4,H+4.8,t); hit=pu(H+3.28,.055); pre=pu(H+3.08,.10)
     lk=lambda x:20*(1-ease(H+.25,H+.6,x))-34*(ease(H+.35,H+.75,x)-ease(H+1.0,H+1.45,x)); yawk=lk(t); yc=lk(t-.13)
     st=math.sin((t-(H+3.62))*2*math.pi*3.4)*(ease(H+3.62,H+3.75,t)-ease(H+4.3,H+4.45,t))
     turn(fr,'spine_01',rot(q@UY,-4*br-2*k+3*hit-4*pre+10*end)@rot(UZ,yc*.10)); turn(fr,'spine_02',rot(UZ,yc*.12+3*st)); turn(fr,'spine_03',rot(q@UY,-4*br-3*pre+3*hit)@rot(UZ,yc*.12)); shrug(fr,q,8*br-1.5+5*hit)
@@ -374,14 +374,14 @@ def hips(t):
         else: start=(H+2.4,(.05+.01*math.sin(t*1.3),g*.085,-.505),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),32)
         cen=I@(W['spine_03'].translation+q@V((.35,-.035,.03))-S); meet=lambda y,x=0,z=0:cen+V((x,g*y,z))
         # palms flat together with one hand turned across the other, so fingers lie over the back of it and never between
-        cd=V((.80,-g*.02,.60)) if s=='r' else V((.76,-g*.02,.65)); cp=V((0,-g,0)); ce=(-.3,g*1,-.6); w1=meet(PALM); sl=V((.026,0,.022))*(st if s=='r' else -st)
+        cd=V((.80,-g*.02,.60)) if s=='r' else V((.76,-g*.02,.65)); cp=V((0,-g,0)); ce=(-.3,g*1,-.6); w1=meet(PALM); sl=V((.034,0,.028))*(st if s=='r' else -st)
         ks=[start,(H+2.78,meet(.20,-.05,-.14),ce,(.75,-g*.15,.4),(0,-g,.1),26),(H+3.14,meet(.27,-.02,.02),ce,cd,cp,12),(H+3.25,w1,ce,cd,cp,1),(H+3.36,meet(PALM+.022),ce,cd,cp,1),(H+3.5,w1+sl,ce,cd,cp,1),(H+4.35,w1+sl,ce,cd,cp,2),(H+4.62,meet(.17,-.06,-.22),(-.6,g*.7,-.5),(.6,-g*.1,-.6),cp,28),(H+4.95,(.08,g*.085,-.49),(-.9,g*.35,-.1),(.22,-g*.08,-1),(.12,-g,0),30)]
         TOGETHER=1.0 if H+3.0<t<H+4.55 else TOG0
         path(fr,s,ks,ph,q,S,LIM_BEND+30*(ease(H+2.85,H+3.1,ph)-ease(H+4.35,H+4.6,ph)))
     TOGETHER=TOG0; follow(fr,['toolbox','hammer']); return fr
 PALM=.027
 HIP=None; HIPW=(-.02,.215,.13); HIPD=(.62,-.35,-.62); HIPP=(0,0,-.1)
-BOX=V((.10,-.33,.40))   # wrist when the box stands on the ground, from the mark in the walk's heading
+BOX=V((.10,-.42,.40))   # wrist when the box stands on the ground, from the mark in the walk's heading
 def lift(t):
     """Down on the front knee's side with a straight back, hand closed on the handle, and up with the legs."""
     k=1-ease(W0+.10,W0+.72,t); q=rot(UZ,YW2); fr=place(idle(0),MARK,YW2); fr['P']+=q@V((-.05*k,-.05*k,-.36*k)); turn_all(fr,rot(q@UY,30*k)); turn(fr,'spine_01',rot(q@UY,16*k)@rot(q@UX,8*k-4*(1-k))); turn(fr,'spine_03',rot(q@UX,-3*(1-k)))
@@ -400,8 +400,7 @@ def carried(t):
     S=R.fk(fr)['upperarm_r'].translation; swing=.018*max(-1,min(1,sw)); put(fr,'r',S+q@V((.02+swing,-.10,-.51)),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72,40)
     lag=(math.sin((t-29.6)*5.6)); props(fr,q@rot(UY,2.5*lag)@rot(UX,1.5)); return fr
 def arrive(t):
-    if t<13.85: return climb(t)
-    if t<14.15: return blend(climb(min(t,14.12)),looking(t),ease(13.85,14.15,t))
+    if t<13.99: return climb(t)      # the cut hides the toolbox coming off the truck
     if t<H-.01: return looking(t)
     if t<W0-.01: return hips(t)
     return carry(t)
@@ -481,20 +480,21 @@ def faces(name,fr,t0):
     n=len(fr); hq=[f['Q']['head']@rq['head'].inverted() for f in fr]; loop=name not in('A_Drive','A_Arrive','A_Cheer'); yw=[]
     for q in hq: d=q@UX; yw.append((math.atan2(d.y,d.x),math.asin(max(-1,min(1,-d.z)))))
     for i,f in enumerate(fr):
-        t=t0+i/FPS; a=b=c=0; jw=br=wo=0
+        t=t0+i/FPS; a=b=c=0; jw=br=wo=sm=sr=0
         if not loop:
             j=min(n-1,i+4); dy=(yw[j][0]-yw[i][0]+math.pi)%(2*math.pi)-math.pi; a=max(-16,min(16,math.degrees(dy)*.9)); b=max(-10,min(12,math.degrees(yw[j][1]-yw[i][1])*.9))
-            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.5,1.34,2.9]
+            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.5,.93,2.9]
             c=max([ease(x-.07,x,t)*(1-ease(x+.05,x+.16,t)) for x in bl])
         if name=='A_Arrive':
             jw=syl(t,SAY); hm=ease(H+.1,H+.4,t)-ease(H+1.2,H+1.7,t); on_=ease(H+1.7,H+2.0,t)-ease(H+4.2,H+4.5,t); ad=ease(16.8,17.0,t)-ease(19.4,19.7,t)
             br=1.2*on_-.35*hm+.9*(ease(17.3,17.55,t)-ease(18.0,18.3,t))-.3*ad; wo=8*ad+7*hm-3*on_
+            sm=.45*(ease(H+3.15,H+3.5,t)-ease(H+4.5,H+4.9,t)); sr=.15*sm
             dart=lambda x0,x1:ease(x0,x0+.05,t)-ease(x1,x1+.05,t)
             a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
-        if name=='A_Cheer': gl=ease(1.2,1.5,t)-ease(3.6,4.2,t); br=.8*gl; jw=2.2*(ease(1.25,1.5,t)-ease(3,3.6,t)); b-=6*gl; c+=.10*gl
+        if name=='A_Cheer': gl=ease(1.0,1.35,t)-ease(3.6,4.2,t); br=.9*gl; sm=sr=1.4*ease(1.02,1.5,t); jw=1.0*(ease(1.05,1.35,t)-ease(3,3.6,t)); b-=6*gl; c+=.16*gl
         if name=='A_Arrive' and (H+1.7<t<H+4 or 16.95<t<19.4): c-=.12
         b=max(-14,min(18,b)); c=min(1,c+(1-c)*max(0,face.lid_for_pitch(b)))
-        for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]
+        for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('smile_l',face.smile(sm,'l')),('smile_r',face.smile(sr,'r')),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]
 def ground(name,act,fr,t0):
     """From the set-down until the shot changes, the toolbox bone stands still on the ground instead of following the hand."""
     if name!='A_Arrive': return

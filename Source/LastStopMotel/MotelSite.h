@@ -343,7 +343,7 @@ public:
 
     // The opening cinematic (Opening.cpp): plays before the first shift, and again from the pause screen.
     void PlayOpening();
-    void EndOpening();
+    void EndOpening(bool bLeaveTruck=false);
     bool InOpening() const { return OpeningTime>=0; }
     // Seconds into the cinematic, or -1 when it isn't playing.
     double OpeningClock() const { return OpeningTime; }
@@ -351,6 +351,10 @@ public:
 private:
     double OpeningTime=-1;
     UPROPERTY() FOpeningSet OpeningSet;
+    // The pickup, left standing after the cinematic until the player looks away.
+    UPROPERTY() TObjectPtr<USceneComponent> ParkedTruck;
+    bool TickParkedTruck();
+    void DropParkedTruck();
     static constexpr int32 DustPuffs=40;
     USceneComponent* SetPiece(FVector Pos, USceneComponent* Parent=nullptr);
     void BuildOpeningTruck();

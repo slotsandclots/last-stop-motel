@@ -158,13 +158,13 @@ struct FOpeningPlan
         return P;
     }
     // The pickup goes round the back while the camera is close on Room 101, and stands out front again for the
-    // title, until the owner's eyes open on the game.
+    // title. The game then keeps it until the player looks away.
     static bool TruckHere(double T)
     {
         // Out of the way of the time-lapse's close views, and there in every wide one.
         if (T < Start(OpeningShot::FixUp)) return true;
         const int32 Job = JobAt(T);
-        return Job == OpeningWreck::SaleBoard || Job == OpeningWreck::Entrance || Job == OpeningWreck::Room102 || Job == OpeningWreck::Junk || (Job == OpeningWreck::Power && T < EyesAt);
+        return Job == OpeningWreck::SaleBoard || Job == OpeningWreck::Entrance || Job == OpeningWreck::Room102 || Job == OpeningWreck::Junk || Job == OpeningWreck::Power;
     }
 
     // ---- The new owner -----------------------------------------------------------------------------
@@ -346,7 +346,7 @@ struct FOpeningPlan
     }
 
     // Cuts inside a shot: to the owner's face for the first line, and again once the sign has come on.
-    static constexpr double AdAt = 16.72, FaceAt = 41.42, CheerAt = 42.2;
+    static constexpr double AdAt = 16.72, FaceAt = 41.2, CheerAt = 42.2;
 
     // ---- Camera ------------------------------------------------------------------------------------
     // HomeEye and HomeLook are the owner's own eyes at the start of the game, where the last shot ends.

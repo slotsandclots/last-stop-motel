@@ -37,6 +37,24 @@ def brow(raise_=0,worry=0,side='l'):
 def lid_for_pitch(pitch): 
     """How far the lid should follow a look down (+) or up (-); add it to the blink, then clamp to 1."""
     return max(-.2,min(.6,pitch*.022))
+SMILE=(.10,.010,1.542)        # above and inside the mouth's corner: turning it slides the corner up and out
+def smile(k=0,side='l'):
+    """1 = a broad smile, .5 = a small one. The corner of the mouth and the cheek above it."""
+    return _r(_X,13*k if side=='l' else -13*k)
+def add_smile(arm,corner=(.137,.0265,1.5265)):
+    """Two more bones, smile_l and smile_r, on a rig that already has the face. Run once after loading it."""
+    import bpy, numpy as np
+    if 'smile_l' in arm.data.bones: return
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active=arm; arm.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); eb=arm.data.edit_bones
+    for n,g in(('smile_l',1),('smile_r',-1)):
+        p=Vector((SMILE[0],SMILE[1]*g*-1,SMILE[2])); b=eb.new(n); b.head=p; b.tail=p+Vector((0,0,.03)); b.roll=0; b.parent=eb['head']; b.use_connect=False; b.use_deform=True
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for o in bpy.data.objects:
+        if o.type!='MESH' or o.parent!=arm or o.name.split('_',1)[-1] not in('body','beard','mustache'): continue
+        c=np.array([v.co[:] for v in o.data.vertices]); F={}
+        for n,g in(('smile_l',1),('smile_r',-1)):
+            y=c[:,1]*g; dy=(y-corner[1])/.019; dz=c[:,2]-corner[2]; dz=np.where(dz>0,dz/.024,dz/.014); F[n]=.92*np.exp(-(dy**2+dz**2))*(c[:,0]>.06)*np.clip((y-.002)/.012,0,1)
+        _apply(o,F)
 def basis(arm,bone,q):
     """Armature-space helper rotation -> the pose bone's own rotation_quaternion."""
     r=arm.data.bones[bone].matrix_local.to_quaternion(); return r.inverted()@q@r

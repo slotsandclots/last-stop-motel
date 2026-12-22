@@ -469,6 +469,7 @@ void AMotelSite::Tick(float Dt)
     // The motel stands still while the opening cinematic plays.
     if(InOpening()) { TickOpening(Dt); return; }
     bool Moving=TickTrash(Dt);
+    Moving|=TickParkedTruck();
     Moving|=WalkGuest(Dt);
     Moving|=TickStaff(Dt);
     Moving|=TickClerk(Dt);
