@@ -97,7 +97,7 @@
   "unweighted": 0,
   "lowest_foot_z": {
    "A_Hurry": -0.0,
-   "A_Brisk": -0.0005,
+   "A_Brisk": -0.0003,
    "A_Idle": -0.0001
   },
   "bag_verts_inside": 3,
@@ -185,6 +185,29 @@
     "tris 90821",
     "hurry CYCLE 2.965",
     "bag in legs (4 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Buck_anim.log)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (79 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (66 verts)"
    ],
    [
     "tris 90775",

@@ -5,13 +5,13 @@ Measured on the final clips in `Rusty.blend` (same data as the FBX files in `ani
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
 | A_Hurry | 22 | 30 | 0.7333 | **2.943** | 4.013 | 4.009–4.019 (0.004) | 0.0 |
-| A_Brisk | 20 | 30 | 0.6667 | **1.535** | 2.302 | 2.298–2.305 (0.002) | -0.0 |
+| A_Brisk | 18 | 30 | 0.6 | **1.382** | 2.303 | 2.299–2.305 (0.002) | -0.0 |
 | A_Idle | 90 | 30 | 3.0 | n/a | 0 | max foot slide 0.0045 | -0.0001 |
 
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.943 m (median per frame 2.942 m), per foot {'l': 4.013, 'r': 4.012} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.10× the authored playback rate (cadence 147–179 steps/min).
-- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.535 m.
+- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.382 m.
 - A_Hurry: pelvis X range [0.0073, 0.0073] m (first = last), head height [1.455, 1.487] m, head tilt [2.6, 2.6]°, bag bottom [0.37, 0.412] m, loop seam 0.0 mm, lowest shoe point 0.0 m.
-- A_Brisk: pelvis X range [0.0073, 0.0073] m (first = last), head height [1.518, 1.554] m, head tilt [1.8, 2.9]°, bag bottom [0.431, 0.478] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Brisk: pelvis X range [0.0073, 0.0073] m (first = last), head height [1.529, 1.601] m, head tilt [-3.5, -1.9]°, bag bottom [0.437, 0.526] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
 - A_Idle: pelvis X range [-0.032, -0.03] m (first = last), head height [1.562, 1.578] m, head tilt [-3.7, 1.5]°, bag bottom [0.468, 0.493] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 
 Per-frame planted slide speeds are in `build/Rusty/work/gaits.json`.

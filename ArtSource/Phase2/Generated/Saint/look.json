@@ -11,7 +11,7 @@
   "african": 0.032,
   "asian": 0.037
  },
- "height_m": 1.9178,
+ "height_m": 1.9175,
  "phenotype": {
   "gender": 1.0,
   "age": 0.708,
@@ -85,7 +85,6 @@
  },
  "slots": [
   "char_atlas",
-  "fabric_cotton__2A231E",
   "fabric_cotton__332A24",
   "fabric_cotton__3A312A",
   "fabric_cotton__4A3F38",
@@ -101,7 +100,7 @@
   "gen_skin_middleage_caucasian_male_stubble__C5885F",
   "leather__9A7048"
  ],
- "tris": 120858,
+ "tris": 131050,
  "hurry_cycle_m": 2.946,
  "qa": {
   "ok": false,
@@ -110,7 +109,7 @@
   "unweighted": 0,
   "lowest_foot_z": {
    "A_Hurry": -0.0,
-   "A_Brisk": -0.0,
+   "A_Brisk": -0.0003,
    "A_Idle": -0.0001
   },
   "bag_verts_inside": 1,
@@ -124,8 +123,8 @@
    "brows": 0.4933,
    "chain": 0.4212,
    "fringe": 0.3922,
-   "locks": 0.409,
-   "locksGrey": 0.4141,
+   "locks": 0.4169,
+   "locksGrey": 0.4278,
    "moustache": 0.469,
    "outfit": 0.0407,
    "pendant": 0.461,
@@ -133,8 +132,8 @@
    "shadesF": 0.3289,
    "shadesL": 0.0,
    "shoes": 0.0153,
-   "strands": 0.0863,
-   "strandsGrey": 0.093,
+   "strands": 0.0879,
+   "strandsGrey": 0.0738,
    "under": 0.0,
    "vestIn": 0.0381
   },
@@ -234,6 +233,30 @@
    ],
    [
     "tris 120858"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Saint_anim.log)"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "tris 130162"
+   ],
+   [
+    "tris 130162"
+   ],
+   [
+    "tris 130298"
+   ],
+   [
+    "tris 131050"
    ]
   ]
  },
