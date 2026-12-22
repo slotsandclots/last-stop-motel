@@ -156,6 +156,9 @@ static void SoundRuleChecks()
     CHECK(FSoundBook::Press(20, 20, "Not enough cash. You have $20.") == EMotelSound::Refused &&
         FSoundBook::Press(20, 20, "You already own the ice machine.") == EMotelSound::Refused &&
         FSoundBook::Press(20, 20, "Room 101 is already Western.") == EMotelSound::Refused &&
+        FSoundBook::Press(20, 20, "The Haunted suite needs motel level 4. You are at level 1.") == EMotelSound::Refused &&
+        FSoundBook::Press(20, 20, "Gold stars need motel level 4. You are at level 1.") == EMotelSound::Refused &&
+        FSoundBook::Press(20, 20, "Room 101 is the Cowboy suite. Pick another room.") == EMotelSound::Refused &&
         FSoundBook::Press(20, 20, "Hire a housekeeper first.") == EMotelSound::Refused, "Being turned down has its own soft sound");
     CHECK(FSoundBook::Press(20, 20, "") == EMotelSound::Click && FSoundBook::Press(20, 20, "Price set to $3 an item.") == EMotelSound::Click &&
         FSoundBook::Press(20, 20, "The clerk has gone home.") == EMotelSound::Click, "Everything else is a plain click");

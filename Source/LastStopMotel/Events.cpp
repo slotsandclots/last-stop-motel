@@ -1,5 +1,6 @@
 #include "Events.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
@@ -408,7 +409,11 @@ FString AMotelSite::EventUse(const FString& Tag)
     {
         if(!Events.Offered()) return {};
         const FString Short=FString::Printf(TEXT("Needs $%d up front  /  You can spend $%d"),Plan.UpFront,Register.ProjectBudget());
-        if(Yes && !Events.CanPay(Register)) return Short;
+        if(Yes && !Events.CanPay(Register))
+        {
+            AMotelSound::Play(this,EMotelSound::Refused);
+            return Short;
+        }
         // As at the other boards: the first press asks, and a second one a moment later answers.
         const int32 Answer=Yes?1:2;
         const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
@@ -428,6 +433,7 @@ FString AMotelSite::EventUse(const FString& Tag)
             return FString::Printf(TEXT("%s understands  /  Maybe next time"),Plan.Organiser);
         }
         if(!Events.Accept(Register)) return Short;
+        AMotelSound::Play(this,EMotelSound::Purchase);
         ShowEvents();
         return FString::Printf(TEXT("Booked for day %d  /  Three crates wait in the lot"),Events.Date);
     }
@@ -436,10 +442,12 @@ FString AMotelSite::EventUse(const FString& Tag)
         if(Tag!=FString::Printf(TEXT("Event%d"),I)) continue;
         if(Events.ClearHeap(I,Register))
         {
+            AMotelSound::Play(this,EMotelSound::Can);
             ShowEvents();
             return FString::Printf(TEXT("Cans cleared  /  +$%d deposit"),FMotelEvents::HeapPays);
         }
         if(!Events.SetUp(I)) return {};
+        AMotelSound::Play(this,EMotelSound::BoxDown);
         ShowEvents();
         return FString::Printf(TEXT("Set up: %s  /  %d of %d"),Plan.Spots[I],Events.SpotsDone(),FMotelEvents::Spots);
     }

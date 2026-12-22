@@ -134,6 +134,8 @@ FString AMotelSite::Objective(int32 Inside) const
         }
         return TEXT("Clean in any order");
     }
+    // What the ending still asks for, for the goals below.
+    const FRoadToFive Ahead=RoadAhead();
     // A clerk on staff looks after bills, check-ins and wake-up calls, so those only come up here
     // when the clerk has no room to give the waiting guest.
     const bool DeskCovered=Clerk.Hired();
@@ -184,7 +186,7 @@ FString AMotelSite::Objective(int32 Inside) const
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
         if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
         // A weekend event: an offer to answer, something to set up, or what its day still needs.
-        if(const FString Event=Events.ToDo(EventView(),FQuietLine::Goal(Register,Vending,Themes)); !Event.IsEmpty()) return Event;
+        if(const FString Event=Events.ToDo(EventView(),FQuietLine::Goal(Register,Vending,Themes,&Ahead)); !Event.IsEmpty()) return Event;
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
@@ -195,7 +197,7 @@ FString AMotelSite::Objective(int32 Inside) const
         if(const int32 Grand=Themes.ToBuild(Register); Grand!=Suite::None)
             return FString::Printf(TEXT("Advance to morning  /  Or build the %s on the Themes page: $%d"),FSuites::Plan(Grand).Name,FSuites::Plan(Grand).Price);
         // Otherwise the day ends with the big thing the motel is saving for.
-        return TEXT("Advance to morning  /  ")+FQuietLine::Goal(Register,Vending,Themes);
+        return TEXT("Advance to morning  /  ")+FQuietLine::Goal(Register,Vending,Themes,&Ahead);
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
@@ -230,7 +232,7 @@ FString AMotelSite::Objective(int32 Inside) const
     // The staff have the rest in hand: say who is busy with what, and what the motel could go for next.
     const FString Busy=KeeperRoom!=INDEX_NONE?FString::Printf(TEXT("Housekeeper is turning over Room %d"),101+KeeperRoom):
         DeskCovered?TEXT("Clerk: ")+ClerkStatus():FString(TEXT("Everything is in hand"));
-    return Busy+TEXT("  /  ")+FQuietLine::Next(Register,Vending,Themes);
+    return Busy+TEXT("  /  ")+FQuietLine::Next(Register,Vending,Themes,&Ahead);
 }
 
 FString AMotelSite::MendLine(bool Urgent) const

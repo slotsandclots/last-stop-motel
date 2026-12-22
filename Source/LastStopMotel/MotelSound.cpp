@@ -228,6 +228,13 @@ void AMotelSound::Tick(float Dt)
 // Makes one more sound's samples, so none has to be made at the moment it is needed.
 void AMotelSound::MakeNext()
 {
+    // The background loops first: they are wanted from the start.
+    for(int32 I=0;I<FSoundBook::Loops;++I)
+    {
+        if(!Made[FSoundBook::FirstLoop+I][0].IsEmpty()) continue;
+        Samples(EMotelSound(FSoundBook::FirstLoop+I),0);
+        return;
+    }
     while(NextToMake<FSoundBook::Count*FSoundBook::MostTakes)
     {
         const EMotelSound Sound=EMotelSound(NextToMake/FSoundBook::MostTakes);
@@ -263,7 +270,8 @@ void AMotelSound::TickBed(int32 Which,float Want,float Dt)
     // Fades over a second or so, both as the game starts and as the owner walks in and out.
     Bed.Level=FMath::FInterpConstantTo(Bed.Level,Want,Dt,.8f);
     const float Loud=FMath::Max(BarelyThere,FSoundBook::Cue(Sound).Gain*Bed.Level*FSoundVolume::Scale(Volume));
-    const TArray<int16>& Data=Samples(Sound,0);
+    // Empty until MakeNext gets to it, a frame or so in.
+    const TArray<int16>& Data=Made[int32(Sound)][0];
     const int32 Bytes=Data.Num()*int32(sizeof(int16));
     if(!Bytes) return;
     if(!IsValid(Bed.Player) || !Bed.Player->IsPlaying())

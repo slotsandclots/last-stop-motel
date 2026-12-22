@@ -1746,6 +1746,9 @@ static void RepairChecks()
 #include "SoundChecks.inl"
 #include "PolishChecks.inl"
 #include "BulbChecks.inl"
+// The road to five stars and the gold star rooms.
+#include "RoadChecks.inl"
+
 // The whole economy, day 1 to the ending.
 #include "PacingChecks.inl"
 #include "PlayReviewChecks.inl"
@@ -1794,6 +1797,8 @@ int main()
     LobbyWayChecks();
     RoadSignChecks();
     BulbChecks();
+    GoldStarChecks();
+    RoadChecks();
     PacingChecks();
     PlayReviewChecks();
     std::printf("\n%d passed, %d failed\n", Passed, Failed);

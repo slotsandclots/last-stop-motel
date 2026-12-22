@@ -161,6 +161,8 @@ struct FSoundBook
         for (const TCHAR* No : {TEXT("Not enough cash"), TEXT("Up to "), TEXT("Limit "), TEXT("Hire a "), TEXT("Turn over one room"),
                 TEXT("Add a case"), TEXT("Buy the drinks machine"), TEXT("Prices run"), TEXT("You already own")})
             if (Note.StartsWith(No)) return EMotelSound::Refused;
+        for (const TCHAR* No : {TEXT(" needs motel level"), TEXT(" need motel level"), TEXT(" stars. The motel has"), TEXT("Pick another room"), TEXT("Move the suite first")})
+            if (Note.Contains(No)) return EMotelSound::Refused;
         if (Note.Contains(TEXT(" is already ")) || Note.Contains(TEXT(" has a guest"))) return EMotelSound::Refused;
         return EMotelSound::Click;
     }

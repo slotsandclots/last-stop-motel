@@ -119,6 +119,28 @@ static void QuietLineChecks()
                 }
     CHECK(Always && Longest <= 52, "It always has something to say, on one row");
     CHECK(True, "It never says the motel can afford something it can't buy, or has already bought");
+
+    // With everything else bought, the gold stars come up, then whatever the road to five stars still asks for.
+    FReception Full;
+    FVending Both;
+    FRoomThemes Dressed;
+    for (int32 K = 0; K < 120; ++K) Full.Receipts.Add({0, 0, 65, 1, 5});
+    Full.Books.Cash = 60000;
+    Full.OnBooks = 15;
+    Full.Wing = true;
+    Full.Works = 7;
+    Full.Photos = 1;
+    Both.Owned = 3;
+    for (int32 S = 0; S < Suite::Count; ++S) Dressed.Rooms[S] = RoomTheme::FirstSuite + S;
+    FGoldStars Gold;
+    FRoadToFive Road = FRoadToFive::Of(Full, Dressed, Gold, 0);
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == FString::Printf("You can afford a gold star room: $%d", FGoldStars::FirstPrice), "Gold stars are something to save for too");
+    Road.Golden = FRoadToFive::NeedStars;
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == "Next: Signed VIP photos  /  1 of 5", "Once everything is bought it names what the ending still asks for");
+    Road.Photos = FRoadToFive::NeedPhotos;
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road).Len() <= 52 && FQuietLine::Goal(Full, Both, Dressed, &Road).Contains("Weekend events"), "One thing at a time, on one row");
+    Road.Events = FRoadToFive::NeedEvents;
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road).StartsWith("Nothing left to buy"), "And only then is there nothing left");
 }
 
 static bool CrossesDesk(const FVector& A, const FVector& B)

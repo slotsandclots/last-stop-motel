@@ -37,6 +37,10 @@ public:
     UPROPERTY() TObjectPtr<AMotelSite> Site;
     FString Notice;
     float NoticeEnd = 0;
+    // The last notice that chimed and when, so one that comes back after being cut short stays quiet.
+    FString Chimed;
+    double ChimedAt = 0;
+    static constexpr double ChimeAgain = 30;
     // A new motel level being announced, and the seconds it still has on screen (see ShiftHUD.cpp).
     FString LevelNotice;
     float LevelNoticeLeft = 0;

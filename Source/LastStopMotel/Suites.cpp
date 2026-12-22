@@ -1,5 +1,6 @@
 #include "Suites.h"
 #include "MotelSite.h"
+#include "MotelSound.h"
 #include "SuiteData.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -120,6 +121,8 @@ void AMotelSite::SuiteClick(int32 Button)
     if(Themes.BuySuite(In,S,Register)!=ESuiteSale::Done) return;
     ShowThemes();
     Page.Note=Themes.SuiteDone(S,Cost,Register);
+    // A suite is part of the road to five stars.
+    NoteFame();
 }
 
 FString AMotelSite::SuitePrompt(int32 S) const
@@ -135,6 +138,7 @@ FString AMotelSite::SettleSuite(int32 S,FVector Visitor)
     if(Rooms[In].State()==ERoomState::Occupied) return TEXT("Occupied  /  Do not disturb");
     if(InsideRoom(Visitor)!=In) return TEXT("Step inside the room first");
     Themes.Settle(S);
+    AMotelSound::Play(this,EMotelSound::ChoreDone);
     ShowSuites();
     return FString(FSuites::Plan(S).Fixed);
 }

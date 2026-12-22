@@ -110,5 +110,6 @@ FString AMotelSite::WingClick()
     if(!Walking()) ShowCustomer();
     // The housekeeper, if hired, heads for the new rooms.
     SetActorTickEnabled(true);
+    NoteFame();
     return FString::Printf(TEXT("Wing open  /  Paid $%d  /  105 and 106 need a first clean"),MotelPlan::WingPrice);
 }

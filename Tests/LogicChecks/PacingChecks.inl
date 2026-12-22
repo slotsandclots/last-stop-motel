@@ -36,10 +36,11 @@ namespace PacingSim
     inline constexpr FHabits Sloppy = {"sloppy", 0, 2, 12, 2, 3, 3, 3, 1, 0, 2, 8};
 
     // What an owner buys first when several things are within reach. Each is only an order of the same list.
-    enum class ETaste : uint8 { Cheapest, SuitesOnly, BigFirst };
+    // Nothing never buys anything at all.
+    enum class ETaste : uint8 { Cheapest, SuitesOnly, BigFirst, Nothing };
 
     // Everything money can buy once, in one list. Wages, stock and repairs are not goals.
-    enum EGoal : int32 { Cloth, Cart, Express, Ice, Drinks, Refurb1, Refurb2, Refurb3, Refurb4, Kit1, Kit2, Lot, Wing, Neon, Donut, Cowboy, Haunted, Ufo, Goals };
+    enum EGoal : int32 { Cloth, Cart, Express, Ice, Drinks, Refurb1, Refurb2, Refurb3, Refurb4, Kit1, Kit2, Lot, Wing, Neon, Donut, Cowboy, Haunted, Ufo, Gold1, Gold2, Gold3, Gold4, Gold5, Gold6, Goals };
     struct FDayLine
     {
         int32 Day = 0, Cash = 0, Level = 0, Stars = 0, Takings = 0;
@@ -62,12 +63,16 @@ namespace PacingSim
         FLostAndFound Finds;
         FHallOfFame Hall;
         FFame Fame;
+        FGoldStars Gold;
         TArray<FString> News;
         std::vector<FDayLine> Days;
         int32 BoughtOn[Goals] = {};
         int32 Broken[Fault::Count] = {};
         int32 Calls = 0, Wishes = 0, Seated = 0;
         int32 EventsHeld = 0, EventsNet = 0;
+        // The day each line of the road to five stars got its tick, and the first day with all of them.
+        int32 TickedOn[RoadStep::Count] = {};
+        int32 RoadDone = 0;
         bool Sound = true;
 
         // Luck moves which guests an owner slips up with, what breaks and what gets left behind.
@@ -96,6 +101,7 @@ namespace PacingSim
             if (G <= Kit2) return FRoomThemes::Kit(G - Kit1 + 1).Price;
             if (G == Wing) return MotelPlan::WingPrice;
             if (G < Cowboy) return FSiteWorks::Plan(WorkOf(G)).Price;
+            if (G >= Gold1) return FGoldStars::FirstPrice + FGoldStars::PriceStep * (G - Gold1);
             return FSuites::Plan(G - Cowboy).Price;
         }
         static int32 WorkOf(int32 G) { return G == Lot ? SiteWork::Lot : G == Neon ? SiteWork::Sign : SiteWork::Donut; }
@@ -106,9 +112,11 @@ namespace PacingSim
             if (G < Lot) return true;
             if (G == Wing) return D.WingEarned();
             if (G < Cowboy) return D.WorkEarned(WorkOf(G)) && M.Corner.WorkReady(WorkOf(G));
+            // Only the next star is ever for sale, for whichever room is ready for it.
+            if (G >= Gold1) return G - Gold1 == Gold.Count() && D.Level() >= FGoldStars::GateLevel && StarRoom() != INDEX_NONE;
             return D.Level() >= FSuites::Plan(G - Cowboy).Level && D.Rating() >= FSuites::Plan(G - Cowboy).Rating;
         }
-        bool Wants(int32 G) const { return Taste != ETaste::SuitesOnly || G < Lot || G >= Cowboy; }
+        bool Wants(int32 G) const { return Taste != ETaste::Nothing && (Taste != ETaste::SuitesOnly || G < Lot || G >= Cowboy); }
         // What is still to buy and earned, cheapest first or dearest first.
         std::vector<int32> Wanted() const
         {
@@ -129,6 +137,14 @@ namespace PacingSim
             }
             return INDEX_NONE;
         }
+        // The first room that could have a gold star, guest or not.
+        int32 StarRoom() const
+        {
+            for (int32 I = 0; I < M.Desk.Rooms(); ++I)
+                if (!Gold.In(I) && (I >= R::FirstRooms || M.Desk.IsRefurbished(I))) return I;
+            return INDEX_NONE;
+        }
+        FRoadToFive Road() const { return FRoadToFive::Of(M.Desk, M.Themes, Gold, Fame.Hosted); }
         bool Buy(int32 G)
         {
             R& D = M.Desk;
@@ -141,6 +157,7 @@ namespace PacingSim
             else if (G <= Kit2) { const int32 I = EmptyRoom(false); Paid = I != INDEX_NONE && M.Themes.Buy(I, G - Kit1 + 1, D) == EThemeSale::Done; }
             else if (G == Wing) Paid = D.OpenWing(M.Rooms);
             else if (G < Cowboy) Paid = M.Corner.BuyWork(WorkOf(G), D);
+            else if (G >= Gold1) Paid = Gold.Buy(StarRoom(), D) == EGoldSale::Done;
             else { const int32 I = EmptyRoom(true); Paid = I != INDEX_NONE && M.Themes.BuySuite(I, G - Cowboy, D) == ESuiteSale::Done; }
             if (!Paid) return false;
             D.Decor = FVips::Decor(M.Themes);
@@ -215,6 +232,12 @@ namespace PacingSim
             }
             return true;
         }
+        void Note()
+        {
+            const FRoadToFive Now = Road();
+            for (int32 I = 0; I < RoadStep::Count; ++I) if (!TickedOn[I] && Now.Met(I)) TickedOn[I] = M.Desk.Day;
+            if (!RoadDone && Now.All()) RoadDone = M.Desk.Day;
+        }
         void Day()
         {
             R& D = M.Desk;
@@ -225,11 +248,13 @@ namespace PacingSim
             {
                 const int32 I = D.Due();
                 if (!M.Themes.Collect(D, I, M.Rooms[I])) { Sound = false; return; }
+                Gold.Forgive(D);
                 Critics.Review(D, I);
                 M.Book.Remember(D);
                 Hall.Hang(M.Vips.Remember(D, News), D.Day, D);
                 Finds.Leave(I, D.Receipts.Last().Visitor, D.Receipts.Num() - 1, D.Day, M.Rooms[I].Left());
-                Fame.Check(D);
+                Fame.Check(D, Road());
+                Note();
             }
             News.Reset();
             M.Book.News.Reset();
@@ -263,6 +288,8 @@ namespace PacingSim
             }
             for (int32 I = 0; I < FMotelEvents::Spots && H.Events == 2; ++I) Events.SetUp(I);
             Shop(Line);
+            Fame.Check(D, Road());
+            Note();
             while (M.Corner.CanLoad() && FVending::OrderCase(D)) M.Corner.Load();
             if (M.Corner.Has(Machine::Vending)) M.Corner.ItemPrice = 3;
             while (Seat()) {}
@@ -274,7 +301,7 @@ namespace PacingSim
             for (int32 I = 0; I < D.Rooms() && D.Employs(Crew::Clerk); ++I) D.Answer(I, GuestAsk::WakeUp);
             M.Vips.Dusk(D, M.Corner);
             Faults.PayDrips(D);
-            if (Events.Dusk(D, M.Rooms, M.Corner, Faults, Shelf)) { ++EventsHeld; EventsNet += Events.Last.Total(); }
+            if (Events.Dusk(D, M.Rooms, M.Corner, Faults, Shelf)) { ++EventsHeld; EventsNet += Events.Last.Total(); Fame.Host(Events.Last); }
             if (!M.Corner.CloseNight(D)) { Sound = false; return; }
             D.Report = 0;
             Faults.Night(D, M.Corner);
@@ -311,10 +338,20 @@ namespace PacingSim
             for (const FDayLine& L : Days) { if (L.Day > To) break; Now = L.DaysAway < 0 ? Now + 1 : 0; Most = FMath::Max(Most, Now); }
             return Most;
         }
+        // What was in the till on an ordinary night on the way to the ending.
+        int32 UsualCash() const
+        {
+            int64 Sum = 0;
+            int32 N = 0;
+            for (const FDayLine& L : Days) { if (Fame.Day && L.Day >= Fame.Day) break; Sum += L.Cash; ++N; }
+            return N ? int32(Sum / N) : 0;
+        }
         void Print() const
         {
             std::printf("        (%s: lot %d, wing %d, neon %d, donut %d, cowboy %d, haunted %d, UFO %d, five stars %d; longest wait between purchases %d days, longest with nothing to save for %d)\n", H.Name,
                 BoughtOn[Lot], BoughtOn[Wing], BoughtOn[Neon], BoughtOn[Donut], BoughtOn[Cowboy], BoughtOn[Haunted], BoughtOn[Ufo], Fame.Day, LongestWait(LastBuy()), LongestIdle(LastBuy() - 1));
+            std::printf("            the road: level %d, wing %d, donut %d, suites %d, photos %d, events %d, gold stars %d\n", TickedOn[RoadStep::Level], TickedOn[RoadStep::Wing],
+                TickedOn[RoadStep::Donut], TickedOn[RoadStep::Suites], TickedOn[RoadStep::Photos], TickedOn[RoadStep::Events], TickedOn[RoadStep::Stars]);
         }
     };
 }
@@ -323,9 +360,9 @@ static void PacingChecks()
 {
     using namespace PacingSim;
     Section("The pace of the climb");
-    constexpr int32 Lucks = 4, Span = 75;
+    constexpr int32 Lucks = 4, Span = 110;
     std::printf("        (the day each made-up owner buys or reaches something, 0 for not in %d days)\n", Span);
-    bool Sound = true, Steady = true, Near = true, OneAtATime = true, Lasts = true, Climbs = true, Works = true, Ignored = true;
+    bool Sound = true, Steady = true, Near = true, OneAtATime = true, Lasts = true, Climbs = true, Arrives = true, Spends = true, Works = true, Ignored = true;
     for (const FHabits& Who : {Careful, Average, Sloppy})
         for (ETaste Taste : {ETaste::Cheapest, ETaste::SuitesOnly, ETaste::BigFirst})
             for (int32 Luck = 0; Luck < Lucks; ++Luck)
@@ -345,19 +382,54 @@ static void PacingChecks()
                     for (int32 G : {Lot, Wing, Neon, Donut, Cowboy}) Works &= Run.BoughtOn[G] > 0 && Run.BoughtOn[G] <= 45;
                     continue;
                 }
+                // The money goes somewhere the whole way: about two days of late takings in the till on an ordinary night.
+                Spends &= Run.UsualCash() <= 3500;
+                Arrives &= Run.RoadDone > 0 && Run.RoadDone <= 75 && Run.Fame.Day >= Run.RoadDone && Run.Fame.Day <= 100;
                 Steady &= Run.LongestWait(Run.LastBuy()) <= 11 && Run.LongestIdle(Run.LastBuy() - 1) <= 6;
                 Near &= Run.Farthest() <= 12;
-                Lasts &= Run.BoughtOn[Ufo] >= 23 && Run.BoughtOn[Ufo] <= 50;
-                if (Who.Name == Careful.Name) Climbs &= Run.Fame.Day >= 15 && Run.Fame.Day <= 40 && Run.LastBuy() > Run.Fame.Day;
+                Lasts &= Run.BoughtOn[Ufo] >= 23 && Run.BoughtOn[Ufo] <= 65;
+                if (Who.Name == Careful.Name) Climbs &= Run.Fame.Day >= 45 && Run.Fame.Day <= 75 && Run.LastBuy() >= Run.Fame.Day - 7;
             }
     CHECK(Sound, "Three kinds of owner in 36 runs: a guest every night, no debt, and no purchase touches the money kept for the night");
     CHECK(Steady, "Until everything is bought, a careful or an average owner never waits 12 days for the next purchase, or a week with nothing to save for");
     CHECK(Near, "What they save for next is never more than 12 days of takings away");
     CHECK(OneAtATime, "Nobody buys two things of $1,000 or more on one day, even an owner who skips the wing and the works to save for suites");
-    CHECK(Lasts, "The last big thing takes at least three weeks, and an average owner gets it within fifty days");
-    CHECK(Climbs, "A careful owner still has something to save for on the day of the five-star ending");
+    CHECK(Lasts, "The dearest suite takes at least three weeks, and an average owner gets it within 65 days, gold stars and all");
+    CHECK(Climbs, "A careful owner takes at least 45 days to the five-star ending, and is still buying things in its last week");
+    CHECK(Arrives, "An average owner finishes the road to five stars within 75 days, and has the 5.0 to go with it within 100");
+    CHECK(Spends, "On the way there the till holds $3,500 or less on an ordinary night, so the money never piles up");
     CHECK(Works, "A sloppy owner gets the lot, the wing, the neon, the donut and the cowboy suite within 45 days");
     CHECK(Ignored, "A sloppy owner who accepts events and ignores them loses a little on them, $40 each at most");
+
+    // A tidy owner who never invests has the 5.0 and the level, and that is not enough.
+    {
+        FRun Idle(Careful, ETaste::Nothing);
+        Idle.Play(150);
+        CHECK(Idle.Sound && !Idle.Fame.Famous() && Idle.M.Desk.Rating() == FFame::Goal && Idle.M.Desk.Level() == FMotelGrowth::Levels && !Idle.TickedOn[RoadStep::Wing],
+            "A perfect owner who buys nothing at all has 5.0 stars and level 4 after 150 days, and is not famous");
+    }
+    // Nothing an owner did in their first sixty days can rule the ending out: whoever they were, they run the place
+    // well from then on, say yes to events and buy what they skipped.
+    {
+        bool Open = true;
+        int32 Slowest = 0;
+        for (FHabits Who : {Careful, Average, Sloppy})
+            for (ETaste Taste : {ETaste::Cheapest, ETaste::SuitesOnly, ETaste::BigFirst, ETaste::Nothing})
+                for (int32 Says = 0; Says < 2; ++Says)
+                {
+                    Who.Events = Says;
+                    FRun Run(Who, Taste, Says);
+                    Run.Play(60);
+                    Open &= Run.Sound && !Run.Fame.Famous();
+                    Run.H = Careful;
+                    Run.Taste = ETaste::Cheapest;
+                    Run.Play(150);
+                    Open &= Run.Sound && Run.Fame.Famous();
+                    Slowest = FMath::Max(Slowest, Run.Fame.Day);
+                }
+        std::printf("        (24 owners who changed their ways on day 60: the slowest is famous on day %d)\n", Slowest);
+        CHECK(Open, "Whatever an owner bought, skipped, refused or neglected for sixty days, running the place well from then on gets the ending");
+    }
 
     // Long after: the worst owner is never stuck.
     bool Lives = true;

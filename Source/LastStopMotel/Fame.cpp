@@ -94,18 +94,29 @@ void AMotelSite::EndFameShow()
 void AMotelSite::StartFameShow()
 {
     EndFameShow();
-    FameStory=FFame::Story(Register,Regulars,Finds,Tools,Themes,Vending);
+    FameStory=FFame::Story(Register,Regulars,Finds,Tools,Themes,Vending,GoldRooms);
     FameLeft=FFame::AfterSeconds;
     FameCardDue=true;
     SetActorTickEnabled(true);
 }
 
-// Called after every bill, whoever took it.
+// Called after every bill, whoever took it, and after anything big is bought. Says so when a line of the road to five
+// stars is done, and starts the ending when that was the last thing missing.
 void AMotelSite::NoteFame()
 {
     // The scripted playtest stages the ending itself, at the very end.
     if(FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) return;
-    if(Fame.Check(Register)) StartFameShow();
+    const FRoadToFive Ahead=RoadAhead();
+    const int32 Fresh=Ahead.Mask()&~KnownRoad;
+    KnownRoad=Ahead.Mask();
+    if(Fame.Check(Register,Ahead))
+    {
+        StartFameShow();
+        return;
+    }
+    if(Fame.Famous()) return;
+    for(int32 I=0;I<RoadStep::Count;++I)
+        if((Fresh>>I)&1) Regulars.News.Add(FString::Printf(TEXT("Road to five stars  /  %s: done, %d of %d"),FRoadToFive::Name(I),Ahead.Done(),RoadStep::Count));
 }
 
 bool AMotelSite::StageFame()

@@ -292,9 +292,15 @@ void ACaretaker::Feedback(FString Result)
 void ACaretaker::Announce(FString Text,float Seconds,bool Chime)
 {
     // A notice that comes back after being cut short has already had its chime.
-    if(Chime && Text!=Notice) AMotelSound::Play(this,EMotelSound::Notice);
+    const double Now=GetWorld()->GetTimeSeconds();
+    if(Chime && Text!=Notice && (Text!=Chimed || Now>ChimedAt+ChimeAgain))
+    {
+        AMotelSound::Play(this,EMotelSound::Notice);
+        Chimed=Text;
+        ChimedAt=Now;
+    }
     Notice=MoveTemp(Text);
-    NoticeEnd=GetWorld()->GetTimeSeconds()+Seconds;
+    NoticeEnd=Now+Seconds;
 }
 
 UMaterialInstanceDynamic* ACaretaker::Tint(FColor Color)

@@ -72,13 +72,25 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 The motel's long-term goal is to become famous, and that is the game's ending. It happens the first time both of these are true once the morning's last bill is in:
 
 - **The rating is 5.0:** every one of the last 8 reviews gave five stars.
-- **The motel is level 4,** Talk of the highway (450 review stars). A careful owner can reach 5.0 in the first week, so the level is what makes it a climb. If every room is let every night from day 1 and every guest leaves five stars, the ending comes around day 24 with four rooms, or around day 20 if you open the closed wing early. A few empty rooms or lost stars push it to a month or more.
+- **The motel is built up:** all seven things on the **road to five stars** are done.
 
-A bad review in the last 8 only delays it. Keep going and it drops out of the count.
+| On the road | What it takes |
+|---|---|
+| **Level 4** | Talk of the highway, 450 review stars |
+| **The closed wing** | Rooms 105 and 106 are open |
+| **The giant donut** | it is bought and standing |
+| **Themed suites** | two of the three, whichever you like |
+| **Signed VIP photos** | five of the seven |
+| **Weekend events** | three that went fine or better, of any kind |
+| **Gold star rooms** | all six (see Gold star rooms) |
 
-**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the last 8 reviews gave five stars, and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). When nothing is, it says if the level is still missing.
+Do them in any order. Once one is done it stays done, and nothing you choose can rule one out: a VIP who left unhappy comes back, and an event that went badly is followed by another offer. A bad review in the last 8 only delays the ending. Keep going and it drops out of the count. The last thing on the list can also finish the climb the moment you buy it, if the rating is 5.0 just then.
 
-On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on top of the roadside sign, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, level, how the regulars feel, and things found. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
+**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the seven are done, how many of the last 8 reviews gave five stars and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). Below that is the list itself, each line with a tick or the one thing it needs next. The list makes way while you stand in a room that needs cleaning. A notice says when a line gets its tick.
+
+A motel that was already famous in an older save stays famous. A save from before this list counts every weekend event you have already held as one that went well.
+
+On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on top of the roadside sign, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, gold star rooms, level, how the regulars feel, and things found, with a row of ticks for the road. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
 
 Then keep running the motel for as long as you like. The banner and the stars stay up, even if the rating drops. It happens once per save, and the day is kept in your save.
 
@@ -125,7 +137,7 @@ All three works are kept in your save.
 
 Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
 
-The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works or a themed suite: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
+The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works, a themed suite or a gold star room: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
 
 In a quiet moment while your staff have everything in hand, it says who is busy with what, and then the next person to hire, or a big thing you can already pay for. With everyone hired it is the same goal as at the day's end. A long line takes two rows.
 
@@ -190,7 +202,7 @@ On the pause screen (**Esc**):
 - **N**, pressed twice, deletes the save and starts a new motel from day 01.
 - **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -290,6 +302,16 @@ If the till is short when you end the night, it pays what it holds and the rest 
 ## Refurbishing rooms
 
 The computer's **Rooms** tab refurbishes one of Rooms 101 to 104 for $90, once. It gets blackout curtains, an upholstered headboard with reading lights, a plant in the back corner and a brass DELUXE plaque by the door. Its nightly rate goes up by $10 on top of the rate you set at the desk, from the next check-in, and quiet guests no longer mind Rooms 101 and 102 being next to the office. It leaves the same money in the till as other upgrades do. A higher rate can go past a guest's budget, which the desk warns about when you pick the room.
+
+## Gold star rooms
+
+From motel level 4, **Gold stars >** on the computer's **Rooms** tab opens a page where you finish a room for good. A room gets one small luxury, from proper bathrobes to a mattress called Harold, and a gold star on the wall beside its door.
+
+- **The price** is **$2,400** for the first room and **$700** more for each one after it: $3,100, $3,800, $4,500, $5,200 and $5,900. All six come to $24,900. Any room can be next.
+- **Before you can buy it,** Rooms 101 to 104 must be refurbished, Rooms 105 and 106 need the wing open, and the room can't have a guest in it. Click twice to pay. The night's power, water and wages stay in the till.
+- **What it does:** a guest in a gold star room gives back the star for a call nobody answered. A VIP's request still counts, and so does a rate over the guest's budget. It doesn't change the room's rate.
+
+The star stays for good, whatever theme or suite the room wears later. All six are needed for the five-star ending.
 
 ## Room themes
 
@@ -483,7 +505,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
-- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, and the five-star banner's place among the other signs in RoadSigns.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp) and a guest checked in with the Match button.
+- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button and the road to five stars.
 - Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.
 - The lived-in props (room dressing, lobby details, the parked station wagon, the ice and drinks corner, stains and cracks) come from Tools/Art/motel_dressing.py. Run `python Tools/Art/motel_dressing.py` after changing a prop: it rewrites Source/LastStopMotel/DressingData.h, which Dressing.cpp places in the level. Add `--preview SomeFolder` to also render preview pictures (needs numpy and Pillow). The previews use simplified lighting and a rough copy of the building, so they only show layout and colour.

@@ -71,7 +71,22 @@ void AShiftHUD::DrawHUD()
         Panel(W/2-150,Y+168,300,1,Gold);
         const TArray<FString> Tale=FFame::Lines(Run);
         for(int32 I=0;I<Tale.Num();++I) Line(Tale[I],W/2,Y+190+I*36,20,White,true);
-        Line(FFame::Closing(Run.Day),W/2,Y+424,21,Gold,true);
+        // What it took: a tick for every line of the road to five stars. A motel that was famous before there was one
+        // shows the lines it has done since.
+        const FRoadToFive Took=P->Site->RoadAhead();
+        const float TickSize=15, TickGap=22;
+        float Across=0;
+        for(int32 I=0;I<RoadStep::Count;++I) if(Took.Met(I)) Across+=Wide(FRoadToFive::Name(I),TickSize)+15+TickGap;
+        const float Shrink=FMath::Min(1.f,(720.f+TickGap)/FMath::Max(Across,1.f));
+        float TickX=W/2-(Across-TickGap)*Shrink/2;
+        for(int32 I=0;I<RoadStep::Count;++I)
+        {
+            if(!Took.Met(I)) continue;
+            Panel(TickX,Y+408,9*Shrink,9*Shrink,FLinearColor(.32f,.93f,.68f));
+            Line(FRoadToFive::Name(I),TickX+15*Shrink,Y+404,TickSize*Shrink,Cream);
+            TickX+=(Wide(FRoadToFive::Name(I),TickSize)+15+TickGap)*Shrink;
+        }
+        Line(FFame::Closing(Run.Day),W/2,Y+438,21,Gold,true);
         Line(FString::Printf(TEXT("%s   Keep running the motel"),*P->UseKey.GetDisplayName().ToString()),W/2,Y+480,20,FLinearColor(.32f,.93f,.68f),true);
         return;
     }
@@ -574,6 +589,7 @@ void AShiftHUD::DrawHUD()
             // Supply orders may use the power and water money while no guest is staying.
             const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage && !Shop.MachinesPage && !Shop.ThemesPage;
             const bool Suites=Shop.ThemesPage && Shop.SuitesPage;
+            const bool Stars=Shop.RoomsPage && Shop.StarsPage;
             const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Shop.StaffPage?Site.Desk().Spendable():Site.Desk().ProjectBudget();
             // Why those pages offer less than the till holds, in the space for the answer to a click.
             const FString Kept=Site.Desk().ReserveNote();
@@ -693,8 +709,40 @@ void AShiftHUD::DrawHUD()
             if(Shop.RoomsPage)
             {
                 const FReception& Desk=Site.Desk();
-                Line("Refurbish a room once   /   Higher rate, and quiet guests sleep well",CX-515,CY-218,18,Soft);
-                for(int32 I=0;I<FReception::FirstRooms;++I)
+                // The button between refurbishing and the Gold stars sheet.
+                const float SX=CX+FSupplier::RunnerTabX, SY=CY+FSupplier::RunnerTabY;
+                Panel(SX-FSupplier::RunnerTabHalfWidth,SY-FSupplier::RunnerTabHalfHeight,2*FSupplier::RunnerTabHalfWidth,
+                    2*FSupplier::RunnerTabHalfHeight,Hot==FSupplier::StarsTab?Gold:Key);
+                Line(Stars?TEXT("<   Refurbish"):TEXT("Gold stars   >"),SX,SY-9,17,Ink,true);
+                Snug(Stars?TEXT("Finish every room   /   One gold star each, by the door"):TEXT("Refurbish a room once   /   Higher rate, and quiet guests sleep well"),
+                    CX-515,CY-218,18,550,Soft);
+                if(Stars)
+                {
+                    // One row a room, the wing's two included. Every star costs more than the one before.
+                    const FGoldStars& Book=Site.GoldBook();
+                    for(int32 I=0;I<FReception::MaxRooms;++I)
+                    {
+                        const float Y=CY+FSupplier::StarTop+I*FSupplier::StarStep;
+                        const EGoldSale Sale=Book.Check(I,Desk);
+                        const bool Here=Sale==EGoldSale::Here, Can=Sale==EGoldSale::Done, Asked=Can && Shop.StarAsked==I;
+                        const bool Over=Hot==FSupplier::FirstStar+I;
+                        Panel(CX-520,Y-26,1040,52,RowTint);
+                        Panel(CX-520,Y-26,8,52,Gold);
+                        Line(FString::Printf(TEXT("Room %d"),101+I),CX-495,Y-22,20,Ink);
+                        Line(FGoldStars::Extra(I),CX-495,Y+3,16,Brand);
+                        if(!Here) Line(FString::Printf(TEXT("$%d"),Book.Price()),CX+250,Y-23,21,Ink,true);
+                        Line(Book.Tag(I,Desk),CX+250,Here?Y-8.f:Y+4.f,14,Can||Here?Soft:Warn,true);
+                        Panel(CX+FSupplier::BuyX-90,Y-FSupplier::StarHalf,180,2*FSupplier::StarHalf,Here?Owns:Can?(Over||Asked?Gold:Brand):Key);
+                        Line(Here?FString(TEXT("Gold star")):Asked?FString::Printf(TEXT("Pay $%d?"),Book.Price()):FString(TEXT("Give a star")),
+                            CX+FSupplier::BuyX,Y-11,20,Here?Brand:Can?(Over||Asked?Ink:White):Soft,true);
+                    }
+                    if(!Shop.Note.IsEmpty())
+                        Snug(Shop.Note,CX-515,CY+150,18,1030,Shop.Note.StartsWith(TEXT("Paid"))||Shop.StarAsked!=INDEX_NONE?Brand:Warn);
+                    Line(FString::Printf(TEXT("Each star costs $%d more than the last, whichever room it is for. It stays through any new kit or suite."),FGoldStars::PriceStep),CX-515,CY+182,17,Soft);
+                    Line("It adds nothing to the rate. Guests in the room forgive a call nobody answered.",CX-515,CY+204,17,Soft);
+                    Line("All six are on the road to five stars. Tab shows the rest.",CX-515,CY+226,17,Soft);
+                }
+                else for(int32 I=0;I<FReception::FirstRooms;++I)
                 {
                     const float Y=CY+FSupplier::RoomTop+I*FSupplier::RoomStep;
                     const bool Done=Desk.IsRefurbished(I);
@@ -709,12 +757,12 @@ void AShiftHUD::DrawHUD()
                     Panel(CX+FSupplier::BuyX-90,Y-26,180,52,Done?Owns:Afford?(Over?Gold:Brand):Key);
                     Line(Done?TEXT("Deluxe"):TEXT("Refurbish"),CX+FSupplier::BuyX,Y-12,22,Done?Brand:FPagePaint::ButtonText(Afford,Over),true);
                 }
-                if(!Shop.Note.IsEmpty())
+                if(!Stars && !Shop.Note.IsEmpty())
                     Snug(Shop.Note,CX-515,CY+150,18,1030,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
-                else if(!Kept.IsEmpty()) Snug(Kept,CX-515,CY+150,17,1030,Soft);
-                Line("Guests already staying keep the rate they checked in at.",CX-515,CY+190,17,Soft);
+                else if(!Stars && !Kept.IsEmpty()) Snug(Kept,CX-515,CY+150,17,1030,Soft);
+                if(!Stars) Line("Guests already staying keep the rate they checked in at.",CX-515,CY+190,17,Soft);
                 // Said only once the wing is open, when the owner might look for its rooms here.
-                if(Desk.Wing) Line("Rooms 105 and 106 can't be refurbished yet. They can take a theme.",CX-515,CY+213,17,Soft);
+                if(!Stars && Desk.Wing) Line("Rooms 105 and 106 can't be refurbished yet. They can take a theme.",CX-515,CY+213,17,Soft);
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
                 Ring(Job.Cursor,8,Ink);
@@ -1181,15 +1229,29 @@ void AShiftHUD::DrawHUD()
         Line(Site.Status(Inside).CanInspect()?"Final inspection due":"Inspection pending",Left+22,222+Extra,19,Gold);
         Line("By the exit",Left+241,222+Extra,18,Muted);
     }
-    // The road to five stars, under the day's panel while Tab is open (Fame.h).
+    // The road to five stars, under the day's panel while Tab is open: two lines about the rating (Fame.h), then
+    // everything else a famous motel has, each with a tick or the one thing it needs (RoadToFive.h). A room that needs
+    // cleaning has its own checklist above, so there the road only says how far it has got.
+    const FRoadToFive Ahead=Site.RoadAhead();
+    const int32 RoadRows=Working || Site.Famed().Famous()?0:RoadStep::Count;
+    const float RoadTall=FRoadLayout::Tall(RoadRows);
     if(P->InventoryOpen)
     {
-        const float Road=27+Height+10;
-        Panel(Left,Road,408,84,Navy);
-        Panel(Left,Road,5,84,Gold);
-        Line(Site.Famed().Famous()?FString::Printf(TEXT("FAMOUS SINCE DAY %d"),Site.Famed().Day):FString(TEXT("ROAD TO FIVE STARS")),Left+21,Road+10,17,Gold);
-        Line(FFame::RoadLine(Site.Desk()),Left+21,Road+34,16,Cream);
-        Line(FFame::HoldLine(Site.Desk()),Left+21,Road+57,16,Muted);
+        const float RoadTop=FRoadLayout::Top+Height+FRoadLayout::Gap;
+        Panel(Left,RoadTop,FRoadLayout::Wide,RoadTall,Navy);
+        Panel(Left,RoadTop,5,RoadTall,Gold);
+        Line(Site.Famed().Famous()?FString::Printf(TEXT("FAMOUS SINCE DAY %d"),Site.Famed().Day):
+            FString::Printf(TEXT("ROAD TO FIVE STARS    /    %d OF %d DONE"),Ahead.Done(),RoadStep::Count),Left+21,RoadTop+10,17,Gold);
+        Line(FFame::RoadLine(Site.Desk()),Left+21,RoadTop+34,16,Cream);
+        Line(FFame::HoldLine(Site.Desk()),Left+21,RoadTop+57,16,Muted);
+        for(int32 I=0;I<RoadRows;++I)
+        {
+            const bool Did=Ahead.Met(I);
+            const float RowTop=RoadTop+FRoadLayout::RowY(I);
+            Panel(Left+21,RowTop+4,FRoadLayout::Square,FRoadLayout::Square,Did?Mint:Gold);
+            if(!Did) Panel(Left+23,RowTop+6,FRoadLayout::Square-4,FRoadLayout::Square-4,Navy);
+            Snug(Ahead.Line(I),Left+FRoadLayout::TextX,RowTop,FRoadLayout::Text,FRoadLayout::Room,Did?Mint:White);
+        }
     }
     // A weekend event's checklist (Events.h): under the road to five stars while Tab is open, and under the find's
     // card while the owner looks at the events board.
@@ -1200,7 +1262,7 @@ void AShiftHUD::DrawHUD()
     {
         const FMotelEventPlan& Plan=FMotelEvents::Plan(Party.Which);
         const FMotelEventView View=Site.EventView();
-        const float EX=P->InventoryOpen?Left:W/2-204, EY=P->InventoryOpen?27+Height+104:176;
+        const float EX=P->InventoryOpen?Left:W/2-204, EY=P->InventoryOpen?FRoadLayout::Top+Height+2*FRoadLayout::Gap+RoadTall:176;
         const float Tall=62.f+Plan.Needs*18+(Party.Offered()?18:0);
         Panel(EX,EY,408,Tall,Navy);
         Panel(EX,EY,5,Tall,Gold);

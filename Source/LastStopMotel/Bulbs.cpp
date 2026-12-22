@@ -60,6 +60,11 @@ bool AMotelSite::StageBulb()
     ShowClerk(false);
     Staff=FHousekeeper{};
     ShowKeeper(false);
+    // Nor does a guest already on the way there walk into the picture.
+    Route.Reset();
+    Destination=INDEX_NONE;
+    ShowCustomer();
+    Doors[0].Open=false;
     Register.Stays[0]=FStay{};
     Rooms[0].Restore(int32(ERoomState::Ready),0);
     Partial[0]=FWorkProgress{};
