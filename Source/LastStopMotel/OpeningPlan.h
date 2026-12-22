@@ -556,6 +556,8 @@ struct FOpeningPlan
         const FLinearColor Day(1.f, .730f, .434f), Dawn(1.f, .46f, .2f), Moon(.32f, .5f, 1.f);
         const double Fix = Start(OpeningShot::FixUp);
         const FLinearColor White(1.f, 1.f, 1.f);
+        // The dawn sky as they pull in, peach, and as they start work, a soft pink.
+        const FLinearColor Peach(4.9f, 2.2f, 2.f), Pink(3.2f, 2.25f, 2.6f);
         FSun S{Mix(-15, -20, Clamp01(T / Fix)), Mix(20, 26, Clamp01(T / Fix)), 0, 0, Dawn, White, White};
         if (T < Fix)
         {
@@ -565,7 +567,7 @@ struct FOpeningPlan
             S.Tint = Blend(Dawn, Day, .45 * Up);
             // The dark hill behind the owner's face needs more light than the rest.
             if ((T >= AdAt && T < Start(OpeningShot::Sign)) || (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn))) S.Sky *= 1.8;
-            S.Dome = Heaven(S, Strength, Blend(FLinearColor(3.f, 1.5f, 1.25f), FLinearColor(1.7f, 1.45f, 1.5f), Up));
+            S.Dome = Heaven(S, Strength, Blend(Peach, Pink, Up));
             return S;
         }
         // One whole day and night go over the motel while it is put right.
@@ -580,7 +582,8 @@ struct FOpeningPlan
         if (Night) Angle += 180;
         S.Pitch = Angle;
         // It is weakest as it crosses the horizon, where the two change over, and the sky makes up for it.
-        const double Rise = Ease(0, .3, Height);
+        // The evening draws in sooner, so the last boards come down at dusk.
+        const double Rise = Ease(0, Go < .5 ? Mix(.3, .6, Ease(.28, .42, Go)) : .3, Height);
         const FLinearColor Dusk(.80f, .74f, .92f), Dark(.40f, .52f, .95f);
         S.Strength = Strength * (Night ? Mix(.12, .32, Rise) : Mix(.12, 1., Rise));
         S.Sky = Sky * Mix(1.35, Night ? .6 : 1., Rise);
@@ -589,8 +592,10 @@ struct FOpeningPlan
         S.Night = Night ? Ease(0, .3, Height) : 0.;
         S.Dim = Night ? 1. : 1. - Rise;
         if (T >= FaceAt && T < CheerAt) S.Sky *= 2.;
-        const FLinearColor Low(2.6f, 1.1f, 1.f), Midnight(.035f, .055f, .13f), Noon(float(1.5 - .5 * Go), float(1.4 - .4 * Go), float(1.4 - .4 * Go));
-        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Blend(Low, Noon, Rise));
+        const FLinearColor Low(3.6f, 1.6f, 1.6f), Midnight(.035f, .055f, .13f), Noon(1.f, 1.f, 1.f);
+        // The pink they started in clears to the day's blue, and the new morning does the same up to the game's own sky.
+        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
+            Blend(Low, Noon, Ease(0, .46, Height)));
         return S;
     }
     // What to multiply the sky by for it to come out in the wanted colour. The engine lights the whole sky with the
