@@ -109,7 +109,7 @@ struct FGoldStars
         case EGoldSale::Level: return FString::Printf(TEXT("Gold stars need motel level %d. You are at level %d."), GateLevel, Desk.Level());
         case EGoldSale::Refurbish: return FString::Printf(TEXT("Room %d has to be refurbished first. That is $%d, on the sheet before this one."), 101 + Room, FReception::RefurbPrice);
         case EGoldSale::Occupied: return FString::Printf(TEXT("Room %d has a guest. The painter can start after they check out."), 101 + Room);
-        case EGoldSale::Short: return FString::Printf(TEXT("Not enough cash. This star costs $%d and you can put in $%d."), Price(), Desk.ProjectBudget());
+        case EGoldSale::Short: return FString::Printf(TEXT("Not enough cash. This star costs $%d and you can put in $%d.%s"), Price(), Desk.ProjectBudget(), *Desk.ReserveWhy());
         default: return {};
         }
     }

@@ -38,7 +38,7 @@ The **motel rating** is the average of the last 8 reviews (a new motel counts as
 - **How many guests walk in each day:** 4 from 3.8 stars, 3 from 3.0, 2 from 2.2, otherwise 1 (up to 6 once the wing is open: see The closed wing). The morning road report can add or take away one (see Morning road report). Once today's guests are in, the desk says *No more guests today* and you can close the night.
 - **What they'll pay:** each tenth of a star above 4.0 adds $1 to every guest's budget, and each tenth below takes $1 off. A 5.0 motel's guests pay $10 more.
 
-**Match** saves you setting a rate for every guest. Click a room, and if its rate isn't already the best for the guest at the counter, a second button appears beside **Check in**, for example **Match $75**. One press checks them in at the highest $5 step they'll pay without losing you a star, for this stay only. The room's own rate stays where you set it. It earns exactly what the most careful owner would with **-** and **+**, and it keeps to Dot's book and Marge Pettibone's prize money. If even the lowest rate is over their budget, the button says **Lowest** and offers that.
+**Match** saves you setting a rate for every guest. Click a room, and if its rate isn't already the best for the guest at the counter, a second button appears beside **Check in**, for example **Match $75**. One press checks them in at the highest $5 step they'll pay without losing you a star for the price, for this stay only. The room's own rate stays where you set it. It earns exactly what the most careful owner would with **-** and **+**, and it keeps to Dot's book and Marge Pettibone's prize money. If even the lowest rate is over their budget, the button says **Lowest** and offers that.
 
 So a higher price earns more tonight but can cost stars, guests and budgets tomorrow. Rates, today's guest count and every review are kept in your save.
 
@@ -295,7 +295,7 @@ Your save remembers an offer, a booking and what is set up, so loading brings th
 
 While no guest is staying, supply orders may use all your cash, including the money kept back for power, water and wages, so an empty motel can always buy a case of each product, clean a room and sell it. Nothing else you buy may touch the last $48 of that (see Upgrades).
 
-If you still end up with no guest, no room ready and too little for what the easiest room needs, Roadside Supply sends a case of each missing product, on the house. A save that was already stuck gets the same help when you load it. Anyone who can still pay for the cases gets nothing, so there is no point in running dry on purpose.
+If you still end up with no guest, no room ready and too little for what the easiest room needs, Roadside Supply sends a case of each missing product, on the house. A save that was already stuck gets the same help when you load it. Anyone who can still pay for the cases gets nothing.
 
 If the till is short when you end the night, it pays what it holds and the rest comes out of the first bill you collect next morning. The day summary says when that happens. Cash never goes below zero.
 
@@ -308,7 +308,7 @@ The computer's **Rooms** tab refurbishes one of Rooms 101 to 104 for $90, once. 
 From motel level 4, **Gold stars >** on the computer's **Rooms** tab opens a page where you finish a room for good. A room gets one small luxury, from proper bathrobes to a mattress called Harold, and a gold star on the wall beside its door.
 
 - **The price** is **$2,400** for the first room and **$700** more for each one after it: $3,100, $3,800, $4,500, $5,200 and $5,900. All six come to $24,900. Any room can be next.
-- **Before you can buy it,** Rooms 101 to 104 must be refurbished, Rooms 105 and 106 need the wing open, and the room can't have a guest in it. Click twice to pay. The night's power, water and wages stay in the till.
+- **Before you can buy it,** Rooms 101 to 104 must be refurbished, Rooms 105 and 106 need the wing open, and the room can't have a guest in it. Click twice to pay. The night's power, water and wages stay in the till, and $48 for supplies while nobody is staying.
 - **What it does:** a guest in a gold star room gives back the star for a call nobody answered. A VIP's request still counts, and so does a rate over the guest's budget. It doesn't change the room's rate.
 
 The star stays for good, whatever theme or suite the room wears later. All six are needed for the five-star ending.

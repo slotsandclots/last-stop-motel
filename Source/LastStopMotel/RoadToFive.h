@@ -33,6 +33,8 @@ struct FRoadToFive
     // The motel as it stands.
     int32 Level = 1, Rating = 0, StarsToGo = 0;
     bool Wing = false, Donut = false;
+    // Whether some room could take the next gold star, guests aside, and whether one is still to be refurbished for it.
+    bool StarReady = false, StarNeedsWork = false;
     int32 Suites = 0, Photos = 0, Events = 0, Golden = 0, NextStar = FGoldStars::FirstPrice;
 
     // Hosted is how many weekend events have gone well here (Fame.h).
@@ -49,6 +51,13 @@ struct FRoadToFive
         Out.Golden = Gold.Count();
         Out.NextStar = Gold.Price();
         Out.Events = Hosted;
+        for (int32 I = 0; I < FReception::MaxRooms; ++I)
+        {
+            if (!Desk.IsOpen(I) || Gold.In(I)) continue;
+            const bool Fit = I >= FReception::FirstRooms || Desk.IsRefurbished(I);
+            Out.StarReady |= Fit;
+            Out.StarNeedsWork |= !Fit;
+        }
         return Out;
     }
     bool Met(int32 Step) const
@@ -115,6 +124,14 @@ struct FRoadToFive
             return Met(Step) || Level < FGoldStars::GateLevel ? Count : Count + FString::Printf(TEXT(", next $%d"), NextStar);
         }
         }
+    }
+
+    // The same for the to-do line, which breaks its rows at a slash. Only the things collected ever get there.
+    FString Short(int32 Step) const
+    {
+        if (Step == RoadStep::Photos) return FString::Printf(TEXT("signed VIP photos, %d of %d"), Photos, NeedPhotos);
+        if (Step == RoadStep::Events) return FString::Printf(TEXT("weekend events, %d of %d"), Events, NeedEvents);
+        return FString(Name(Step));
     }
 
 private:

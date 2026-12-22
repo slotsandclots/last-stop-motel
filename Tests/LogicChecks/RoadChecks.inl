@@ -64,7 +64,8 @@ static void GoldStarChecks()
         for (EGoldSale Why : {EGoldSale::Unknown, EGoldSale::Here, EGoldSale::Level, EGoldSale::Refurbish, EGoldSale::Occupied, EGoldSale::Short})
         {
             const FString Text = Gold.Refusal(Why, 4, Desk);
-            Says &= !Text.IsEmpty() && Text.Len() <= 90 && !Text.StartsWith(TEXT("Paid"));
+            // The sheet gives a note 1,030 units at size 18: about 114 letters.
+            Says &= !Text.IsEmpty() && Text.Len() <= 110 && !Text.StartsWith(TEXT("Paid"));
         }
         for (int32 I = 0; I < R::MaxRooms; ++I) Says &= FString(FGoldStars::Extra(I)).Len() <= 62 && Gold.Tag(I, Desk).Len() <= 22 && Gold.Done(I, 2000).StartsWith(TEXT("Paid"));
         CHECK(Says, "Every refusal says why and fits the sheet");

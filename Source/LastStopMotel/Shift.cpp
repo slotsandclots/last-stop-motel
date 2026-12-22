@@ -186,7 +186,7 @@ FString AMotelSite::Objective(int32 Inside) const
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
         if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
         // A weekend event: an offer to answer, something to set up, or what its day still needs.
-        if(const FString Event=Events.ToDo(EventView(),FQuietLine::Goal(Register,Vending,Themes,&Ahead)); !Event.IsEmpty()) return Event;
+        if(const FString Event=Events.ToDo(EventView()); !Event.IsEmpty()) return Event;
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);

@@ -110,11 +110,22 @@ static void QuietLineChecks()
                     D.Wing = (Have & 2) != 0;
                     D.Works = uint8(Have & 4 ? 7 : 0);
                     for (int32 S = 0; S < Suite::Count; ++S) if ((Have >> (3 + S)) & 1) T.Rooms[S] = RoomTheme::FirstSuite + S;
-                    const FString Says = FQuietLine::Next(D, V, T), Goal = FQuietLine::Goal(D, V, T);
+                    // Refurbishing and stars go through their own mix.
+                    FGoldStars G;
+                    D.Refurbished = uint8((Reviews / 15 + Cash / 500) % 16);
+                    G.Rooms = uint8(D.Refurbished & Have);
+                    const FRoadToFive R = FRoadToFive::Of(D, T, G, 0);
+                    const FString Says = FQuietLine::Next(D, V, T, &R), Goal = FQuietLine::Goal(D, V, T, &R);
                     Always &= !Says.IsEmpty() && !Goal.IsEmpty() && !Goal.Contains("hire");
                     Longest = FMath::Max(Longest, FMath::Max(Says.Len(), Goal.Len()));
-                    for (const FQuietLine::FGoal& One : FQuietLine::Goals(D, V, T))
+                    for (const FQuietLine::FGoal& One : FQuietLine::Goals(D, V, T, &R))
                         if (Goal.StartsWith("You can afford") && Goal.Contains(One.Name)) True &= One.Price <= One.Purse && One.Earned(D);
+                    if (Goal.Contains("afford a gold star"))
+                    {
+                        bool Any = false;
+                        for (int32 I = 0; I < FReception::MaxRooms; ++I) Any |= G.Check(I, D) == EGoldSale::Done;
+                        True &= Any;
+                    }
                     if (Have == 63 && Staff == 15) True &= FQuietLine::Goals(D, V, T).Num() == 0;
                 }
     CHECK(Always && Longest <= 52, "It always has something to say, on one row");
@@ -133,12 +144,18 @@ static void QuietLineChecks()
     Both.Owned = 3;
     for (int32 S = 0; S < Suite::Count; ++S) Dressed.Rooms[S] = RoomTheme::FirstSuite + S;
     FGoldStars Gold;
+    Full.Refurbished = 0;
+    Gold.Rooms = 0x30;
+    const FRoadToFive Bare = FRoadToFive::Of(Full, Dressed, Gold, 0);
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Bare) == FString::Printf("You can afford a refurbished room: $%d", FReception::RefurbPrice), "It doesn't offer a gold star while no room can take one");
+    Gold.Rooms = 0;
+    Full.Refurbished = 15;
     FRoadToFive Road = FRoadToFive::Of(Full, Dressed, Gold, 0);
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == FString::Printf("You can afford a gold star room: $%d", FGoldStars::FirstPrice), "Gold stars are something to save for too");
     Road.Golden = FRoadToFive::NeedStars;
-    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == "Next: Signed VIP photos  /  1 of 5", "Once everything is bought it names what the ending still asks for");
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == "Next: signed VIP photos, 1 of 5", "Once everything is bought it names what the ending still asks for");
     Road.Photos = FRoadToFive::NeedPhotos;
-    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road).Len() <= 52 && FQuietLine::Goal(Full, Both, Dressed, &Road).Contains("Weekend events"), "One thing at a time, on one row");
+    CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road).Len() <= 52 && FQuietLine::Goal(Full, Both, Dressed, &Road).Contains("weekend events"), "One thing at a time, on one row");
     Road.Events = FRoadToFive::NeedEvents;
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road).StartsWith("Nothing left to buy"), "And only then is there nothing left");
 }

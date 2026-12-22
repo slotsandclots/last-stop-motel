@@ -1391,7 +1391,7 @@ void ACaretaker::RunCheck()
     }
     // The road to five stars: the Gold stars sheet, which a new motel can't buy from, then a staged star by a door and
     // the whole list on the Tab panel.
-    case 165: Move(380,-237,{236,-237,140}); break;
+    case 165: LeaveWork(); Move(380,-237,{236,-237,140}); break;
     case 166:
     {
         auto Click=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };

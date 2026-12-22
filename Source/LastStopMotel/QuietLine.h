@@ -42,7 +42,13 @@ struct FQuietLine
         for (int32 S = 0; S < Suite::Count; ++S)
             if (!Decor.Built(S))
                 List.Add(FGoal{FString::Printf(TEXT("the %s"), FSuites::Plan(S).Name), FSuites::Plan(S).Price, FSuites::Plan(S).Level, FSuites::Plan(S).Rating, Big});
-        if (Road && !Road->Met(RoadStep::Stars)) List.Add(FGoal{TEXT("a gold star room"), Road->NextStar, FGoldStars::GateLevel, 0, Big});
+        // A gold star only while some room can take one. Otherwise the next step is getting a room fit for it, or
+        // opening the wing, which is on the list already.
+        if (Road && !Road->Met(RoadStep::Stars))
+        {
+            if (Road->StarReady) List.Add(FGoal{TEXT("a gold star room"), Road->NextStar, FGoldStars::GateLevel, 0, Big});
+            else if (Road->StarNeedsWork && Desk.Level() >= FGoldStars::GateLevel) List.Add(FGoal{TEXT("a refurbished room"), FReception::RefurbPrice, 0, 0, Big});
+        }
         return List;
     }
     // What to go for, or INDEX_NONE when it is all bought. Something big the motel has earned comes first: one the till
@@ -72,7 +78,7 @@ struct FQuietLine
         const int32 Best = Pick(List, Desk);
         if (Best == INDEX_NONE && Road)
             for (int32 Step = 0; Step < RoadStep::Count; ++Step)
-                if (!Road->Met(Step)) return FString(TEXT("Next: ")) + Road->Line(Step);
+                if (!Road->Met(Step)) return FString::Printf(TEXT("Next: %s"), *Road->Short(Step));
         if (Best == INDEX_NONE) return Desk.Rating() < 50 ? TEXT("Next: a 5.0 rating") : TEXT("Nothing left to buy. Enjoy the view.");
         const FGoal& G = List[Best];
         if (!G.Earned(Desk) && !G.Rating) return FString::Printf(TEXT("Next: %s, at level %d"), *G.Name, G.Level);
