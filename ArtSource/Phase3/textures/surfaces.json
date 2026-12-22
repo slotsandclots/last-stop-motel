@@ -1,0 +1,72 @@
+{
+ "asphalt": {
+  "tile": 420,
+  "metallic": 0.0,
+  "macro": true
+ },
+ "concrete": {
+  "tile": 300,
+  "metallic": 0.0,
+  "macro": true
+ },
+ "stucco": {
+  "tile": 170,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "sand": {
+  "tile": 600,
+  "metallic": 0.0,
+  "macro": true
+ },
+ "gravel": {
+  "tile": 200,
+  "metallic": 0.0,
+  "macro": true
+ },
+ "planks": {
+  "tile": 120,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "siding": {
+  "tile": 90,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "metal": {
+  "tile": 160,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "paint": {
+  "tile": 150,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "rock": {
+  "tile": 2600,
+  "metallic": 0.0,
+  "macro": true
+ },
+ "tile": {
+  "tile": 160,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "carpet": {
+  "tile": 120,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "plant": {
+  "tile": 90,
+  "metallic": 0.0,
+  "macro": false
+ },
+ "glass": {
+  "tile": 300,
+  "metallic": 0.0,
+  "macro": false
+ }
+}

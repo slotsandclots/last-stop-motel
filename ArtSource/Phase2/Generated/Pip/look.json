@@ -1,0 +1,129 @@
+{
+ "name": "Pip",
+ "seed": "brief",
+ "sub_seed": 660912,
+ "attempt": 0,
+ "sex": "f",
+ "age": 24,
+ "ethnicity_group": "mixed",
+ "race_macros": {
+  "caucasian": 0.51,
+  "african": 0.231,
+  "asian": 0.259
+ },
+ "height_m": 2.0126,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.492,
+  "muscle": 0.497,
+  "weight": 0.42,
+  "height": 0.62,
+  "proportions": 0.68,
+  "race": {
+   "caucasian": 0.51,
+   "african": 0.231,
+   "asian": 0.259
+  },
+  "cupsize": 0.45
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.2,
+  "r-eye-scale-incr": 0.2,
+  "mouth-angles-up": 1.0,
+  "head-oval": 0.448,
+  "nose-scale-vert-incr": 0.297,
+  "nose-scale-horiz-incr": 0.399,
+  "nose-point-down": 0.162,
+  "nose-volume-decr": 0.098,
+  "chin-prominent-decr": 0.105,
+  "chin-width-incr": 0.162,
+  "l-cheek-bones-incr": 0.264,
+  "r-cheek-bones-incr": 0.264,
+  "eyebrows-trans-up": 0.187,
+  "forehead-scale-vert-decr": 0.261,
+  "eyebrows-angle-up": 1.0
+ },
+ "look": "sweater_jeans",
+ "assets": {
+  "skin": "toigo_light_skin_female_bronze",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes02",
+  "hair": "toigo_curled_under_bob",
+  "receding": 0.0,
+  "garments": [
+   "female_casualsuit01",
+   "toigo_fisherman_sweater"
+  ],
+  "shoes": "shoes05",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Cal_Prop (fabric_twill)"
+ },
+ "colours": {
+  "skin": "A66B47",
+  "brows": "2C2022",
+  "hair": "33262B",
+  "female_casualsuit01:1": "brief 3E5270",
+  "toigo_fisherman_sweater:0": "brief E0B13A",
+  "shoes": "E4E0D6",
+  "bag": "fabric_twill__2F3B52"
+ },
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__A83A30",
+  "fabric_cotton__C2493C",
+  "fabric_twill__2F3B52",
+  "fabric_twill__2F7F86",
+  "gen_eyebrow010_eyelashes02_browlash__322427",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_female_casualsuit01__465C7D",
+  "gen_outfit_toigo_fisherman_sweater__FEC943",
+  "gen_shoes_shoes05__FFFFFF",
+  "gen_skin_toigo_light_skin_female_bronze__C37E55",
+  "gen_toigo_curled_under_bob_hair__35282D",
+  "plastic_char__FFF4DC"
+ ],
+ "tris": 32622,
+ "hurry_cycle_m": 2.942,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0002,
+   "A_Brisk": -0.0003,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 1,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0,
+   "body_through_jacket": 0,
+   "outfit_through_jacket": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.0492,
+   "boom": 0.3787,
+   "hat": 0.0,
+   "hatBand": 0.412,
+   "jacket": 0.0448,
+   "outfit": 0.0,
+   "pack": 0.2146,
+   "phone": 0.4745,
+   "ringlight": 0.3964,
+   "scalp": 0.0,
+   "screen": 0.4952,
+   "shoes": 0.1117,
+   "straps": 0.4708
+  },
+  "rejected_attempts": []
+ },
+ "who": "Pip Larkin, travel vlogger"
+}

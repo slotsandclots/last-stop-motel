@@ -71,6 +71,6 @@ Verify (FBX re-import: hierarchy, facing +X, right hand -Y, rest bones, soles z=
 | Gus | Gus Novak, touring accordionist, m 50 | 1.7652 | 26,891 | 10 | 2.94 | OK |
 | Lena | Lena Marsh, antique picker, f 42 | 1.6806 | 25,959 | 9 | 2.948 | OK |
 | Dale | Dale Pruitt, long-haul trucker, m 55 | 1.8935 | 26,827 | 10 | 2.94 | OK |
-| Vern | Vern Whitlow, ghost enthusiast, m 35 | 1.8557 | 26,020 | 9 | 2.942 | OK |
+| Vern | Vern Whitlow, ghost enthusiast, m 35 | 1.8557 | 26,020 | 9 | 2.942 | FAIL |
 | DotK | Dot Kowalski, retired bookkeeper, f 74 | 1.4461 | 25,932 | 9 | 2.943 | OK |
 | Clerk | front desk clerk, m 30 | 1.7636 | 25,675 | 9 | n/a | OK |

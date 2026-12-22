@@ -1,0 +1,128 @@
+{
+ "name": "Buck",
+ "seed": "brief",
+ "sub_seed": 760910,
+ "attempt": 1,
+ "sex": "m",
+ "age": 30,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.895,
+  "african": 0.024,
+  "asian": 0.082
+ },
+ "height_m": 2.1769,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.538,
+  "muscle": 0.5,
+  "weight": 0.6,
+  "height": 0.5,
+  "proportions": 0.519,
+  "race": {
+   "caucasian": 0.895,
+   "african": 0.024,
+   "asian": 0.082
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.284,
+  "r-eye-scale-incr": 0.284,
+  "mouth-angles-up": 1.0,
+  "head-square": 0.303,
+  "chin-height-decr": 0.086,
+  "chin-width-decr": 0.17,
+  "l-eye-height2-decr": 0.161,
+  "r-eye-height2-decr": 0.161,
+  "mouth-upperlip-volume-decr": 0.092,
+  "mouth-lowerlip-volume-decr": 0.383,
+  "nose-point-width-incr": 0.191,
+  "eyebrows-angle-down": 0.5
+ },
+ "look": "tee_jeans",
+ "assets": {
+  "skin": "toigo_light_skin_male_bronze",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow003",
+  "eyelashes": "eyelashes01",
+  "hair": "short01",
+  "receding": 0.0,
+  "garments": [
+   "male_casualsuit06"
+  ],
+  "shoes": "shoes02",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Maya_Prop (fabric_twill)"
+ },
+ "colours": {
+  "skin": "C98F6B",
+  "brows": "5A4A3C",
+  "hair": "6B5A4B",
+  "male_casualsuit06:0": "brief A9794A",
+  "male_casualsuit06:1": "brief 3E5270",
+  "shoes": "E4E0D6",
+  "bag": "fabric_twill__2F3B52"
+ },
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__7D5631",
+  "fabric_cotton__A9794A",
+  "fabric_cotton__D9A08A",
+  "fabric_cotton__E9D6B2",
+  "fabric_twill__2F7F86",
+  "plastic_char__B4565A",
+  "plastic_char__C25A2E",
+  "plastic_char__D8C39A"
+ ],
+ "tris": 32481,
+ "hurry_cycle_m": 2.95,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0002,
+   "A_Brisk": -0.0014,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "antlers": 0.2198,
+   "body": 0.0038,
+   "brows": 0.3183,
+   "ears": 0.0668,
+   "earsIn": 0.0766,
+   "glint": 0.3479,
+   "head": 0.0,
+   "mouth": 0.2584,
+   "muzzle": 0.2871,
+   "nose": 0.3582,
+   "number": 0.4557,
+   "outfit": 0.0846,
+   "paw_l": 0.031,
+   "paw_r": 0.03,
+   "placket": 0.502,
+   "pupils": 0.3922,
+   "shoes": 0.0007,
+   "tail": 0.2283,
+   "teeth": 0.3464
+  },
+  "rejected_attempts": [
+   [
+    "inverted shell outfit 0.1331"
+   ]
+  ]
+ },
+ "who": "Buck the Jackalope, minor league mascot"
+}
