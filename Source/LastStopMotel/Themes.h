@@ -302,7 +302,7 @@ struct FRoomThemes
         case ESuiteSale::Taken: return FString::Printf(TEXT("Room %d is the %s. Pick another room."), 101 + Room, Kit(In(Room)).Name);
         case ESuiteSale::Occupied: return FString::Printf(TEXT("Room %d has a guest. The builders can start after they check out."), 101 + Room);
         case ESuiteSale::Away: return FString::Printf(TEXT("The %s has a guest in Room %d. Move it after they check out."), P.Name, 101 + RoomOf(S));
-        case ESuiteSale::Short: return FString::Printf(TEXT("Not enough cash. This costs $%d and you can put in $%d."), SuiteCost(S), Desk.ProjectBudget());
+        case ESuiteSale::Short: return FString::Printf(TEXT("Not enough cash. This costs $%d and you can put in $%d.%s"), SuiteCost(S), Desk.ProjectBudget(), *Desk.ReserveWhy());
         default: return {};
         }
     }

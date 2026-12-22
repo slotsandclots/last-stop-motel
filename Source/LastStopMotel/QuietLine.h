@@ -4,8 +4,9 @@
 #include "Reception.h"
 #include "Themes.h"
 
-// What the to-do line says while the staff have everything in hand: what the motel could go for next. The line
-// before it says who is busy with what (Shift.cpp). It only ever reads the prices and rules kept elsewhere.
+// What the motel could go for next, for the to-do line (Shift.cpp). Goal is the one big thing to save for, shown at the
+// end of every day with the way to morning, whether anybody is on staff or not. Next is for a quiet moment in the day,
+// after who is busy with what, and has room for the next hire too. Both only read prices and rules kept elsewhere.
 struct FQuietLine
 {
     struct FGoal
@@ -16,6 +17,8 @@ struct FQuietLine
         int32 Rating = 0;
         // What the till can put toward it.
         int32 Purse = 0;
+        // The wing, the works outside and the suites, as against a machine for the drinks corner.
+        bool Big = true;
         bool Earned(const FReception& Desk) const { return Desk.Level() >= Level && Desk.Rating() >= Rating; }
     };
     // Everything big the motel doesn't have yet.
@@ -23,8 +26,8 @@ struct FQuietLine
     {
         TArray<FGoal> List;
         const int32 Big = Desk.ProjectBudget();
-        if (!Vending.Has(Machine::Vending)) List.Add(FGoal{TEXT("a drinks machine"), FVending::Price(Machine::Vending), 0, 0, Desk.Spendable()});
-        if (!Vending.Has(Machine::Ice)) List.Add(FGoal{TEXT("an ice machine"), FVending::Price(Machine::Ice), 0, 0, Desk.Spendable()});
+        if (!Vending.Has(Machine::Vending)) List.Add(FGoal{TEXT("a drinks machine"), FVending::Price(Machine::Vending), 0, 0, Big, false});
+        if (!Vending.Has(Machine::Ice)) List.Add(FGoal{TEXT("an ice machine"), FVending::Price(Machine::Ice), 0, 0, Big, false});
         if (!Desk.Wing) List.Add(FGoal{TEXT("the closed wing"), MotelPlan::WingPrice, MotelPlan::WingLevel, MotelPlan::WingRating, Big});
         for (int32 I = 0; I < SiteWork::Count; ++I)
         {
@@ -39,32 +42,46 @@ struct FQuietLine
                 List.Add(FGoal{FString::Printf(TEXT("the %s"), FSuites::Plan(S).Name), FSuites::Plan(S).Price, FSuites::Plan(S).Level, FSuites::Plan(S).Rating, Big});
         return List;
     }
-    // Never empty.
-    static FString Next(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor)
+    // What to go for, or INDEX_NONE when it is all bought. Something big the motel has earned comes first: one the till
+    // can pay for, or else the cheapest. Until then a machine for the drinks corner, then the big thing it could earn first.
+    static int32 Pick(const TArray<FGoal>& List, const FReception& Desk)
     {
-        // The next rung of the staff ladder first: help is what frees the owner to do anything else.
-        for (int32 Job = 0; Job < Crew::Count; ++Job)
-            if (!Desk.Employs(Job)) return FString::Printf(TEXT("Next hire: a %s, $%d a night"), Crew::Name(Job), FReception::WageOf(Job));
-        const TArray<FGoal> List = Goals(Desk, Vending, Decor);
-        // The cheapest thing the motel has earned, or else the first it could earn.
+        auto Rank = [&](const FGoal& G) { return !G.Earned(Desk) ? 3 : !G.Big ? 2 : G.Purse >= G.Price ? 0 : 1; };
         int32 Best = INDEX_NONE;
         for (int32 I = 0; I < List.Num(); ++I)
         {
             if (Best == INDEX_NONE) { Best = I; continue; }
             const FGoal& A = List[I];
             const FGoal& B = List[Best];
-            const bool Mine = A.Earned(Desk), Theirs = B.Earned(Desk);
-            if (Mine != Theirs) { if (Mine) Best = I; continue; }
-            if (Mine ? A.Price < B.Price : A.Level != B.Level ? A.Level < B.Level : A.Rating != B.Rating ? A.Rating < B.Rating : A.Price < B.Price) Best = I;
+            const int32 Mine = Rank(A), Theirs = Rank(B);
+            if (Mine != Theirs) { if (Mine < Theirs) Best = I; continue; }
+            // Of two still to earn, the one with the lower level, then the lower rating.
+            if (Mine == 3 && A.Level != B.Level) { if (A.Level < B.Level) Best = I; continue; }
+            if (Mine == 3 && A.Rating != B.Rating) { if (A.Rating < B.Rating) Best = I; continue; }
+            if (A.Price < B.Price) Best = I;
         }
-        if (Best != INDEX_NONE)
-        {
-            const FGoal& Goal = List[Best];
-            if (!Goal.Earned(Desk))
-                return FString::Printf(TEXT("Next: %s, at level %d and %d.%d stars"), *Goal.Name, Goal.Level, Goal.Rating / 10, Goal.Rating % 10);
-            if (Goal.Purse >= Goal.Price) return FString::Printf(TEXT("You can afford %s: $%d"), *Goal.Name, Goal.Price);
-            return FString::Printf(TEXT("Save $%d more for %s"), Goal.Price - Goal.Purse, *Goal.Name);
-        }
-        return Desk.Rating() < 50 ? TEXT("Next: a 5.0 rating") : TEXT("Nothing left to buy. Enjoy the view.");
+        return Best;
+    }
+    // The current goal in a few words. Never empty.
+    static FString Goal(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor)
+    {
+        const TArray<FGoal> List = Goals(Desk, Vending, Decor);
+        const int32 Best = Pick(List, Desk);
+        if (Best == INDEX_NONE) return Desk.Rating() < 50 ? TEXT("Next: a 5.0 rating") : TEXT("Nothing left to buy. Enjoy the view.");
+        const FGoal& G = List[Best];
+        if (!G.Earned(Desk)) return FString::Printf(TEXT("Next: %s, at level %d and %d.%d stars"), *G.Name, G.Level, G.Rating / 10, G.Rating % 10);
+        if (G.Purse >= G.Price) return FString::Printf(TEXT("You can afford %s: $%d"), *G.Name, G.Price);
+        return FString::Printf(TEXT("Save $%d more for %s"), G.Price - G.Purse, *G.Name);
+    }
+    // Something big the till can already pay for, or else the next rung of the staff ladder, which frees the owner for
+    // everything else, or else the goal to save for. Never empty.
+    static FString Next(const FReception& Desk, const FVending& Vending, const FRoomThemes& Decor)
+    {
+        const TArray<FGoal> List = Goals(Desk, Vending, Decor);
+        const int32 Best = Pick(List, Desk);
+        if (Best == INDEX_NONE || !List[Best].Big || !List[Best].Earned(Desk) || List[Best].Purse < List[Best].Price)
+            for (int32 Job = 0; Job < Crew::Count; ++Job)
+                if (!Desk.Employs(Job)) return FString::Printf(TEXT("Next hire: a %s, $%d a night"), Crew::Name(Job), FReception::WageOf(Job));
+        return Goal(Desk, Vending, Decor);
     }
 };

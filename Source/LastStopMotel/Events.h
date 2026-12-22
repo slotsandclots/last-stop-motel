@@ -112,10 +112,11 @@ struct FMotelEvents
     // After a great event every guest hopes to pay this much more, for this many days from the next morning.
     static constexpr int32 GlowPay = 5;
     static constexpr int32 GlowDays = 3;
-    // The convention buys up to this many cans at up to this price each, after leaving enough for tonight's guests.
+    // The convention buys up to this many cans at up to this price each, after leaving enough for
+    // tonight's guests and the neon sign's drivers.
     static constexpr int32 CrowdCans = 12;
     static constexpr int32 CrowdMost = 3;
-    // It leaves a heap of cans at each spot, worth this much a heap to whoever clears it the next day.
+    // It leaves a heap of cans at each thing that was set up, worth this much a heap to whoever clears it the next day.
     static constexpr int32 HeapPays = 5;
     // Visitors to the car show pay to look: more of them the better the motel's name. Half as many bother with a poor one.
     static constexpr int32 LookPrice = 4;
@@ -330,13 +331,13 @@ struct FMotelEvents
         for (int32 I = 0; I < Needs(); ++I) if (Met(I, V)) Mask |= 1 << I;
         return Mask;
     }
-    static int32 GradeOf(int32 Kind, int32 Marks)
+    // Marks has a bit for each line that was done, and SetUps says how many of the three crates were opened.
+    static int32 GradeOf(int32 Kind, int32 Marks, int32 SetUps)
     {
         const FMotelEventPlan& P = Plan(Kind);
-        // Nobody forgives an empty lot: the set-up always counts.
-        int32 Others = 0, Short = 0;
-        for (int32 I = 0; I < P.Needs; ++I)
-            if (!((Marks >> I) & 1)) ++(P.List[I] == EMotelEventNeed::SetUp ? Short : Others);
+        // Nobody forgives an empty lot: every crate left shut is a thing missing, so one press never does for three.
+        int32 Others = 0, Short = FMath::Clamp(Spots - SetUps, 0, Spots);
+        for (int32 I = 0; I < P.Needs; ++I) Others += !((Marks >> I) & 1) && P.List[I] != EMotelEventNeed::SetUp;
         Short += FMath::Max(0, Others - P.Forgives);
         return Short <= 0 ? 2 : Short == 1 ? 1 : 0;
     }
@@ -356,7 +357,7 @@ struct FMotelEvents
         // Taking the booking and leaving the lot empty is a shambles however tidy the rest is, so an event has to
         // be worked for: a poor day never quite pays back the money up front.
         Last.Bare = Done == 0;
-        Last.Grade = Last.Bare ? 0 : GradeOf(Which, Last.Marks);
+        Last.Grade = Last.Bare ? 0 : GradeOf(Which, Last.Marks, SpotsDone());
         Last.Fee = P.Fee[Last.Grade];
         Last.Tips = Last.Grade == 2 ? P.Tips : 0;
         if (Which == MotelEvent::Bigfoot)
@@ -365,7 +366,8 @@ struct FMotelEvents
                 Last.Cans = FMath::Clamp(Machines.Stock - FVending::Demand(Desk, Machines.ItemPrice), 0, CrowdCans);
             Machines.Stock -= Last.Cans;
             Last.CanSales = Last.Cans * Machines.ItemPrice;
-            Heaps = AllSpots;
+            // People only stood around, and left cans, where there was something to look at.
+            Heaps = Done;
             HeapDay = Desk.Day + 1;
         }
         if (Which == MotelEvent::CarShow)
@@ -382,6 +384,10 @@ struct FMotelEvents
     }
     // Tells the desk what guests hope to pay on top today.
     void Tell(FReception& Desk) const { Desk.Acclaim = Desk.Day <= GlowUntil ? GlowPay : 0; }
+
+    // While a great event's word is still going round: what it is worth and the last day of it. Empty otherwise.
+    static FString GlowText(int32 Pay, int32 Day) { return FString::Printf(TEXT("Guests hope to pay $%d more through day %d"), Pay, Day); }
+    FString GlowLine(const FReception& Desk) const { return Desk.Acclaim > 0 && Desk.Day <= GlowUntil ? GlowText(Desk.Acclaim, GlowUntil) : FString(); }
 
     // What a great event would bring in at today's rating, not counting the convention's cans.
     static int32 Best(int32 Kind, const FReception& Desk)
@@ -424,11 +430,11 @@ struct FMotelEvents
         }
     }
     // The objective line's part, when the rooms and the desk are done: an offer to answer, the crates to set up on
-    // any day, and on the day itself the first thing still missing.
-    FString ToDo(const FMotelEventView& V) const
+    // any day, and on the day itself the first thing still missing. Else follows the first two, which can wait.
+    FString ToDo(const FMotelEventView& V, const FString& Else = TEXT("Or end the day")) const
     {
         const FMotelEventPlan& P = Plan(Which);
-        if (Offered()) return TEXT("Events board has an offer  /  Or end the day");
+        if (Offered()) return TEXT("Events board has an offer  /  ") + Else;
         if (!Booked()) return {};
         if (Today(V.Desk))
         {
@@ -446,7 +452,7 @@ struct FMotelEvents
                 }
             }
         }
-        else if (Done != AllSpots) return FString::Printf(TEXT("Event set-up by day %d  /  Or end the day"), Date);
+        else if (Done != AllSpots) return FString::Printf(TEXT("Event set-up by day %d  /  %s"), Date, *Else);
         return Today(V.Desk) ? FString(TEXT("All set  /  Advance to morning at the desk")) : FString();
     }
     // The money line of the day summary.

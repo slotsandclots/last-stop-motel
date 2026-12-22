@@ -59,7 +59,7 @@ struct FLampBulbs
     }
     // What a new bulb takes from the till. It only ever comes out of cash the motel can spare tonight: a till
     // with less pays what it can, and an empty one pays nothing, so a bulb never waits for money.
-    static int32 Charge(const FReception& Desk) { return FMath::Min(Price, Desk.Spendable()); }
+    static int32 Charge(const FReception& Desk) { return FMath::Min(Price, Desk.ProjectBudget()); }
     static FString CostText(const FReception& Desk)
     {
         const int32 Cost = Charge(Desk);

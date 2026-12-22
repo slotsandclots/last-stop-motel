@@ -113,11 +113,12 @@ struct FRegulars
     }
 
     // Checks the waiting guest in. For a regular, notes whether the room and rate gave them their wish.
-    bool CheckIn(FReception& Desk, int32 Room, FRoomTurnover& Door)
+    // At is a rate for this stay only (Offer.h), or 0 for the room's own.
+    bool CheckIn(FReception& Desk, int32 Room, FRoomTurnover& Door, int32 At = 0)
     {
         const int32 R = Waiting(Desk);
-        const bool Granted = R == INDEX_NONE || Grants(Desk, R, Room, Desk.Price(Room));
-        if (!Desk.CheckIn(Room, Door)) return false;
+        const bool Granted = R == INDEX_NONE || Grants(Desk, R, Room, At ? At : Desk.Price(Room));
+        if (!Desk.CheckIn(Room, Door, At)) return false;
         if (R != INDEX_NONE) Memory[R].Seated = uint8(Granted ? 1 : 2);
         return true;
     }
