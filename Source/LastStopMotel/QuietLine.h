@@ -101,7 +101,8 @@ struct FQuietLine
         const TArray<FGoal> List = Goals(Desk, Vending, Decor, Road, Kitchen);
         const int32 Best = Pick(List, Desk);
         if (Best == INDEX_NONE || !List[Best].Big || !List[Best].Earned(Desk) || List[Best].Purse < List[Best].Price)
-            for (int32 Job = 0; Job < Crew::Count; ++Job)
+            // The night auditor frees nobody and costs more than they bring in, so they only come up once it is all bought.
+            for (int32 Job = 0; Job < (Best == INDEX_NONE ? Crew::Count : Crew::Auditor); ++Job)
                 if (!Desk.Employs(Job)) return FString::Printf(TEXT("Next hire: a %s, $%d a night"), Crew::Name(Job), FReception::WageOf(Job));
         return Goal(Desk, Vending, Decor, Road, Kitchen);
     }

@@ -1636,6 +1636,8 @@ void ACaretaker::RunCheck()
     // The breakfast counter: the crate it comes in, then a breakfast made by hand for three guests and the first of them
     // checking out.
     case 202:
+        // The night auditor's sheet is still open from the step before.
+        LeaveWork();
         Move(190,-637,{45,-637,55});
         WaitChecks=0;
         break;

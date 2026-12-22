@@ -104,6 +104,7 @@ bool AMotelSite::TickClerk(float Dt)
     const int32 Avoid=OwnerDoorway();
     const float Rate=FDeskClerk::ServeSeconds/FMath::Max(.1f,ClerkServeSeconds);
     Clerk.Saving=HoldsRoom();
+    Clerk.Keep=Clerk.Saving?LateDesk.Keeps(Register,Rooms,Themes):INDEX_NONE;
     const FClerkTask Task=Clerk.Work(Dt*Rate,Register,Rooms,Avoid,Free,&Regulars,&Themes);
     if(Task.Job!=EClerkJob::None && Free)
     {

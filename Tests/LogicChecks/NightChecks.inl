@@ -95,6 +95,37 @@ static void NightChecks()
         CHECK(!Clerk.Saves(D, E.M.Rooms), "Switched off, the clerk sells every clean room");
     }
     {
+        // A suite whose visitor is still to come is sold last, whoever is at the counter.
+        bool Kept = true, Sells = true;
+        for (int32 S = 0; S < Suite::Count; ++S)
+            for (int32 Day = 0; Day < 12; ++Day)
+            {
+                FEvening E(true, 20 + Day, true);
+                R& D = E.M.Desk;
+                D.Books.Record(1, ELedger::RoomPayment, 60000);
+                E.M.Themes.Rooms[3 + S] = RoomTheme::FirstSuite + S;
+                D.Caller = D.Vip = INDEX_NONE;
+                for (int32 I = 0; I < D.Rooms(); ++I) D.Stays[I].Visitor = INDEX_NONE;
+                FDeskClerk Clerk;
+                Clerk.Hire();
+                Clerk.Saving = true;
+                int32 Sold = 0;
+                for (int32 T = 0; T < 400; ++T)
+                {
+                    Clerk.Keep = E.Late.Keeps(D, E.M.Rooms, E.M.Themes);
+                    const FClerkTask Task = Clerk.Work(1, D, E.M.Rooms, INDEX_NONE, true, &E.M.Book, &E.M.Themes);
+                    if (Task.Job != EClerkJob::CheckIn) continue;
+                    // Only when nothing else would do for this guest.
+                    if (Task.Room == 3 + S) Kept &= FDeskClerk::BestRoom(D, E.M.Rooms, INDEX_NONE, &E.M.Book, &E.M.Themes, 3 + S) == INDEX_NONE;
+                    Sold += FDeskClerk::Do(Task, D, E.M.Rooms, &E.M.Book);
+                }
+                Sells &= Sold > 0;
+                for (int32 W = 0; W < N::Count; ++W) E.Late.Since[W] = 5;
+                Kept &= E.Late.Keeps(D, E.M.Rooms, E.M.Themes) == INDEX_NONE;
+            }
+        CHECK(Kept && Sells, "The clerk sells every other room before a suite whose visitor isn't in the log yet, and once they are, no room in particular");
+    }
+    {
         // Hiring, pay and going home, like the others.
         R Desk;
         Desk.Books.Record(1, ELedger::RoomPayment, 400);
@@ -209,14 +240,15 @@ static void NightChecks()
                     const int32 RegularWas = Regular >= 0 ? Suits(Regular, false) : 0, StarWas = Star >= 0 ? Suits(Star, true) : 0;
                     const bool Any = E.Late.Close(E.View());
                     const bool In = Any && E.Late.Last.End == ENightEnd::LetIn;
-                    if (In) Kept &= N::Clean(E.View()) >= Due;
+                    // Anyone who takes any room only waits for one to be cleaned.
+                    if (In) Kept &= N::Clean(E.View()) > 0 || N::Restocked(E.Units, E.M.Rooms[E.Late.Last.Room].Left());
                     // A wish for some rooms only loses none of them.
                     if (Regular == FRegulars::Dale || Regular == FRegulars::Vern) Kept &= Suits(Regular, false) == RegularWas;
                     if (Star >= 0 && (FVips::Card(Star).Wish == EVipWish::FarRoom || FVips::Card(Star).Wish == EVipWish::Themed || FVips::Card(Star).Wish == EVipWish::Quiet)) Kept &= Suits(Star, true) == StarWas;
                     if (Any && !In && CleanWas) Told &= E.Late.Last.End == ENightEnd::Kept && E.Late.Last.For != INDEX_NONE;
                     if (!Due && CleanWas) Spared &= In;
                 }
-        CHECK(Kept, "Whoever is due by name keeps every room that grants their wish, and there is always a clean one left for them");
+        CHECK(Kept, "Whoever is due by name keeps every room that grants their wish, and one can always be made ready for them");
         CHECK(Told && Spared, "When that leaves none, the line says whose room it is; with nobody due any clean room will do");
         FEvening Eve(true);
         Eve.PartyNext = true;

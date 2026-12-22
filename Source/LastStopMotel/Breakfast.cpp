@@ -260,7 +260,7 @@ void AMotelSite::MoveBreakfast()
     // The waffle: in the iron, on its way across, or on its plate for the rest of the morning.
     BreakfastWaffle->SetVisibility(Cooked || (Cooking && S.Lid>.04f),true);
     const float Hop=Cooked?FMath::SmoothStep(.4f,1.f,Made && !Here?1.f:S.Hop):0.f;
-    BreakfastWaffle->SetRelativeLocationAndRotation(FMath::Lerp(InIron(),OnPlate(),double(Hop))+FVector(0,0,26*FMath::Sin(PI*Hop)),FRotator(0,360*Hop,0));
+    BreakfastWaffle->SetRelativeLocationAndRotation(FMath::Lerp(InIron(),OnPlate(),double(Hop))+FVector(0,0,26*FMath::Sin(UE_PI*Hop)),FRotator(0,360*Hop,0));
     const int32 Pattern=Made?Kitchen.Pattern:Kitchen.NextPattern();
     const int32 Crust=Made && !Pan.Out?(Kitchen.Kind==Fed::Soft?1:Kitchen.Kind==Fed::Burnt?3:2):CrustOf(Pan.Cook);
     if(S.Crust!=Crust || S.Pattern!=Pattern)
@@ -348,7 +348,10 @@ bool AMotelSite::TickBreakfast(float Dt)
 void AMotelSite::ClearBreakfast()
 {
     Pan=FBreakfastWork{};
+    // The steam keeps its colour until it is next painted.
+    const bool Smoke=BreakfastShow.Smoke;
     BreakfastShow=FBreakfastShow{};
+    BreakfastShow.Smoke=Smoke;
     ShowBreakfast();
 }
 
@@ -356,7 +359,12 @@ void AMotelSite::OpenBreakfast()
 {
     if(Pan.Day!=Register.Day)
     {
+        // The clerk's patience is not renewed by looking.
+        const int32 HeldDay=BreakfastShow.HeldDay;
+        const float Waited=BreakfastShow.Held;
         ClearBreakfast();
+        BreakfastShow.HeldDay=HeldDay;
+        BreakfastShow.Held=Waited;
         Pan.Day=Register.Day;
     }
     Hands=FHandWork{};

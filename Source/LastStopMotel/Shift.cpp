@@ -157,9 +157,6 @@ FString AMotelSite::Objective(int32 Inside) const
     if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
         Regulars.RoomToReady(Register,Rooms)==INDEX_NONE && FVips::RoomToReady(Register,Rooms)==INDEX_NONE)
         return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),FReception::Profile(Register.Customer()).Name);
-    // Everything else is done and the clerk is keeping the last room for tonight's odd guest: the night can end.
-    if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Saved && Done() && MendLine(false).IsEmpty())
-        return TEXT("Advance to morning  /  A room is kept for a 3 AM guest");
     // When the clerk is only waiting for a room, the cleaning steps below say what to do.
     // Breakfast is only ever offered beside the bills, never in their place.
     const FString Treat=BreakfastLine();
@@ -194,13 +191,16 @@ FString AMotelSite::Objective(int32 Inside) const
         // Leaves in the pool only stop the swimming, so they come after that.
         if(const FString Net=PoolLine(); !Net.IsEmpty()) return Net;
     }
-    // Once today's walk-ins are all in, the only thing left at the desk is the night.
-    if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
+    // Once today's walk-ins are all in, the only thing left at the desk is the night. The same goes when the clerk is
+    // keeping the last room for tonight's odd guest, whoever is still at the counter.
+    const bool RoomKept=DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Saved;
+    if(Done() && !(DeskCovered && !RoomKept && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
     {
-        if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
+        if(Register.Customer()!=INDEX_NONE && !RoomKept) return TEXT("Check in a guest at reception");
         if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
         // A weekend event: an offer to answer, something to set up, or what its day still needs.
         if(const FString Event=Events.ToDo(EventView()); !Event.IsEmpty()) return Event;
+        if(RoomKept) return TEXT("Advance to morning  /  A room is kept for a 3 AM guest");
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);

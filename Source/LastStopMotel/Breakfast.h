@@ -12,7 +12,7 @@
 //     case of each supply, so a short till means no breakfast rather than no clean room.
 //   - No breakfast costs nothing. A pale or burnt waffle still counts as breakfast.
 //   - After SignAfter breakfasts the owner can hang a HELP YOURSELF sign. From then on, guests the owner hasn't made
-//     breakfast for make their own as they leave. They pay for the batter and a bit, and no star comes back.
+//     breakfast for make their own as they leave. The motel pays for the batter, they tip a little more than that, and no star comes back.
 // Breakfast.cpp builds the counter and runs the close-up. The prices and tips are on the debug menu (Tuning.h).
 
 // What is pressed into the waffle. The iron decides.

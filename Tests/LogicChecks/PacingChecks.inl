@@ -71,6 +71,7 @@ namespace PacingSim
         FNightDesk Late;
         // Hires all the way up to the night auditor, and keeps a clean room free on the nights they have a feeling about.
         bool NightOwl = false;
+        int32 Keep = INDEX_NONE;
         TArray<FString> News;
         std::vector<FDayLine> Days;
         int32 BoughtOn[Goals] = {};
@@ -101,9 +102,10 @@ namespace PacingSim
             M.Rooms[0].Restore(int32(ERoomState::Dirty), Chore::Full);
             M.Rooms[1].Restore(int32(ERoomState::Dirty), Chore::Full);
         }
-        // With the whole road done and only the 5.0 missing, which the game says in so many words, anyone minds every
-        // guest until they have it. Without this the last wait is a throw of the dice, and one run in eight never ends.
-        bool Minding() const { return RoadDone && !Fame.Famous(); }
+        // With the whole road done and only the 5.0 missing, which the game says in so many words, most owners mind every
+        // guest until they have it. An owner who is Careless doesn't, and may wait weeks for eight good reviews in a row.
+        bool Careless = false;
+        bool Minding() const { return RoadDone && !Fame.Famous() && !Careless; }
         bool Slip(int32& Count, int32 OneIn) const { return OneIn && ++Count % OneIn == 0 && !Minding(); }
 
         int32 PriceOf(int32 G) const
@@ -236,7 +238,8 @@ namespace PacingSim
             {
                 if (!M.Rooms[I].Available() || D.Stays[I].Visitor != INDEX_NONE) continue;
                 const bool Suits = (Reg == INDEX_NONE || M.Book.Grants(D, Reg, I, D.Lowest(I))) && FVips::Grants(D, Vip, I, D.Lowest(I)) && !(R::Profile(Guest).Quiet && D.Noisy(I));
-                const int32 Score = (Suits != Wrong ? 1000 : 0) + (M.Themes.Loves(Guest, I) ? 200 : 0) + D.ExtraIn(I) - (D.Noisy(I) ? 0 : 5);
+                // As the clerk does, the room worth keeping for 3 AM goes last.
+                const int32 Score = (Suits != Wrong ? 1000 : 0) - (I == Keep ? 500 : 0) + (M.Themes.Loves(Guest, I) ? 200 : 0) + D.ExtraIn(I) - (D.Noisy(I) ? 0 : 5);
                 if (Score > Top) { Best = I; Top = Score; }
             }
             if (Best == INDEX_NONE) return false;
@@ -322,6 +325,7 @@ namespace PacingSim
             const int32 Units[3] = {4, 4, 4};
             FNightView ThreeAm{D, M.Rooms, M.Book, M.Themes, M.Corner, Units, Events.Today(D), Events.Booked() && Events.Date == D.Day + 1};
             const bool Hold = NightOwl && !Late.Complete() && D.Employs(Crew::Auditor) && Late.Coming(D, D.Day, ThreeAm.PartyTonight, ThreeAm.PartyTomorrow);
+            Keep = Hold ? Late.Keeps(D, M.Rooms, M.Themes) : INDEX_NONE;
             while ((!Hold || !D.Staying() || FNightDesk::Clean(ThreeAm) > 1) && Seat()) {}
             // Never stuck: somebody is staying every night, so every night can end.
             if (!D.Staying()) { Sound = false; return; }
@@ -431,10 +435,27 @@ static void PacingChecks()
     CHECK(OneAtATime, "Nobody buys two things of $1,000 or more on one day, even an owner who skips the wing and the works to save for suites");
     CHECK(Lasts, "The dearest suite takes at least three weeks, and an average owner gets it within 80 days, gold stars, pool and all");
     CHECK(Climbs, "A careful owner takes 60 to 90 days to the five-star ending, and is still buying things in its last week");
-    CHECK(Arrives, "An average owner finishes the road to five stars within 95 days, and has the 5.0 to go with it ten days later at most");
+    CHECK(Arrives, "An average owner finishes the road to five stars within 95 days, and minding every guest from then on has the 5.0 ten days later at most");
     CHECK(Spends, "On the way there the till holds $3,500 or less on an ordinary night, so the money never piles up");
     CHECK(Works, "A sloppy owner gets the lot, the wing, the neon, the donut and the cowboy suite within 60 days");
     CHECK(Ignored, "A sloppy owner who accepts events and ignores them loses a little on them, $40 each at most");
+
+    // The same average owner, who goes on making the usual mistakes to the end.
+    {
+        bool Ends = true;
+        int32 Latest = 0, Most = 0;
+        for (int32 Luck = 0; Luck < 16; ++Luck)
+        {
+            FRun Same(Average, Luck % 2 ? ETaste::BigFirst : ETaste::Cheapest, Luck);
+            Same.Careless = true;
+            Same.Play(200);
+            Ends &= Same.Sound && Same.Fame.Famous();
+            Latest = FMath::Max(Latest, Same.Fame.Day);
+            Most = FMath::Max(Most, Same.Fame.Day - Same.RoadDone);
+        }
+        std::printf("        (an average owner who never takes more care is famous on day %d at the latest, up to %d days after the road is done)\n", Latest, Most);
+        CHECK(Ends, "An average owner who never takes more care still gets the ending within 200 days");
+    }
 
     // The night desk, for an owner who hires everyone and keeps a room for it, against the same owner with four staff.
     {
@@ -462,6 +483,7 @@ static void PacingChecks()
         std::printf("        (the ending comes on day %d on average with a night auditor and a room kept for them, day %d without; by day 130 the log has %.1f of 12 entries, %d of 8 are full, the last on day %d; 3 AM guests paid $%d a motel)\n",
             With / 8, Without / 8, Log / 8., Full, Took, Paid / 8);
         CHECK(Fine, "The night auditor never moves the ending by more than two weeks, and nobody is stuck");
+        CHECK(Full == 8 && Took <= 120, "An owner who keeps a room for them fills the night log within 120 days");
         CHECK(Paid < Pay, "Over a whole game 3 AM guests pay less than the auditor costs");
     }
 

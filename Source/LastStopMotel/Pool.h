@@ -312,17 +312,18 @@ struct FSwimPool
                 News.Add(FString(TEXT("Leaves in the pool  /  Skim them before it goes green")));
             }
         }
-        else if (Closed() && !WasClosed)
+        else if (Closed())
         {
+            // One who was busy the first morning gets to it on the next free one.
             if (HandymanFree)
             {
                 News.Add(Odd() == INDEX_NONE ? FString(TEXT("The handyman skimmed the pool  /  It took all night and some singing")) :
                     FString::Printf(TEXT("The handyman skimmed the pool  /  And kept %s"), OddName(Odd())));
                 Clear();
             }
-            else News.Add(FString(TEXT("The pool has gone green and closed  /  Skim it to open it again")));
+            else if (!WasClosed) News.Add(FString(TEXT("The pool has gone green and closed  /  Skim it to open it again")));
         }
-        if (Open() && Hot(Desk.Day)) News.Add(FString::Printf(TEXT("A hot day  /  Room for %d in the pool"), Places(Desk.Day)));
+        if (Open() && Hot(Desk.Day) && Places(Desk.Day) > 0) News.Add(FString::Printf(TEXT("A hot day  /  Room for %d in the pool"), Places(Desk.Day)));
         return Changed;
     }
 

@@ -144,7 +144,7 @@ All three works are kept in your save.
 
 Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
 
-The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works, a themed suite, a gold star room or the pool's next stage: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
+The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the breakfast counter, the closed wing, the building works, a themed suite, a gold star room or the pool's next stage: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
 
 In a quiet moment while your staff have everything in hand, it says who is busy with what, and then the next person to hire, or a big thing you can already pay for. With everyone hired it is the same goal as at the day's end. A long line takes two rows.
 
@@ -497,14 +497,14 @@ If the till can't cover the runner's whole wage when you end the night, they tak
 From night 4, somebody odd turns up at 3 AM one night in every three. If a clean room is standing empty when you close, they may take it. They pay **$40**, are gone by morning and leave the room to clean, usually just the bed and towels. The day summary has a line about it, and the money is in the **Room payments** row.
 
 - **On your own** you sleep through most of them. You hear the bell about one time in four and let them in yourself in your slippers. The rest drive on, and the summary says what you missed.
-- **With a night auditor** nobody is missed. Once a stock runner is on staff, the **Staff** tab offers an auditor for **$25** a night: click **Stock runner >**, then **Night auditor >**. You never see them, only a lit lamp, a mug and a jacket on the stool behind the desk. If the till can't pay them, they go home.
+- **With a night auditor** nobody is slept through. Once a stock runner is on staff, the **Staff** tab offers an auditor for **$25** a night: click **Stock runner >**, then **Night auditor >**. You never see them, only a lit lamp, a mug and a jacket on the stool behind the desk. If the till can't pay them, they go home.
 - **Quirk:** the auditor has a feeling the morning before somebody comes, and tells you to keep a clean room free. The downside is that about one guest in five gets the room for half price, for a good story.
 
-A 3 AM guest never costs you a star, and never takes a room that someone staying has, or that a regular or VIP due that morning needs. Nobody comes the night before a weekend event. They drive on if you don't have the supplies to redo the room afterwards. The auditor costs more than the late guests bring in: about half the wage comes back. What you are buying is the log.
+A 3 AM guest never costs you a star, and never takes a room that someone staying has, or that a regular or VIP due that morning has wished for. Nobody comes the night before a weekend event. They drive on if you don't have the supplies to redo the room afterwards. The auditor costs more than the late guests bring in: about half the wage comes back. What you are buying is the log.
 
 **The night log** is a navy book on your side of the front desk, there from the first odd guest you know of. Press **E** to read it. It has twelve pages, one for each visitor, with the night they first stayed and what the desk made of them. A blank page has a hint. Four can come any night. The others want something first: a working ice machine, the neon sign, the giant donut, one of the three themed suites clean and empty, a 4.7 rating or a weekend event. Visitors you haven't met are more likely to come. Filling the log puts a gold thermos on the front desk.
 
-On a night with a feeling, a clerk won't give a walk-in the last clean room while someone else is already staying. That can mean one evening guest fewer, so **Switch off** on the auditor's sheet stops it, and you can still sell that room yourself. It stops by itself once the log is full.
+On a night with a feeling, a clerk won't give a walk-in the last clean room while someone else is already staying. If one of your suites hasn't had its visitor yet, the clerk sells the other rooms first and keeps that one. That can mean one evening guest fewer, so **Switch off** on the auditor's sheet stops it, and you can still sell that room yourself. It stops by itself once the log is full.
 
 Closing the same night again after loading brings the same visitor at the same bill. Nobody comes at 3 AM while the scripted playtest runs.
 
@@ -579,7 +579,7 @@ On a morning with guests to check out, press **E** at the counter before you col
 - You can step away with the right mouse button and come back. The iron doesn't wait for you.
 - A **clerk** holds the first bill for 20 seconds each morning so you can get to the counter, and stops for as long as you are making breakfast.
 
-After **five breakfasts** you can hang a **Help Yourself** sign: $90, on the card at the right-hand end of the counter. On mornings you don't make breakfast, each guest then makes a plain waffle on the way out, pays for the batter and tips $3. No star comes back for those, so your own is still worth making.
+After **five breakfasts** you can hang a **Help Yourself** sign: $90, on the card at the right-hand end of the counter. On mornings you don't make breakfast, each guest then makes a plain waffle on the way out and tips $3, and you pay the usual $2 for the batter. No star comes back for those, so your own is still worth making.
 
 Breakfast's cost shares the **Supplies ordered** row of the day summary, and the tips are part of **Room payments**.
 

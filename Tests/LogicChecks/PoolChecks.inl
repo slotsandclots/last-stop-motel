@@ -243,6 +243,12 @@ static void PoolChecks()
         FSwimPool Kept = At(PoolStage::Count);
         bool Always = true;
         int32 Seen = 0;
+        FSwimPool Late = Kept;
+        while (Late.Open()) { ++Desk.Day; Late.Morning(Desk, false, News); }
+        for (int32 N = 0; N < 3; ++N) { ++Desk.Day; Late.Morning(Desk, false, News); }
+        ++Desk.Day;
+        Late.Morning(Desk, true, News);
+        CHECK(Late.Open() && !Late.Dirty(), "A handyman who was busy when it closed skims it on their next free morning");
         for (int32 N = 0; N < 60; ++N) { ++Desk.Day; Kept.Morning(Desk, true, News); Always &= Kept.Open(); Seen += Kept.Dirty(); }
         CHECK(Always && Seen > 10 && Kept.Skims == 10, "A handyman with nothing to mend skims it the morning it would close, and the owner still has the days before");
         bool Short = true;

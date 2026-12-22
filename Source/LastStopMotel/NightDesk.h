@@ -215,23 +215,33 @@ struct FNightDesk
         if (StarMinds && FVips::Grants(D, Star, Room, D.Lowest(Room))) { Whose = D.Vip; return true; }
         return false;
     }
-    // The clean rooms a late guest may have, one bit each. Whoever is due by name is left a clean room too, so with one
-    // of them due it takes two. Whose is who the room is being kept for when that is why there is none.
+    // The clean rooms a late guest may have, one bit each. A regular or a VIP who is due and would take any room loses
+    // nothing by it: theirs only has to be cleaned first, and Restocked sees that it can be. Whose is who a room is being
+    // kept for when that is why there is none.
     static uint8 Spare(const FNightView& V, int32& Whose)
     {
         Whose = INDEX_NONE;
         const FReception& D = V.Desk;
-        const int32 Named = int32(D.Caller != INDEX_NONE) + int32(D.Vip != INDEX_NONE);
-        const bool Short = Clean(V) <= Named;
         uint8 Mask = 0;
         for (int32 I = 0; I < D.Rooms(); ++I)
         {
             if (!V.Rooms[I].Available() || D.Stays[I].Visitor != INDEX_NONE) continue;
             if (Wanted(V, I, Whose)) continue;
-            if (Short) Whose = D.Caller != INDEX_NONE ? D.Caller : D.Vip;
-            else Mask |= uint8(1 << I);
+            Mask |= uint8(1 << I);
         }
         return Mask;
+    }
+    // The room worth keeping back tonight, or none in particular: a clean, empty suite whose visitor isn't in the log yet,
+    // since they take no other room and a clerk would sell a suite first.
+    int32 Keeps(const FReception& Desk, const FRoomTurnover* Rooms, const FRoomThemes& Decor) const
+    {
+        for (int32 W = 0; W < Count; ++W)
+        {
+            if (Caller(W).Need != ENightNeed::Suite || Logged(W)) continue;
+            for (int32 I = 0; I < Desk.Rooms(); ++I)
+                if (Decor.SuiteIn(I) == Caller(W).Which && Rooms[I].Available() && Desk.Stays[I].Visitor == INDEX_NONE) return I;
+        }
+        return INDEX_NONE;
     }
     // What this guest leaves behind. An owner cleaning alone gets the small version.
     static uint8 MessOf(const FReception& Desk, int32 W) { return Desk.Employs(Crew::Housekeeper) ? Caller(W).Mess : SmallMess; }

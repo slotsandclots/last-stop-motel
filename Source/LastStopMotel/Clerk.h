@@ -68,6 +68,8 @@ struct FDeskClerk
     EClerkHold Hold = EClerkHold::None;
     // Whether to keep the last clean room back tonight. Set by the site each tick.
     bool Saving = false;
+    // Which room to sell last while Saving, or INDEX_NONE (FNightDesk::Keeps).
+    int32 Keep = INDEX_NONE;
     // Nights closed since hiring, and which day of the current run of NapOdds days is the sleepy one.
     int32 Days = 0;
     int32 Slot = 0;
@@ -148,13 +150,13 @@ struct FDeskClerk
     // The room the clerk offers the waiting guest, or INDEX_NONE when none suits. Guests who don't mind the
     // office get a room beside it, which keeps the quiet end free for those who do, or the room whose kit or suite they
     // love as long as that doesn't take the last quiet one. After that, the room that brings in the most, with a fan's
-    // tip counted, and of two alike, the one with the higher rate on the board. Avoid is the room the owner is standing in, which is never sold from under them.
-    static int32 BestRoom(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr, const FRoomThemes* Decor = nullptr)
+    // tip counted, and of two alike, the one with the higher rate on the board. Avoid is the room the owner is standing in, which is never sold from under them, and Keep is another to leave out.
+    static int32 BestRoom(const FReception& Desk, const FRoomTurnover* Rooms, int32 Avoid, const FRegulars* Book = nullptr, const FRoomThemes* Decor = nullptr, int32 Keep = INDEX_NONE)
     {
         int32 Best = INDEX_NONE, BestScore = -1;
         for (int32 I = 0; I < Desk.Rooms(); ++I)
         {
-            if (I == Avoid || !Suits(Desk, Rooms, I, Book)) continue;
+            if (I == Avoid || I == Keep || !Suits(Desk, Rooms, I, Book)) continue;
             const bool Fan = Decor && Decor->Loves(Desk.Customer(), I);
             const int32 Worth = (Desk.Noisy(I) || (Fan && Spares(Desk, I)) ? 1000 : 0) + Asks(Desk, I, Book) + (Fan ? FRoomThemes::Kit(Decor->In(I)).Tip + FanWorth : 0);
             const int32 Score = Worth * 1000 + Desk.Price(I);
@@ -219,6 +221,9 @@ struct FDeskClerk
     {
         if (!Hired()) return {};
         FClerkTask Task = Next(Desk, Rooms, Avoid, Book, Decor);
+        // A walk-in gets any other room that suits before the one worth keeping.
+        if (Saving && Task.Job == EClerkJob::CheckIn && Task.Room == Keep && Desk.Customer() < FReception::Count)
+            if (const int32 Other = BestRoom(Desk, Rooms, Avoid, Book, Decor, Keep); Other != INDEX_NONE) Task.Room = Other;
         const bool Kept = Task.Job == EClerkJob::CheckIn && Saves(Desk, Rooms);
         if (Kept) Task = FClerkTask{};
         const EClerkHold Why = Kept ? EClerkHold::Saved : Task.Job == EClerkJob::None ? Holding(Desk, Rooms, Avoid, Book) : EClerkHold::None;
