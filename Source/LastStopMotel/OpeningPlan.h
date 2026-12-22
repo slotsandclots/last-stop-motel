@@ -95,7 +95,7 @@ struct FOpeningPlan
     static FVector Pulled(int32 Item, double T)
     {
         const double U = Clamp01((T - JobStart(Item)) / Beat);
-        if (Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103) return FVector(-36, 0, -5) * Ease(.05, .42, U);
+        if (Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103) return FVector(-36, 0, -5) * Ease(.05, .42, U);
         return FVector(-22, 0, 42) * Ease(.1, .55, U);
     }
     // 1 while it is still broken, then quickly down to 0 as it goes.
@@ -446,6 +446,16 @@ struct FOpeningPlan
                 C.Look = FVector(-640, -580, 108);
                 C.Fov = 54;
                 break;
+            case OpeningWreck::Entrance:
+                C.Eye = Mix(FVector(-640, -140, 106), FVector(-620, -150, 108), In);
+                C.Look = FVector(-60, -330, 134);
+                C.Fov = 50;
+                break;
+            case OpeningWreck::Room102:
+                C.Eye = Mix(FVector(-520, 850, 104), FVector(-500, 842, 106), In);
+                C.Look = FVector(-50, 640, 142);
+                C.Fov = 54;
+                break;
             case OpeningWreck::Room101:
                 C.Eye = Mix(FVector(-330, 128, 108), FVector(-315, 136, 110), In);
                 C.Look = FVector(-40, 288, 138);
@@ -540,19 +550,22 @@ struct FOpeningPlan
     // The sun's pitch and yaw in the game itself, which the last shot has to match.
     static constexpr double DayPitch = -29, DayYaw = 37;
     // Night is how deep into it we are, and Dim how much the lamps are needed, both 0 to 1.
-    struct FSun { double Pitch, Yaw, Strength, Sky; FLinearColor Tint, SkyTint; double Night = 0, Dim = 0; };
+    struct FSun { double Pitch, Yaw, Strength, Sky; FLinearColor Tint, SkyTint, Dome; double Night = 0, Dim = 0; };
     static FSun Sun(double T, double Strength, double Sky)
     {
         const FLinearColor Day(1.f, .730f, .434f), Dawn(1.f, .46f, .2f), Moon(.32f, .5f, 1.f);
         const double Fix = Start(OpeningShot::FixUp);
         const FLinearColor White(1.f, 1.f, 1.f);
-        FSun S{Mix(-15, -20, Clamp01(T / Fix)), Mix(20, 26, Clamp01(T / Fix)), 0, 0, Dawn, White};
+        FSun S{Mix(-15, -20, Clamp01(T / Fix)), Mix(20, 26, Clamp01(T / Fix)), 0, 0, Dawn, White, White};
         if (T < Fix)
         {
             const double Up = Clamp01(T / Fix);
             S.Strength = Strength * Mix(.62, .85, Up);
             S.Sky = Sky * Mix(.6, .95, Up);
             S.Tint = Blend(Dawn, Day, .45 * Up);
+            // The dark hill behind the owner's face needs more light than the rest.
+            if ((T >= AdAt && T < Start(OpeningShot::Sign)) || (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn))) S.Sky *= 1.7;
+            S.Dome = Heaven(S, Strength, Blend(FLinearColor(1.05f, .78f, .68f), FLinearColor(1.f, .96f, .95f), Up));
             return S;
         }
         // One whole day and night go over the motel while it is put right.
@@ -569,13 +582,23 @@ struct FOpeningPlan
         // It is weakest as it crosses the horizon, where the two change over, and the sky makes up for it.
         const double Rise = Ease(0, .3, Height);
         const FLinearColor Dusk(.80f, .74f, .92f), Dark(.40f, .52f, .95f);
-        S.Strength = Strength * (Night ? Mix(.12, .62, Rise) : Mix(.12, 1., Rise));
-        S.Sky = Sky * Mix(1.35, Night ? 1.3 : 1., Rise);
+        S.Strength = Strength * (Night ? Mix(.12, .45, Rise) : Mix(.12, 1., Rise));
+        S.Sky = Sky * Mix(1.35, Night ? .9 : 1., Rise);
         S.Tint = Night ? Blend(Dawn, Moon, Ease(0, .16, Height)) : Blend(Dawn, Day, Rise);
         S.SkyTint = Night ? Blend(Dusk, Dark, Rise) : Blend(Dusk, White, Rise);
         S.Night = Night ? Ease(0, .3, Height) : 0.;
         S.Dim = Night ? 1. : 1. - Rise;
+        if (T >= FaceAt && T < CheerAt) S.Sky *= 1.9;
+        const FLinearColor Low(.95f, .55f, .52f), Midnight(.035f, .055f, .13f);
+        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Blend(Low, White, Rise));
         return S;
+    }
+    // What to multiply the sky by for it to come out in the wanted colour. The engine lights the whole sky with the
+    // sun's own colour and strength, so an orange sun gives a muddy brown one and a moon gives daylight.
+    static FLinearColor Heaven(const FSun& S, double Strength, const FLinearColor& Want)
+    {
+        const float More = float(FMath::Clamp(Strength / FMath::Max(S.Strength, .01), 1., 4.));
+        return FLinearColor(Want.R * More / FMath::Max(S.Tint.R, .05f), Want.G * More * .730f / FMath::Max(S.Tint.G, .05f), Want.B * More * .434f / FMath::Max(S.Tint.B, .05f));
     }
     static FLinearColor Blend(const FLinearColor& A, const FLinearColor& B, double Alpha)
     {
@@ -590,7 +613,9 @@ struct FOpeningPlan
         Strength = 2200;
         if (Shot == OpeningShot::Hero) Spot = FVector(StandX + 210, StandY - 40, 172);
         else if (Shot == OpeningShot::Look && T >= AdAt) Spot = FVector(StandX + 230, StandY - 30, 180);
+        else if (Job == OpeningWreck::Entrance) Spot = FVector(-300, -300, 190);
         else if (Job == OpeningWreck::Room101) Spot = FVector(-250, 200, 190);
+        else if (Job == OpeningWreck::Room102) Spot = FVector(-280, 700, 190);
         else if (Job == OpeningWreck::Room103) Spot = FVector(-250, 1290, 190);
         // The sign's own light on them as it comes on.
         else if (Shot >= OpeningShot::FixUp && T >= FaceAt && T < CheerAt)

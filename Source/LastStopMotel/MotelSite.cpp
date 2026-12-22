@@ -98,7 +98,8 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     Sun->SetRelativeRotation(FRotator(-29,37,0));
     Sun->SetDynamicShadowDistanceMovableLight(8000);
     Part(Sun,{0,0,900});
-    Part(NewObject<USkyAtmosphereComponent>(this),{0,0,0});
+    SkyDome=NewObject<USkyAtmosphereComponent>(this);
+    Part(SkyDome,{0,0,0});
     auto* Sky = NewObject<USkyLightComponent>(this);
     SkyFill=Sky;
     Sky->SetIntensity(SkyStrength);

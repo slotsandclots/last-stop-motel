@@ -7,11 +7,13 @@
 #include "Animation/AnimSequence.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Sound/SoundWaveProcedural.h"
@@ -102,6 +104,12 @@ void AMotelSite::PlayOpening()
     TArray<UPointLightComponent*> Lamps;
     GetComponents(Lamps);
     for(UPointLightComponent* Lamp:Lamps) Hide(Lamp);
+    // Something big close to the camera would hide the motel behind it a frame too long.
+    if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries")))
+    {
+        OldCulling=Culling->GetInt();
+        Culling->Set(0,ECVF_SetByCode);
+    }
     BuildOpeningTruck();
     BuildOpeningOwner();
     BuildOpeningWreck();
@@ -480,15 +488,16 @@ void AMotelSite::BuildOpeningWreck()
     // The for-sale board swings on two chains from its post, with a sold sticker under the words.
     Way=OpeningWay::Toss;
     bHeld=true;
-    On(SaleBoard,{-620,-585,76},{9,9,158},OldWood,FRotator(0,0,3));
-    On(SaleBoard,{-625,-589,150},{8,136,9},OldWood,FRotator(0,0,3));
-    Set.Board=SetPiece(FVector::ZeroVector,Group(SaleBoard,{-629,-589,146}));
+    USceneComponent* Post=Group(SaleBoard,{-620,-585,0});
+    Set.Board=SetPiece({-9,-4,146},Post);
     bHeld=false;
     auto Hang=[&](USceneComponent* From,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
     {
         auto* C=Box(P,D,Hex,NAME_None,From,Shape,false);
         C->SetRelativeRotation(R);
     };
+    Hang(Post,{0,0,76},{9,9,158},OldWood,FRotator(0,0,3));
+    Hang(Post,{-5,-4,150},{8,136,9},OldWood,FRotator(0,0,3));
     for(double Y:{-46.,46.}) Hang(Set.Board,{0,Y,-6},{2,2,14},Chrome);
     Hang(Set.Board,{0,0,-47},{3,124,76},TEXT("5E3828"));
     Hang(Set.Board,{-1,0,-47},{3,117,69},TEXT("F4EDDB"));
@@ -501,9 +510,15 @@ void AMotelSite::BuildOpeningWreck()
     // The top one has a single nail left, at its right end.
     Set.Planks[0]=SetPiece(FVector::ZeroVector,Group(Entrance,{-18,-266,192}));
     Hang(Set.Planks[0],{0,-114,0},{5,250,22},OldWood);
-    On(Entrance,{-24,-380,112},{5,246,22},Wood,FRotator(0,0,-11));
     On(Entrance,{-24,-380,52},{5,250,22},OldWood,FRotator(0,0,4));
-    USceneComponent* Sorry=SetPiece(FVector::ZeroVector,Group(Entrance,{-29,-372,120}));
+    // The owner pulls this one off, with the notice on it.
+    bHeld=true;
+    Way=OpeningWay::Toss;
+    USceneComponent* Across=Group(Entrance,{-24,-380,146});
+    bHeld=false;
+    Way=OpeningWay::Drop;
+    Hang(Across,FVector::ZeroVector,{5,246,22},Wood,FRotator(0,0,-8));
+    USceneComponent* Sorry=SetPiece({-5,8,-6},Across);
     Sorry->SetRelativeRotation(FRotator(0,0,-4));
     Hang(Sorry,FVector::ZeroVector,{2,84,40},TEXT("EFE8D6"));
     Label(TEXT("SORRY"),{-2,0,8},15,TEXT("B23A26"),180,Sorry);
@@ -524,9 +539,12 @@ void AMotelSite::BuildOpeningWreck()
             Hang(Set.Planks[1],{0,-62,0},{4,230,20},Wood);
             Hang(Set.Planks[1],{-2.6,0,0},{2,4,4},Chrome,FRotator::ZeroRotator,Ball);
         }
+        // The boards at 101 and 103 come off in the owner's hands and are thrown aside.
         bHeld=K!=1;
+        if(bHeld) Way=OpeningWay::Toss;
         On(Item,{-31,Y+310,148},{4,226,20},K==2?Wood:OldWood,FRotator(0,0,Flip*-7));
         bHeld=false;
+        Way=OpeningWay::Drop;
         if(K!=2) On(Item,{-31,Y+310,112},{4,232,20},Wood,FRotator(0,0,Flip*3));
         Way=OpeningWay::Shrink;
         for(int32 S=0;S<6;++S)
@@ -653,9 +671,11 @@ void AMotelSite::BuildOpeningWreck()
         Rig->SetVisibility(false,true);
     }
     // The sign's bulbs coming on one after another when the power is back.
+    UMaterialInterface* Bright=OpeningAsset<UMaterialInterface>(TEXT("Materials/"),TEXT("M_Opening_Bulb"));
     for(int32 I=0;I<UE_ARRAY_COUNT(Set.Bulbs);++I)
     {
-        Set.Bulbs[I]=Box({-293,I<7?-627.:-359.,I<7?296.+I*26:296.+(13-I)*26},{16,16,16},TEXT("FFF8DC"),NAME_None,Set.Root,Ball,false);
+        Set.Bulbs[I]=Box({-293,I<7?-627.:-359.,I<7?296.+I*26:296.+(13-I)*26},{16,16,16},TEXT("FFD27A"),NAME_None,Set.Root,Ball,false);
+        if(Bright) Set.Bulbs[I]->SetMaterial(0,Bright);
         Set.Bulbs[I]->SetCastShadow(false);
         Set.Bulbs[I]->SetVisibility(false);
     }
@@ -720,6 +740,7 @@ void AMotelSite::MoveOpening()
     SunLight->SetLightColor(Sun.Tint);
     SkyFill->SetIntensity(float(Sun.Sky));
     SkyFill->SetLightColor(Sun.SkyTint);
+    SkyDome->SetSkyLuminanceFactor(Sun.Dome);
     // Pickup.
     const FOpeningTruck Car=FOpeningPlan::Truck(T);
     Set.Truck->SetVisibility(FOpeningPlan::TruckHere(T),true);
@@ -869,16 +890,16 @@ void AMotelSite::MoveOpeningRepairs()
         const FOpeningBit& Bit=Set.Bits[I];
         if(!bMoving[Bit.Item]) continue;
         // They don't all go at once.
-        const double Odd=FMath::Frac(I*.61803), Go=FOpeningPlan::Clamp01(Set.Fixed[Bit.Item]*1.35-.35*Odd);
+        const double Odd=FMath::Frac(I*.61803), Go=FOpeningPlan::Clamp01(Set.Fixed[Bit.Item]*1.35-(Bit.bHeld?0.:.35*Odd));
         const double Ground=4.-Set.Wreck[Bit.Item]->GetRelativeLocation().Z, Small=1.-FOpeningPlan::Ease(.72,1.,Go);
         FVector Spot=Bit.Spot, Size=Bit.Size*FMath::Max(Small,.01);
         FRotator Turn=Bit.Turn;
         if(Bit.bHeld)
         {
-            // In their hands first. The boards at 101 and 103 tip as one end comes away.
+            // In their hands first. The boards at the doors tip as one end comes away.
             const FVector By=FOpeningPlan::Pulled(Bit.Item,T);
             Spot=Spot+By;
-            if(Bit.Item==OpeningWreck::Room101 || Bit.Item==OpeningWreck::Room103) Turn.Roll+=.12*By.X;
+            if(Bit.Item!=OpeningWreck::SaleBoard && Bit.Item!=OpeningWreck::Weeds) Turn.Roll+=.12*By.X;
             else Turn.Pitch-=.25*By.Z;
         }
         switch(Bit.Way)
@@ -990,6 +1011,8 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     SunLight->SetLightColor(FColor(255,222,176));
     SkyFill->SetIntensity(SkyStrength);
     SkyFill->SetLightColor(FLinearColor::White);
+    SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
+    if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
     SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
     if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);
     if(USceneComponent* Root=OpeningSet.Root)

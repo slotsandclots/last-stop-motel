@@ -397,7 +397,7 @@ def carried(t):
     fr=travel(MARK,LEAVE,29.6,34.1,t,YW2,YW2,YW2,4); q=rot(UZ,YW2); W=R.fk(fr); sw=(q.inverted()@(W['foot_l'].translation-W['foot_r'].translation)).x/.6
     # leaning away from the load: hips under it, shoulders the other way, right shoulder pulled down
     g_=max(-1,min(1,sw)); fr['P']+=q@V((0,-.018*math.cos(math.pi*.5*g_)*0,-.012*abs(g_))); turn_all(fr,rot(q@UX,-1.5)); turn(fr,'pelvis' if False else 'spine_01',rot(q@UX,-4.5)@rot(UZ,-5*g_)); turn(fr,'spine_03',rot(UZ,9*g_)@rot(q@UX,-1.5)); turn(fr,'clavicle_r',rot(q@UX,4)); head_look(fr,-3+2*math.sin(t*1.6),-3+2*math.sin(t*2),roll=3,body=.1)
-    S=R.fk(fr)['upperarm_r'].translation; swing=.018*max(-1,min(1,sw)); put(fr,'r',S+q@V((.02+swing,-.10,-.51)),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72,40)
+    S=R.fk(fr)['upperarm_r'].translation; swing=.018*max(-1,min(1,sw)); put(fr,'r',S+q@V((.02+swing,-.17,-.49)),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72,40)
     lag=(math.sin((t-29.6)*5.6)); props(fr,q@rot(UY,2.5*lag)@rot(UX,1.5)); return fr
 def arrive(t):
     if t<13.99: return climb(t)      # the cut hides the toolbox coming off the truck
@@ -415,17 +415,17 @@ def hammer(t,L=.43,hz=1.46,rise=0):
     kk=-(hq_of(fr,'r')@K0['r']); dd=hq_of(fr,'r')@D0['r']; props(fr,Matrix((dd,kk.cross(dd),kk)).transposed().to_quaternion())
     put(fr,'l',V((.47,.20,hz-.10)),V((-.2,.7,-1)),V((.25,-.1,.95)),V((1,0,-.2)),10,8); return fr
 def ladder(t):
-    fr=hammer(t,.43,1.74); leg(fr,'l',V((.20,.12,ANK+.30)),UX,0); leg(fr,'r',V((.12,-.12,ANK)),UX,0); return fr
+    fr=hammer(t,.43,1.74); fr['P']+=V((.10,0,.03)); leg(fr,'l',V((.37,.10,ANK+.35)),UX,0); leg(fr,'r',V((.33,-.10,ANK+.03)),UX,0); return fr
 def pry(t,L=.86):
     """A deep lunge with both hands on the board, thrown back from the hips as it gives."""
     u=min(1,t/L); k=ease(.05,.42,u); toss=ease(.60,.95,u); j=.012*math.sin(u*70)*(1-ease(.04,.16,u)); fr=base0(); fr['P']+=V((-.06-.20*k+j,0,-.10-.06*k)); turn_all(fr,rot(UY,10-26*k)); turn(fr,'spine_01',rot(UY,14-10*k)@rot(UZ,10*k)); head_look(fr,-6*k,-2+10*k,body=0)
     leg(fr,'l',V((.26,.15,ANK)),UX,0,rot(UZ,8)@UX); leg(fr,'r',V((-.38,-.16,ANK)),UX,0,rot(UZ,-28)@UX,.15)
-    for s in 'lr': g=SGN[s]; put(fr,s,V((.47-.36*k+j+.10*toss,g*(.20+.14*toss),1.46-.05*k-.34*toss)),V((-.4,g*.8,-.8)),V((.75,-g*.35,.35)),V((-.2,-g*.6,-.8)) if s=='l' else V((-.2,-g*.6,.8)),66,40)
+    for s in 'lr': g=SGN[s]; put(fr,s,V((.47-.36*k+j+.10*toss,g*(.20+.14*toss),1.46-.05*k-.34*toss)),V((-.4,g*.8,-.8)),V((.75,-g*.35,.35)),V((-.2,-g*.6,-.8)) if s=='l' else V((-.2,-g*.6,.8)),66-46*ease(.62,.76,u),40-26*ease(.62,.76,u))
     follow(fr,['toolbox','hammer']); return fr
 def pulling(t,L=.86):
     u=min(1,t/L); k=ease(.1,.55,u); sw_=ease(.66,.98,u); fr=base0(); fr['P']+=V((-.12-.14*k,0,-.30+.16*k)); turn_all(fr,rot(UY,30-26*k)); turn(fr,'spine_01',rot(UY,24-22*k)); turn(fr,'spine_02',rot(UZ,32*sw_)); head_look(fr,8*k+20*sw_,-10+6*k,body=0)
     leg(fr,'l',V((.18,.18,ANK)),UX,0,rot(UZ,10)@UX,.25); leg(fr,'r',V((-.20,-.17,ANK)),UX,0,rot(UZ,-18)@UX,.25)
-    for s in 'lr': g=SGN[s]; put(fr,s,V((.46-.22*k-.02*sw_,g*.07+.26*sw_,.52+.42*k+.16*sw_)),V((-.5,g*.9,-.3)),V((.55,-g*.1,-.8)),V((0,-g,-.1)),66,40)
+    for s in 'lr': g=SGN[s]; put(fr,s,V((.46-.22*k-.02*sw_,g*.07+.26*sw_,.52+.42*k+.16*sw_)),V((-.5,g*.9,-.3)),V((.55,-g*.1,-.8)),V((0,-g,-.1)),66-46*ease(.70,.84,u),40-26*ease(.70,.84,u))
     follow(fr,['toolbox','hammer']); return fr
 CH=1.86
 def cheer(t):
