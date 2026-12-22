@@ -561,10 +561,10 @@ struct FOpeningPlan
         {
             const double Up = Clamp01(T / Fix);
             S.Strength = Strength * Mix(.62, .85, Up);
-            S.Sky = Sky * Mix(.6, .95, Up);
+            S.Sky = Sky * Mix(1.25, 1.4, Up);
             S.Tint = Blend(Dawn, Day, .45 * Up);
             // The dark hill behind the owner's face needs more light than the rest.
-            if ((T >= AdAt && T < Start(OpeningShot::Sign)) || (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn))) S.Sky *= 1.7;
+            if ((T >= AdAt && T < Start(OpeningShot::Sign)) || (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn))) S.Sky *= 1.8;
             S.Dome = Heaven(S, Strength, Blend(FLinearColor(1.05f, .78f, .68f), FLinearColor(1.f, .96f, .95f), Up));
             return S;
         }
@@ -582,13 +582,13 @@ struct FOpeningPlan
         // It is weakest as it crosses the horizon, where the two change over, and the sky makes up for it.
         const double Rise = Ease(0, .3, Height);
         const FLinearColor Dusk(.80f, .74f, .92f), Dark(.40f, .52f, .95f);
-        S.Strength = Strength * (Night ? Mix(.12, .45, Rise) : Mix(.12, 1., Rise));
-        S.Sky = Sky * Mix(1.35, Night ? .9 : 1., Rise);
+        S.Strength = Strength * (Night ? Mix(.12, .32, Rise) : Mix(.12, 1., Rise));
+        S.Sky = Sky * Mix(1.35, Night ? .6 : 1., Rise);
         S.Tint = Night ? Blend(Dawn, Moon, Ease(0, .16, Height)) : Blend(Dawn, Day, Rise);
         S.SkyTint = Night ? Blend(Dusk, Dark, Rise) : Blend(Dusk, White, Rise);
         S.Night = Night ? Ease(0, .3, Height) : 0.;
         S.Dim = Night ? 1. : 1. - Rise;
-        if (T >= FaceAt && T < CheerAt) S.Sky *= 1.9;
+        if (T >= FaceAt && T < CheerAt) S.Sky *= 2.;
         const FLinearColor Low(.95f, .55f, .52f), Midnight(.035f, .055f, .13f);
         S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Blend(Low, White, Rise));
         return S;
@@ -610,7 +610,7 @@ struct FOpeningPlan
     static bool Fill(double T, FVector& Spot, double& Strength)
     {
         const int32 Shot = ShotAt(T), Job = Shot >= OpeningShot::FixUp ? JobAt(T) : -1;
-        Strength = 2200;
+        Strength = 3400;
         if (Shot == OpeningShot::Hero) Spot = FVector(StandX + 210, StandY - 40, 172);
         else if (Shot == OpeningShot::Look && T >= AdAt) Spot = FVector(StandX + 230, StandY - 30, 180);
         else if (Job == OpeningWreck::Entrance) Spot = FVector(-300, -300, 190);
