@@ -402,7 +402,7 @@ struct FOpeningPlan
             const double Going = Clamp01((T - WalkOff) / (WalkEnds - WalkOff)), Up = Ease(.1, .55, A);
             const FVector Stand(StandX, StandY, 0), Who = Mix(Stand, FVector(-390, -335, 0), Going);
             const FVector Ahead(.951, -.309, 0), Right(.309, .951, 0);
-            C.Eye = Stand + Ahead * (-330. + 480. * Going) + Right * Mix(70, 34, Up) + FVector(0, 0, Mix(46, 92, Up));
+            C.Eye = Stand + Ahead * (-330. + 480. * Going) + Right * Mix(4, 20, Up) + FVector(0, 0, Mix(46, 92, Up));
             C.Look = Who + Right * Mix(6, 0, Up) + FVector(0, 0, Mix(82, 112, Up));
             C.Fov = 58;
             break;
@@ -425,8 +425,8 @@ struct FOpeningPlan
                 C.Fov = 62;
                 break;
             case OpeningWreck::Room103:
-                C.Eye = Mix(FVector(-440, 930, 96), FVector(-425, 945, 98), In);
-                C.Look = FVector(-40, 1200, 142);
+                C.Eye = Mix(FVector(-385, 1390, 104), FVector(-370, 1375, 106), In);
+                C.Look = FVector(-50, 1190, 140);
                 C.Fov = 62;
                 break;
             case OpeningWreck::Weeds:
