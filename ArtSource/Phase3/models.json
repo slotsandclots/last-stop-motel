@@ -1,0 +1,373 @@
+{
+ "Site_Pylon": {
+  "min": [
+   -24.5,
+   -156.0,
+   -206.0
+  ],
+  "max": [
+   24.5,
+   156.0,
+   285.0
+  ],
+  "tris": 6024,
+  "slots": [
+   "metal__235259",
+   "metal__8C8F8E",
+   "paint__B93F29",
+   "paint__FBE2B1",
+   "paint__F7B451",
+   "paint__164850",
+   "metal__5B6168"
+  ]
+ },
+ "Site_CanopyPost": {
+  "min": [
+   -17.0,
+   -56.0,
+   -132.5
+  ],
+  "max": [
+   17.0,
+   56.0,
+   132.0
+  ],
+  "tris": 1232,
+  "slots": [
+   "paint__20565C",
+   "stucco__DD9B63",
+   "concrete__CAB9A5",
+   "concrete__E6D8C0"
+  ]
+ },
+ "Site_WheelStop": {
+  "min": [
+   -11.4,
+   -83.0,
+   -8.0
+  ],
+  "max": [
+   11.4,
+   83.0,
+   8.6
+  ],
+  "tris": 484,
+  "slots": [
+   "concrete__ECA143",
+   "metal__7B7F80"
+  ]
+ },
+ "Site_FenceBay": {
+  "min": [
+   -15.0,
+   -15.0,
+   -6.0
+  ],
+  "max": [
+   224.0,
+   15.0,
+   126.0
+  ],
+  "tris": 2064,
+  "slots": [
+   "planks__704335",
+   "paint__F1C989",
+   "planks__91543F",
+   "paint__E1B67E"
+  ]
+ },
+ "Site_PowerPole": {
+  "min": [
+   -113.0,
+   -18.0,
+   -20.0
+  ],
+  "max": [
+   113.0,
+   18.0,
+   804.0
+  ],
+  "tris": 1632,
+  "slots": [
+   "planks__593D38",
+   "metal__7B7F80",
+   "paint__C9D6CF",
+   "metal__8C9797",
+   "metal__312D32",
+   "paint__F7D46B"
+  ]
+ },
+ "Site_Cactus_Arms": {
+  "min": [
+   -28.9,
+   -10.4,
+   -4.0
+  ],
+  "max": [
+   31.3,
+   10.4,
+   100.0
+  ],
+  "tris": 3436,
+  "slots": [
+   "plant__506E52"
+  ]
+ },
+ "Site_Cactus_Tall": {
+  "min": [
+   -10.1,
+   -10.4,
+   -4.0
+  ],
+  "max": [
+   10.5,
+   10.4,
+   103.0
+  ],
+  "tris": 1260,
+  "slots": [
+   "plant__506E52",
+   "plant__F4E9D2"
+  ]
+ },
+ "Site_Cactus_Barrel": {
+  "min": [
+   -29.5,
+   -29.8,
+   -3.8
+  ],
+  "max": [
+   30.0,
+   29.8,
+   66.0
+  ],
+  "tris": 2068,
+  "slots": [
+   "plant__506E52",
+   "plant__E8703A"
+  ]
+ },
+ "Site_Ridge_A": {
+  "min": [
+   -50.0,
+   -50.0,
+   -5.0
+  ],
+  "max": [
+   50.0,
+   50.0,
+   47.6
+  ],
+  "tris": 11448,
+  "slots": [
+   "rock__FFFFFF"
+  ]
+ },
+ "Site_Ridge_B": {
+  "min": [
+   -50.0,
+   -50.0,
+   -5.0
+  ],
+  "max": [
+   50.0,
+   50.0,
+   50.0
+  ],
+  "tris": 11448,
+  "slots": [
+   "rock__FFFFFF"
+  ]
+ },
+ "Site_Ridge_C": {
+  "min": [
+   -50.0,
+   -50.0,
+   -5.0
+  ],
+  "max": [
+   50.0,
+   50.0,
+   45.1
+  ],
+  "tris": 11448,
+  "slots": [
+   "rock__FFFFFF"
+  ]
+ },
+ "Site_Mesa_A": {
+  "min": [
+   -50.0,
+   -50.0,
+   -5.0
+  ],
+  "max": [
+   50.0,
+   50.0,
+   100.0
+  ],
+  "tris": 22920,
+  "slots": [
+   "rock__FFFFFF"
+  ]
+ },
+ "Site_Mesa_B": {
+  "min": [
+   -50.0,
+   -50.0,
+   -5.0
+  ],
+  "max": [
+   50.0,
+   50.0,
+   100.0
+  ],
+  "tris": 22920,
+  "slots": [
+   "rock__FFFFFF"
+  ]
+ },
+ "Site_Scrub_A": {
+  "min": [
+   -37.4,
+   -44.9,
+   -2.0
+  ],
+  "max": [
+   41.9,
+   54.6,
+   39.3
+  ],
+  "tris": 540,
+  "slots": [
+   "plant__8C9A6B",
+   "plant__7A8757"
+  ]
+ },
+ "Site_Scrub_B": {
+  "min": [
+   -34.7,
+   -31.5,
+   -2.0
+  ],
+  "max": [
+   33.3,
+   41.5,
+   39.0
+  ],
+  "tris": 540,
+  "slots": [
+   "plant__8C9A6B",
+   "plant__7A8757"
+  ]
+ },
+ "Site_Scrub_C": {
+  "min": [
+   -29.5,
+   -38.3,
+   -2.0
+  ],
+  "max": [
+   29.2,
+   30.9,
+   40.7
+  ],
+  "tris": 420,
+  "slots": [
+   "plant__C9A95E",
+   "plant__B08F4C"
+  ]
+ },
+ "Site_Stones": {
+  "min": [
+   -53.1,
+   -56.9,
+   -6.6
+  ],
+  "max": [
+   54.6,
+   16.5,
+   14.3
+  ],
+  "tris": 560,
+  "slots": [
+   "rock__B98561"
+  ]
+ },
+ "Site_RoomWindow": {
+  "min": [
+   -21.0,
+   -109.0,
+   -71.5
+  ],
+  "max": [
+   4.5,
+   109.0,
+   67.0
+  ],
+  "tris": 2484,
+  "slots": [
+   "paint__2A3B40",
+   "glass__254859",
+   "paint__79A3A8",
+   "paint__FFEECE",
+   "concrete__E6D8C0",
+   "metal__C9C2AE"
+  ]
+ },
+ "Site_AirCon": {
+  "min": [
+   -16.2,
+   -56.5,
+   -33.5
+  ],
+  "max": [
+   13.0,
+   56.5,
+   29.0
+  ],
+  "tris": 1944,
+  "slots": [
+   "metal__D3D1BE",
+   "paint__38484A",
+   "paint__B9B6A2",
+   "paint__B93F29",
+   "metal__7B7F80"
+  ]
+ },
+ "Site_Lantern": {
+  "min": [
+   -9.0,
+   -9.5,
+   -17.7
+  ],
+  "max": [
+   9.0,
+   9.5,
+   21.0
+  ],
+  "tris": 1080,
+  "slots": [
+   "metal__583D36",
+   "paint__FFF0BB__glow"
+  ]
+ },
+ "Site_RoomDoor": {
+  "min": [
+   -12.9,
+   -60.5,
+   -109.5
+  ],
+  "max": [
+   12.9,
+   60.5,
+   109.5
+  ],
+  "tris": 3052,
+  "slots": [
+   "paint__Door",
+   "paint__236668",
+   "metal__F3B456"
+  ]
+ }
+}

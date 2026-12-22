@@ -133,6 +133,9 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildGoldStars();
     BuildEvents();
     BuildHandyExtras();
+    ScatterScrub();
+    // Last, once every box is built.
+    SkinScenery();
 }
 
 // The front of the motel faces -X. Dimensions are in centimetres.
@@ -150,14 +153,21 @@ void AMotelSite::Grounds()
     {
         double Y=-60+i*282;
         Box({-550,Y,-1},{512,8,1},"ECE3CA",NAME_None,nullptr,nullptr,false);
-        if(i<11) Box({-331,Y+141,6},{23,166,16},"ECA143");
+        if(i==11) continue;
+        const int32 Stop=BuiltParts.Num();
+        Box({-331,Y+141,6},{23,166,16},"ECA143");
+        PlaceArt(TEXT("Site_WheelStop"),{-331,Y+141,6},Stop);
     }
     // The south fence sits beyond the widened office.
     for (double Y : {-1130.,2090.+North})
     {
+        const int32 Fence=BuiltParts.Num();
         Box({-583,Y,47},{2370,18,100},"91543F");
         Box({-583,Y,104},{2370,24,14},"F1C989");
         for(int i=0;i<=10;i++) Box({-1755+i*235.,Y,55},{27,27,120},"704335");
+        // Ten bays, each a post with the boards that follow it, and a last one turned to end on the far post.
+        for(int i=0;i<10;i++) PlaceArt(TEXT("Site_FenceBay"),{-1755+i*235.,Y,0},i?BuiltParts.Num():Fence);
+        PlaceArt(TEXT("Site_FenceBay"),{595,Y,0},BuiltParts.Num(),FVector::OneVector,180);
     }
     FrontFence[0]=Box({-1755,471+North/2,40},{18,3218+North,88},"925941");
     FrontFence[1]=Box({-1755,471+North/2,88},{25,3218+North,10},"E1B67E");
@@ -169,10 +179,14 @@ void AMotelSite::Grounds()
         float A = i * 2.39996f;
         double D = R.FRandRange(6800,17400);
         double H = R.FRandRange(1200,2450);
+        const TCHAR* Shade=D>10500?TEXT("967F81"):(i%2?TEXT("BC7351"):TEXT("B97254"));
+        const int32 Mark=BuiltParts.Num();
         auto* Rock = Box({D*FMath::Cos(A),D*FMath::Sin(A),-H*.19},
             {R.FRandRange(3800,8400),R.FRandRange(3200,5400),H*1.95},
-            D>10500?"967F81":(i%2?"BC7351":"B97254"),NAME_None,nullptr,Ball,false);
+            Shade,NAME_None,nullptr,Ball,false);
         Rock->SetRelativeRotation(FRotator(0,A*57,0));
+        static const TCHAR* const Hills[]={TEXT("Site_Ridge_A"),TEXT("Site_Ridge_B"),TEXT("Site_Ridge_C")};
+        PlaceArt(Hills[i%3],Rock->GetRelativeLocation(),Mark,Rock->GetRelativeScale3D(),A*57,Surface(TEXT("rock"),Shade));
     }
     for(int i=0;i<16;i++)
     {
@@ -180,16 +194,22 @@ void AMotelSite::Grounds()
         double X=R.FRandRange(9000,15400);
         double H=R.FRandRange(1200,2150);
         double Width=R.FRandRange(900,3900);
+        const int32 Mark=BuiltParts.Num();
         for(int j=0;j<4;j++)
         {
             double D=Width*(1.-.08*j);
             Box({X,Y,H*(.2+j*.23)},{D,D,H*.42}, j==3?"B96849":"A65840",NAME_None,nullptr,Tube,false);
         }
+        // Wider than the drums: the art's skirt of fallen rock reaches out past its cliffs.
+        PlaceArt(i%2?TEXT("Site_Mesa_B"):TEXT("Site_Mesa_A"),{X,Y,0},Mark,FVector(Width*1.45,Width*1.45,H*1.1)/100,i*77,
+            Surface(TEXT("rock"),TEXT("A65840")));
     }
     for(int i=-4;i<=4;i++)
     {
+        const int32 Mark=BuiltParts.Num();
         Box({-2870,i*1500.,390},{27,27,815},"593D38");
         Box({-2870,i*1500.,712},{216,19,17},"593D38");
+        PlaceArt(TEXT("Site_PowerPole"),{-2870,i*1500.,0},Mark);
         for(double X:{-2950.,-2790.})
             Box({X,i*1500.+750,727},{3,1502,3},"312D32",NAME_None,nullptr,nullptr,false);
     }
@@ -197,6 +217,7 @@ void AMotelSite::Grounds()
     {
         double X=R.FRandRange(-1660,500), Y=i%2?-1071.:2028.+North;
         double H=R.FRandRange(54,220);
+        const int32 Mark=BuiltParts.Num();
         if(i%3==0)
         {
             for(double Side:{-1.,1.})
@@ -208,14 +229,21 @@ void AMotelSite::Grounds()
         }
         Box({X,Y,H*.38},{42,48,H},"506E52",NAME_None,nullptr,Tube);
         Box({X,Y,H*.88},{42,48,44},"658455",NAME_None,nullptr,Ball);
+        // The short ones are barrel cacti; the rest are saguaros, a third of them with arms.
+        const double Tall=H*1.02/100;
+        if(H<95) PlaceArt(TEXT("Site_Cactus_Barrel"),{X,Y,0},Mark,{.8,.8,Tall*1.5},i*47);
+        else if(i%3==0) PlaceArt(TEXT("Site_Cactus_Arms"),{X,Y,0},Mark,{FMath::Max(Tall,1.2),FMath::Max(Tall,1.2),Tall},(i*11)%30);
+        else PlaceArt(TEXT("Site_Cactus_Tall"),{X,Y,0},Mark,{FMath::Max(Tall,1.25),FMath::Max(Tall,1.25),Tall},i*47);
     }
     // Pylon by the drive and broad striped canopy.
+    const int32 Pylon=BuiltParts.Num();
     for(double Y:{-572.,-414.}) Box({-264,Y,202},{17,17,420},"235259");
     Box({-264,-493,374},{38,310,208},"FBE2B1");
     Box({-264,-493,374},{41,298,194},"B93F29");
+    Box({-264,-493,227},{33,226,56},"164850");
+    Dress(TEXT("Site_Pylon"),{-264,-493,202},Pylon);
     Label("LAST STOP",{-286,-493,411},47,"FFF5C8");
     SignLetters=Label("MOTEL",{-286,-493,337},72,"FFEEB3");
-    Box({-264,-493,227},{33,226,56},"164850");
     SignBulbs.Reset();
     for(double Y:{-627.,-359.})
         for(int i=0;i<7;i++)
@@ -226,14 +254,19 @@ void AMotelSite::Grounds()
     Box({160,500+North/2,-8},{774,2700+North,16},"CAB9A5");
     Box({522,500+North/2,146},{18,2690+North,292},"F0CF9C");
     Box({248,500+North/2,294},{572,2730+North,24},"E8C28F");
+    // Plaster under the roof slab, so rooms don't show the roof's gravel overhead.
+    // Its colour is left out of SkinScenery() so it stays smooth.
+    Box({261,500+North/2,281},{504,2676+North,1.6},"F4DDB8",NAME_None,nullptr,nullptr,false);
     Box({-124,500+North/2,269},{208,2730+North,14},"FFF0D0");
     Box({-222,500+North/2,280},{20,2730+North,45},"1D5557");
     Box({-234,500+North/2,268},{6,2730+North,8},"F7B451");
     // A post and a cross wall at each room's edge; the wing's three stand past the drinks corner.
     for(double Y : {-827.,0.,460.,920.,1380.,1840.,MotelPlan::RoomY(4),MotelPlan::RoomY(5),MotelPlan::NorthEnd})
     {
+        const int32 Mark=BuiltParts.Num();
         Box({-190,Y,130},{14,14,265},"20565C");
         Box({-190,Y,26},{31,31,52},"DD9B63");
+        Dress(TEXT("Site_CanopyPost"),{-190,Y,130},Mark);
         Box({257,Y,145},{531,14,290},"F6DBB3");
     }
     for(int i=-1;i<15;i++)
@@ -379,6 +412,7 @@ void AMotelSite::Room(int32 Index)
     Parts.Privacy=Box({0,Y+100,110},{8,122,220},"Door",DoorId,nullptr,nullptr,false);
     Parts.Privacy->SetVisibility(false);
     Parts.Privacy->SetCastShadow(false);
+    int32 Mark=BuiltParts.Num();
     Box({0,0,110},{8,122,220},"Door",DoorId,Pivot);
     for(double X:{-5.,5.})
     {
@@ -387,22 +421,34 @@ void AMotelSite::Room(int32 Index)
         Box({X,-45,105},{4,11,26},"F3B456",DoorId,Pivot);
         Box({X*2,-42,106},{8,19,5},"FFDB90",DoorId,Pivot);
     }
+    if(auto* Leaf=Dress(TEXT("Site_RoomDoor"),{-2,Y+100,110},Mark,Pivot))
+    {
+        // The owner's own door colour.
+        const int32 Slot=Leaf->GetMaterialIndex(TEXT("paint__Door"));
+        if(UMaterialInterface* Coat=Slot==INDEX_NONE?nullptr:Surface(TEXT("paint"),TEXT("Door"))) Leaf->SetMaterial(Slot,Coat);
+    }
     Label(Number,{-7,0,151},27,"FFE8BA",180,Pivot);
+    Mark=BuiltParts.Num();
     Box({-13,Y+310,152},{9,208,134},"FFEECE");
     Box({-19,Y+310,152},{5,190,118},"254859");
     for(int j=0;j<12;j++)
         Box({-23,Y+310,99.+j*9.6},{5,190,4},"79A3A8");
     Box({-26,Y+310,152},{5,7,122},"FFEECE");
+    Dress(TEXT("Site_RoomWindow"),{-13,Y+310,152},Mark);
+    Mark=BuiltParts.Num();
     Box({-19,Y+310,47},{26,113,58},"D3D1BE");
     for(int j=0;j<7;j++) Box({-33,Y+310,31.+j*5},{2,93,3},"38484A");
+    Dress(TEXT("Site_AirCon"),{-19,Y+310,47},Mark);
+    Mark=BuiltParts.Num();
     Box({-18,Y+184,178},{13,15,33},"FFF0BB");
     Box({-18,Y+184,196},{18,19,7},"583D36");
+    Dress(TEXT("Site_Lantern"),{-18,Y+184,178},Mark);
     Box({249,Y+230,0.6},{486,444,1},"9B654A");
     Box({253,Y+275,1.6},{283,314,1.2},"358182");
     for(double X:{124.,137.,373.,386.})
         Box({X,Y+275,2.4},{5,308,0.5},"EBC795",NAME_None,nullptr,nullptr,false);
     Box({504,Y+230,142},{16,444,282},"366466");
-    int32 Mark=BuiltParts.Num();
+    Mark=BuiltParts.Num();
     Box({493,Y+317,75},{10,208,148},"7C4431");
     Dress(TEXT("Room_Bed_Headboard"),{493,Y+317,75},Mark);
     FName BedId(*FString::Printf(TEXT("Bed%d"),Index));

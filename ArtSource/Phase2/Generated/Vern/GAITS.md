@@ -10,8 +10,8 @@ Measured on the final clips in `Vern.blend` (same data as the FBX files in `anim
 
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.942 m (median per frame 2.941 m), per foot {'l': 4.012, 'r': 4.012} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.10× the authored playback rate (cadence 147–179 steps/min).
 - **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.534 m.
-- A_Hurry: pelvis X range [0.0067, 0.0067] m (first = last), head height [1.545, 1.577] m, head tilt [1.5, 1.5]°, bag bottom [0.308, 0.349] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Brisk: pelvis X range [0.0067, 0.0067] m (first = last), head height [1.633, 1.669] m, head tilt [-1.3, -0.3]°, bag bottom [0.391, 0.439] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Idle: pelvis X range [-0.0349, -0.0327] m (first = last), head height [1.621, 1.638] m, head tilt [-2.9, 1.6]°, bag bottom [0.384, 0.403] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_Hurry: pelvis X range [0.0067, 0.0067] m (first = last), head height [1.545, 1.577] m, head tilt [1.5, 1.5]°, bag bottom [0.279, 0.319] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Brisk: pelvis X range [0.0067, 0.0067] m (first = last), head height [1.633, 1.669] m, head tilt [-1.3, -0.3]°, bag bottom [0.362, 0.41] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Idle: pelvis X range [-0.0349, -0.0327] m (first = last), head height [1.658, 1.674] m, head tilt [-2.9, 1.6]°, bag bottom [0.387, 0.406] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 
 Per-frame planted slide speeds are in `build/Vern/work/gaits.json`.

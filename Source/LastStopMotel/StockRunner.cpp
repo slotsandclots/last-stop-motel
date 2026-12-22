@@ -26,6 +26,7 @@ namespace
 void AMotelSite::BuildRunner()
 {
     const FString Skin=TEXT("8A5638"), Hair=TEXT("1F1A1C"), Vest=TEXT("E3C52B"), Shirt=TEXT("2C4A7A"), Shorts=TEXT("4A4F57");
+    const int32 Mark=BuiltParts.Num();
     auto* Body=Part(NewObject<USceneComponent>(this),RunnerHome);
     RunnerRig.Body=Body;
     auto Round=[&](FVector P,FVector D,FString Tint,USceneComponent* Parent=nullptr)
@@ -63,6 +64,8 @@ void AMotelSite::BuildRunner()
     }
     Round({18,0,152},{6,5,5},Skin);
     Round({15.65,0,146.3},{2,7,1.5},"783B34");
+    // Before the box is built, so the box stays in view when the modelled runner takes over.
+    DressFigure(RunnerRig,TEXT("Runner"),Mark,true);
     // The box between the runner's hands, with the same coloured stripes as the ones at the door.
     RunnerBox=Part(NewObject<USceneComponent>(this),{45,0,108},Body);
     Box({0,0,0},{34,40,28},"C99A62",NAME_None,RunnerBox,nullptr,false);
@@ -200,7 +203,9 @@ bool AMotelSite::TickRunner(float Dt)
         const float PaceWas=RunnerPace;
         RunnerPace+=Travel*UE_PI/88.f;
         AMotelSound::Walk(this,PaceWas,RunnerPace,Pos);
-        Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,4*FMath::Abs(FMath::Sin(RunnerPace))),Facing);
+        Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,RunnerRig.Mesh?0.:4*FMath::Abs(FMath::Sin(RunnerPace))),Facing);
+        RunnerRig.Gait=Holding?TEXT("A_Carry"):Cheering?TEXT("A_Cheer"):TEXT("A_Walk");
+        Stride(RunnerRig,RunnerPace*88.f/UE_PI);
         for(int32 J=0;J<2;++J)
         {
             const float Swing=(J?1.f:-1.f)*FMath::Sin(RunnerPace);
@@ -220,6 +225,8 @@ bool AMotelSite::TickRunner(float Dt)
     Root->SetRelativeLocationAndRotation(Here,FMath::RInterpConstantTo(Now,Goal,Dt,360));
     const bool Busy=Runner.State==ERunnerState::Refilling;
     RunnerPace=Busy?RunnerPace+Dt*7.f:0.f;
+    Animate(RunnerRig,Busy?FName(TEXT("A_Stock")):Holding?FName(TEXT("A_Hold")):
+        Runner.State==ERunnerState::Ordering?FName(TEXT("A_Phone")):RunnerRig.Idle);
     for(int32 J=0;J<2;++J)
     {
         RunnerRig.Legs[J]->SetRelativeRotation(FRotator::ZeroRotator);
