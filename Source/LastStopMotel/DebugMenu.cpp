@@ -58,6 +58,8 @@ void AMotelSite::EndPlay(const EEndPlayReason::Type Reason)
 {
     FTuning& T=FTuning::Get();
     for(const float* Mine:{&AskSeconds,&StaffChoreSeconds,&ClerkServeSeconds,&HandymanStepSeconds,&DoorSeconds,&DeliverySeconds}) T.Unbind(Mine);
+    // Starting over from the pause screen can leave the level in the middle of the cinematic, and the setting outlives it.
+    if(InOpening()) RestoreCulling();
     Super::EndPlay(Reason);
 }
 

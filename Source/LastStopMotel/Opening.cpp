@@ -1059,13 +1059,6 @@ void AMotelSite::RestoreCulling()
     if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
 }
 
-// Starting over from the pause screen can leave the level in the middle of the cinematic, and the setting outlives it.
-void AMotelSite::EndPlay(const EEndPlayReason::Type Reason)
-{
-    if(InOpening()) RestoreCulling();
-    Super::EndPlay(Reason);
-}
-
 // Ends the cinematic, whether it ran its course or was skipped, and leaves the motel as the game had it.
 void AMotelSite::EndOpening(bool bLeaveTruck)
 {
