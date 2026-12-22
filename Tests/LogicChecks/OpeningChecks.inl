@@ -37,7 +37,7 @@ static void OpeningChecks()
         const FOpeningAct Act = P::Act(T);
         const FString Clip(Act.Clip);
         const double Long = Clip == TEXT("A_Drive") ? 10.4 : Clip == TEXT("A_Arrive") ? 22.4 : Clip == TEXT("A_Hammer") || Clip == TEXT("A_Ladder") ? .434 :
-            Clip == TEXT("A_Pull") || Clip == TEXT("A_Pry") ? .867 : Clip == TEXT("A_Cheer") ? 5.2 : -1.;
+            Clip == TEXT("A_Pull") || Clip == TEXT("A_Pry") ? .867 : Clip == TEXT("A_Cheer") ? 5.7 : -1.;
         Known &= Act.Time >= 0 && Act.Time <= Long;
         if (T >= P::Start(OpeningShot::Boots) && T < P::Start(OpeningShot::FixUp)) OneTake &= Clip == TEXT("A_Arrive") && FMath::Abs(Act.Time - T + P::Start(OpeningShot::Boots)) < 1e-6;
     }

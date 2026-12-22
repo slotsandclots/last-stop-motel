@@ -425,10 +425,10 @@ def pulling(t,L=.86):
     leg(fr,'l',V((.18,.18,ANK)),UX,0,rot(UZ,10)@UX,.25); leg(fr,'r',V((-.20,-.17,ANK)),UX,0,rot(UZ,-18)@UX,.25)
     for s in 'lr': g=SGN[s]; put(fr,s,V((.46-.22*k-.02*sw_,g*.07+.26*sw_,.52+.42*k+.16*sw_)),V((-.5,g*.9,-.3)),V((.55,-g*.1,-.8)),V((0,-g,-.1)),66,40)
     follow(fr,['toolbox','hammer']); return fr
-CH=.95
+CH=1.86
 def cheer(t):
     """The light hits them first: a look up, a breath in. Then a dip, both fists up, a bounce, and hands down to a proud stand."""
-    look=ease(.05,.4,t)*(1-ease(3.4,3.9,t)); t0=t; t=t-CH; fr=base0(); q=Quaternion(); dn=ease(0,.18,t)-ease(.2,.34,t); up=ease(.2,.34,t)-ease(.78,1.0,t); la=ease(.86,1.0,t)-ease(1.05,1.35,t); fin=ease(1.0,1.6,t)
+    look=ease(.15,.6,t)*(1-ease(3.9,4.4,t)); t0=t; t=t-CH; fr=base0(); q=Quaternion(); dn=ease(0,.18,t)-ease(.2,.34,t); up=ease(.2,.34,t)-ease(.78,1.0,t); la=ease(.86,1.0,t)-ease(1.05,1.35,t); fin=ease(1.0,1.6,t)
     gasp=ease(-.75,-.35,t)-ease(-.05,.2,t); bn=.018*math.sin((t-.34)*2*math.pi*3.2)*up; side=.9*fin-1.7*ease(2.1,2.9,t)
     fr['P']+=V((0,.042*side,-.13*dn+(.075+bn)*up-.05*la-.012*side)); turn_all(fr,rot(UX,-2.6*side)); turn(fr,'spine_01',rot(UY,16*dn-7*up+4*la-3*gasp)@rot(UX,2.4*side)); turn(fr,'spine_03',rot(UX,2.6*side)@rot(UY,-7*up-4*gasp)); shrug(fr,q,7*gasp+5*up); breathe(fr,q,t0,1.4*fin)
     nd=8*(ease(2.0,2.15,t)-ease(2.2,2.45,t)); head_look(fr,14*look,6*dn-12*look-10*up+nd,body=.1)
@@ -481,14 +481,14 @@ def faces(name,fr,t0):
         t=t0+i/FPS; a=b=c=0; jw=br=wo=0
         if not loop:
             j=min(n-1,i+4); dy=(yw[j][0]-yw[i][0]+math.pi)%(2*math.pi)-math.pi; a=max(-16,min(16,math.degrees(dy)*.9)); b=max(-10,min(12,math.degrees(yw[j][1]-yw[i][1])*.9))
-            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.12,2.6]
+            bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.5,1.34,2.9]
             c=max([ease(x-.07,x,t)*(1-ease(x+.05,x+.16,t)) for x in bl])
         if name=='A_Arrive':
             jw=syl(t,SAY); hm=ease(H+.1,H+.4,t)-ease(H+1.2,H+1.7,t); on_=ease(H+1.7,H+2.0,t)-ease(H+4.2,H+4.5,t); ad=ease(16.8,17.0,t)-ease(19.4,19.7,t)
             br=1.2*on_-.35*hm+.9*(ease(17.3,17.55,t)-ease(18.0,18.3,t))-.3*ad; wo=8*ad+7*hm-3*on_
             dart=lambda x0,x1:ease(x0,x0+.05,t)-ease(x1,x1+.05,t)
             a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
-        if name=='A_Cheer': gl=ease(.15,.45,t)-ease(3.2,3.8,t); br=1.3*gl; jw=9*(ease(.3,.6,t)-ease(2.4,3.2,t)); b-=8*gl; c-=.15*gl
+        if name=='A_Cheer': gl=ease(1.2,1.5,t)-ease(3.6,4.2,t); br=.8*gl; jw=2.2*(ease(1.25,1.5,t)-ease(3,3.6,t)); b-=6*gl; c+=.10*gl
         if name=='A_Arrive' and (H+1.7<t<H+4 or 16.95<t<19.4): c-=.12
         b=max(-14,min(18,b)); c=min(1,c+(1-c)*max(0,face.lid_for_pitch(b)))
         for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]
@@ -513,7 +513,7 @@ def bake(name,fn,t0,t1,dolock=False):
 if __name__=='__main__':
     A={}
     A['A_Drive']=bake('A_Drive',drive,0,10.4); A['A_Arrive']=bake('A_Arrive',arrive,10.4,32.8,True)
-    bake('A_Hammer',hammer,0,.4333); bake('A_Ladder',ladder,0,.4333); bake('A_Pull',pulling,0,.8667); bake('A_Pry',pry,0,.8667); bake('A_Cheer',cheer,0,5.2)
+    bake('A_Hammer',hammer,0,.4333); bake('A_Ladder',ladder,0,.4333); bake('A_Pull',pulling,0,.8667); bake('A_Pry',pry,0,.8667); bake('A_Cheer',cheer,0,5.7)
     print('RAW',[x for x in RAW if abs(x[2])>85 or x[3]>60][::3][:60])
     print('out of reach:',[m for m in MISS if m[0]>9.7 and m[2]>.1][::2],len(MISS))
     # check: how far do planted feet slide, and how low do they go?
@@ -531,7 +531,7 @@ if __name__=='__main__':
         if a.name not in('A_Drive','A_Arrive','A_Hammer','A_Ladder','A_Pull','A_Pry','A_Cheer'): bpy.data.actions.remove(a)
     arm.animation_data.action=bpy.data.actions['A_Arrive']; bpy.context.scene.render.fps=30
     bpy.ops.wm.save_as_mainfile(filepath='/tmp/own/tk/owner.blend')
-    for nm,fn,a,b,st in(('drive',drive,0,10.4,.4),('arrive',arrive,10.4,32.8,.1),('hammer',hammer,0,.5,.05),('ladder',ladder,0,.5,.05),('pull',pulling,0,.8,.1),('pry',pry,0,.72,.1),('cheer',cheer,0,5.2,.1)):
+    for nm,fn,a,b,st in(('drive',drive,0,10.4,.4),('arrive',arrive,10.4,32.8,.1),('hammer',hammer,0,.5,.05),('ladder',ladder,0,.5,.05),('pull',pulling,0,.8,.1),('pry',pry,0,.72,.1),('cheer',cheer,0,5.7,.1)):
         t=a; bad=[]
         while t<b:
             f=fn(t); t+=st

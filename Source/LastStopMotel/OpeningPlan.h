@@ -60,7 +60,7 @@ struct FOpeningAct
 
 struct FOpeningPlan
 {
-    static constexpr double Length = 47.4;
+    static constexpr double Length = 47.9;
     static constexpr double Start(int32 Shot)
     {
         constexpr double At[OpeningShot::Count + 1] = {0, 6, 10.4, 14, 20, 21.5, 22.9, 24.3, 28.7, 32.6, 41.4, Length};
@@ -172,7 +172,7 @@ struct FOpeningPlan
     static constexpr double SeatX = 12, SeatY = -42;
     static constexpr double StandX = -960, StandY = -150;
     // The top of the lot, where they stand, and where the game puts the player's eyes at the start.
-    static constexpr double LotZ = -2, EyesAt = 45.46, HomeX = -1110, HomeY = -195, HomeZ = 161;
+    static constexpr double LotZ = -2, EyesAt = 45.96, HomeX = -1110, HomeY = -195, HomeZ = 161;
     static void Walk(FOpeningPose& P, FVector From, FVector To, double Begin, double End, double T)
     {
         const double Alpha = Ease(Begin, End, T), Span = FVector::Dist(From, To);
@@ -283,7 +283,7 @@ struct FOpeningPlan
     // The same story for the modelled owner. The clips are made in Blender on this clock: A_Drive in the
     // pickup's space, A_Arrive in the set's, and the rest as short loops at each job.
     static constexpr double WalkOff = 29.6, WalkEnds = 34.1;
-    static constexpr double CheerLength = 5.2;
+    static constexpr double CheerLength = 5.7;
     static FOpeningAct Act(double T)
     {
         FOpeningAct A;
@@ -345,8 +345,8 @@ struct FOpeningPlan
         return FVector(Late ? -500. : -560., Y, 34. + 26. * FMath::Abs(FMath::Sin(Y / 62.)));
     }
 
-    // Cuts inside a shot: to the owner's face for the first line, and off it again once the sign has lit it up.
-    static constexpr double AdAt = 16.72, CheerAt = 41.26;
+    // Cuts inside a shot: to the owner's face for the first line, and again once the sign has come on.
+    static constexpr double AdAt = 16.72, FaceAt = 41.42, CheerAt = 42.2;
 
     // ---- Camera ------------------------------------------------------------------------------------
     // HomeEye and HomeLook are the owner's own eyes at the start of the game, where the last shot ends.
@@ -356,6 +356,15 @@ struct FOpeningPlan
         const double From = Start(Shot), To = Start(Shot + 1), A = Clamp01((T - From) / (To - From)), Soft = Ease(0, 1, A);
         const FVector Car = Truck(T).Spot;
         FOpeningCamera C;
+        if (T >= FaceAt && T < CheerAt)
+        {
+            // Their face in the light of the sign, a little from the side.
+            const double In = (T - FaceAt) / (CheerAt - FaceAt);
+            C.Eye = Mix(FVector(HomeX + 262, HomeY - 58, 146), FVector(HomeX + 246, HomeY - 54, 147), In);
+            C.Look = FVector(HomeX, HomeY + 6, 154);
+            C.Fov = 24;
+            return C;
+        }
         switch (Shot)
         {
         case OpeningShot::Road:
@@ -463,14 +472,6 @@ struct FOpeningPlan
                 C.Fov = 66;
                 break;
             case OpeningWreck::Power:
-                if (T < CheerAt)
-                {
-                    // Their face as the sign comes on over the camera.
-                    C.Eye = Mix(FVector(HomeX + 206, HomeY + 14, 142), FVector(HomeX + 196, HomeY + 14, 143), In);
-                    C.Look = FVector(HomeX, HomeY - 4, 154);
-                    C.Fov = 30;
-                    break;
-                }
                 return Ending(T, HomeEye, HomeLook, HomeFov);
             default:
                 C.Eye = Wide(A);
@@ -493,7 +494,7 @@ struct FOpeningPlan
     // and up to take in the whole place, then down behind their cap, through it, and out of their own eyes.
     static FOpeningCamera Ending(double T, const FVector& HomeEye, const FVector& HomeLook, double HomeFov)
     {
-        constexpr double Opens = 41.5, Wider = 43.3, Dive = 43.8, Near = EyesAt - .16, Settled = 46.3;
+        constexpr double Opens = 42.5, Wider = 43.9, Dive = 44.3, Near = EyesAt - .16, Settled = 46.8;
         constexpr double Gap = 34, Inside = 19, Pace = (Gap - Inside) / (EyesAt - Near);
         const FVector Ahead = (HomeLook - HomeEye).GetSafeNormal();
         const FVector Low(-1500, -190, 70), Sign(-290, -385, 338), High = HomeEye - Ahead * 430. + FVector(0, 0, 44);
@@ -531,7 +532,7 @@ struct FOpeningPlan
     {
         const int32 Shot = ShotAt(T);
         if (Shot == OpeningShot::Look && T >= AdAt) return -1;
-        if (T >= JobStart(OpeningWreck::Power) && T < CheerAt) return -2;
+        if (T >= FaceAt && T < CheerAt) return -2;
         return Shot < OpeningShot::FixUp ? Shot : OpeningShot::Count + JobAt(T);
     }
 
@@ -592,10 +593,10 @@ struct FOpeningPlan
         else if (Job == OpeningWreck::Room101) Spot = FVector(-250, 200, 190);
         else if (Job == OpeningWreck::Room103) Spot = FVector(-250, 1290, 190);
         // The sign's own light on them as it comes on.
-        else if (Job == OpeningWreck::Power && T < CheerAt)
+        else if (Shot >= OpeningShot::FixUp && T >= FaceAt && T < CheerAt)
         {
             Spot = FVector(HomeX + 200, HomeY - 50, 235);
-            Strength = 900 + 3600 * Ease(JobStart(Job) + .1, JobStart(Job) + .35, T);
+            Strength = 2600 + 1400 * Ease(FaceAt, FaceAt + .3, T);
         }
         else return false;
         return true;
@@ -621,5 +622,5 @@ struct FOpeningPlan
         return TEXT("");
     }
     // The motel's own sign is the title. This is the small line under it, 0 to 1.
-    static double Title(double T) { return Ease(41.9, 42.5, T) * (1. - Ease(43.6, 44.1, T)); }
+    static double Title(double T) { return Ease(42.8, 43.4, T) * (1. - Ease(44.2, 44.6, T)); }
 };
