@@ -432,6 +432,7 @@ private:
     void BuildOpeningWreck();
     float OpeningLoudness() const;
     void TickOpening(float DeltaSeconds);
+    void RestoreCulling();
     void MoveOpening();
     void MoveOpeningLoose();
     void MoveOpeningRepairs();

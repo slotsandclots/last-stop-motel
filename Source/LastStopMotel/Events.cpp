@@ -264,9 +264,8 @@ void AMotelSite::BuildEventDays()
         }
     }
 
-    // The back row has one post in the middle. The front has one at each end of the banner, clear of what is behind it.
-    Solid({-1660,700,150},{9,9,300},TEXT("FFF0D0"));
-    for(double Y:{480.,920.}) Solid({-1180,Y,150},{9,9,300},TEXT("FFF0D0"));
+    // Two more posts in each row, at the ends of the front's banner and clear of the bride and groom at the back.
+    for(double X:{-1180.,-1660.}) for(double Y:{480.,920.}) Solid({X,Y,150},{9,9,300},TEXT("FFF0D0"));
 
     // The wedding: a white tent over a dance floor, two long tables, and the couple. They are cardboard until their models are imported.
     Group=EventDays[MotelEvent::Wedding]=Part(NewObject<USceneComponent>(this),FVector::ZeroVector);

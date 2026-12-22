@@ -142,6 +142,8 @@ void AMotelSite::ShowCustomer()
         Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
     VisibleGuest=Register.Customer();
+    // Nobody speaks with the last guest's voice.
+    if(VisibleGuest!=Before) AMotelSound::ForgetLine(this,true);
     if(VisibleGuest==INDEX_NONE) return;
     // Someone new at the counter rings the bell. Someone notable gets a little more.
     if(VisibleGuest!=Before)
@@ -175,7 +177,8 @@ bool AMotelSite::FacePlayer(float Dt)
     const FVector To=GetActorTransform().InverseTransformPosition(Player->GetActorLocation())-Rig.Body->GetRelativeLocation();
     // Only as far as someone standing at a counter would turn, and straight ahead when the player is behind them or away.
     const double Angle=FMath::RadiansToDegrees(FMath::Atan2(To.Y,To.X));
-    const bool Near=To.Size2D()<600 && FMath::Abs(Angle)<100;
+    // At the desk the view is the counter's own, whichever side the owner opened it from.
+    const bool Near=Hands.Task!=Chore::Reception && To.Size2D()<600 && FMath::Abs(Angle)<100;
     const float Goal=Near?FMath::Clamp(float(Angle),-38.f,38.f):0.f;
     const float Yaw=Rig.Body->GetRelativeRotation().Yaw;
     const float Off=FMath::Abs(Goal-Yaw);
@@ -223,6 +226,7 @@ bool AMotelSite::WalkGuest(float Dt)
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);
     Pace+=Travel*UE_PI/79.f;
     AMotelSound::Walk(this,PaceWas,Pace,Pos);
+    AMotelSound::FollowSpeaker(this,Pos+FVector(0,0,160));
     // The placeholder bobs as it swings its limbs; a skinned character's walk has its own rise and fall.
     Root->SetRelativeLocationAndRotation(Pos+FVector(0,0,Rig.Mesh?0.:2*FMath::Abs(FMath::Sin(Pace))),Facing);
     Stride(Rig,Pace*79.f/UE_PI);

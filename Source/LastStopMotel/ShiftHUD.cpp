@@ -1492,17 +1492,25 @@ void AShiftHUD::DrawHUD()
         else
         {
             const auto& Last=D.Receipts.Last();
-            const FString Why=FReception::Reasons(Last);
-            Line(FString::Printf(TEXT("Last checkout    /    %d    /    $%d%s    /    %d of 5 stars"),
-                101+Last.Room,Last.Amount,Last.Tip?TEXT(" with tip"):TEXT(""),Last.Stars),49,512,18,Cream);
-            if(!Why.IsEmpty()) Line(Why,49,531,16,Gold);
+            const FString All=FReception::Reasons(Last);
+            // As many reasons as can be read in the panel, then how many more there are.
+            FString Why=All, Kept=All;
+            int32 Cut=0, Comma=0;
+            while(Wide(Why,13)>365 && Kept.FindLastChar(TEXT(','),Comma))
+            {
+                Kept=Kept.Left(Comma);
+                Why=Kept+FString::Printf(TEXT("  + %d more"),++Cut);
+            }
+            Snug(FString::Printf(TEXT("Last checkout    /    %d    /    $%d%s    /    %d of 5 stars"),
+                101+Last.Room,Last.Amount,Last.Tip?TEXT(" with tip"):TEXT(""),Last.Stars),49,512,18,365,Cream);
+            if(!Why.IsEmpty()) Snug(Why,49,531,16,365,Gold);
         }
         const int32 Rated=D.Rating();
-        Line(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests today"),Rated/10,Rated%10,D.Arrivals()),49,549,16,Muted);
+        Snug(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests today"),Rated/10,Rated%10,D.Arrivals()),49,549,16,365,Muted);
         // The motel's level and how far the next one is, just under the room list.
         Panel(28,574,386,33,Navy);
         Panel(28,574,5,33,Gold);
-        Line(Site.LevelStatus(),49,583,15,Cream);
+        Snug(Site.LevelStatus(),49,583,15,351,Cream);
         // The last undercover critic's visit, beside the supply count and below where a find's card shows.
         const int32 Visit=FCritics::LastVisit(D);
         float Under=178;
