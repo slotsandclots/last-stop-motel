@@ -95,7 +95,7 @@ struct FOpeningPlan
     static FVector Pulled(int32 Item, double T)
     {
         const double U = Clamp01((T - JobStart(Item)) / Beat);
-        if (Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103) return FVector(-36, 0, -5) * Ease(.05, .42, U);
+        if (Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103) return FVector(-36, 0, -5) * Ease(.05, .42, U);
         return FVector(-22, 0, 42) * Ease(.1, .55, U);
     }
     // 1 while it is still broken, then quickly down to 0 as it goes.
@@ -263,7 +263,7 @@ struct FOpeningPlan
         static const double Spots[OpeningWreck::Count][5] =
         {
             // X, Y, Z, yaw, arms raised
-            {-672, -578, 0, 0, 58}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 622, 0, 0, 105}, {-85, 1190, 0, 0, 105},
+            {-694, -589, 0, 0, 105}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 622, 0, 0, 105}, {-85, 1190, 0, 0, 105},
             {-605, 250, LotZ, 0, 50}, {-352, 60, LotZ, 0, 66}, {-318, 330, 118, 0, 118}, {-352, -322, 118, 0, 118}, {HomeX, HomeY, LotZ, 14, 150}
         };
         const int32 At = JobAt(T);
@@ -309,8 +309,8 @@ struct FOpeningPlan
         A.Time = FMath::Min(Into, Beat);
         switch (Job)
         {
-        case OpeningWreck::SaleBoard: case OpeningWreck::Weeds: case OpeningWreck::Junk: A.Clip = TEXT("A_Pull"); break;
-        case OpeningWreck::Entrance: case OpeningWreck::Room101: case OpeningWreck::Room103: A.Clip = TEXT("A_Pry"); break;
+        case OpeningWreck::Weeds: case OpeningWreck::Junk: A.Clip = TEXT("A_Pull"); break;
+        case OpeningWreck::SaleBoard: case OpeningWreck::Entrance: case OpeningWreck::Room101: case OpeningWreck::Room103: A.Clip = TEXT("A_Pry"); break;
         // Played once, on through the title.
         case OpeningWreck::Power: A.Clip = TEXT("A_Cheer"); A.Time = FMath::Min(Into, CheerLength); break;
         default:
