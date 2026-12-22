@@ -2,6 +2,8 @@
 #include "MotelSite.h"
 #include "MotelSound.h"
 #include "HudLayout.h"
+#include "OpeningPlan.h"
+#include "Misc/ScopeExit.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -46,9 +48,48 @@ void AShiftHUD::DrawHUD()
         Line(Saved?FString::Printf(TEXT("S   Save now       /       L   Load day %02d       /       N   Start over"),Saved):
             FString(TEXT("S   Save now       /       N   Start over")),W/2,H/2+81,20,Cream,true);
         Line("The motel also saves itself each time you close a night.",W/2,H/2+113,17,FLinearColor(.64f,.72f,.72f),true);
-        if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+151,22,FLinearColor(.32f,.93f,.68f),true);
+        if(!P->Site->InOpening()) Line("O   Watch the opening again",W/2,H/2+140,17,FLinearColor(.64f,.72f,.72f),true);
+        if(!P->PauseNote.IsEmpty()) Line(P->PauseNote,W/2,H/2+172,22,FLinearColor(.32f,.93f,.68f),true);
         return;
     }
+    if(P->Site->InOpening())
+    {
+        // The opening cinematic: bars, captions, title and a way past it. None of the game's own panels.
+        const double T=P->Site->OpeningClock();
+        const float Bar=float(FMath::Max(0.,(H-W/2.39)/2.)*FOpeningPlan::Bars(T));
+        const FLinearColor Black(0,0,0,1);
+        Panel(0,0,W,Bar,Black);
+        Panel(0,H-Bar,W,Bar,Black);
+        auto Shadowed=[&](const TCHAR* Text,float Y,float Height,FLinearColor Tint)
+        {
+            Line(Text,W/2+2,Y+2,Height,FLinearColor(0,0,0,.65f*Tint.A),true);
+            Line(Text,W/2,Y,Height,Tint,true);
+        };
+        const TCHAR* Caption=FOpeningPlan::Caption(T);
+        // In the lower bar, clear of everybody's hands.
+        if(*Caption) Shadowed(Caption,H-Bar/2-17,30,Cream);
+        const float Title=float(FOpeningPlan::Title(T));
+        if(Title>.01f)
+        {
+            // The motel's sign has the name on it. This is the line under it, between two gold rules.
+            const float Y=H-Bar/2-19, Rule=130*Title;
+            const FLinearColor Paint(Gold.R,Gold.G,Gold.B,Title);
+            Shadowed(TEXT("Opening day"),Y,34,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            Panel(W/2-Rule-120,Y+18,Rule,2,Paint);
+            Panel(W/2+120,Y+18,Rule,2,Paint);
+        }
+        const float Dark=float(FOpeningPlan::Fade(T));
+        if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));
+        if(T<FOpeningPlan::Start(OpeningShot::Title)) Line("E   Skip",W-112,H-39,18,FLinearColor(.64f,.72f,.72f,.8f));
+        return;
+    }
+    // Black clears quickly after a skip, over the game's own panels.
+    ON_SCOPE_EXIT
+    {
+        if(P->SkipFade<=0) return;
+        Panel(0,0,W,H,FLinearColor(0,0,0,FMath::Min(1.f,P->SkipFade/.5f)));
+        P->SkipFade-=GetWorld()->GetDeltaSeconds();
+    };
     // The five-star ending's card covers everything until E closes it (Fame.h). Other notices wait behind it.
     if(P->Site->FameCardUp())
     {

@@ -27,13 +27,18 @@
 #include "Events.h"
 #include "MotelSite.generated.h"
 
+class UAudioComponent;
+class UDirectionalLightComponent;
 class UPointLightComponent;
+class USkyLightComponent;
 class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UTextRenderComponent;
 class UMaterialInterface;
 class UPrimitiveComponent;
 class USkeletalMeshComponent;
+class UAnimSequence;
+struct FOpeningTruck;
 
 USTRUCT()
 struct FTravelerRig
@@ -118,6 +123,81 @@ struct FParcelRig
     UPROPERTY() TObjectPtr<USceneComponent> Root;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Stripes[2];
     UPROPERTY() TObjectPtr<UTextRenderComponent> Labels[4];
+};
+
+// One run-down piece of the opening's set: how it goes when its repair comes, and how it stands until then.
+USTRUCT()
+struct FOpeningBit
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Part;
+    FVector Spot=FVector::ZeroVector;
+    FRotator Turn=FRotator::ZeroRotator;
+    FVector Size=FVector::OneVector;
+    int32 Item=0;
+    // One of OpeningWay in Opening.cpp.
+    uint8 Way=0;
+    bool bHeld=false;
+};
+
+// The opening cinematic's set (Opening.cpp). Empty except while it plays.
+USTRUCT()
+struct FOpeningSet
+{
+    GENERATED_BODY()
+    UPROPERTY() TObjectPtr<USceneComponent> Root;
+    UPROPERTY() TObjectPtr<USceneComponent> Truck;
+    UPROPERTY() TObjectPtr<USceneComponent> TruckBody;
+    UPROPERTY() TObjectPtr<USceneComponent> Door;
+    UPROPERTY() TObjectPtr<USceneComponent> Wheels[4];
+    UPROPERTY() TObjectPtr<USceneComponent> Spins[4];
+    UPROPERTY() TObjectPtr<UPointLightComponent> Beams[2];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Dust[40];
+    // The modelled owner and their clips. Without them the owner is built from plain shapes, as below.
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> Actor;
+    UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> Clips;
+    FName Playing;
+    UPROPERTY() TObjectPtr<USceneComponent> Owner;
+    UPROPERTY() TObjectPtr<USceneComponent> Torso;
+    UPROPERTY() TObjectPtr<USceneComponent> Head;
+    UPROPERTY() TObjectPtr<USceneComponent> Arms[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Fores[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Legs[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Shins[2];
+    UPROPERTY() TObjectPtr<USceneComponent> Toolbox;
+    UPROPERTY() TObjectPtr<USceneComponent> Ladder;
+    UPROPERTY() TObjectPtr<USceneComponent> Weed;
+    // One group for each repair the time-lapse makes, in OpeningWreck's order.
+    UPROPERTY() TObjectPtr<USceneComponent> Wreck[10];
+    UPROPERTY() TArray<FOpeningBit> Bits;
+    // How far each repair was when its pieces were last moved, 0 to 1.
+    double Fixed[10]={};
+    // Dust where a repair lands. Two repairs' worth, because one is still settling when the next begins.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Puffs[28];
+    // What moves in the wind: the for-sale board on its chains, the sign's O on its wire, and the two planks that slip.
+    UPROPERTY() TObjectPtr<USceneComponent> Board;
+    UPROPERTY() TObjectPtr<USceneComponent> Letter;
+    UPROPERTY() TObjectPtr<USceneComponent> LetterFace;
+    UPROPERTY() TObjectPtr<USceneComponent> LetterWire;
+    UPROPERTY() TObjectPtr<USceneComponent> Planks[2];
+    // Sparks from the sign's bad wiring.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Sparks[12];
+    UPROPERTY() TObjectPtr<UPointLightComponent> SparkGlow;
+    UPROPERTY() TObjectPtr<UPointLightComponent> SignGlow;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Fill;
+    // What the owner works by at night, and the sign's bulbs coming back on.
+    UPROPERTY() TObjectPtr<USceneComponent> LanternRigs[3];
+    UPROPERTY() TObjectPtr<UPointLightComponent> Lanterns[3];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Bulbs[14];
+    // Dust is a card with a see-through material that faces the camera. Null without the imported art.
+    UPROPERTY() TObjectPtr<UMaterialInterface> DustPaint;
+    UPROPERTY() TObjectPtr<UStaticMesh> DustCard;
+    UPROPERTY() TObjectPtr<UAudioComponent> Sound;
+    // What the game was showing before the cinematic put it away.
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> Hidden;
+    // Its boards, prices and notices, which stay away until the bars open.
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> HiddenLabels;
+    bool SignWhole=true;
 };
 
 UCLASS()
@@ -298,7 +378,46 @@ public:
         return Regulars.NextNews(OnScreen, Now, NoticeEnd, !Working() && !FameCardUp());
     }
 
+    // The opening cinematic (Opening.cpp): plays before the first shift, and again from the pause screen.
+    void PlayOpening();
+    void EndOpening(bool bLeaveTruck=false);
+    bool InOpening() const { return OpeningTime>=0; }
+    // Seconds into the cinematic, or -1 when it isn't playing.
+    double OpeningClock() const { return OpeningTime; }
+
 private:
+    double OpeningTime=-1;
+    UPROPERTY() FOpeningSet OpeningSet;
+    // The pickup, left standing after the cinematic until the player looks away.
+    UPROPERTY() TObjectPtr<USceneComponent> ParkedTruck;
+    bool TickParkedTruck();
+    void DropParkedTruck();
+    static constexpr int32 DustPuffs=40;
+    USceneComponent* SetPiece(FVector Pos, USceneComponent* Parent=nullptr);
+    void BuildOpeningTruck();
+    bool DressOpeningTruck();
+    bool DressOpeningOwner();
+    void MoveOpeningActor(const FOpeningTruck& Car);
+    void BuildOpeningOwner();
+    void BuildOpeningWreck();
+    float OpeningLoudness() const;
+    void TickOpening(float DeltaSeconds);
+    void MoveOpening();
+    void MoveOpeningLoose();
+    void MoveOpeningRepairs();
+    void MoveOpeningBulbs();
+    UStaticMeshComponent* MakeDust(const TCHAR* Hex);
+    void MoveDust(UStaticMeshComponent* Puff,FVector At,double Wide,double Alpha,double Spin);
+    // Where this tick's camera is, for the dust to face.
+    FVector OpeningEye=FVector::ZeroVector;
+    void ShowGameAgain(bool bKeepLabels=false);
+    // The game's daylight, which the cinematic moves and then puts back.
+    static constexpr float SunStrength=6.f;
+    static constexpr float SkyStrength=1.4f;
+    UPROPERTY() TObjectPtr<UDirectionalLightComponent> SunLight;
+    UPROPERTY() TObjectPtr<USkyLightComponent> SkyFill;
+    // The lot's front fence, which the pickup needs a gap in.
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> FrontFence[2];
     struct FDoor
     {
 

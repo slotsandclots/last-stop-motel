@@ -69,6 +69,12 @@ int32 AMotelSound::VolumeLevel(const UObject* Context)
     return Sound?FSoundVolume::Fix(Sound->Volume):FSoundVolume::Off;
 }
 
+float AMotelSound::Loudness(const UObject* Context)
+{
+    const AMotelSound* Sound=SoundFor(Context);
+    return Sound && !Sound->Silent()?FSoundVolume::Scale(Sound->Volume):0.f;
+}
+
 FString AMotelSound::VolumeText(const UObject* Context)
 {
     return FString::Printf(TEXT("Sound: %s"),FSoundVolume::Name(VolumeLevel(Context)));
@@ -259,8 +265,10 @@ void AMotelSound::TickOwner(float Dt)
     FeetAt=Here;
     FeetKnown=true;
     const FVector Spot=Motel->GetActorTransform().InverseTransformPosition(Here);
+    // The opening cinematic brings its own wind and road, so the beds fade away under it.
+    const bool Film=Motel->InOpening();
     for(int32 I=0;I<FSoundBook::Loops;++I)
-        TickBed(I,FSoundBook::LoopLevel(EMotelSound(FSoundBook::FirstLoop+I),Spot,InRoom),Dt);
+        TickBed(I,Film?0.f:FSoundBook::LoopLevel(EMotelSound(FSoundBook::FirstLoop+I),Spot,InRoom),Dt);
 }
 
 void AMotelSound::TickBed(int32 Which,float Want,float Dt)

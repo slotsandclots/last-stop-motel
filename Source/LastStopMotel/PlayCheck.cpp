@@ -1436,9 +1436,37 @@ void ACaretaker::RunCheck()
         Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
         break;
     }
+    // The opening cinematic plays, holds the owner still, and gives the game back exactly when skipped.
+    case 171:
+        InventoryOpen=false;
+        Move(-1110,-195,{0,80,163});
+        Site->PlayOpening();
+        Expect(Site->InOpening(),TEXT("The opening cinematic starts"));
+        break;
+    case 172: Photo("OpeningRoad"); break;
+    case 173:
+    {
+        Expect(Site->OpeningClock()>.5 && Focus().IsNone(),TEXT("The cinematic runs and nothing can be used during it"));
+        FVector Eye; FRotator Aim;
+        PC->GetPlayerViewPoint(Eye,Aim);
+        Expect(FVector::Dist(Eye,GetActorLocation())>300,TEXT("The view belongs to the cinematic"));
+        break;
+    }
+    case 174:
+        Use();
+        Expect(!Site->InOpening(),TEXT("E skips the cinematic"));
+        break;
+    case 175:
+    {
+        FVector Eye; FRotator Aim;
+        PC->GetPlayerViewPoint(Eye,Aim);
+        Expect(FVector::Dist(Eye,GetActorLocation())<120,TEXT("The owner has their own eyes back"));
+        Photo("AfterOpening");
+        break;
+    }
     default:
         // The walkthrough leaves some step numbers unused.
-        if(CheckStep<=165) break;
+        if(CheckStep<=170) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

@@ -60,6 +60,8 @@ public:
     // For the scripted playtest: the setting, the setting as read back from disk, and how many sounds are playing.
     static int32 VolumeLevel(const UObject* Context);
     static int32 StoredLevel();
+    // How loud a sound played some other way should be: 0 when the sound is off or the playtest is running.
+    static float Loudness(const UObject* Context);
     static int32 Playing(const UObject* Context);
 
 private:

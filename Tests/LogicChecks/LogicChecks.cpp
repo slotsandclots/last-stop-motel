@@ -19,6 +19,7 @@
 #include "SaveState.h"
 #include "Clerk.h"
 #include "Repairs.h"
+#include "OpeningSound.h"
 #include "Handyman.h"
 
 // The real guest table, copied out of Reception.cpp by run.sh.
@@ -1735,6 +1736,7 @@ static void RepairChecks()
     }
 }
 
+#include "OpeningChecks.inl"
 #include "CriticChecks.inl"
 // VIP guests have their own file too.
 #include "VipChecks.inl"
@@ -1784,6 +1786,7 @@ int main()
     ClerkChecks();
     RepairChecks();
     ClerkRegularChecks();
+    OpeningChecks();
     VipChecks();
     HallChecks();
     HandymanChecks();

@@ -5,6 +5,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -44,6 +46,8 @@ void AMotelSite::BeginPlay()
     for(int32 i=0;i<MotelPlan::MaxRooms;++i) Refresh(i);
     // Carry on from the last save, so a new session never starts over by accident.
     ContinueSaved();
+    // A new motel opens with the cinematic. The scripted playtest plays it at the end instead.
+    if(!SavedDay && !FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) PlayOpening();
 }
 
 void AMotelSite::ShowGroup(USceneComponent* Group, bool Visible)
