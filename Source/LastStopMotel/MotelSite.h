@@ -437,6 +437,7 @@ private:
     void MoveOpeningLoose();
     void MoveOpeningRepairs();
     void MoveOpeningBulbs();
+    void LightSignBulbs(bool bOn);
     UStaticMeshComponent* MakeDust(const TCHAR* Hex);
     void MoveDust(UStaticMeshComponent* Puff,FVector At,double Wide,double Alpha,double Spin);
     // Where this tick's camera is, for the dust to face.

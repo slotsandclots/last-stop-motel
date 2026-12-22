@@ -11,7 +11,7 @@
   "african": 0.061,
   "asian": 0.045
  },
- "height_m": 1.7734,
+ "height_m": 1.7797,
  "phenotype": {
   "gender": 1.0,
   "age": 0.746,
@@ -87,9 +87,10 @@
  },
  "slots": [
   "char_atlas",
+  "fabric_cotton__74391A",
   "fabric_cotton__7A3E1C",
-  "gen_culturalibre_hair_05_hair__904E24",
-  "gen_eyebrow010_eyelashes01_browlash__7A4122",
+  "fabric_cotton__7F411D",
+  "fabric_cotton__8A6750",
   "gen_eyes_green__FFFFFF",
   "gen_outfit_male_casualsuit05__465C7D",
   "gen_outfit_male_casualsuit05__E76333",
@@ -98,10 +99,10 @@
   "gen_skin_old_caucasian_male__EBA274",
   "plastic_char__D8CDB4"
  ],
- "tris": 51493,
+ "tris": 107657,
  "hurry_cycle_m": 2.943,
  "qa": {
-  "ok": true,
+  "ok": false,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
@@ -122,9 +123,11 @@
    "hpCups": 0.4523,
    "hpPads": 0.4468,
    "hpTrim": 0.5006,
-   "moustache": 0.4908,
+   "moustache": 0.4875,
    "outfit": 0.0407,
    "shoes": 0.0992,
+   "strands": 0.0689,
+   "strandsGrey": 0.0703,
    "vestIn": 0.042
   },
   "rejected_attempts": [
@@ -136,6 +139,21 @@
    ],
    [
     "bag in legs (2 verts)"
+   ],
+   [
+    "tris 128643"
+   ],
+   [
+    "tris 99818"
+   ],
+   [
+    "tris 107667"
+   ],
+   [
+    "tris 107801"
+   ],
+   [
+    "tris 107657"
    ]
   ]
  },
