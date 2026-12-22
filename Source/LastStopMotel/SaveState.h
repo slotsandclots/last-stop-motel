@@ -16,6 +16,7 @@
 #include "Vip.h"
 #include "HallOfFame.h"
 #include "GoldStars.h"
+#include "Pool.h"
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
@@ -147,6 +148,8 @@ struct FMotelSnapshot
     FRoomThemes Themes;
     // Which rooms are finished with a gold star (GoldStars.h).
     FGoldStars Gold;
+    // The swimming pool: its stages, its leaves and who swam (Pool.h).
+    FSwimPool Pool;
     // The day the motel reached five stars, if it has, and which events have gone well (Fame.h).
     FFame Fame;
     // The weekend event on offer or booked, and when the next may come (Events.h).
@@ -227,6 +230,7 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
             S.Set(Key(TEXT("receipt"), I, TEXT("snubbed")), R.Snubbed);
             if (R.Critic) S.Set(Key(TEXT("receipt"), I, TEXT("critic")), R.Critic);
+            if (R.Swam) S.Set(Key(TEXT("receipt"), I, TEXT("swam")), 1);
         }
         // A closed wing has nothing to keep, so its rooms are written only once it is open.
         for (int32 I = 0; I < Desk.Rooms(); ++I)
@@ -314,6 +318,7 @@ struct FMotelSnapshot
         Vips.Write(S, Desk);
         Hall.Write(S);
         Gold.Save(S);
+        Pool.Save(S);
         Fame.Save(S);
         Events.Write(S);
         if (DebugUsed) S.Set(TEXT("debug.used"), 1);
@@ -396,6 +401,7 @@ struct FMotelSnapshot
             // Only an ordinary walk-in is ever a critic.
             const int32 Critic = S.Get(Key(TEXT("receipt"), I, TEXT("critic")), 0, 0, CriticNote::All);
             if (Bill.Visitor < FReception::Count && (Critic & CriticNote::Seen)) Bill.Critic = uint8(Critic);
+            Bill.Swam = S.Get(Key(TEXT("receipt"), I, TEXT("swam")), 0) == 1;
             D.Receipts.Add(Bill);
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
@@ -580,6 +586,7 @@ struct FMotelSnapshot
         // A motel that was famous when it was saved stays famous, and never celebrates again.
         Out.Fame.Load(S, D);
         Out.Gold.Load(S, D);
+        Out.Pool.Load(S, D);
         Out.Events.Read(S, D, V);
         *this = Out;
         return true;

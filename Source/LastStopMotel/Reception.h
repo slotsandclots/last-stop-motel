@@ -93,6 +93,8 @@ struct FReceipt
     // An undercover critic's review: 0 for everyone else, otherwise CriticNote bits. It counts CriticWeight
     // times in the rating.
     uint8 Critic=0;
+    // They went for a swim in the motel's pool (Pool.h), and the review says so.
+    bool Swam=false;
 };
 
 struct FReception

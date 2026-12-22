@@ -42,6 +42,12 @@ struct FQuietLine
         for (int32 S = 0; S < Suite::Count; ++S)
             if (!Decor.Built(S))
                 List.Add(FGoal{FString::Printf(TEXT("the %s"), FSuites::Plan(S).Name), FSuites::Plan(S).Price, FSuites::Plan(S).Level, FSuites::Plan(S).Rating, Big});
+        // The pool's next stage, once the builders are done with the last one.
+        if (Road && !Road->PoolBusy && Road->Pool < PoolStage::Count)
+        {
+            const FPoolPlan& Next = FSwimPool::Plan(Road->Pool);
+            List.Add(FGoal{Next.Goal, Next.Price, Next.Level, Next.Rating, Big});
+        }
         // A gold star only while some room can take one. Otherwise the next step is getting a room fit for it, or
         // opening the wing, which is on the list already.
         if (Road && !Road->Met(RoadStep::Stars))

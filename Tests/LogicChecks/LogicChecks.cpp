@@ -1751,6 +1751,7 @@ static void RepairChecks()
 #include "BulbChecks.inl"
 // The road to five stars and the gold star rooms.
 #include "RoadChecks.inl"
+#include "PoolChecks.inl"
 
 // The whole economy, day 1 to the ending.
 #include "PacingChecks.inl"
@@ -1807,6 +1808,7 @@ int main(int Many, char** Words)
     BulbChecks();
     GoldStarChecks();
     RoadChecks();
+    PoolChecks();
     PacingChecks();
     PlayReviewChecks();
     TuningChecks();

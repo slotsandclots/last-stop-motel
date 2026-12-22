@@ -7,6 +7,7 @@
 #include "Machines.h"
 #include "Suites.h"
 #include "GoldStars.h"
+#include "Pool.h"
 #include "RoadToFive.h"
 #include "Fame.h"
 #include "Vip.h"
@@ -297,7 +298,7 @@ private:
         Do(EDebugDo::OfferEvent, TEXT("Offer a weekend event"));
         Do(EDebugDo::BreakThing, TEXT("Break something"));
         Do(EDebugDo::MendAll, TEXT("Mend everything, lamp bulbs too"));
-        Do(EDebugDo::UnlockAll, TEXT("Own the wing, works, machines and upgrades"));
+        Do(EDebugDo::UnlockAll, TEXT("Own the wing, works, pool, machines, upgrades"));
         Do(EDebugDo::ShowEnding, TEXT("Show the five-star ending"));
         Do(EDebugDo::PlayOpening, TEXT("Play the opening"));
         Part(P::Shortcuts, TEXT("game.speed"), TEXT("Game speed"), TEXT("x"), FFeel::GameSpeed, .5f, 6, .5f);
@@ -330,6 +331,11 @@ private:
         Whole(P::Money, TEXT("star.first"), TEXT("First gold star"), Dollars, FGoldStars::FirstPrice, 0, 20000, 100);
         Whole(P::Money, TEXT("star.step"), TEXT("Each star after costs more by"), Dollars, FGoldStars::PriceStep, 0, 5000, 100);
 
+        Whole(P::Money, TEXT("price.pool.dig"), TEXT("Pool: the hole"), Dollars, FSwimPool::Live(PoolStage::Pit).Price, 0, 20000, 100);
+        Whole(P::Money, TEXT("price.pool.water"), TEXT("Pool: tiles and water"), Dollars, FSwimPool::Live(PoolStage::Water).Price, 0, 20000, 100);
+        Whole(P::Money, TEXT("price.pool.loungers"), TEXT("Pool: loungers and lights"), Dollars, FSwimPool::Live(PoolStage::Loungers).Price, 0, 20000, 100);
+        Whole(P::Money, TEXT("price.pool.slide"), TEXT("Pool: the slide"), Dollars, FSwimPool::Live(PoolStage::Slide).Price, 0, 20000, 100);
+
         Whole(P::Guests, TEXT("guests.more"), TEXT("Extra guests a day"), None, FReception::MoreGuests, -5, 5);
         Whole(P::Guests, TEXT("budget.more"), TEXT("Every guest pays more by"), Dollars, FReception::MoreBudget, -50, 200, 5);
         Whole(P::Guests, TEXT("budget.lot"), TEXT("The repaved lot adds"), Dollars, FSiteWorks::LotBudget, 0, 50);
@@ -343,11 +349,17 @@ private:
         Whole(P::Guests, TEXT("vip.tip"), TEXT("VIP tips"), Percent, FVips::TipPercent, 0, 500, 10);
         Whole(P::Guests, TEXT("critic.gap"), TEXT("Least time between critics"), Days, FCritics::MinGap, 1, 60);
 
+        Whole(P::Guests, TEXT("pool.swimmers"), TEXT("Swimmers a day in a new pool"), None, FSwimPool::FirstSwimmers, 0, FReception::MaxRooms);
+        Whole(P::Guests, TEXT("pool.hot"), TEXT("More swimmers on a hot day"), None, FSwimPool::HotSwimmers, 0, FReception::MaxRooms);
+        Whole(P::Guests, TEXT("pool.clear"), TEXT("The pool stays clear for"), TEXT(" nights"), FSwimPool::ClearNights, 1, 30);
+        Whole(P::Guests, TEXT("pool.green"), TEXT("Leaves turn it green after"), TEXT(" nights"), FSwimPool::GreenAfter, 1, 30);
+
         Whole(P::Ending, TEXT("ending.rating"), TEXT("Rating needed, in tenths of a star"), None, FFame::Goal, 40, 50);
         Whole(P::Ending, TEXT("ending.suites"), TEXT("Themed suites needed"), None, FRoadToFive::NeedSuites, 0, Suite::Count);
         Whole(P::Ending, TEXT("ending.photos"), TEXT("Signed VIP photos needed"), None, FRoadToFive::NeedPhotos, 0, FReception::Vips);
         Whole(P::Ending, TEXT("ending.events"), TEXT("Weekend events needed"), None, FRoadToFive::NeedEvents, 0, 20);
         Whole(P::Ending, TEXT("ending.stars"), TEXT("Gold star rooms needed"), None, FRoadToFive::NeedStars, 0, FReception::MaxRooms);
+        Whole(P::Ending, TEXT("ending.pool"), TEXT("Pool stages needed"), None, FRoadToFive::NeedPool, 0, PoolStage::Count);
 
         Whole(P::Events, TEXT("event.gap"), TEXT("Least time between events"), Days, FMotelEvents::MinGap, 1, 40);
         Whole(P::Events, TEXT("event.pay"), TEXT("What an event pays"), Percent, FMotelEvents::PayPercent, 0, 500, 10);

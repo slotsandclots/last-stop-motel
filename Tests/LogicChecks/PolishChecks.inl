@@ -146,11 +146,14 @@ static void QuietLineChecks()
     FGoldStars Gold;
     Full.Refurbished = 0;
     Gold.Rooms = 0x30;
-    const FRoadToFive Bare = FRoadToFive::Of(Full, Dressed, Gold, 0);
+    // The pool has its own checks (PoolChecks.inl); here it is finished.
+    FSwimPool Swim;
+    Swim.Built = PoolStage::Count;
+    const FRoadToFive Bare = FRoadToFive::Of(Full, Dressed, Gold, 0, Swim);
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Bare) == FString::Printf("You can afford a refurbished room: $%d", FReception::RefurbPrice), "It doesn't offer a gold star while no room can take one");
     Gold.Rooms = 0;
     Full.Refurbished = 15;
-    FRoadToFive Road = FRoadToFive::Of(Full, Dressed, Gold, 0);
+    FRoadToFive Road = FRoadToFive::Of(Full, Dressed, Gold, 0, Swim);
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == FString::Printf("You can afford a gold star room: $%d", FGoldStars::FirstPrice), "Gold stars are something to save for too");
     Road.Golden = FRoadToFive::NeedStars;
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == "Next: signed VIP photos, 1 of 5", "Once everything is bought it names what the ending still asks for");
