@@ -73,6 +73,7 @@
   "shoes": "D23C32"
  },
  "slots": [
+  "char_atlas",
   "fabric_cotton__FFF1CA",
   "fabric_twill__E3C52B",
   "gen_eyebrow010_eyelashes01_browlash__231E20",
@@ -84,7 +85,7 @@
   "gen_skin_young_african_male__A26643",
   "plastic_char__FFF1CA"
  ],
- "tris": 33220,
+ "tris": 33976,
  "hurry_cycle_m": null,
  "qa": {
   "ok": true,
@@ -108,10 +109,11 @@
   "inward_area_fraction": {
    "bands": 0.3232,
    "body": 0.0387,
+   "headset": 0.4075,
    "outfit": 0.0172,
    "scalp": 0.0,
    "shoes": 0.1017,
-   "sweatband": 0.4456,
+   "sweatband": 0.4512,
    "vest": 0.4689
   },
   "rejected_attempts": [

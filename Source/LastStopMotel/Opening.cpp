@@ -91,6 +91,7 @@ void AMotelSite::PlayOpening()
     for(auto& Card:MachineCards) Hide(Card,true);
     for(auto& Fixture:Fixtures) Hide(Fixture.Sign,true);
     for(auto& Rail:FrontFence) Hide(Rail);
+    for(auto& Bay:FrontBays) Hide(Bay);
     // Watched again later: what the owner has added since, and an event in the lot, where the pickup drives in.
     for(auto& Rig:SuiteRigs) Hide(Rig,true);
     for(auto& Rig:GoldRigs) Hide(Rig,true);
@@ -113,7 +114,7 @@ void AMotelSite::PlayOpening()
     {
         if(C->GetAttachParent()!=GetRootComponent()) continue;
         const FVector P=C->GetRelativeLocation();
-        if(P.X>-815 && P.X<-335 && P.Y>1390 && P.Y<1595 && P.Z>25 && P.Z<170) Hide(C);
+        if(P.X>-815 && P.X<-335 && P.Y>1390 && P.Y<1595 && P.Z>-1 && P.Z<170) Hide(C);
     }
     // The power is off until the last repair.
     TArray<UPointLightComponent*> Lamps;

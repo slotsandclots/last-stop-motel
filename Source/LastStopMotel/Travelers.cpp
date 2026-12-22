@@ -2,6 +2,8 @@
 #include "LobbyWay.h"
 #include "MotelSound.h"
 #include "Components/StaticMeshComponent.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 namespace
 {
@@ -157,6 +159,31 @@ void AMotelSite::ShowCustomer()
     Rig.Body->SetVisibility(true,true);
     Rig.Hit->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Animate(Rig,Rig.Idle);
+    bGuestTurning=false;
+    // Keeps the site ticking while someone waits, so they can follow the player with a turn.
+    if(Rig.Mesh && HasActorBegunPlay()) SetActorTickEnabled(true);
+}
+
+bool AMotelSite::FacePlayer(float Dt)
+{
+    if(VisibleGuest==INDEX_NONE || Walking()) return false;
+    auto& Rig=Figures[VisibleGuest];
+    if(!Rig.Mesh) return false;
+    const APlayerController* PC=GetWorld()->GetFirstPlayerController();
+    const APawn* Player=PC?PC->GetPawn():nullptr;
+    if(!Player) return true;
+    const FVector To=GetActorTransform().InverseTransformPosition(Player->GetActorLocation())-Rig.Body->GetRelativeLocation();
+    // Only as far as someone standing at a counter would turn, and straight ahead when the player is behind them or away.
+    const double Angle=FMath::RadiansToDegrees(FMath::Atan2(To.Y,To.X));
+    const bool Near=To.Size2D()<600 && FMath::Abs(Angle)<100;
+    const float Goal=Near?FMath::Clamp(float(Angle),-38.f,38.f):0.f;
+    const float Yaw=Rig.Body->GetRelativeRotation().Yaw;
+    const float Off=FMath::Abs(Goal-Yaw);
+    // A small step to the side isn't worth a turn; once started, a turn is finished.
+    if(Off>9) bGuestTurning=true;
+    if(Off<.5f) bGuestTurning=false;
+    if(bGuestTurning) Rig.Body->SetRelativeRotation(FRotator(0,FMath::FInterpTo(Yaw,Goal,Dt,3.5f),0));
+    return true;
 }
 
 void AMotelSite::SendGuest(int32 Room)

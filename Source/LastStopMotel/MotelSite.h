@@ -434,6 +434,8 @@ private:
     // One figure for each walk-in, regular and VIP.
     static constexpr int32 GuestFigures=FReception::Everyone;
     UPROPERTY() FTravelerRig Figures[GuestFigures];
+    // The guest at the counter is part way through a turn toward the player.
+    bool bGuestTurning=false;
     int32 VisibleGuest=INDEX_NONE;
     int32 Destination=INDEX_NONE;
     TArray<FVector> Route;
@@ -442,6 +444,8 @@ private:
     void ShowCustomer();
     void SendGuest(int32 Room);
     bool WalkGuest(float Dt);
+    // Turns the guest at the counter toward the player. True while there is someone there to turn.
+    bool FacePlayer(float Dt);
     void OpenReception();
     FString DeskClick(int32 Button);
     // Collects the bill due from a room, or checks the waiting guest into one, with everything the world
@@ -778,9 +782,14 @@ private:
     // textured, world-aligned stand-in for a flat colour; SkinScenery() gives the plain boxes that stay one each.
     UStaticMeshComponent* PlaceArt(const TCHAR* Slot, FVector Pivot, int32 From, FVector Scale=FVector::OneVector,
         double Yaw=0, UMaterialInterface* Skin=nullptr);
+    // Takes a placeholder out of sight and keeps it solid.
+    static void Retire(UPrimitiveComponent* Placeholder);
     UMaterialInterface* Surface(const TCHAR* Name, const FString& Hex);
     void SkinScenery();
     void ScatterScrub();
+    // The fence along the road, with its opening at the drive. FrontBays is empty when the art isn't imported.
+    void RoadFence();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FrontBays;
     void SetShade(FRoomFixtures& Room, const FString& Hex);
     void SetBoard(FRoomFixtures& Room, const FString& Hex);
     // Characters. Look is the asset name: a guest's comes from GuestLook(), the staff are "Dot" and "Clerk".
