@@ -23,7 +23,6 @@ namespace
     constexpr int32 ShellSpots=int32(UE_ARRAY_COUNT(ShellSpot));
     const TCHAR* const ShellHex[]={TEXT("FFD24A"),TEXT("FF4FA3"),TEXT("52E0C4"),TEXT("FF7A3C"),TEXT("8FC4FF")};
     constexpr int32 ShellHues=int32(UE_ARRAY_COUNT(ShellHex));
-    const TCHAR* BulbHex=TEXT("FFDC82");
 }
 
 void AMotelSite::BuildFame()
@@ -89,7 +88,7 @@ void AMotelSite::EndFameShow()
     for(UStaticMeshComponent* C:FameSparks) if(C) C->SetVisibility(false);
     for(UStaticMeshComponent* C:FameConfetti) if(C) C->SetVisibility(false);
     for(UPointLightComponent* C:FameGlow) if(C) C->SetVisibility(false);
-    for(UStaticMeshComponent* C:SignBulbs) if(C) C->SetMaterial(0,Color(BulbHex));
+    LightSignBulbs(true);
     if(FameBanner) FameBanner->SetVisibility(Fame.Famous(),true);
 }
 

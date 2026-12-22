@@ -75,9 +75,9 @@ void AShiftHUD::DrawHUD()
             // The motel's sign has the name on it. This is the line under it, between two gold rules.
             const float Y=H-Bar/2-19, Rule=130*Title;
             const FLinearColor Paint(Gold.R,Gold.G,Gold.B,Title);
-            Shadowed(TEXT("Opening day"),Y,34,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
-            Panel(W/2-Rule-120,Y+18,Rule,2,Paint);
-            Panel(W/2+120,Y+18,Rule,2,Paint);
+            Shadowed(TEXT("Opening day"),Y-4,46,FLinearColor(Cream.R,Cream.G,Cream.B,Title));
+            Panel(W/2-Rule-155,Y+18,Rule,2,Paint);
+            Panel(W/2+155,Y+18,Rule,2,Paint);
         }
         const float Dark=float(FOpeningPlan::Fade(T));
         if(Dark>.004f) Panel(0,0,W,H,FLinearColor(0,0,0,Dark));

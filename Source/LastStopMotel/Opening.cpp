@@ -132,6 +132,7 @@ void AMotelSite::PlayOpening()
     BuildOpeningTruck();
     BuildOpeningOwner();
     BuildOpeningWreck();
+    LightSignBulbs(false);
     // Whoever was talking stops, and the owner may say their lines again.
     AMotelSound::ForgetLine(this,true);
     OpeningTime=0;
@@ -652,7 +653,8 @@ void AMotelSite::BuildOpeningWreck()
     On(Gutter,{-224,372,279},{26,300,40},TEXT("5A4636"));
     Way=OpeningWay::Drop;
     On(Gutter,{-232,1000,196},{10,10,168},TEXT("8D8A84"),FRotator(0,0,-14));
-    Way=OpeningWay::Lift;
+    // Out of sight behind the edge of the roof, so it goes without flying up into the picture.
+    Way=OpeningWay::Shrink;
     On(Gutter,{180,640,310},{330,300,5},TEXT("3C6C9A"),FRotator(2,8,3));
     for(double X:{60.,300.}) On(Gutter,{X,640,318},{20,42,16},TEXT("A85B3E"),FRotator(0,20,0));
     // The sign: the O hangs by a wire, half the bulbs are dead, and a board covers VACANCY.
@@ -1027,6 +1029,14 @@ void AMotelSite::MoveOpeningBulbs()
     }
 }
 
+// The game's own bulbs down the sides of the sign: glowing while the motel is open for business, dull while the
+// cinematic has the power off.
+void AMotelSite::LightSignBulbs(bool bOn)
+{
+    UMaterialInterface* Bright=bOn?OpeningAsset<UMaterialInterface>(TEXT("Materials/"),TEXT("M_Opening_Bulb")):nullptr;
+    for(UStaticMeshComponent* C:SignBulbs) if(C) C->SetMaterial(0,Bright?Bright:Color(TEXT("FFDC82")));
+}
+
 void AMotelSite::ShowGameAgain(bool bKeepLabels)
 {
     for(auto& C:OpeningSet.Hidden) if(C) C->SetHiddenInGame(false);
@@ -1079,6 +1089,7 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     }
     AMotelSound::ForgetLine(this,true);
     OpeningTime=-1;
+    LightSignBulbs(true);
     ShowGameAgain();
     SunLight->SetRelativeRotation(FRotator(FOpeningPlan::DayPitch,FOpeningPlan::DayYaw,0));
     SunLight->SetIntensity(SunStrength);
