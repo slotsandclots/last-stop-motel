@@ -3,10 +3,11 @@
 The list of lines comes from the game itself (VoiceBook.h, through the logic checks), so there is no script to keep in
 step. See README.md for setting up. Usage, from anywhere:
 
-    python Tools/Voices/record.py [--prune] [--lines lines.txt] [--takes 1 --out <folder>] [Speaker ...]
+    python Tools/Voices/record.py [--prune] [--lines lines.txt] [--takes 1 --out <folder>] [Speaker or Speaker/file ...]
 
 --lines reads a list saved from "Tests/LogicChecks/run.sh --voice-lines", for a PC without a C++ compiler for it.
 With --out, several takes of each line go there as <Speaker>/<name>_<take>.wav to choose from, and the game is left alone.
+Name speakers (Dot) or single lines (Dot/32725332) to record only those.
 """
 import argparse
 import re
@@ -54,6 +55,8 @@ def finish(wave):
     """Trim the silence, bring everyone to the same loudness, round off the peaks and soften the ends."""
     wave = np.asarray(wave, dtype=np.float64)
     heard = np.where(np.abs(wave) > .012)[0]
+    if not len(heard):
+        raise ValueError("a take came out silent; record it again")
     wave = wave[max(0, heard[0] - 480):heard[-1] + 2400]
     wave = wave * (.12 / np.sqrt(np.mean(wave[np.abs(wave) > .02] ** 2)))
     peak = np.abs(wave).max()
@@ -76,14 +79,22 @@ def main():
     want = ask.parse_args()
     if want.takes > 1 and not want.out:
         ask.error("--takes needs --out")
+    if want.prune and want.out:
+        ask.error("--prune changes the game's recordings, so it can't go with --out")
     lines = script(want.lines)
+    if not lines:
+        ask.error("the list of lines is empty")
+    names = {name for file, _ in lines for name in (file.split("/")[0], file[:-4])}
+    for name in want.speakers:
+        if name not in names:
+            ask.error(f"nobody is called {name}")
     if want.prune:
         known = {file for file, _ in lines}
         for path in VOICES.rglob("*.wav"):
             if path.relative_to(VOICES).as_posix() not in known:
                 path.unlink()
                 print("removed", path.relative_to(VOICES))
-    todo = [line for line in lines if not want.speakers or line[0].split("/")[0] in want.speakers]
+    todo = [line for line in lines if not want.speakers or {line[0].split("/")[0], line[0][:-4]} & set(want.speakers)]
     if not want.out:
         todo = [line for line in todo if not (VOICES / line[0]).exists()]
 
