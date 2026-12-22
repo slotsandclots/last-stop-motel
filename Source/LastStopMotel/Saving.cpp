@@ -33,6 +33,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.ClerkSeed=Clerk.Seed;
     S.Repairs=Repairs;
     S.Critics=Critics;
+    S.Bulbs=Bulbs;
     S.ClerkDays=Clerk.Days;
     S.ClerkSlot=Clerk.Slot;
     S.Runner=Runner;
@@ -70,6 +71,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Register.Selected=INDEX_NONE;
     Register.ConfirmMorning=false;
     Register.Note.Empty();
+    Bulbs=S.Bulbs;
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
         Rooms[I]=S.Rooms[I];
@@ -77,6 +79,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
         Doors[I].Open=false;
         Fixtures[I].Lamp->SetVisibility(false);
         SetShade(Fixtures[I],TEXT("BBBBA4"));
+        ShowBulb(I);
     }
     Store=S.Stock;
     Tools=S.Tools;
