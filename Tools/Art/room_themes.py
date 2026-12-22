@@ -679,10 +679,22 @@ def haunted():
         a = math.radians(k * 72)
         s.ball((65 + 7 * math.cos(a), 425 + 7 * math.sin(a), 62), (27, 27, 28), "F0832E")
     s.tube((65, 425, 78), (5, 5, 9), "4F6B3A")
+    # The face sits in the skin, piece by piece, so it follows the round of the pumpkin.
+    def skin(x, z):
+        front = 425
+        for k in range(5):
+            a = math.radians(k * 72)
+            dx, dz = (x - 65 - 7 * math.cos(a)) / 13.5, (z - 62) / 14
+            if dx * dx + dz * dz < 1:
+                front = min(front, 425 + 7 * math.sin(a) - 13.5 * math.sqrt(1 - dx * dx - dz * dz))
+        return front
+
     for way in (-1, 1):
-        s.box((69 + way * 7, 405.5, 67), (6, 3, 6), "FFE08A", rot=(45, 0, 0))
+        x = 66 + way * 5.5
+        s.box((x, skin(x, 66) + 0.9, 66), (4.6, 3, 4.6), "FFE08A", rot=(45, 0, 0))
     for i in range(-2, 3):
-        s.box((69 + i * 4.2, 405.2, 57 + abs(i) * 1.6), (4.6, 3, 4), "FFE08A")
+        x, z = 66 + i * 3.4, 57.5 + abs(i) * 1.4
+        s.box((x, skin(x, z) + 0.9, z), (3.6, 3, 3.2), "FFE08A")
 
     # Gerald, on the luggage rack. When he sulks he faces the wall.
     s.box((RACK_X, RACK_Y, RACK_Z + 1.5), (42, 34, 3), "4B3629")
