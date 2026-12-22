@@ -41,6 +41,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Regulars=Regulars;
     S.Vips=Vips;
     S.Hall=Hall;
+    S.Gold=GoldRooms;
     S.Fame=Fame;
     S.Fame.Unread=FameCardDue;
     S.Events=Events;
@@ -105,6 +106,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Vips=S.Vips;
     Hall=S.Hall;
     ShowFame();
+    GoldRooms=S.Gold;
+    ShowGoldStars();
     // A famous motel has its banner back, without celebrating again (unless the card was never read: see below).
     Fame=S.Fame;
     EndFameShow();
@@ -185,6 +188,8 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
     ScheduleDelivery();
     SetActorTickEnabled(true);
+    // What is already done on the road to five stars is known, so loading never announces it again.
+    KnownRoad=RoadAhead().Mask();
     // Saved before the five-star card was closed: show it now that everything its story counts is loaded.
     if(Fame.Unread) StartFameShow();
 }

@@ -47,6 +47,22 @@ struct FStatusLayout
     static constexpr double TabPanels = 607;
 };
 
+// The road to five stars at the top right, under the day's panel while Tab is open (RoadToFive.h). Under its two
+// lines about the rating it has one row for each thing a famous motel has, or none in a room that needs cleaning,
+// where the room's own checklist takes the space, and once the motel is famous.
+struct FRoadLayout
+{
+    static constexpr double Top = 27, Gap = 10, Wide = 408, Head = 84, Row = 17, Text = 14, Square = 9;
+    static constexpr double TextX = 39, Room = Wide - TextX - 13;
+    // Letters are about half as wide as they are tall. A longer line shrinks rather than run off the panel.
+    static constexpr int32 MostLetters = 52;
+    static constexpr double Tall(int32 Rows) { return Head + (Rows ? Rows * Row + 6 : 0); }
+    static constexpr double RowY(int32 Index) { return Head - 3 + Index * Row; }
+    // The panels above and below it at their tallest: the day's, a dirty room's checklist with a dark lamp, and a
+    // weekend event's offer with the gap above it. The supply counts start Bag above the bottom of the screen.
+    static constexpr double DayPanel = 139, RoomPanel = 262, EventPanel = 10 + 62 + 5 * 18 + 18, Bag = 68;
+};
+
 // The to-do line at the top right. One that would have to shrink a lot is shown as two.
 struct FObjectiveLine
 {

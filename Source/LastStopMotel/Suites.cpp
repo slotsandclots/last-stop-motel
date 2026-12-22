@@ -120,6 +120,8 @@ void AMotelSite::SuiteClick(int32 Button)
     if(Themes.BuySuite(In,S,Register)!=ESuiteSale::Done) return;
     ShowThemes();
     Page.Note=Themes.SuiteDone(S,Cost,Register);
+    // A suite is part of the road to five stars.
+    NoteFame();
 }
 
 FString AMotelSite::SuitePrompt(int32 S) const

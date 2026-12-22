@@ -1197,7 +1197,7 @@ void ACaretaker::RunCheck()
         break;
     // The five-star ending, staged: a short playtest can't earn it.
     case 126:
-        Expect(!Site->Famed().Famous() && !FFame::Reached(D) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
+        Expect(!Site->Famed().Famous() && !(FFame::Rated(D) && D.Level()>=FRoadToFive::GateLevel) && !Site->FameCardUp(),TEXT("The playtest's own shift doesn't make the motel famous"));
         Expect(Site->StageFame() && Site->Famed().Day==D.Day,TEXT("The five-star ending starts"));
         WaitChecks=0;
         break;
@@ -1348,6 +1348,34 @@ void ACaretaker::RunCheck()
         Photo("BulbFitted");
         break;
     }
+    // The road to five stars: the Gold stars sheet, which a new motel can't buy from, then a staged star by a door and
+    // the whole list on the Tab panel.
+    case 165: Move(380,-237,{236,-237,140}); break;
+    case 166:
+    {
+        auto Click=[&](double X,double Y) { Transfer(FVector2D(X,Y),FVector2D(X,Y)); };
+        Try("Computer");
+        Click(FSupplier::RoomsTabX,FSupplier::TabY);
+        Expect(Site->Shop().RoomsPage && !Site->Shop().StarsPage,TEXT("Rooms tab still opens on refurbishing"));
+        Click(FSupplier::RunnerTabX,FSupplier::RunnerTabY);
+        Expect(Site->Shop().StarsPage,TEXT("The button beside the tabs opens the Gold stars sheet"));
+        const int32 Cash=D.Books.Cash;
+        for(int32 Go=0;Go<2;++Go) Click(FSupplier::BuyX,FSupplier::StarTop);
+        Expect(!Site->GoldBook().Count() && D.Books.Cash==Cash && Site->Shop().Note.Contains(TEXT("need motel level")),
+            TEXT("A new motel is told which level a gold star needs and pays nothing"));
+        Photo("GoldStarsPage");
+        break;
+    }
+    case 167:
+        LeaveWork();
+        Expect(Site->StageRoad() && Site->GoldBook().In(0) && !Site->Famed().Famous() && !Site->RoadAhead().All(),TEXT("A staged star goes up by Room 101's door"));
+        Move(-230,60,{-12,60,170});
+        InventoryOpen=true;
+        break;
+    case 168:
+        Expect(InventoryOpen && !Site->Working() && !Site->RoadAhead().Line(RoadStep::Stars).IsEmpty(),TEXT("The Tab panel lists the road to five stars"));
+        Photo("RoadToFive");
+        break;
     // The sound setting on the pause screen. The playtest itself never plays a sound.
     case 131:
     {
@@ -1369,7 +1397,7 @@ void ACaretaker::RunCheck()
     }
     default:
         // The walkthrough leaves some step numbers unused.
-        if(CheckStep<=140) break;
+        if(CheckStep<=165) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

@@ -15,6 +15,7 @@
 #include "Themes.h"
 #include "Vip.h"
 #include "HallOfFame.h"
+#include "GoldStars.h"
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
@@ -144,7 +145,9 @@ struct FMotelSnapshot
     FHallOfFame Hall;
     // The decor theme each room wears.
     FRoomThemes Themes;
-    // The day the motel reached five stars, if it has (Fame.h).
+    // Which rooms are finished with a gold star (GoldStars.h).
+    FGoldStars Gold;
+    // The day the motel reached five stars, if it has, and which events have gone well (Fame.h).
     FFame Fame;
     // The weekend event on offer or booked, and when the next may come (Events.h).
     FMotelEvents Events;
@@ -306,6 +309,7 @@ struct FMotelSnapshot
         Regulars.Write(S, Desk);
         Vips.Write(S, Desk);
         Hall.Write(S);
+        Gold.Save(S);
         Fame.Save(S);
         Events.Write(S);
         return S.ToText();
@@ -566,6 +570,7 @@ struct FMotelSnapshot
         Out.Hall.Read(S, D, Out.Vips);
         // A motel that was famous when it was saved stays famous, and never celebrates again.
         Out.Fame.Load(S, D);
+        Out.Gold.Load(S, D);
         Out.Events.Read(S, D, V);
         *this = Out;
         return true;

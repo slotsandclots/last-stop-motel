@@ -94,6 +94,7 @@ void AMotelSite::OpenComputer()
     Hands.Task=Chore::Computer;
     Supplier.Note.Empty();
     Supplier.SuiteAsked=INDEX_NONE;
+    Supplier.StarAsked=INDEX_NONE;
     // The Themes page offers every open room.
     Supplier.ThemeRooms=Register.Rooms();
     Supplier.ThemeRoom=FMath::Clamp(Supplier.ThemeRoom,0,Supplier.ThemeRooms-1);
@@ -109,9 +110,15 @@ FString AMotelSite::ShopClick(int32 Button)
         SuiteClick(Button);
         return {};
     }
-    // Anything else calls off a suite that was only asked about.
-    if(S.SuiteAsked!=INDEX_NONE) S.Note.Empty();
+    if(Button==FSupplier::StarsTab || (Button>=FSupplier::FirstStar && Button<FSupplier::FirstStar+FReception::MaxRooms))
+    {
+        StarClick(Button);
+        return {};
+    }
+    // Anything else calls off a suite or a gold star that was only asked about.
+    if(S.SuiteAsked!=INDEX_NONE || S.StarAsked!=INDEX_NONE) S.Note.Empty();
     S.SuiteAsked=INDEX_NONE;
+    S.StarAsked=INDEX_NONE;
     if(Button==FSupplier::SuppliesTab || Button==FSupplier::UpgradesTab || Button==FSupplier::StaffTab || Button==FSupplier::RoomsTab ||
         Button==FSupplier::MachinesTab || Button==FSupplier::ThemesTab)
     {
@@ -119,6 +126,7 @@ FString AMotelSite::ShopClick(int32 Button)
         S.StaffPage=Button==FSupplier::StaffTab;
         S.RunnerPage=false;
         S.SuitesPage=false;
+        S.StarsPage=false;
         S.RoomsPage=Button==FSupplier::RoomsTab;
         S.MachinesPage=Button==FSupplier::MachinesTab;
         S.ThemesPage=Button==FSupplier::ThemesTab;

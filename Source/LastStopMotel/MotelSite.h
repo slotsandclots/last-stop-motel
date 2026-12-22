@@ -19,6 +19,8 @@
 #include "Themes.h"
 #include "Vip.h"
 #include "HallOfFame.h"
+#include "GoldStars.h"
+#include "RoadToFive.h"
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
@@ -260,6 +262,12 @@ public:
     FString CloseFameCard();
     // The scripted playtest's way to see the ending. Does nothing in the real game or a second time.
     bool StageFame();
+    // Everything a famous motel has besides its rating, as it stands now (RoadToFive.h), and the rooms finished with
+    // a gold star (GoldStars.h).
+    FRoadToFive RoadAhead() const;
+    const FGoldStars& GoldBook() const { return GoldRooms; }
+    // The scripted playtest's picture of the road. Does nothing in the real game.
+    bool StageRoad();
     // Regulars and what they remember of earlier stays.
     const FRegulars& Guestbook() const { return Regulars; }
     // VIP guests and how their stays went.
@@ -547,6 +555,16 @@ private:
     FString SuiteLine() const;
     // World time before which a second click on a suite's button is too soon to pay.
     double SuiteAskFrom=0;
+    // Gold star rooms (GoldStars.cpp): the star beside each finished room's door, and the sheet that sells them.
+    FGoldStars GoldRooms;
+    UPROPERTY() TObjectPtr<USceneComponent> GoldRigs[MotelPlan::MaxRooms];
+    void BuildGoldStars();
+    void ShowGoldStars();
+    void StarClick(int32 Button);
+    // World time before which a second click on a star's button is too soon to pay.
+    double StarAskFrom=0;
+    // The lines of the road to five stars that already had their tick, one bit each, so each is announced once.
+    int32 KnownRoad=0;
     void BuildRefurb(int32 Room);
     // The five-star ending (Fame.cpp).
     static constexpr int32 FameShells=4, ShellSparks=16, ConfettiPieces=48;

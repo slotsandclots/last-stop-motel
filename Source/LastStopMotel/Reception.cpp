@@ -166,7 +166,8 @@ FString AMotelSite::DeskClick(int32 Button)
         // A dripping tap runs up the water bill overnight.
         Repairs.PayDrips(D);
         // Today's weekend event is over: it is judged on what was done and pays before the bills are due.
-        Events.Dusk(D,Rooms,Vending,Repairs,Store);
+        // One that went well counts on the road to five stars.
+        if(Events.Dusk(D,Rooms,Vending,Repairs,Store)) Fame.Host(Events.Last);
         // Guests use the ice and vending machines overnight, then the desk pays the night's bills.
         if(!Vending.CloseNight(D)) return {};
         // Anyone the till couldn't pay tonight has gone home.
@@ -225,6 +226,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
         Regulars.News.Add(FString::Printf(TEXT("Room %d: %s"),101+Due,FSuites::Plan(Thanks.Quirk).Quirk));
         ShowSuites();
     }
+    // A guest in a gold star room gives back the star for a call nobody answered.
+    const bool Forgiven=GoldRooms.Forgive(D);
     // An undercover critic gives themselves away on the way out. Their notice takes turns with the regulars'.
     const FString Unmasked=Critics.Review(D,Due);
     if(!Unmasked.IsEmpty()) Regulars.News.Add(Unmasked);
@@ -268,6 +271,7 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
         Notice+=TEXT("   /   ");
         Notice+=FRoomThemes::ThanksText(Thanks);
     }
+    if(Forgiven) Notice+=TEXT("   /   Gold star room: star back");
     return Notice;
 }
 
