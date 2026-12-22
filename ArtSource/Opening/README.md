@@ -4,4 +4,9 @@
 
 - `SM_Pickup*.fbx`, `SM_Cactus.fbx`: modelled and painted by `source/truck.py`, `props.py` and `bake.py` in Blender 5.3. No outside assets.
 - `SK_Owner.fbx`: guest G01 from the character generator (MPFB, CC0 assets), with the trucker cap from Dale and two extra bones, `toolbox` and `hammer`.
-- `anims/`: made by `source/act.py`. The walk and standing poses start from Quaternius' Universal Animation Library (CC0); the rest is keyed by hand. `A_Arrive` starts at 10.4 s on the cinematic's clock and is in the set's own space, so its timing and marks must match `OpeningPlan.h`.
+- `anims/`: made by `source/perform.py`. `A_Arrive` starts at 10.4 s on the cinematic's clock and is in the set's own space, so its timing and marks must match `OpeningPlan.h`.
+  - `play.py` is the performance: recordings of real people from the CMU motion capture database, fitted to the owner and the set by `cap.py` and read by `mocap.py`. Takes used: 69_12, 143_12, 40_10, 137_41, 80_43, 123_10, 79_69 and 137_28, from the BVH conversion at github.com/una-dinosauria/cmu-mocap.
+  - `act.py` has what is still keyed by hand: driving, climbing out, the four time-lapse repairs, the face and the mouth. The mouth follows the two recorded lines (`SAY`). Some poses start from Quaternius' Universal Animation Library (CC0).
+  - The scripts use working folders under `/tmp` (`/tmp/own`, `/tmp/cmu`); change those paths to run them elsewhere.
+
+Credit for the recordings, which are free for commercial use but not CC0: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."

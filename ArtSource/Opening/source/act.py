@@ -471,10 +471,11 @@ def lock(frames,t0):
             S0,K,F0=hd(f'thigh_{s}'),hd(f'calf_{s}'),hd(f'foot_{s}'); n0=((K+UX*.05)-S0).cross(F0-(K+UX*.05)).normalized(); chain(f,f'thigh_{s}',f'calf_{s}',f'foot_{s}',q,pole,n0,.999); f['Q'][f'foot_{s}'],f['Q'][f'ball_{s}']=fq,bq
     return frames
 FB=('eye_l','eye_r','lid_l','lid_r','jaw','brow_l','brow_r')
-BLINK=(11.3,12.9,15.6,16.62,16.85,19.6,21,23,H+.32,H+1.05,H+1.62,H+4.3,W0+.7,W0+2.7)
+BLINK=(11.3,12.9,15.6,16.62,16.85,19.6,21,23,H+.32,H+1.05,H+1.62,H+3.98,W0+.7,W0+2.7)
 def syl(t,ks): return max(0,sum(a*max(0,1-abs(t-c)/w)**.8 for c,w,a in ks))
-SAY=[(17.12,.14,6),(17.46,.07,3),(17.62,.09,5),(17.84,.09,5),(18.0,.07,4),(18.16,.08,3),(18.42,.15,8),
-     (H+2.0,.11,6),(H+2.27,.14,7),(H+2.78,.09,5),(H+2.98,.09,4),(H+3.14,.07,3),(H+3.32,.10,7),(H+3.54,.11,7)]
+L1,L2=16.95,H+1.9        # when each line starts; syllables measured from the recordings
+SAY=[(L1+.14,.15,9.1),(L1+.64,.06,3.9),(L1+.78,.08,6.5),(L1+.97,.09,6.5),(L1+1.10,.06,3.9),(L1+1.21,.06,3.9),(L1+1.33,.05,3.9),(L1+1.56,.18,10.4),
+     (L2+.09,.10,9.1),(L2+.26,.10,7.8),(L2+.92,.09,7.8),(L2+1.10,.09,5.2),(L2+1.26,.07,3.9),(L2+1.44,.10,9.1),(L2+1.67,.12,9.1)]
 def faces(name,fr,t0):
     """Eyes go first and the head follows, blinks on the turns, and a mouth for the two lines."""
     n=len(fr); hq=[f['Q']['head']@rq['head'].inverted() for f in fr]; loop=name not in('A_Drive','A_Arrive','A_Cheer'); yw=[]
