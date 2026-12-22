@@ -106,7 +106,7 @@ def bulb_material():
     m = tools.create_asset("M_Opening_Bulb", root + "/Materials", ue.Material, ue.MaterialFactoryNew())
     m.set_editor_property("shading_model", ue.MaterialShadingModel.MSM_UNLIT)
     glow = mel.create_material_expression(m, ue.MaterialExpressionConstant3Vector, -300, 0)
-    glow.set_editor_property("constant", ue.LinearColor(9.0, 5.2, 1.7, 1.0))
+    glow.set_editor_property("constant", ue.LinearColor(3.2, 1.35, 0.28, 1.0))
     if not mel.connect_material_property(glow, "", ue.MaterialProperty.MP_EMISSIVE_COLOR):
         problems.append("bulb: the glow did not connect")
     mel.recompile_material(m)

@@ -583,7 +583,7 @@ struct FOpeningPlan
         S.Pitch = Angle;
         // It is weakest as it crosses the horizon, where the two change over, and the sky makes up for it.
         // The evening draws in sooner, so the last boards come down at dusk.
-        const double Rise = Ease(0, Go < .5 ? Mix(.3, .6, Ease(.28, .42, Go)) : .3, Height);
+        const double Rise = Ease(0, Go < .5 ? Mix(.3, .85, Ease(.28, .42, Go)) : .3, Height);
         const FLinearColor Dusk(.80f, .74f, .92f), Dark(.40f, .52f, .95f);
         S.Strength = Strength * (Night ? Mix(.12, .32, Rise) : Mix(.12, 1., Rise));
         S.Sky = Sky * Mix(1.35, Night ? .6 : 1., Rise);
@@ -595,7 +595,7 @@ struct FOpeningPlan
         const FLinearColor Low(3.6f, 1.6f, 1.6f), Midnight(.035f, .055f, .13f), Noon(1.f, 1.f, 1.f);
         // The pink they started in clears to the day's blue, and the new morning does the same up to the game's own sky.
         S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
-            Blend(Low, Noon, Ease(0, .46, Height)));
+            Blend(Low, Blend(FLinearColor(1.7f, 1.5f, 1.5f), Noon, Ease(.85, 1., Go)), Ease(0, .46, Height)));
         return S;
     }
     // What to multiply the sky by for it to come out in the wanted colour. The engine lights the whole sky with the
@@ -648,7 +648,7 @@ struct FOpeningPlan
     {
         const double H = Start(OpeningShot::Hero);
         if (T >= 16.9 && T < 19.7) return TEXT("Well. It looked better in the ad.");
-        if (T >= H + 1.9 && T < H + 4.6) return TEXT("All right. Let's fix this place up.");
+        if (T >= H + 1.9 && T < Start(OpeningShot::WalkIn)) return TEXT("All right. Let's fix this place up.");
         return TEXT("");
     }
     // When the owner says each of those out loud, and how far the music steps back while they do, 0 to 1.
