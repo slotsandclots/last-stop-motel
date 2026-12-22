@@ -12,7 +12,9 @@ namespace
 {
     UStaticMesh* ArtMesh(const TCHAR* Slot)
     {
-        const FString Path=FString::Printf(TEXT("/Game/Art/Phase0/Meshes/SM_%s.SM_%s"),Slot,Slot);
+        // The outdoor set (Tools/ImportExterior.py) has slots named Site_*.
+        const TCHAR* Set=FCString::Strncmp(Slot,TEXT("Site_"),5)==0?TEXT("Phase3"):TEXT("Phase0");
+        const FString Path=FString::Printf(TEXT("/Game/Art/%s/Meshes/SM_%s.SM_%s"),Set,Slot,Slot);
         if(UStaticMesh* Loaded=FindObject<UStaticMesh>(nullptr,*Path)) return Loaded;
         return LoadObject<UStaticMesh>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet);
     }
@@ -69,6 +71,86 @@ UStaticMeshComponent* AMotelSite::Dress(const TCHAR* Slot, FVector Pivot, int32 
     for(int32 I=From;I<BuiltParts.Num();++I)
         if(UPrimitiveComponent* Placeholder=BuiltParts[I]) Hide(Placeholder);
     return Art;
+}
+
+UStaticMeshComponent* AMotelSite::PlaceArt(const TCHAR* Slot, FVector Pivot, int32 From, FVector Scale, double Yaw,
+    UMaterialInterface* Skin)
+{
+    UStaticMeshComponent* Art=Dress(Slot,Pivot,From);
+    if(!Art) return nullptr;
+    Art->SetRelativeScale3D(Scale);
+    Art->SetRelativeRotation(FRotator(0,Yaw,0));
+    if(Skin) Art->SetMaterial(0,Skin);
+    return Art;
+}
+
+UMaterialInterface* AMotelSite::Surface(const TCHAR* Name, const FString& Hex)
+{
+    if(bShowPlaceholders) return nullptr;
+    const FString Swatch=FString::Printf(TEXT("%s %s"),Name,*Hex);
+    if(auto* Found=Swatches.Find(Swatch)) return *Found;
+    auto* Base=ArtAsset<UMaterialInterface>(FString::Printf(TEXT("/Game/Art/Phase3/Materials/MI_%s.MI_%s"),Name,Name));
+    if(!Base) return nullptr;
+    auto* MID=UMaterialInstanceDynamic::Create(Base,this);
+    MID->SetVectorParameterValue(TEXT("Tint"),Hex==TEXT("Door")?DoorPaint:FLinearColor::FromSRGBColor(FColor::FromHex(Hex)));
+    Swatches.Add(Swatch,MID);
+    return MID;
+}
+
+void AMotelSite::SkinScenery()
+{
+    // The colours of the ground, walls, roof and trim, and what each is made of. The pattern follows the world,
+    // so only parts that never move are given one: those fixed to the site itself, and the repaved lot.
+    static const TMap<FString,const TCHAR*> Made={
+        {TEXT("525660"),TEXT("asphalt")},{TEXT("474852"),TEXT("asphalt")},{TEXT("3A3D45"),TEXT("asphalt")},
+        {TEXT("C39869"),TEXT("sand")},{TEXT("B39674"),TEXT("sand")},{TEXT("C2A37E"),TEXT("sand")},
+        {TEXT("CAB9A5"),TEXT("concrete")},{TEXT("E8C28F"),TEXT("gravel")},
+        {TEXT("CD7342"),TEXT("stucco")},{TEXT("F0CF9C"),TEXT("stucco")},{TEXT("F6DBB3"),TEXT("stucco")},
+        {TEXT("EBBB8B"),TEXT("stucco")},{TEXT("E6B680"),TEXT("stucco")},
+        {TEXT("925941"),TEXT("planks")},{TEXT("FFF0D0"),TEXT("siding")},{TEXT("1D5557"),TEXT("metal")},
+        {TEXT("E1B67E"),TEXT("paint")},{TEXT("224C50"),TEXT("paint")},{TEXT("794434"),TEXT("paint")},
+        {TEXT("A83829"),TEXT("paint")},{TEXT("FFEECE"),TEXT("paint")},{TEXT("ECE3CA"),TEXT("paint")},
+        {TEXT("F7C064"),TEXT("paint")},{TEXT("254859"),TEXT("glass")},
+        {TEXT("7A4A3A"),TEXT("tile")},{TEXT("9B654A"),TEXT("carpet")},{TEXT("358182"),TEXT("carpet")},
+        {TEXT("266369"),TEXT("carpet")}};
+    TMap<const UMaterialInterface*,UMaterialInterface*> Skins;
+    TSet<const UMaterialInterface*> Everywhere;
+    for(const auto& Pair:Made)
+        if(Swatches.Contains(Pair.Key))
+            if(UMaterialInterface* Skin=Surface(Pair.Value,Pair.Key))
+            {
+                const UMaterialInterface* Plain=Swatches.FindRef(Pair.Key);
+                Skins.Add(Plain,Skin);
+                if(Pair.Key==TEXT("3A3D45")) Everywhere.Add(Plain);
+            }
+    if(Skins.IsEmpty()) return;
+    for(UPrimitiveComponent* Built:BuiltParts)
+    {
+        auto* Piece=Cast<UStaticMeshComponent>(Built);
+        if(!Piece || Piece->bHiddenInGame) continue;
+        const UMaterialInterface* Flat=Piece->GetMaterial(0);
+        if(Piece->GetAttachParent()!=GetRootComponent() && !Everywhere.Contains(Flat)) continue;
+        if(UMaterialInterface** Skin=Skins.Find(Flat)) Piece->SetMaterial(0,*Skin);
+    }
+}
+
+// Low scrub and stones on the open desert beside the road and behind the motel. Nothing here is solid, and
+// nothing stands on the lot, on the road, or in the gap by the drive.
+void AMotelSite::ScatterScrub()
+{
+    static const TCHAR* const Kinds[]={TEXT("Site_Scrub_A"),TEXT("Site_Scrub_B"),TEXT("Site_Scrub_C")};
+    const double North=MotelPlan::NorthEnd-MotelPlan::FirstRooms*MotelPlan::RoomPitch;
+    FRandomStream R(66);
+    for(int32 I=0;I<150;++I)
+    {
+        const int32 Strip=I%3;
+        const double Y=R.FRandRange(-5200,6800+North);
+        const double X=Strip==0?R.FRandRange(-3900,-2960):Strip==1?R.FRandRange(-1870,-1790):R.FRandRange(700,2600);
+        const double Size=Strip==1?R.FRandRange(.5,.8):R.FRandRange(.7,1.7), Yaw=R.FRandRange(0,360);
+        if(Strip==1 && FMath::Abs(Y-740)<1100) continue;
+        if(auto* Art=PlaceArt(I%5==0?TEXT("Site_Stones"):Kinds[I%7%3],{X,Y,-14},BuiltParts.Num(),FVector(Size),Yaw))
+            Art->SetCastShadow(Strip!=0);
+    }
 }
 
 void AMotelSite::SetShade(FRoomFixtures& Room, const FString& Hex)

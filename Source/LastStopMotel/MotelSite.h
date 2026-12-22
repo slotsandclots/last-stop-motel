@@ -628,6 +628,13 @@ private:
     // imported mesh keeps its placeholder.
     UPROPERTY(Transient) TArray<TObjectPtr<UPrimitiveComponent>> BuiltParts;
     UStaticMeshComponent* Dress(const TCHAR* Slot, FVector Pivot, int32 From, USceneComponent* Group=nullptr);
+    // Outdoor art. PlaceArt() is Dress() with a turn, a scale and an optional tint for the first slot; Surface() is a
+    // textured, world-aligned stand-in for a flat colour; SkinScenery() gives the plain boxes that stay one each.
+    UStaticMeshComponent* PlaceArt(const TCHAR* Slot, FVector Pivot, int32 From, FVector Scale=FVector::OneVector,
+        double Yaw=0, UMaterialInterface* Skin=nullptr);
+    UMaterialInterface* Surface(const TCHAR* Name, const FString& Hex);
+    void SkinScenery();
+    void ScatterScrub();
     void SetShade(FRoomFixtures& Room, const FString& Hex);
     void SetBoard(FRoomFixtures& Room, const FString& Hex);
     // Characters. Look is the asset name: a guest's comes from GuestLook(), the staff are "Dot" and "Clerk".

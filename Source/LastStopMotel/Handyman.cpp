@@ -12,11 +12,13 @@ void AMotelSite::BuildHandyman()
 {
     // An orange work shirt, blue dungarees and a red cap, so the handyman never reads as a guest, the
     // housekeeper in teal or the clerk in burgundy.
+    const int32 Mark=BuiltParts.Num();
     BuildStaffFigure(HandyRig,FHandyman::Home(),{TEXT("B9784F"),TEXT("6E5A4A"),TEXT("D9772B"),TEXT("35507A"),TEXT("35507A"),TEXT("B23A26")});
     // A wrench in the right hand.
     Box({8,0,-74},{4,4,26},TEXT("9AA7A6"),NAME_None,HandyRig.Arms[1],nullptr,false);
     Box({8,0,-88},{5,13,5},TEXT("9AA7A6"),NAME_None,HandyRig.Arms[1],nullptr,false);
     for(double Side:{-1.,1.}) Box({8,Side*5,-93},{5,3.5,7},TEXT("9AA7A6"),NAME_None,HandyRig.Arms[1],nullptr,false);
+    DressFigure(HandyRig,TEXT("Handy"),Mark,true);
     HandyRig.Body->SetVisibility(false,true);
 }
 
@@ -185,6 +187,7 @@ bool AMotelSite::TickHandyman(float Dt)
     HandyPace=Busy?HandyPace+Dt*7.f:0.f;
     // One tap for each full swing of the wrench.
     if(Busy && FFootfall::Landed(PaceWas*.5f,HandyPace*.5f)) AMotelSound::PlayAt(this,EMotelSound::RepairTap,Here+FVector(0,0,100));
+    Animate(HandyRig,Busy?FName(TEXT("A_Fix")):HandyRig.Idle);
     for(int32 J=0;J<2;++J) HandyRig.Legs[J]->SetRelativeRotation(FRotator::ZeroRotator);
     HandyRig.Arms[0]->SetRelativeRotation(FRotator::ZeroRotator);
     HandyRig.Arms[1]->SetRelativeRotation(Busy?FRotator(-55+18*FMath::Sin(HandyPace),0,0):FRotator::ZeroRotator);

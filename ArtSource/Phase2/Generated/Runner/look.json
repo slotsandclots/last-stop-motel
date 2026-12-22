@@ -1,0 +1,124 @@
+{
+ "name": "Runner",
+ "seed": "brief",
+ "sub_seed": 2860916,
+ "attempt": 22,
+ "sex": "m",
+ "age": 23,
+ "ethnicity_group": "african",
+ "race_macros": {
+  "african": 0.883,
+  "caucasian": 0.117,
+  "asian": 0.0
+ },
+ "height_m": 1.8969,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.485,
+  "muscle": 0.55,
+  "weight": 0.38,
+  "height": 0.56,
+  "proportions": 0.693,
+  "race": {
+   "african": 0.883,
+   "caucasian": 0.117,
+   "asian": 0.0
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.236,
+  "r-eye-scale-incr": 0.236,
+  "mouth-angles-up": 1.0,
+  "head-square": 0.39,
+  "chin-prominent-incr": 0.253,
+  "l-eye-height2-incr": 0.238,
+  "r-eye-height2-incr": 0.238,
+  "l-cheek-volume-incr": 0.388,
+  "r-cheek-volume-incr": 0.388,
+  "chin-width-decr": 0.061,
+  "nose-volume-decr": 0.137,
+  "nose-hump-incr": 0.189,
+  "nose-scale-horiz-incr": 0.289,
+  "forehead-scale-vert-incr": 0.171,
+  "mouth-lowerlip-volume-incr": 0.278,
+  "eyebrows-angle-up": 1.0
+ },
+ "look": "tee_jeans",
+ "assets": {
+  "skin": "young_african_male",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes01",
+  "hair": "short02",
+  "receding": 0.0,
+  "garments": [
+   "male_casualsuit06"
+  ],
+  "shoes": "shoes02",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": null
+ },
+ "colours": {
+  "skin": "8A5638",
+  "brows": "1F1A1C",
+  "hair": "1F1A1C",
+  "male_casualsuit06:0": "brief 2C4A7A",
+  "male_casualsuit06:1": "brief 4A4F57",
+  "shoes": "D23C32"
+ },
+ "slots": [
+  "fabric_cotton__FFF1CA",
+  "fabric_twill__E3C52B",
+  "gen_eyebrow010_eyelashes01_browlash__231E20",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_male_casualsuit06__325388",
+  "gen_outfit_male_casualsuit06__535961",
+  "gen_shoes_shoes02__FF5044",
+  "gen_short02_hair__221C1F",
+  "gen_skin_young_african_male__A26643",
+  "plastic_char__FFF1CA"
+ ],
+ "tris": 33220,
+ "hurry_cycle_m": null,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Walk": -0.0,
+   "A_Carry": -0.0,
+   "A_Cheer": -0.0,
+   "A_IdleStaff": -0.0001,
+   "A_Hold": -0.0001,
+   "A_Stock": -0.0001,
+   "A_Phone": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "bands": 0.3232,
+   "body": 0.0387,
+   "outfit": 0.0172,
+   "scalp": 0.0,
+   "shoes": 0.1017,
+   "sweatband": 0.4456,
+   "vest": 0.4689
+  },
+  "rejected_attempts": [
+   [
+    "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Runner_prep.log)"
+   ]
+  ]
+ },
+ "who": "the stock runner"
+}
