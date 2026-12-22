@@ -69,6 +69,7 @@ bool AMotelSite::StageSummary()
     Register.DeskServedClosed=12;
     Register.StaffMendsClosed=2;
     Register.BoxesRunClosed=8;
+    Register.TrippersClosed=10;
     Vending.Last=FNightSales{};
     Vending.Last.Night=Night;
     Vending.Last.Items=12;

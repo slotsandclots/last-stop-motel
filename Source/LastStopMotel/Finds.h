@@ -48,7 +48,7 @@ struct FLostAndFound
 {
     static constexpr int32 Items = 12;
     // Share of checkouts that leave something behind, in percent.
-    static constexpr int32 LeaveChance = 40;
+    static inline int32 LeaveChance = 40;
     // Nights a find waits in the box for its guest before the motel may keep or sell it.
     static constexpr int32 HoldNights = 3;
     // Rows of the box shown on the panel at once.

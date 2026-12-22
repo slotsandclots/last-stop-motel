@@ -21,7 +21,7 @@ struct FCritics
     static constexpr int32 ComeLevel = 2;
     static constexpr int32 ComeRating = 42;
     // Days from one critic's check-in until the next may come: MinGap, or up to GapSpread - 1 more.
-    static constexpr int32 MinGap = 7;
+    static inline int32 MinGap = 7;
     static constexpr int32 GapSpread = 4;
     // The most stars lost for things left broken, however many there are, and for an empty drinks machine.
     static constexpr int32 BrokenStars = 1;

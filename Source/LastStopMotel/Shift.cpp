@@ -29,6 +29,7 @@ namespace
 void AMotelSite::BeginPlay()
 {
     Super::BeginPlay();
+    StartTuning();
     ReadSlot();
     ApplyTools();
     DisplayStock();
