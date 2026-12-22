@@ -65,7 +65,8 @@ UTextRenderComponent* AMotelSite::Label(FString Text, FVector P, float H, FStrin
     auto* C = NewObject<UTextRenderComponent>(this);
     C->SetText(FText::FromString(Text));
     C->SetWorldSize(H);
-    C->SetTextRenderColor(FColor::FromHex(Hex));
+    // Text takes its colour as plain numbers, not sRGB: undecoded, dark ink came out as pale tan on the boards.
+    C->SetTextRenderColor(FLinearColor::FromSRGBColor(FColor::FromHex(Hex)).ToFColor(false));
     C->SetHorizontalAlignment(EHTA_Center);
     C->SetVerticalAlignment(EVRTA_TextCenter);
     C->SetRelativeRotation(FRotator(0,Yaw,0));
