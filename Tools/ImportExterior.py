@@ -115,7 +115,10 @@ def sample(kind, uv):
 
 
 world = node(ue.MaterialExpressionWorldPosition)
-where = node(ue.MaterialExpressionDivide, world, scalar("TileSize", 300))
+# "Local" 1 lays the pattern on by the mesh's own position, for parts that move, such as the doors.
+own = node(ue.MaterialExpressionTransformPosition, world, transform_source_type=ue.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+           transform_type=ue.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)
+where = node(ue.MaterialExpressionDivide, node(ue.MaterialExpressionLinearInterpolate, world, own, scalar("Local", 0)), scalar("TileSize", 300))
 face = node(ue.MaterialExpressionVertexNormalWS)
 # How much each projection counts: sharp, so a pattern only blends round a corner.
 sharp = node(ue.MaterialExpressionPower, node(ue.MaterialExpressionAbs, face), const(6))

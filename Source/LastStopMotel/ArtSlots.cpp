@@ -73,6 +73,11 @@ UStaticMeshComponent* AMotelSite::Dress(const TCHAR* Slot, FVector Pivot, int32 
     return Art;
 }
 
+void AMotelSite::Retire(UPrimitiveComponent* Placeholder)
+{
+    if(Placeholder) Hide(Placeholder);
+}
+
 UStaticMeshComponent* AMotelSite::PlaceArt(const TCHAR* Slot, FVector Pivot, int32 From, FVector Scale, double Yaw,
     UMaterialInterface* Skin)
 {
@@ -131,6 +136,27 @@ void AMotelSite::SkinScenery()
         const UMaterialInterface* Flat=Piece->GetMaterial(0);
         if(Piece->GetAttachParent()!=GetRootComponent() && !Everywhere.Contains(Flat)) continue;
         if(UMaterialInterface** Skin=Skins.Find(Flat)) Piece->SetMaterial(0,*Skin);
+    }
+}
+
+void AMotelSite::RoadFence()
+{
+    FrontBays.Reset();
+    const double North=MotelPlan::NorthEnd-MotelPlan::FirstRooms*MotelPlan::RoomPitch;
+    // From the south fence to the drive, and from the drive to the north fence. The opening is the opening cinematic's too.
+    const FVector2D Runs[]={{-1130,-150},{620,2090+North}};
+    for(const FVector2D& Run:Runs)
+    {
+        const double Length=Run.Y-Run.X;
+        const int32 Bays=FMath::RoundToInt32(Length/235);
+        const FVector Fit(Length/(Bays*235.),1,1);
+        // Each bay is a post with the boards after it. The last one is turned to end on the far post.
+        for(int32 I=0;I<=Bays;++I)
+        {
+            const bool Last=I==Bays;
+            if(auto* Bay=PlaceArt(TEXT("Site_FenceBay"),{-1755,Last?Run.Y:Run.X+Length*I/Bays,0},BuiltParts.Num(),Fit,Last?-90:90))
+                FrontBays.Add(Bay);
+        }
     }
 }
 
