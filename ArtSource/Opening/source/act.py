@@ -285,7 +285,7 @@ def standing(t):
 def looking(t):
     b=ease(15.55,15.95,t); fr=None
     if b<1:
-        fr=travel(B0,MARK,13.95,15.75,t,2,-4,YW1,8); qq=rot(UZ,YW1); S=R.fk(fr)['upperarm_r'].translation; turn(fr,'spine_01',rot(qq@UX,-3)); S=R.fk(fr)['upperarm_r'].translation; up_=1-ease(14.05,14.6,t); turn(fr,'spine_01',rot(qq@UX,9*up_)); turn(fr,'spine_03',rot(UZ,-14*up_)); head_look(fr,-34*up_,14*up_,body=.1); S=R.fk(fr)['upperarm_r'].translation; put(fr,'r',S+qq@V((.02,-.10,-.51)).lerp(V((-.02,-.30,-.30)),up_),qq@V((-.9,-.4,0)),qq@V((.03,.05,-1)),qq@V((0,1,0)),72,40)
+        fr=travel(B0,MARK,13.95,15.75,t,2,-4,YW1,8); qq=rot(UZ,YW1); S=R.fk(fr)['upperarm_r'].translation; turn(fr,'spine_01',rot(qq@UX,-3)); S=R.fk(fr)['upperarm_r'].translation; up_=1-ease(14.05,14.6,t); turn(fr,'spine_01',rot(qq@UX,9*up_)); turn(fr,'spine_03',rot(UZ,-14*up_)); head_look(fr,-34*up_,14*up_,body=.1); S=R.fk(fr)['upperarm_r'].translation; put(fr,'r',S+qq@V((.02,-.20,-.485)).lerp(V((-.02,-.30,-.30)),up_),qq@V((-.9,-.4,0)),qq@V((.03,.05,-1)),qq@V((0,1,0)),72,40)
     yawk=26*ease(16.35,16.8,t)-52*ease(17.9,18.9,t)+22*ease(19.4,20,t); up=ease(16.4,16.85,t)-ease(19.3,20,t); dn=ease(15.62,16.05,t)*(1-ease(16.22,16.66,t))
     if b>0:
         g,f,side=standing(t); q=QM; weight(g,q,MARK,side,f)
@@ -297,7 +297,7 @@ def looking(t):
             # down with the box: knees and hips fold, the free hand rides the knee
             g['P']+=q@V((-.05,-.05,-.36))*dn; turn_all(g,rot(q@UY,30*dn)); turn(g,'spine_01',rot(q@UY,16*dn)@rot(q@UX,8*dn))
             for s in 'lr': p,h=f[s]; leg(g,s,MARK+q@V((p[0],p[1],ANK+p[2])),q@rot(UZ,h)@UX,0,q@rot(UZ,h)@UX,.2)
-            S=R.fk(g); w=S['upperarm_r'].translation+q@V((.02,-.10,-.505)); put(g,'r',w.lerp(MARK+q@BOX,dn),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72*(1-ease(16.18,16.3,t))+20*ease(16.18,16.3,t),40)
+            S=R.fk(g); w=S['upperarm_r'].translation+q@V((.02,-.20,-.485)); put(g,'r',w.lerp(MARK+q@BOX,dn),q@V((-.9,-.4,0)),q@V((.03,.05,-1)),q@V((0,1,0)),72*(1-ease(16.18,16.3,t))+20*ease(16.18,16.3,t),40)
             put(g,'l',(S['upperarm_l'].translation+q@V((.05,.10,-.50))).lerp(MARK+q@V((.30,.15,.60)),dn),q@V((-.6,.8,-.2)),q@V((.7,-.1,-.7)),q@V((-.3,-.5,-1)),30,14)
         fr=blend(fr,g,b) if fr else g
     sc=ease(17.4,17.75,t)-ease(18.95,19.25,t); rubk=ease(17.75,17.87,t)-ease(18.75,18.91,t); rub=math.sin((t-17.75)*2*math.pi*2.4)*rubk
@@ -418,9 +418,9 @@ def ladder(t):
     fr=hammer(t,.43,1.74); fr['P']+=V((.10,0,.03)); leg(fr,'l',V((.37,.10,ANK+.35)),UX,0); leg(fr,'r',V((.33,-.10,ANK+.03)),UX,0); return fr
 def pry(t,L=.86):
     """A deep lunge with both hands on the board, thrown back from the hips as it gives."""
-    u=min(1,t/L); k=ease(.05,.42,u); toss=ease(.60,.95,u); j=.012*math.sin(u*70)*(1-ease(.04,.16,u)); fr=base0(); fr['P']+=V((-.06-.20*k+j,0,-.10-.06*k)); turn_all(fr,rot(UY,10-26*k)); turn(fr,'spine_01',rot(UY,14-10*k)@rot(UZ,10*k)); head_look(fr,-6*k,-2+10*k,body=0)
+    u=min(1,t/L); k=ease(.05,.42,u); toss=ease(.58,.95,u); j=.012*math.sin(u*70)*(1-ease(.04,.16,u)); fr=base0(); fr['P']+=V((-.06-.20*k+j,0,-.10-.06*k)); turn_all(fr,rot(UY,10-26*k)); turn(fr,'spine_01',rot(UY,14-10*k)@rot(UZ,10*k+26*toss)); head_look(fr,-6*k+18*toss,-2+10*k,body=0)
     leg(fr,'l',V((.26,.15,ANK)),UX,0,rot(UZ,8)@UX); leg(fr,'r',V((-.38,-.16,ANK)),UX,0,rot(UZ,-28)@UX,.15)
-    for s in 'lr': g=SGN[s]; put(fr,s,V((.47-.36*k+j+.10*toss,g*(.20+.14*toss),1.46-.05*k-.34*toss)),V((-.4,g*.8,-.8)),V((.75,-g*.35,.35)),V((-.2,-g*.6,-.8)) if s=='l' else V((-.2,-g*.6,.8)),66-46*ease(.62,.76,u),40-26*ease(.62,.76,u))
+    for s in 'lr': g=SGN[s]; put(fr,s,V((.47-.36*k+j+.10*toss,g*(.20+.06*toss)+.30*toss,1.46-.05*k-.34*toss)),V((-.4,g*.8,-.8)),V((.75,-g*.35,.35)),V((-.2,-g*.6,-.8)) if s=='l' else V((-.2,-g*.6,.8)),66-46*ease(.72,.84,u),40-26*ease(.72,.84,u))
     follow(fr,['toolbox','hammer']); return fr
 def pulling(t,L=.86):
     u=min(1,t/L); k=ease(.1,.55,u); sw_=ease(.66,.98,u); fr=base0(); fr['P']+=V((-.12-.14*k,0,-.30+.16*k)); turn_all(fr,rot(UY,30-26*k)); turn(fr,'spine_01',rot(UY,24-22*k)); turn(fr,'spine_02',rot(UZ,32*sw_)); head_look(fr,8*k+20*sw_,-10+6*k,body=0)

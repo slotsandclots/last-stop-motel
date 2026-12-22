@@ -89,7 +89,7 @@ struct FOpeningPlan
     // When a run-down piece is put right: once their hands have it loose, or else about half a beat in.
     static constexpr double FixedAt(int32 Item)
     {
-        return JobStart(Item) + (Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Weeds ? .6 : Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103 ? .53 : .36);
+        return JobStart(Item) + (Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Weeds ? .6 : Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103 ? .6 : .36);
     }
     // How far what they are pulling at has come with their hands: X toward them, Z up.
     static FVector Pulled(int32 Item, double T)
@@ -263,7 +263,7 @@ struct FOpeningPlan
         static const double Spots[OpeningWreck::Count][5] =
         {
             // X, Y, Z, yaw, arms raised
-            {-672, -578, 0, 0, 58}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 640, 0, 0, 105}, {-85, 1190, 0, 0, 105},
+            {-672, -578, 0, 0, 58}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 622, 0, 0, 105}, {-85, 1190, 0, 0, 105},
             {-605, 250, LotZ, 0, 50}, {-352, 60, LotZ, 0, 66}, {-318, 330, 118, 0, 118}, {-352, -322, 118, 0, 118}, {HomeX, HomeY, LotZ, 14, 150}
         };
         const int32 At = JobAt(T);
@@ -403,7 +403,7 @@ struct FOpeningPlan
             C.Fov = 58;
             break;
         case OpeningShot::Sign:
-            C.Eye = Mix(FVector(-700, -690, 150), FVector(-655, -662, 166), A);
+            C.Eye = Mix(FVector(-700, -735, 178), FVector(-655, -712, 194), A);
             C.Look = FVector(-264, -486, 364);
             C.Fov = 66;
             break;

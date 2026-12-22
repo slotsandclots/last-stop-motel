@@ -489,15 +489,15 @@ void AMotelSite::BuildOpeningWreck()
     Way=OpeningWay::Toss;
     bHeld=true;
     USceneComponent* Post=Group(SaleBoard,{-620,-585,0});
-    Set.Board=SetPiece({-9,-4,146},Post);
+    Set.Board=SetPiece({-9,-4,168},Post);
     bHeld=false;
     auto Hang=[&](USceneComponent* From,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
     {
         auto* C=Box(P,D,Hex,NAME_None,From,Shape,false);
         C->SetRelativeRotation(R);
     };
-    Hang(Post,{0,0,76},{9,9,158},OldWood,FRotator(0,0,3));
-    Hang(Post,{-5,-4,150},{8,136,9},OldWood,FRotator(0,0,3));
+    Hang(Post,{0,0,87},{9,9,180},OldWood,FRotator(0,0,3));
+    Hang(Post,{-5,-4,172},{8,136,9},OldWood,FRotator(0,0,3));
     for(double Y:{-46.,46.}) Hang(Set.Board,{0,Y,-6},{2,2,14},Chrome);
     Hang(Set.Board,{0,0,-47},{3,124,76},TEXT("5E3828"));
     Hang(Set.Board,{-1,0,-47},{3,117,69},TEXT("F4EDDB"));
@@ -561,9 +561,13 @@ void AMotelSite::BuildOpeningWreck()
     // Room 101's door is boarded, 102's has slipped its rail, and 103 lost its number plate.
     On(Room101,{-26,100,150},{5,158,20},Wood,FRotator(0,0,-13));
     On(Room101,{-26,100,84},{5,156,20},OldWood,FRotator(0,0,9));
-    On(Room102,{-24,564,112},{6,112,206},TEXT("4E7F7C"),FRotator(0,0,7));
-    On(Room102,{-28,564,150},{3,78,74},TEXT("3D6A68"),FRotator(0,0,7));
-    On(Room102,{-28,570,74},{3,78,46},TEXT("3D6A68"),FRotator(0,0,7));
+    // The slipped door falls away from the owner in one piece.
+    Way=OpeningWay::Toss;
+    USceneComponent* Slipped=Group(Room102,{-24,564,112});
+    Way=OpeningWay::Drop;
+    Hang(Slipped,FVector::ZeroVector,{6,112,206},TEXT("4E7F7C"),FRotator(0,0,7));
+    Hang(Slipped,{-4,0,38},{3,78,74},TEXT("3D6A68"),FRotator(0,0,7));
+    Hang(Slipped,{-4,6,-38},{3,78,46},TEXT("3D6A68"),FRotator(0,0,7));
     On(Room103,{-28,1022,60},{4,60,34},TEXT("224C50"),FRotator(0,0,28));
     // Weeds through the asphalt: tufts of thin blades, some green, most long dead.
     Way=OpeningWay::Shrink;
