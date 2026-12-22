@@ -360,7 +360,7 @@ struct FBreakfast
     {
         switch (Check(Desk))
         {
-        case EBreakfastSale::Level: return FString::Printf(TEXT("Breakfast  /  Needs level %d (now %d)"), GateLevel, Desk.Level());
+        case EBreakfastSale::Level: return FString::Printf(TEXT("Breakfast $%d  /  Needs level %d"), Price, GateLevel);
         case EBreakfastSale::Short: return FString::Printf(TEXT("Breakfast $%d  /  Can spend $%d"), Price, Desk.ProjectBudget());
         case EBreakfastSale::Done: return FString::Printf(TEXT("Set up breakfast  /  $%d"), Price);
         default: break;

@@ -148,8 +148,10 @@ void AMotelSite::BuildPoolWorks()
     // The hole. The boards stand a little above the lot and the floor gets darker toward the middle, so from
     // anywhere the owner can stand it looks deep.
     PoolPit=Start();
+    // Rough earth, because plain paint shines in the low sun and a shining floor looks shallow.
+    auto Earth=[this](UStaticMeshComponent* C,const TCHAR* Hex) { if(UMaterialInterface* Rough=Surface(TEXT("sand"),Hex)) C->SetMaterial(0,Rough); return C; };
     const TCHAR* Depths[]={TEXT("5C3F2B"),TEXT("402A1C"),TEXT("291A11"),TEXT("170E09")};
-    for(int32 K=0;K<4;++K) Piece({0,0,.8+K*.5},{P::WaterX*2-K*52,P::WaterY*2-K*70,1.6},Depths[K])->SetCastShadow(false);
+    for(int32 K=0;K<4;++K) Earth(Piece({0,0,.8+K*.5},{P::WaterX*2-K*52,P::WaterY*2-K*70,1.6},Depths[K]),Depths[K])->SetCastShadow(false);
     for(double Side:{-1.,1.})
     {
         // Two courses of boards, darker below, with posts driven in along them.
@@ -165,19 +167,21 @@ void AMotelSite::BuildPoolWorks()
     for(int32 K=0;K<9;++K)
     {
         const double Size=Dice.FRandRange(96,150);
-        Piece({-222+Dice.FRandRange(-10,10),-410+K*102.,4},{Size*.8,Size,Dice.FRandRange(70,120)},K%2?TEXT("A7815A"):TEXT("C39869"),Ball);
+        const TCHAR* Dirt=K%2?TEXT("A7815A"):TEXT("C39869");
+        Earth(Piece({-222+Dice.FRandRange(-10,10),-410+K*102.,4},{Size*.8,Size,Dice.FRandRange(70,120)},Dirt,Ball),Dirt);
     }
     for(int32 K=0;K<4;++K)
     {
         const double Size=Dice.FRandRange(90,120);
-        Piece({-120+K*100.,-414,3},{Size,Size*.85,Dice.FRandRange(56,86)},K%2?TEXT("C39869"):TEXT("A7815A"),Ball);
+        const TCHAR* Dirt=K%2?TEXT("C39869"):TEXT("A7815A");
+        Earth(Piece({-120+K*100.,-414,3},{Size,Size*.85,Dice.FRandRange(56,86)},Dirt,Ball),Dirt);
     }
     // A shovel in the last heap, a ladder out, and a puddle somebody already moved into.
     Rod({184,-400,20},{196,-392,132},4,4,TEXT("8A5634"),Tube);
     Piece({197,-391.5,134},{20,5,5},TEXT("8A5634"));
     for(double Side:{-1.,1.}) Rod({100,Side*17-120,2},{186,Side*17-120,104},5,5,TEXT("D9A13B"));
     for(int32 K=0;K<4;++K) Piece({117+K*20.,-120,22+K*23.7},{4,34,4},TEXT("D9A13B"));
-    Piece({-20,60,3.2},{120,150,1.2},TEXT("3F6F78"),Tube)->SetCastShadow(false);
+    Piece({-20,60,3.2},{120,150,1.2},TEXT("29484E"),Tube)->SetCastShadow(false);
     Piece({-26,70,9},{17,13,12},TEXT("FFC93C"),Ball);
     Piece({-19,70,17},{9,9,9},TEXT("FFC93C"),Ball);
     Piece({-13.5,70,16},{5,5,2.5},TEXT("E8702A"),Ball);
@@ -254,12 +258,12 @@ void AMotelSite::BuildPoolWater()
         for(int32 K=0;K<5;++K) Piece({-120+K*60.,Side*(P::WaterY-3),33},{28,4,5},TEXT("FFF0D0"))->SetCastShadow(false);
     }
     // The water gets deeper blue toward the slide's end.
-    const TCHAR* Blues[]={TEXT("6FD3D3"),TEXT("55C5CB"),TEXT("3FB3C2"),TEXT("2F9FB6")};
+    const TCHAR* Blues[]={TEXT("5FCBCF"),TEXT("57C4CB"),TEXT("4FBDC7"),TEXT("47B6C3")};
     for(int32 K=0;K<4;++K) Piece({0,-P::WaterY*.75+K*P::WaterY*.5,P::WaterTop/2},{P::WaterX*2,P::WaterY*.5,P::WaterTop},Blues[K])->SetCastShadow(false);
     FRandomStream Dice(77);
     for(int32 K=0;K<16;++K)
     {
-        UStaticMeshComponent* Glint=Piece({Dice.FRandRange(-118,118),-300+K*39.,P::WaterTop},{Dice.FRandRange(26,58),4,.8},TEXT("C9F1EF"),Ball);
+        UStaticMeshComponent* Glint=Piece({Dice.FRandRange(-118,118),-300+K*39.,P::WaterTop+.5},{Dice.FRandRange(26,58),4,.6},TEXT("A9E6E4"),Tube);
         Glint->SetRelativeRotation(FRotator(0,Dice.FRandRange(-24,24),0));
         Glint->SetCastShadow(false);
     }

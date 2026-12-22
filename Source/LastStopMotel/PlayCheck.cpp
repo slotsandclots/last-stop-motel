@@ -1743,16 +1743,27 @@ void ACaretaker::RunCheck()
         Photo("PoolLeaves");
         break;
     case 213:
-        // One step in five parts, each a tick after the last.
+        // One step in seven parts, each a tick after the last. Netting the leaves sent the staged swimmers home, so they
+        // come back for the pictures: the pool close by, then across the lot with a car show beside it.
         ++WaitChecks;
-        if(WaitChecks==1) Move(-1230,1380,{-1310,2140,140});
+        if(WaitChecks==1)
+        {
+            Site->StagePool(PoolStage::Count,0,true,3);
+            Move(-1230,1380,{-1310,2140,60});
+        }
         if(WaitChecks==2) Photo("PoolSlide");
         if(WaitChecks==3)
+        {
+            Site->StageEvent(MotelEvent::CarShow);
+            Move(-720,60,{-1150,1500,110});
+        }
+        if(WaitChecks==4) Photo("PoolLot");
+        if(WaitChecks==5)
         {
             CheckNotes[0]=Site->SplashCount();
             SetActorLocation({-1330,1990,132},false,nullptr,ETeleportType::TeleportPhysics);
         }
-        if(WaitChecks<5) { --CheckStep; break; }
+        if(WaitChecks<7) { --CheckStep; break; }
         {
             const FVector At=GetActorLocation();
             Expect(Site->SplashCount()==CheckNotes[0]+1 && At.Z>120 && !FPoolPlace::Wet(At.X-FPoolPlace::CentreX,At.Y-FPoolPlace::CentreY),TEXT("Whoever walks into the water is put back on the deck, once"));

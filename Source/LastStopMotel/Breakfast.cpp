@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
@@ -192,9 +194,9 @@ void AMotelSite::ShowBreakfast()
     for(USceneComponent* C:BreakfastCover->GetAttachChildren())
         if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("$")))
             Line->SetText(FText::FromString(FString::Printf(TEXT("$%d"),FBreakfast::Price)));
-    const FString Card[3]={Kitchen.Sign?TEXT("HELP"):TEXT("HELP YOURSELF"),Kitchen.Sign?FString(TEXT("YOURSELF")):FString::Printf(TEXT("$%d"),FBreakfast::SignPrice),
+    const FString Card[3]={Kitchen.Sign?TEXT("HELP"):TEXT("SELF-SERVE SIGN"),Kitchen.Sign?FString(TEXT("YOURSELF")):FString::Printf(TEXT("$%d"),FBreakfast::SignPrice),
         Kitchen.Sign?FString(TEXT("Mind the eyes")):FString::Printf(TEXT("after %d breakfasts"),FBreakfast::SignAfter)};
-    const float Size[3]={Kitchen.Sign?7.f:4.6f,7.f,3.4f};
+    const float Size[3]={Kitchen.Sign?7.f:4.1f,7.f,3.4f};
     for(int32 I=0;I<3;++I)
         if(BreakfastCard[I])
         {
@@ -288,20 +290,55 @@ void AMotelSite::MoveBreakfast()
     // Steam while it cooks, smoke once it burns.
     const bool Burnt=Pan.Kind()==Fed::Burnt;
     const bool Puffing=Cooking || (Pan.Out && !Made && Burnt && S.Hop<1) || (Here && Made && Burnt && S.Hop<1);
+    // See-through cards turned to the owner's eyes, in the opening's dust material. Without it they stay little balls.
+    UStaticMesh* Card=Puffing?LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Plane.Plane"),nullptr,LOAD_NoWarn|LOAD_Quiet):nullptr;
+    UMaterialInterface* Haze=Card?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Opening/Materials/M_Opening_Dust.M_Opening_Dust"),nullptr,LOAD_NoWarn|LOAD_Quiet):nullptr;
+    FVector Eye=FPlan::IronMiddle()+FVector(100,0,60);
+    if(const APlayerController* PC=Haze && GetWorld()?GetWorld()->GetFirstPlayerController():nullptr)
+    {
+        FRotator Aim;
+        PC->GetPlayerViewPoint(Eye,Aim);
+        Eye=GetActorTransform().InverseTransformPosition(Eye);
+    }
     for(int32 I=0;I<BreakfastPuffCount;++I)
     {
         UStaticMeshComponent* Puff=BreakfastPuffs[I];
         Puff->SetVisibility(Puffing);
         if(!Puffing) continue;
+        if(Haze && Puff->GetStaticMesh()!=Card)
+        {
+            Puff->SetStaticMesh(Card);
+            auto* Skin=UMaterialInstanceDynamic::Create(Haze,this);
+            Skin->SetVectorParameterValue(TEXT("Tint"),FLinearColor::FromSRGBColor(FColor::FromHex(S.Smoke?TEXT("5B5652"):TEXT("F4F1EA"))));
+            Puff->SetMaterial(0,Skin);
+        }
         const double Age=FMath::Frac(S.Clock*(Burnt?.7:.45)+double(I)/BreakfastPuffCount);
         const double Wide=(Burnt?1.7:1.)*(3+7*Age)*(Age>.75?(1-Age)*4:1.);
         Puff->SetRelativeLocation(FPlan::IronMiddle()+FVector(-3+3*FMath::Sin(Age*7+I*2.),(I%2?1:-1)*(5+4*Age),7+40*Age));
-        Puff->SetRelativeScale3D(FVector(FMath::Max(.5,Wide)/100.));
+        if(!Haze)
+        {
+            Puff->SetRelativeScale3D(FVector(FMath::Max(.5,Wide)/100.));
+            continue;
+        }
+        // Soft at the edges, so wider than a ball would be. It swells and thins away as it climbs.
+        const FVector To=(Eye-Puff->GetRelativeLocation()).GetSafeNormal();
+        Puff->SetRelativeRotation(FRotator(FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(To.Z,-1.,1.)))-90.,FMath::RadiansToDegrees(FMath::Atan2(To.Y,To.X)),0));
+        Puff->SetRelativeScale3D(FVector((Burnt?1.5:1.)*(9+15*Age)/100.));
+        auto* Skin=Cast<UMaterialInstanceDynamic>(Puff->GetMaterial(0));
+        if(!Skin) continue;
+        Skin->SetScalarParameterValue(TEXT("Alpha"),float((Burnt?.85:.6)*FMath::Min(1.,Age*6)*(1-Age)));
+        Skin->SetScalarParameterValue(TEXT("Spin"),float(I*.37+Age*.15));
     }
     if(S.Smoke!=Burnt)
     {
         S.Smoke=Burnt;
-        for(auto& Puff:BreakfastPuffs) Puff->SetMaterial(0,Color(Burnt?TEXT("5B5652"):TEXT("F4F1EA")));
+        const TCHAR* Hex=Burnt?TEXT("5B5652"):TEXT("F4F1EA");
+        for(auto& Puff:BreakfastPuffs)
+        {
+            auto* Skin=Puff->GetStaticMesh()!=Ball?Cast<UMaterialInstanceDynamic>(Puff->GetMaterial(0)):nullptr;
+            if(Skin) Skin->SetVectorParameterValue(TEXT("Tint"),FLinearColor::FromSRGBColor(FColor::FromHex(Hex)));
+            else Puff->SetMaterial(0,Color(Hex));
+        }
     }
 }
 
