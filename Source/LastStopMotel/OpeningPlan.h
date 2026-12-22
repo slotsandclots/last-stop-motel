@@ -586,16 +586,18 @@ struct FOpeningPlan
         const double Rise = Ease(0, Go < .5 ? Mix(.3, .85, Ease(.28, .42, Go)) : .3, Height);
         const FLinearColor Dusk(.80f, .74f, .92f), Dark(.40f, .52f, .95f);
         S.Strength = Strength * (Night ? Mix(.12, .32, Rise) : Mix(.12, 1., Rise));
-        S.Sky = Sky * Mix(1.35, Night ? .6 : 1., Rise);
+        // The motel's front is in its own shade by evening, so there the sky's light has to go for it to look like dusk.
+        const double Evening = Go < .5 ? Ease(.28, .42, Go) : 0.;
+        S.Sky = Sky * Mix(Mix(1.35, .5, Evening), Night ? .6 : 1., Rise);
         S.Tint = Night ? Blend(Dawn, Moon, Ease(0, .16, Height)) : Blend(Dawn, Day, Rise);
-        S.SkyTint = Night ? Blend(Dusk, Dark, Rise) : Blend(Dusk, White, Rise);
+        S.SkyTint = Night ? Blend(Dusk, Dark, Rise) : Blend(Blend(Dusk, FLinearColor(.5f, .55f, 1.1f), Evening), White, Rise);
         S.Night = Night ? Ease(0, .3, Height) : 0.;
         S.Dim = Night ? 1. : 1. - Rise;
         if (T >= FaceAt && T < CheerAt) S.Sky *= 2.;
         const FLinearColor Low(3.6f, 1.6f, 1.6f), Midnight(.035f, .055f, .13f), Noon(1.f, 1.f, 1.f);
         // The pink they started in clears to the day's blue, and the new morning does the same up to the game's own sky.
         S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
-            Blend(Low, Blend(FLinearColor(1.7f, 1.5f, 1.5f), Noon, Ease(.85, 1., Go)), Ease(0, .46, Height)));
+            Blend(Low, Blend(FLinearColor(2.4f, 2.2f, 2.4f), Noon, Ease(.84, .97, Go)), Ease(0, .46, Height)));
         return S;
     }
     // What to multiply the sky by for it to come out in the wanted colour. The engine lights the whole sky with the
@@ -621,7 +623,12 @@ struct FOpeningPlan
         else if (Job == OpeningWreck::Entrance) Spot = FVector(-300, -300, 190);
         else if (Job == OpeningWreck::Room101) Spot = FVector(-250, 200, 190);
         else if (Job == OpeningWreck::Room102) Spot = FVector(-280, 700, 190);
-        else if (Job == OpeningWreck::Room103) Spot = FVector(-250, 1290, 190);
+        else if (Job == OpeningWreck::Room103)
+        {
+            // Dusk: only enough to pick them out, or the wall would be as bright as at noon.
+            Spot = FVector(-250, 1290, 190);
+            Strength = 700;
+        }
         // The sign's own light on them as it comes on.
         else if (Shot >= OpeningShot::FixUp && T >= FaceAt && T < CheerAt)
         {
