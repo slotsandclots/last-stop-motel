@@ -1480,6 +1480,39 @@ void ACaretaker::RunCheck()
         Expect(!Site->InOpening() && Site->SceneryPutAway()==0 && !Site->TruckParked(),TEXT("The cinematic ends by itself and leaves the lot to the car show"));
         Photo("OpeningEnd");
         break;
+    // Pictures of what the steps above don't reach: the other two suites, when a room is free, and the convention.
+    // CheckStep has already moved on to the next step here.
+    case 178:
+    case 182:
+    {
+        const bool Cowboy=CheckStep==179;
+        const int32 Room=Site->StageSuite(Cowboy?Suite::Cowboy:Suite::Ufo);
+        if(Room==INDEX_NONE)
+        {
+            UE_LOG(LogTemp,Display,TEXT("MOTEL no free room for a picture of the %s suite"),Cowboy?TEXT("cowboy"):TEXT("UFO"));
+            CheckStep+=3;
+            break;
+        }
+        const double Side=MotelPlan::RoomY(Room);
+        Move(-1000,Side+60,{-150,Side+230,300});
+        break;
+    }
+    case 179: Photo("CowboyLot"); break;
+    case 183: Photo("UfoLot"); break;
+    case 180:
+    case 184:
+    {
+        const double Side=MotelPlan::RoomY(FMath::Max(Site->RoomThemes().RoomOf(CheckStep==181?Suite::Cowboy:Suite::Ufo),0));
+        Move(190,Side+250,{215,Side+430,95});
+        break;
+    }
+    case 181: Photo("CowboySuite"); break;
+    case 185: Photo("UfoSuite"); break;
+    case 186:
+        Expect(Site->StageEvent(MotelEvent::Bigfoot),TEXT("The Bigfoot convention takes its place"));
+        Move(-700,700,{-1400,700,120});
+        break;
+    case 187: Photo("EventBigfoot"); break;
     default:
         // The walkthrough leaves some step numbers unused.
         if(CheckStep<=170) break;
