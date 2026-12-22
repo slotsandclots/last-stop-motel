@@ -58,7 +58,7 @@ struct FPoolPlace
     // Half the player's width.
     static constexpr double Body = 30;
 
-    static constexpr int32 MostBlocks = 14;
+    static constexpr int32 MostBlocks = 18;
     // What can't be walked through: the builders' fence until there is water, then the deck, the steps, the water and
     // what stands on the deck. The water is solid too, so nobody can sink into it (see Wet).
     static int32 Blocks(int32 Built, bool Fenced, FBlock* Out)
@@ -83,6 +83,7 @@ struct FPoolPlace
         {
             for (int32 I = 0; I < Loungers; ++I) Out[N++] = {LoungerX, LoungerY(I), 62, 182, Deck, Deck + 42};
             for (double Side : {-1., 1.}) Out[N++] = {LoungerX, Side * UmbrellaY, 8, 8, Deck, Deck + 215};
+            for (double Side : {-1., 1.}) for (double Post : {West + 8, East - 8}) Out[N++] = {Post, Side * (HalfY - 8), 8, 8, Deck, Deck + PostTall};
         }
         if (Built > PoolStage::Slide) Out[N++] = {0, TowerY, 104, 104, Deck, TowerTop};
         return N;
@@ -90,6 +91,8 @@ struct FPoolPlace
     static constexpr int32 Loungers = 4;
     static constexpr double LoungerX = 285, UmbrellaY = 295;
     static constexpr double LoungerY(int32 I) { return I == 0 ? -400 : I == 1 ? -190 : I == 2 ? 190 : 400; }
+    // The corner posts the lights hang from.
+    static constexpr double PostTall = 290;
     static constexpr double TowerY = 440, TowerTop = 215;
 
     // Leaves float at six places by the sides, where a net reaches them, and up to six guests stand between them.

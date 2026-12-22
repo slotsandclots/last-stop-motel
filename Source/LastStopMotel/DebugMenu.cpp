@@ -90,6 +90,8 @@ void AMotelSite::Retune()
             if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("Guests will pay")))
                 Line->SetText(FText::FromString(FString::Printf(TEXT("Guests will pay $%d more"),FSiteWorks::LotBudget)));
     for(int32 I=MotelPlan::FirstRooms;I<MotelPlan::MaxRooms;++I) Letter(Fixtures[I].Boards,FString::Printf(TEXT("$%d TO OPEN"),MotelPlan::WingPrice));
+    // The pool's board says its price, and its rules may have changed.
+    ShowPool();
     // More or fewer guests a day can put someone at the counter or send them on. A guest on the path keeps their figure.
     if(HasActorBegunPlay() && !Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
 }
@@ -349,6 +351,9 @@ FString AMotelSite::DebugDo(EDebugDo What)
         Register.Refurbished=uint8((1<<FReception::FirstRooms)-1);
         Vending.Owned=uint8((1<<FVending::Count)-1);
         Register.Works=uint8((1<<SiteWork::Count)-1);
+        SwimPool.Built=PoolStage::Count;
+        SwimPool.Left=0;
+        ShowPool();
         if(!Register.Wing)
         {
             Register.Wing=true;

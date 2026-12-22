@@ -365,6 +365,8 @@ FString AMotelSite::DropParcel(const AActor* Who,FRotator Facing)
     const FVector Local=GetActorTransform().InverseTransformPosition(Hit.ImpactPoint);
     // Guest rooms can be locked by a guest overnight, which would trap the box.
     if(Local.X>0 && Local.Y>0) return TEXT("Keep delivery boxes out of the guest rooms");
+    if((SwimPool.Built || SwimPool.Working()) && FPoolPlace::InPlot(Local.X-FPoolPlace::CentreX,Local.Y-FPoolPlace::CentreY,FPoolPlace::Body))
+        return TEXT("Keep delivery boxes away from the pool");
     FParcel& P=Parcels[HeldParcel];
     P.Spot=Local;
     P.Yaw=Dir.Rotation().Yaw-GetActorRotation().Yaw;

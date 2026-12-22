@@ -78,7 +78,7 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 The motel's long-term goal is to become famous, and that is the game's ending. It happens the first time both of these are true once the morning's last bill is in:
 
 - **The rating is 5.0:** every one of the last 8 reviews gave five stars.
-- **The motel is built up:** all seven things on the **road to five stars** are done.
+- **The motel is built up:** all eight things on the **road to five stars** are done.
 
 | On the road | What it takes |
 |---|---|
@@ -89,12 +89,13 @@ The motel's long-term goal is to become famous, and that is the game's ending. I
 | **Signed VIP photos** | five of the seven |
 | **Weekend events** | three that went fine or better, of any kind |
 | **Gold star rooms** | all six (see Gold star rooms) |
+| **The swimming pool** | all four stages finished (see Swimming pool) |
 
 Do them in any order. Once one is done it stays done, and nothing you choose can rule one out: a VIP who left unhappy comes back, and an event that went badly is followed by another offer. A bad review in the last 8 only delays the ending. Keep going and it drops out of the count. The last thing on the list can also finish the climb the moment you buy it, if the rating is 5.0 just then.
 
-**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the seven are done, how many of the last 8 reviews gave five stars and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). Below that is the list itself, each line with a tick or the one thing it needs next. The list makes way while you stand in a room that needs cleaning. A notice says when a line gets its tick.
+**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the eight are done, how many of the last 8 reviews gave five stars and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). Below that is the list itself, each line with a tick or the one thing it needs next. The list makes way while you stand in a room that needs cleaning. A notice says when a line gets its tick.
 
-A motel that was already famous in an older save stays famous. A save from before this list counts every weekend event you have already held as one that went well.
+A motel that was already famous in an older save stays famous, with or without a pool. A save from before this list counts every weekend event you have already held as one that went well.
 
 On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on top of the roadside sign, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, gold star rooms, level, how the regulars feel, and things found, with a row of ticks for the road. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
 
@@ -143,7 +144,7 @@ All three works are kept in your save.
 
 Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
 
-The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works, a themed suite or a gold star room: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
+The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works, a themed suite, a gold star room or the pool's next stage: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
 
 In a quiet moment while your staff have everything in hand, it says who is busy with what, and then the next person to hire, or a big thing you can already pay for. With everyone hired it is the same goal as at the day's end. A long line takes two rows.
 
@@ -229,7 +230,7 @@ On the pause screen (**Esc**):
 - **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 - **O** plays the opening again, then hands the motel back as it was.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, how far the swimming pool has got, what floats in it and who swam, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -317,6 +318,28 @@ About every two weeks an organiser leaves an offer on the board, **three days ah
 **The convention** needs a drinks machine. It buys up to 12 cans at your price, if that is $3 or less, but only the ones tonight's guests and the neon sign's drivers don't want. A full machine and no neon sign usually means all 12. With the sign up it is more like 5 to 11 with four rooms full, and 1 to 7 with six. The next day a heap of cans is left at each thing you set up, three at most. Clear each with **E** for a **$5** deposit. They are gone the day after. **The car show** needs the repaved parking lot. Its visitors pay $4 each to look: 12 of them below 3.8 stars, 16 from 3.8, 20 from 4.4 and 24 from 4.8, or half as many at a shambles.
 
 Your save remembers an offer, a booking and what is set up, so loading brings the same event. No organiser asks while the scripted playtest runs.
+
+## Swimming pool
+
+The empty end of the lot, past the event ground, is for the biggest thing a motel can save for. The teal board there says **COMING SOON, MAYBE** from the first day. Press **E** at it, and once more to pay. The pool is bought in four stages, and each takes a morning or two to finish.
+
+| Stage | Price | Needs | Ready in | What changes |
+| --- | --- | --- | --- | --- |
+| A hole | $1,500 | level 3, 4.0 stars | 1 morning | An orange fence and a small digger, then a boarded pit with a ladder, a puddle and a sign that calls it a very good hole |
+| Tiles and water | $2,800 | level 4, 4.2 stars | 2 mornings | A cement mixer and tiles, then a raised deck and blue water. The pool opens |
+| Loungers and lights | $3,800 | level 4, 4.3 stars | 1 morning | Four loungers, two umbrellas and a string of lights. One lounger already has a towel on it |
+| The slide | $5,400 | level 4, 4.4 stars | 2 mornings | A pink slide with a duck on top that was not in the plans |
+
+All four come to $13,500. Like every big purchase, a stage leaves the night's bills in the till, and $48 for supplies while nobody is staying. The builders stay inside their fence, so nothing else on the lot waits for them, and a stage you have paid for is never taken away.
+
+- **Who swims:** with water in it, the first guest you check in each day goes for a swim. Each later stage makes room for one more, and a hot day, about two in five, for two more. The check-in notice says who, and they stand in the water until you end the night.
+- **What it does:** a guest who swam says something nice in the review, and gives back one star lost to noise from the office or a call nobody answered. A rate over their budget still counts, and so does a VIP's request. The pool never pays anything.
+- **Leaves:** four nights after the water was last clear, leaves blow in. Net them from the deck, one press of **E** at each of six clumps. The first time, and every third time after that, one of them is something else.
+- **If you leave them,** the water goes green after two more nights and the pool closes. Nobody swims until you skim it. That never costs a star or a tick on the road to five stars.
+- **A handyman** with nothing to mend skims it overnight, just before it would have closed.
+- **Falling in** gets you wet. You are put straight back on the deck.
+
+Boxes can't be put down on the pool's ground once work has started. Any already there are moved beside the board.
 
 ## When money is tight
 
@@ -418,7 +441,7 @@ Once a clerk is on staff, the **Staff** tab offers the third hire: a **handyman*
 
 The handyman waits in the drinks corner in an orange shirt, blue dungarees and a red cap. When something breaks (see the next section) they walk to it and mend it with the same three steps you would use, about 8 seconds each:
 
-- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do, so blown lamp bulbs stay your job.
+- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Blown lamp bulbs stay your job. The one other thing they do is skim a neglected pool (see Swimming pool).
 - **Parts:** they buy them from the till at the usual price, $10 for a tap, $15 for the sign and $20 for a machine. They only use cash you could spend yourself, so the night's power, water and wages stay put, and so does the $48 for supplies while nobody is staying. Parts show under **Upgrades and rooms** in the day summary.
 - **Working together:** you can still mend anything yourself, or finish a repair they started. The parts are only ever paid for once.
 

@@ -40,7 +40,7 @@ struct FFameStory
     int32 Cash = 0;
     int32 Level = 1;
     // One-time purchases standing in the motel now: tools, refurbished rooms, themed rooms, machines, the
-    // wing, building works and gold stars.
+    // wing, building works, gold stars and the pool's stages.
     int32 Bought = 0;
     // Things guests left behind that turned up, and how many of the 12 are in the display case.
     int32 Found = 0;
@@ -86,7 +86,7 @@ struct FFame
 
     // The story of the run, from the desk's ledger and reviews and what the motel holds now.
     static FFameStory Story(const FReception& Desk, const FRegulars& Regulars, const FLostAndFound& Finds,
-        const FToolkit& Tools, const FRoomThemes& Themes, const FVending& Machines, const FGoldStars& Gold)
+        const FToolkit& Tools, const FRoomThemes& Themes, const FVending& Machines, const FGoldStars& Gold, int32 PoolStages = 0)
     {
         FFameStory Out;
         Out.Day = Desk.Day;
@@ -98,7 +98,7 @@ struct FFame
         Out.Cash = Books.Cash;
         Out.Level = Desk.Level();
         auto Bits = [](uint32 Mask) { int32 N = 0; for (; Mask; Mask >>= 1) N += int32(Mask & 1u); return N; };
-        Out.Bought = Bits(Tools.Owned) + Bits(Desk.Refurbished) + Themes.Themed() + Bits(Machines.Owned) + int32(Desk.Wing) + Bits(Desk.Works) + Gold.Count();
+        Out.Bought = Bits(Tools.Owned) + Bits(Desk.Refurbished) + Themes.Themed() + Bits(Machines.Owned) + int32(Desk.Wing) + Bits(Desk.Works) + Gold.Count() + PoolStages;
         for (const FFind& Find : Finds.Finds) Out.Found += Find.State != EFindState::Hidden;
         Out.Displayed = Finds.Collected();
         for (int32 R = 0; R < FRegulars::Count; ++R)

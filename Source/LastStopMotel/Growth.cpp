@@ -21,6 +21,7 @@ void AMotelSite::NoteLevel()
     if(Was<FSiteWorks::Plan(SiteWork::Lot).Level && Level>=FSiteWorks::Plan(SiteWork::Lot).Level && !Register.HasWork(SiteWork::Lot)) Add(TEXT("a repaved lot"));
     if(Was<FSiteWorks::Plan(SiteWork::Sign).Level && Level>=FSiteWorks::Plan(SiteWork::Sign).Level && !Register.HasWork(SiteWork::Sign)) Add(TEXT("a neon sign"));
     if(Was<FSiteWorks::Plan(SiteWork::Donut).Level && Level>=FSiteWorks::Plan(SiteWork::Donut).Level && !Register.HasWork(SiteWork::Donut)) Add(TEXT("a giant donut"));
+    if(Was<FSwimPool::Plan(0).Level && Level>=FSwimPool::Plan(0).Level && !SwimPool.Built && !SwimPool.Working()) Add(TEXT("a swimming pool"));
     // The suites are sold on the desk computer, not out on the property, but they are the biggest thing in there.
     int32 Grand=0;
     for(int32 S=0;S<Suite::Count;++S) Grand+=Was<FSuites::Plan(S).Level && Level>=FSuites::Plan(S).Level && !Themes.Built(S);

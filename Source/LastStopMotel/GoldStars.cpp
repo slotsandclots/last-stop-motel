@@ -77,7 +77,7 @@ void AMotelSite::StarClick(int32 Button)
 
 FRoadToFive AMotelSite::RoadAhead() const
 {
-    return FRoadToFive::Of(Register,Themes,GoldRooms,Fame.Hosted);
+    return FRoadToFive::Of(Register,Themes,GoldRooms,Fame.Hosted,SwimPool);
 }
 
 // For the playtest's pictures: a star by one room's door for nothing, and a motel that isn't famous yet, so the Tab

@@ -25,6 +25,7 @@
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "Pool.h"
 #include "Tuning.h"
 #include "MotelSite.generated.h"
 
@@ -372,6 +373,12 @@ public:
     bool StageCrew();
     bool StageSummary();
     bool StageDonut();
+    // The swimming pool (Pool.h). The rest is for the scripted playtest: the pool at any stage, with leaves in it or
+    // guests, how often the owner walked into it, and whether the opening has it out of sight.
+    const FSwimPool& PoolBook() const { return SwimPool; }
+    bool StagePool(int32 Built, int32 Left, bool Leafy, int32 Swimmers=0);
+    int32 SplashCount() const { return Splashes; }
+    bool PoolPutAway() const;
     // Where the stock runner figure stands now, in the site's own space.
     FVector RunnerSpot() const;
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
@@ -777,6 +784,48 @@ private:
     int32 EventAnswer=0;
     double EventConfirmUntil=0;
     double EventConfirmFrom=0;
+    // The swimming pool (Pool.cpp): its board, what stands on its plot at each stage, what floats in the water, and
+    // the unseen blocks that make all of it solid.
+    FSwimPool SwimPool;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolRoot;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolFence;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolDigger;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolStakes;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolPit;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolMixer;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolWater;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolMurk;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolCrates;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolLounge;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolSlideParts;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolSlide;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolLeaves[FPoolPlace::Spots];
+    UPROPERTY() TObjectPtr<USceneComponent> PoolOddities[FSwimPool::Odds];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> PoolBlocks[FPoolPlace::MostBlocks];
+    // Five lines on each face of the board.
+    UPROPERTY() TObjectPtr<UTextRenderComponent> PoolBoardText[FSwimPool::BoardLines*2];
+    void BuildPool();
+    void BuildPoolWorks();
+    void BuildPoolWater();
+    void BuildPoolLounge();
+    void BuildPoolSlide();
+    // Brings the plot, its board and its swimmers in line with the rules' state.
+    void ShowPool();
+    // Puts the guests who swim today in the water, and as many others when a picture needs them.
+    void ShowSwimmers(int32 Extras=0);
+    // What the plot looked like when it was last shown, so whoever stands in it is moved only when it changes.
+    int32 PoolShape=INDEX_NONE;
+    // Figures now in the water, one bit each, and how often the owner has walked in.
+    int32 PoolFigures=0;
+    int32 Splashes=0;
+    double PoolConfirmUntil=0;
+    double PoolConfirmFrom=0;
+    FTimerHandle PoolTimer;
+    void WatchPool();
+    FString PoolPrompt(const FString& Tag) const;
+    FString PoolUse(const FString& Tag);
+    // The to-do line for leaves in the water, or nothing.
+    FString PoolLine() const;
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();

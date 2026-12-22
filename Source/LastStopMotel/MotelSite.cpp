@@ -134,6 +134,7 @@ void AMotelSite::OnConstruction(const FTransform& Transform)
     BuildFame();
     BuildGoldStars();
     BuildEvents();
+    BuildPool();
     BuildHandyExtras();
     ScatterScrub();
     // Last, once every box is built.

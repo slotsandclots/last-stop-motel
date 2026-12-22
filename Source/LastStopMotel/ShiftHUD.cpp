@@ -1504,6 +1504,8 @@ void AShiftHUD::DrawHUD()
             Snug(FString::Printf(TEXT("Last checkout    /    %d    /    $%d%s    /    %d of 5 stars"),
                 101+Last.Room,Last.Amount,Last.Tip?TEXT(" with tip"):TEXT(""),Last.Stars),49,512,18,365,Cream);
             if(!Why.IsEmpty()) Snug(Why,49,531,16,365,Gold);
+            // With nothing to complain about, a guest who swam has something nice to say.
+            else if(Last.Swam) Snug(FSwimPool::Praise(Last),49,531,16,365,Mint);
         }
         const int32 Rated=D.Rating();
         Snug(FString::Printf(TEXT("Motel rating %d.%d    /    up to %d guests today"),Rated/10,Rated%10,D.Arrivals()),49,549,16,365,Muted);

@@ -208,6 +208,12 @@ FString AMotelSite::DeskClick(int32 Button)
         // playtest, which counts cash.
         if(!FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) Events.Morning(D,Vending,Regulars.News);
         ShowEvents();
+        // The builders finish a stage of the pool, or leaves blow in. A handyman with nothing to mend skims it in time.
+        if(SwimPool.Morning(D,D.Employs(Crew::Handyman) && !Repairs.Count(),Regulars.News))
+        {
+            ShowPool();
+            NoteFame();
+        }
         ShowCustomer();
         AMotelSound::Play(this,EMotelSound::NightClose);
         // Cans the machine sold overnight, dropping one after another somewhere outside.
@@ -243,6 +249,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     }
     // A guest in a gold star room gives back the star for a call nobody answered.
     const bool Forgiven=GoldRooms.Forgive(D);
+    // One who swam gives back a star for noise or a call nobody answered.
+    const bool Dipped=SwimPool.Thank(D);
     // An undercover critic gives themselves away on the way out. Their notice takes turns with the regulars'.
     const FString Unmasked=Critics.Review(D,Due);
     if(!Unmasked.IsEmpty()) Regulars.News.Add(Unmasked);
@@ -292,6 +300,8 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
         Notice+=FRoomThemes::ThanksText(Thanks);
     }
     if(Forgiven) Notice+=TEXT("   /   Gold star room: star back");
+    if(Dipped) Notice+=TEXT("   /   Pool: star back");
+    else if(Bill.Swam) { Notice+=TEXT("   /   "); Notice+=FSwimPool::Praise(Bill); }
     return Notice;
 }
 
@@ -303,6 +313,8 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk,int32 At)
     // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
     if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I],At))) return {};
     const FString Vip=Vips.Seat(D,I);
+    // The first few through the door find room in the pool.
+    const bool Swims=SwimPool.Swim(I,D);
     D.Selected=INDEX_NONE;
     // Any walk-in may be the critic, whoever checks them in. Nothing at the desk says so.
     Critics.Seat(D,I,Repairs,Bulbs.Overdue(I,D.Day));
@@ -312,6 +324,7 @@ FString AMotelSite::CheckInGuest(int32 I,bool ByClerk,int32 At)
     SendGuest(I);
     AMotelSound::PlayAt(this,EMotelSound::CheckIn,DeskTop);
     if(!Vip.IsEmpty()) return FString::Printf(TEXT("%s  /  Room %d  /  %s"),FReception::Profile(D.Stays[I].Visitor).Name,101+I,*Vip);
+    if(Swims) return FString::Printf(TEXT("%s  /  Room %d, then the pool"),FReception::Profile(D.Stays[I].Visitor).Name,101+I);
     return FString::Printf(TEXT("%s  /  Room %d"),FReception::Profile(D.Stays[I].Visitor).Name,101+I);
 }
 

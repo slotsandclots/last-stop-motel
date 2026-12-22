@@ -44,6 +44,7 @@ void AMotelSite::BeginPlay()
     Register.Stays[3]={5,FReception::Rate(3),1,FReception::Profile(5).Budget};
     ShowCustomer();
     ShowWing();
+    ShowPool();
     for(int32 i=0;i<MotelPlan::MaxRooms;++i) Refresh(i);
     // Carry on from the last save, so a new session never starts over by accident.
     ContinueSaved();
@@ -184,6 +185,8 @@ FString AMotelSite::Objective(int32 Inside) const
         if(const FString Drip=MendLine(false); !Drip.IsEmpty()) return Drip;
         // A dark lamp costs nothing by itself, so it comes last.
         if(const FString Dim=BulbLine(); !Dim.IsEmpty()) return Dim;
+        // Leaves in the pool only stop the swimming, so they come after that.
+        if(const FString Net=PoolLine(); !Net.IsEmpty()) return Net;
     }
     // Once today's walk-ins are all in, the only thing left at the desk is the night.
     if(Done() && !(DeskCovered && (Register.Customer()!=INDEX_NONE || Register.Due()!=INDEX_NONE)))
@@ -271,6 +274,7 @@ FString AMotelSite::Prompt(FName T) const
     // A building work's sign board. Hands full of a box, the owner can't pay for one.
     if(Tag.StartsWith(TEXT("Work"))) return HeldParcel==INDEX_NONE?WorkPrompt(FCString::Atoi(*Tag.RightChop(4))):FString();
     if(Tag.StartsWith(TEXT("Event"))) return HeldParcel==INDEX_NONE?EventPrompt(Tag):FString();
+    if(Tag.StartsWith(TEXT("Pool"))) return HeldParcel==INDEX_NONE?PoolPrompt(Tag):FString();
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return Carrying()==FVending::BoxItem?FString(TEXT("Cans + snacks go in the drinks machine")):
@@ -326,6 +330,8 @@ FString AMotelSite::Use(FName T,FVector Visitor)
         return HeldParcel==INDEX_NONE?WorkClick(FCString::Atoi(*Tag.RightChop(4))):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(Tag.StartsWith(TEXT("Event")))
         return HeldParcel==INDEX_NONE?EventUse(Tag):FString(TEXT("Hands full  /  Right mouse puts the box down"));
+    if(Tag.StartsWith(TEXT("Pool")))
+        return HeldParcel==INDEX_NONE?PoolUse(Tag):FString(TEXT("Hands full  /  Right mouse puts the box down"));
     if(HeldParcel!=INDEX_NONE)
     {
         if(T=="Shelf") return ShelveParcel();

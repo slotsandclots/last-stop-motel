@@ -1578,10 +1578,61 @@ void ACaretaker::RunCheck()
         KeyEvent(EKeys::Escape,IE_Released);
         Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
         break;
+    // The swimming pool: its board, the hole, then the finished pool with leaves in it, a splash and the opening again.
+    case 208:
+        Expect(Site->StagePool(0,0,false) && !Site->PoolBook().Fenced(),TEXT("The far end of the lot starts empty but for the pool's board"));
+        Move(-790,2215,{-915,2215,74});
+        break;
+    case 209:
+    {
+        const int32 Cash=D.Books.Cash;
+        for(int32 Go=0;Go<2;++Go) Try("PoolBoard");
+        Expect(!Site->PoolBook().Working() && D.Books.Cash==Cash && Notice.Contains(TEXT("Needs level")),TEXT("A new motel is told which level a pool needs and pays nothing"));
+        Move(-1330,2090,{-1330,2400,60});
+        Site->StagePool(1,0,false);
+        const FVector At=GetActorLocation();
+        Expect(!FPoolPlace::InPlot(At.X-FPoolPlace::CentreX,At.Y-FPoolPlace::CentreY,FPoolPlace::Body) && At.Z<120,TEXT("An owner standing where the hole goes is put beside the board"));
+        Move(-935,2330,{-1330,2080,10});
+        break;
+    }
+    case 210: Photo("PoolPit"); break;
+    case 211:
+        Expect(Site->StagePool(PoolStage::Count,0,true,3) && Site->PoolBook().ToSkim()==FPoolPlace::Spots,TEXT("The finished pool has leaves in it"));
+        // On the deck, two steps up, looking down at the nearest clump.
+        SetActorLocation({-1134,1855,132},false,nullptr,ETeleportType::TeleportPhysics);
+        Controller->SetControlRotation(FVector(-98,0,-166).Rotation());
+        WaitChecks=0;
+        break;
+    case 212:
+        Expect(GetActorLocation().Z>120,TEXT("The owner stands on the deck"));
+        Try("PoolSkim1");
+        Expect(Site->PoolBook().ToSkim()==FPoolPlace::Spots-1 && Notice.StartsWith(TEXT("Leaves netted")),TEXT("One press nets one clump"));
+        Photo("PoolLeaves");
+        break;
+    case 213:
+        // One step in five parts, each a tick after the last.
+        ++WaitChecks;
+        if(WaitChecks==1) Move(-1230,1380,{-1310,2140,140});
+        if(WaitChecks==2) Photo("PoolSlide");
+        if(WaitChecks==3)
+        {
+            CheckNotes[0]=Site->SplashCount();
+            SetActorLocation({-1330,1990,132},false,nullptr,ETeleportType::TeleportPhysics);
+        }
+        if(WaitChecks<5) { --CheckStep; break; }
+        {
+            const FVector At=GetActorLocation();
+            Expect(Site->SplashCount()==CheckNotes[0]+1 && At.Z>120 && !FPoolPlace::Wet(At.X-FPoolPlace::CentreX,At.Y-FPoolPlace::CentreY),TEXT("Whoever walks into the water is put back on the deck, once"));
+            Site->PlayOpening();
+            const bool Away=Site->InOpening() && Site->PoolPutAway();
+            Use();
+            Expect(Away && !Site->InOpening() && !Site->PoolPutAway(),TEXT("The opening puts the pool away and brings it back"));
+        }
+        break;
     default:
-        // The walkthrough leaves some step numbers unused. 195 is its last step: move this along when adding one, or the
+        // The walkthrough leaves some step numbers unused. 213 is its last step: move this along when adding one, or the
         // steps past it never run and the check still passes.
-        if(CheckStep<=195) break;
+        if(CheckStep<=213) break;
         UE_LOG(LogTemp,Display,TEXT("MOTEL CHECK %s"),CheckOK?TEXT("PASSED"):TEXT("FAILED"));
         FPlatformMisc::RequestExit(false);
     }

@@ -43,6 +43,7 @@ FMotelSnapshot AMotelSite::Capture() const
     S.Vips=Vips;
     S.Hall=Hall;
     S.Gold=GoldRooms;
+    S.Pool=SwimPool;
     S.Fame=Fame;
     S.Fame.Unread=FameCardDue;
     S.Events=Events;
@@ -188,6 +189,11 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     for(int32 I=0;I<SiteWork::Count;++I) WorkConfirmUntil[I]=WorkConfirmFrom[I]=0;
     ShowWing();
     ShowWorks();
+    // The pool as it was saved. Anyone standing where it wasn't a moment ago is moved off it.
+    SwimPool=S.Pool;
+    PoolConfirmUntil=PoolConfirmFrom=0;
+    PoolShape=INDEX_NONE;
+    ShowPool();
     // The board and the lot show whatever event the save had.
     Events=S.Events;
     EventAnswer=0;
