@@ -132,6 +132,7 @@ void AMotelSite::PlayOpening()
     BuildOpeningOwner();
     BuildOpeningWreck();
     OpeningTime=0;
+    ApplySpeed();
     MoveOpening();
     SetActorTickEnabled(true);
 }
@@ -1067,6 +1068,7 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
     SkyDome->SetSkyLuminanceFactor(FLinearColor::White);
     // The debug menu may have other ideas about the light.
     ApplyLook();
+    ApplySpeed();
     if(IConsoleVariable* Culling=IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"))) Culling->Set(OldCulling,ECVF_SetByCode);
     SignLetters->SetText(FText::FromString(TEXT("MOTEL")));
     if(OpeningSet.Sound) OpeningSet.Sound->FadeOut(.6f,0.f);

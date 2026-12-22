@@ -72,6 +72,7 @@ private:
     void SkipOpening();
     void ReplayOpening();
     // The debug menu's keys and mouse (DebugMenu.cpp). Knob is a place in FTuning::Knobs.
+    void ToLobby();
     void StartTuning();
     void ToggleDebug();
     void CloseDebug();
@@ -116,6 +117,8 @@ private:
     void RunCheck();
     int32 CheckStep = 0;
     int32 WaitChecks = 0;
+    // The cash, day and reviews one step leaves for a later one to compare.
+    int32 CheckNotes[3] = {};
     bool CheckOK = true;
     FTimerHandle CheckTimer;
     UPROPERTY() TObjectPtr<class UInputMappingContext> Mapping;

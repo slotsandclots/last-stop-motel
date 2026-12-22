@@ -189,6 +189,33 @@ static void TuningChecks()
         T.ResetAll();
     }
 
+    // Free things can be had, and the highest rate holds at once.
+    {
+        for (const char* Price : {"case.sheets", "case.cleaner", "case.towels", "case.drinks", "tool.cloth", "price.ice", "price.refurbish", "star.first", "souvenir"}) Put(Price, 0);
+        FReception Desk;
+        FToolkit Kit;
+        FVending Machines;
+        const int32 Cash = Desk.Books.Cash;
+        CHECK(Kit.Buy(Upgrade::Cloth, Desk) && Machines.Buy(Machine::Ice, Desk) && Desk.Refurbish(0) && FVending::OrderCase(Desk) && Desk.Buy(ELedger::Supplies, 0) &&
+            Desk.Books.Cash == Cash && Desk.Books.Entries.IsEmpty(), "A price of nothing buys the thing for nothing");
+        CHECK(!Desk.Buy(ELedger::Supplies, -5), "But no price pays the owner");
+        FRoomTurnover Room;
+        Room.Restore(int32(ERoomState::Ready), 0);
+        Desk.Works = 1 << SiteWork::Donut;
+        Desk.CheckIn(0, Room);
+        CHECK(Desk.EndDay() && Desk.TrippersClosed == Desk.DayTrippers() && Desk.TrippersClosed > 0 && !Desk.Books.DayTotal(1, ELedger::Souvenirs), "Free souvenirs still count their day-trippers");
+        T.ResetAll();
+        FReception Dear;
+        Dear.Prices[1] = 120;
+        Put("rate.max", 90);
+        CHECK(Dear.Price(1) == 90 && Dear.SetRate(1, -1) && Dear.Price(1) == 85, "A lower top rate holds at once");
+        T.ResetAll();
+        CHECK(FKnob(T.Knobs[At("look.sun")]).Text() == "6.00" && T.Knobs[At("look.bloom")].Text() == "0.675", "A number shows as many decimals as its steps have");
+        FMotelSnapshot S, Back;
+        S.Desk.Receipts.Add(FReceipt{0, 0, 480, 1, 5, 400});
+        CHECK(Back.Read(S.Write()) && Back.Desk.Receipts[0].Tip == 400, "A huge tip is saved in full");
+    }
+
     // The menu itself.
     {
         FDebugMenu M;

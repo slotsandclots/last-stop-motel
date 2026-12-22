@@ -140,7 +140,7 @@ struct FSiteWorks
     {
         static FSiteWorkPlan Plans[SiteWork::Count] = {
             {TEXT("Repaved parking lot"), TEXT("Lot"), TEXT("Repave the lot"), TEXT("REPAVE THE LOT"), TEXT("Guests will pay $5 more"),
-                TEXT("Goodbye, potholes  /  Guests pay $5 more: raise your rates"), 250, 2, 35},
+                TEXT("Goodbye, potholes  /  Guests pay more: raise your rates"), 250, 2, 35},
             {TEXT("Neon sign"), TEXT("Neon"), TEXT("Light the neon"), TEXT("A NEON SIGN"), TEXT("Night drivers stop for drinks"),
                 TEXT("The neon buzzes on  /  Drivers stop for cans at $3 or less"), 350, 3, 43},
             {TEXT("World's Largest Donut"), TEXT("Donut"), TEXT("Raise the donut"), TEXT("A GIANT DONUT"), TEXT("Fills a room on slow days"),

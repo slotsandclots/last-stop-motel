@@ -1522,13 +1522,22 @@ void ACaretaker::RunCheck()
             Expect(D.Day==Day+1,TEXT("A shortcut skips to the next morning"));
         }
         else UE_LOG(LogTemp,Display,TEXT("MOTEL nobody to sell a room to, so skipping a night was not tried"));
-        Debug.Note=Site->DebugDo(EDebugDo::GoBack);
-        Expect(D.Books.Cash==Cash && D.Day==Day && D.Receipts.Num()==Reviews && !Site->Debugged(),TEXT("Going back undoes every shortcut"));
-        Photo("DebugShortcuts");
+        const int32 Later=D.Books.Cash;
+        Debug.Pick(Debug.Rows().Num()-1);
+        RunDebug();
+        Expect(D.Books.Cash==Later && Site->Debugged() && Debug.Note.StartsWith(TEXT("Press again")),TEXT("Going back asks first"));
+        CheckNotes[0]=Cash;
+        CheckNotes[1]=Day;
+        CheckNotes[2]=Reviews;
         break;
     }
-    case 183: KeyEvent(EKeys::Escape,IE_Pressed); break;
-    case 184:
+    case 183:
+        RunDebug();
+        Expect(D.Books.Cash==CheckNotes[0] && D.Day==CheckNotes[1] && D.Receipts.Num()==CheckNotes[2] && !Site->Debugged(),TEXT("A second press goes back to before every shortcut"));
+        Photo("DebugShortcuts");
+        break;
+    case 184: KeyEvent(EKeys::Escape,IE_Pressed); break;
+    case 185:
         KeyEvent(EKeys::Escape,IE_Released);
         Expect(!Debug.Open && !Paused,TEXT("Esc closes the debug menu without pausing"));
         break;

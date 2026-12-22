@@ -73,7 +73,7 @@ bool AMotelSite::KeepTuning()
 void AMotelSite::Retune()
 {
     DebugLevels|=FMotelGrowth::StarsMoved();
-    UGameplayStatics::SetGlobalTimeDilation(this,FFeel::GameSpeed);
+    ApplySpeed();
     ApplyLook();
     // The prices lettered on the boards out on the property.
     auto Letter=[](USceneComponent* Board,const FString& Price)
@@ -83,9 +83,19 @@ void AMotelSite::Retune()
             if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("$"))) Line->SetText(FText::FromString(Price));
     };
     for(int32 I=0;I<SiteWork::Count;++I) Letter(WorkBoards[I],FString::Printf(TEXT("$%d"),FSiteWorks::Plan(I).Price));
+    if(WorkBoards[SiteWork::Lot])
+        for(USceneComponent* C:WorkBoards[SiteWork::Lot]->GetAttachChildren())
+            if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("Guests will pay")))
+                Line->SetText(FText::FromString(FString::Printf(TEXT("Guests will pay $%d more"),FSiteWorks::LotBudget)));
     for(int32 I=MotelPlan::FirstRooms;I<MotelPlan::MaxRooms;++I) Letter(Fixtures[I].Boards,FString::Printf(TEXT("$%d TO OPEN"),MotelPlan::WingPrice));
     // More or fewer guests a day can put someone at the counter or send them on. A guest on the path keeps their figure.
     if(HasActorBegunPlay() && !Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
+}
+
+// The cinematic always runs at its own pace, in step with its sound.
+void AMotelSite::ApplySpeed()
+{
+    UGameplayStatics::SetGlobalTimeDilation(this,InOpening()?1.f:FFeel::GameSpeed);
 }
 
 // The Look page. Does nothing until one of its numbers has been moved, so the level keeps the light it was built with.
@@ -147,6 +157,15 @@ FString AMotelSite::UndoDebug()
     const auto* Copy=Cast<UMotelSave>(UGameplayStatics::LoadGameFromSlot(BackupSlot(),0));
     FMotelSnapshot S;
     if(!Copy || !S.Read(Copy->Data)) return TEXT("The copy couldn't be read, so nothing changed");
+    // It throws away play and saves over the motel, so one stray press never does it.
+    const double Now=FPlatformTime::Seconds();
+    if(Now>=GoBackUntil || Now<GoBackFrom)
+    {
+        if(Now>=GoBackUntil) GoBackFrom=Now+.5;
+        GoBackUntil=Now+8;
+        return FString::Printf(TEXT("Press again to go back to day %d  /  Play since then is lost"),Copy->Day);
+    }
+    GoBackUntil=0;
     Apply(S);
     // The next shortcut makes a new copy.
     const FString Saved=SaveMotel();
@@ -460,6 +479,8 @@ void ACaretaker::RunDebug()
         Debug.Note=Site->DebugDo(What);
         // A box in the owner's hands can be gone after going back.
         RefreshCarry();
+        // Nor may a room that is shut again keep the owner inside.
+        if(What==EDebugDo::GoBack && Debug.Note.StartsWith(TEXT("Back to"))) ToLobby();
         SeenDeliveries=FMath::Min(SeenDeliveries,Site->Deliveries());
     }
 }

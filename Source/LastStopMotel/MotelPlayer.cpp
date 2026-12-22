@@ -320,7 +320,11 @@ void ACaretaker::LoadDemo()
     if(!PauseNote.StartsWith(TEXT("Loaded"))) return;
     InventoryOpen=false;
     RefreshCarry();
-    // Back to the lobby door, so a closed or occupied room never shuts the owner in.
+    ToLobby();
+}
+// Back to the lobby door, so a closed or occupied room never shuts the owner in.
+void ACaretaker::ToLobby()
+{
     if(const AActor* Start=UGameplayStatics::GetActorOfClass(this,APlayerStart::StaticClass()))
     {
         SetActorLocation(Start->GetActorLocation(),false,nullptr,ETeleportType::TeleportPhysics);
@@ -401,7 +405,8 @@ void ACaretaker::Announce(FString Text,float Seconds,bool Chime)
         ChimedAt=Now;
     }
     Notice=MoveTemp(Text);
-    NoticeEnd=Now+Seconds;
+    // Time to read it, however fast the debug menu has the game running.
+    NoticeEnd=Now+Seconds*FMath::Max(1.f,FFeel::GameSpeed);
 }
 
 UMaterialInstanceDynamic* ACaretaker::Tint(FColor Color)

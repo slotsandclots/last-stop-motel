@@ -172,7 +172,7 @@ struct FReception
     bool IsRefurbished(int32 Room) const { return Room>=0 && Room<MaxRooms && (Refurbished>>Room)&1; }
     // Tonight's rate for a room: the owner's rate plus the refurbished bonus. Guests already staying
     // keep the rate they checked in at.
-    int32 Price(int32 Room) const { return !IsOpen(Room)?0:FMath::Max(Prices[Room],Floor())+(IsRefurbished(Room)?RefurbBonus:0); }
+    int32 Price(int32 Room) const { return !IsOpen(Room)?0:FMath::Clamp(Prices[Room],Floor(),TopRate(Room))+(IsRefurbished(Room)?RefurbBonus:0); }
     // The lowest rate the desk allows right now: enough for one room to pay a night's power, the wages on
     // the books and its own supplies, so a motel selling one cheap room a night never runs down to a till
     // that can't buy what the next room needs. $55 with no staff, $70 with the housekeeper.
@@ -451,7 +451,7 @@ struct FReception
     {
         if(!IsOpen(Room)) return false;
         // A rate below today's lowest counts as the lowest, so the first + is a real $5 step.
-        const int32 Was=FMath::Max(Prices[Room],Floor());
+        const int32 Was=FMath::Clamp(Prices[Room],Floor(),TopRate(Room));
         const int32 Now=FMath::Clamp(Was+Delta*RateStep,Floor(),TopRate(Room));
         if(Now==Was) return false;
         Prices[Room]=Now;
@@ -653,6 +653,8 @@ struct FReception
     // Boxes the stock runner put away today, and on the day that last closed.
     int32 BoxesRun=0;
     int32 BoxesRunClosed=0;
+    // Day-trippers who stopped for the donut on the day that last closed. Not saved: a loaded game shows no summary.
+    int32 TrippersClosed=0;
     // What the owner can spend right now without touching tonight's power, water and wages.
     int32 Spendable() const { return FMath::Max(0,Books.Cash-NightlyCost-WagesDue-OwedPower-OwedWages); }
     // What a purchase of this kind may use. With no guest staying, the night cannot end yet, so supplies
@@ -665,7 +667,8 @@ struct FReception
     }
     bool Buy(ELedger Kind,int32 Cost)
     {
-        return Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost);
+        // Only the debug menu makes anything free. It leaves nothing to write down.
+        return Cost==0 || (Cost<=Budget(Kind) && Books.Spend(Day,Kind,Cost));
     }
     static inline int32 ThankYouTip=8;
     static const TCHAR* AskText(uint8 Kind) { return Kind==GuestAsk::Towels?TEXT("extra towels"):TEXT("a wake-up call"); }
@@ -711,7 +714,8 @@ struct FReception
         for(FStay& S:Stays)
             if(S.Visitor!=INDEX_NONE && S.AskState==EAskState::Quiet) S.AskState=EAskState::Dropped;
         // The day's donut souvenirs are counted first, so they can help pay the bills.
-        if(const int32 Trippers=DayTrippers()) Books.Record(Day,ELedger::Souvenirs,Trippers*FSiteWorks::SouvenirPrice);
+        TrippersClosed=DayTrippers();
+        if(const int32 Trippers=TrippersClosed; Trippers*FSiteWorks::SouvenirPrice) Books.Record(Day,ELedger::Souvenirs,Trippers*FSiteWorks::SouvenirPrice);
         // Pay what the till holds now; the rest waits for the morning's first bill.
         const int32 Power=FMath::Min(NightlyCost,Books.Cash);
         Books.Record(Day,ELedger::Operating,-Power);

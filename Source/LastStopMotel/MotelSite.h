@@ -402,10 +402,14 @@ public:
 private:
     void StartTuning();
     void ApplyLook();
+    void ApplySpeed();
     bool MarkDebug();
     FString UndoDebug();
     FString SkipNight();
     void ShowOwned();
+    // Going back takes a second press: real seconds from which it counts, and until when.
+    double GoBackFrom=0;
+    double GoBackUntil=0;
     // Kept in the save (SaveState.h).
     bool DebugUsed=false;
     bool DebugLevels=false;

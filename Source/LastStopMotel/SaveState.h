@@ -386,8 +386,8 @@ struct FMotelSnapshot
                 S.Get(Key(TEXT("receipt"), I, TEXT("night")), 1, 1, D.Day),
                 S.Get(Key(TEXT("receipt"), I, TEXT("stars")), 5, 1, 5),
                 // A tip can be a thank-you for an answered call plus one from a guest who loved the room's theme,
-                // or a VIP's.
-                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, FReception::ThankYouTip + FRoomThemes::BestTip + FVips::BestTip)};
+                // or a VIP's. The debug menu can make them any size.
+                S.Get(Key(TEXT("receipt"), I, TEXT("tip")), 0, 0, Big)};
             Bill.Noisy = S.Get(Key(TEXT("receipt"), I, TEXT("noisy")), 0) != 0;
             Bill.Over = S.Get(Key(TEXT("receipt"), I, TEXT("over")), 0, 0, Big);
             Bill.Missed = uint8(S.Get(Key(TEXT("receipt"), I, TEXT("missed")), GuestAsk::None, GuestAsk::None, GuestAsk::WakeUp));

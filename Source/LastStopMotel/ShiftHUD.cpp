@@ -301,7 +301,7 @@ void AShiftHUD::DrawHUD()
                 const FString VendLabel=Vended&&Vend.Night==Closed?FString::Printf(TEXT("Ice and vending  /  %d sold, %d ice"),
                     Vend.Items,Vend.IceBags):FString(TEXT("Ice and vending"));
                 Row(VendLabel,Money(Vended),Vended?Mint:Muted);
-                if(Gifts) Row(FString::Printf(TEXT("Donut souvenirs  /  %d day-trippers"),Gifts/FSiteWorks::SouvenirPrice),Money(Gifts),Mint);
+                if(Gifts) Row(FString::Printf(TEXT("Donut souvenirs  /  %d day-trippers"),D.TrippersClosed),Money(Gifts),Mint);
                 const FMotelEventResult& Party=Site.EventBook().Last;
                 if(Hosted)
                 {

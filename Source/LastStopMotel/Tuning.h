@@ -78,11 +78,13 @@ struct FKnob
     float Value() const { return Whole ? float(*Whole) : Part ? *Part : Held; }
     bool IsNumber() const { return Do == EDebugDo::None; }
     bool Moved() const { return IsNumber() && !FMath::IsNearlyEqual(Value(), Usual, Step * .01f); }
+    // Whether whole steps show in full with this many parts to 1.
+    bool Exact(int32 Parts) const { return FMath::IsNearlyEqual(Step * Parts, float(FMath::FloorToInt(Step * Parts + .5f)), .001f) && Step * Parts > .5f; }
     // The number as the menu shows it.
     FString Text() const
     {
         const float V = Value();
-        const int32 Places = Step >= 1 ? 0 : Step >= .1f ? 1 : Step >= .01f ? 2 : 3;
+        const int32 Places = Exact(1) ? 0 : Exact(10) ? 1 : Exact(100) ? 2 : 3;
         const FString Number = Places == 0 ? FString::Printf(TEXT("%.0f"), V) : Places == 1 ? FString::Printf(TEXT("%.1f"), V) :
             Places == 2 ? FString::Printf(TEXT("%.2f"), V) : FString::Printf(TEXT("%.3f"), V);
         return Unit == FString(TEXT("$")) ? (V < 0 ? FString(TEXT("-$")) + FString::Printf(TEXT("%.0f"), -V) : Unit + Number) : Number + Unit;

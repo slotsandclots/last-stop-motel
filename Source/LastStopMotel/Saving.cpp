@@ -74,7 +74,7 @@ void AMotelSite::Apply(const FMotelSnapshot& S)
     Register.Note.Empty();
     Bulbs=S.Bulbs;
     DebugUsed=S.DebugUsed;
-    DebugLevels=S.DebugLevels;
+    DebugLevels=S.DebugLevels || FMotelGrowth::StarsMoved();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I)
     {
         Rooms[I]=S.Rooms[I];

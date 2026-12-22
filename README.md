@@ -211,7 +211,8 @@ The pages are **Money** (every price, the night's costs and tips), **Guests** (h
 **Shortcuts** saves waiting: add cash, skip to the next morning, ready every room, fill the shelves, deliver now, add reviews, bring a VIP, offer an event, break or mend things, own everything, see the ending or the opening, and run the game faster.
 
 - Changed numbers are kept in `Saved/DebugTuning.txt`, apart from the motel's save, so they are still there next time. **Put every number back to usual** on the Shortcuts page undoes them all. Deleting the file does the same.
-- The first shortcut that changes the motel keeps a copy of it first. **Go back to before I used shortcuts** brings that copy back and saves it, so anything played since then is lost.
+- The first shortcut that changes the motel keeps a copy of it first. **Go back to before I used shortcuts**, pressed twice, brings that copy back and saves it, so anything played since then is lost.
+- If you make the ending easier, it starts with the next bill or big purchase.
 - Moving the review stars for a level never takes away anything the motel already owns.
 - To make a number you like permanent, send the file along, or change the number where it is defined in the code.
 
