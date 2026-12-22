@@ -71,7 +71,7 @@ struct FObjectiveLine
 struct FPagePaint
 {
     static constexpr double Least = 4.5;
-    static FLinearColor Page() { return FLinearColor(.95f, .96f, .95f, .99f); }
+    static FLinearColor Page() { return FLinearColor(.95f, .96f, .95f); }
     static FLinearColor Row() { return FLinearColor(.87f, .91f, .9f); }
     static FLinearColor Key() { return FLinearColor(.78f, .84f, .83f); }
     // The button of something already owned, hired or built.
