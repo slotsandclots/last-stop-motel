@@ -11,7 +11,7 @@
   "african": 0.018,
   "asian": 0.099
  },
- "height_m": 2.1287,
+ "height_m": 2.1279,
  "phenotype": {
   "gender": 1.0,
   "age": 0.538,
@@ -79,7 +79,7 @@
   "fabric_cotton__6B4726",
   "fabric_cotton__8A6A42",
   "fabric_cotton__A9794A",
-  "fabric_cotton__B78858",
+  "fabric_cotton__A97B4C",
   "fabric_cotton__D2682F",
   "fabric_cotton__D9A08A",
   "fabric_cotton__EBD8B6",
@@ -88,7 +88,7 @@
   "leather__8A5A24",
   "plastic_char__B4565A"
  ],
- "tris": 81175,
+ "tris": 90775,
  "hurry_cycle_m": 2.965,
  "qa": {
   "ok": false,
@@ -108,35 +108,35 @@
   "inward_area_fraction": {
    "antlers": 0.2225,
    "body": 0.0346,
-   "bodyFuzz": 0.0473,
+   "bodyFuzz": 0.0029,
    "brows": 0.3841,
    "buttons": 0.4688,
    "chin": 0.2805,
    "cuffs": 0.4641,
    "ears": 0.0586,
-   "earsFuzz": 0.1685,
+   "earsFuzz": 0.1059,
    "earsIn": 0.0503,
    "glint": 0.0,
    "head": 0.0,
-   "headFuzz": 0.0002,
+   "headFuzz": 0.0,
    "iris": 0.0,
    "jacket": 0.0,
    "mouth": 0.3252,
    "muzzle": 0.2991,
-   "muzzleFuzz": 0.2374,
+   "muzzleFuzz": 0.2494,
    "name": 0.0,
    "nose": 0.3937,
    "noseGl": 0.4357,
    "number": 0.0023,
    "outfit": 0.0733,
-   "paw_l": 0.0605,
-   "paw_r": 0.061,
+   "paw_l": 0.017,
+   "paw_r": 0.017,
    "pupils": 0.0,
    "shoes": 0.0,
    "socks": 0.0,
    "sockStripe": 0.0724,
    "tail": 0.2793,
-   "tailFuzz": 0.3521,
+   "tailFuzz": 0.3341,
    "teeth": 0.3863,
    "toes": 0.3993,
    "tongue": 0.3006,
@@ -174,6 +174,25 @@
     "bag in legs (4 verts)"
    ],
    [
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90821",
+    "hurry CYCLE 2.965",
+    "bag in legs (4 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90775",
     "hurry CYCLE 2.965",
     "bag in legs (3 verts)"
    ]
