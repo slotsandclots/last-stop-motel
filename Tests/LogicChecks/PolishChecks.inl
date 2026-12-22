@@ -66,6 +66,22 @@ static void QuietLineChecks()
     FVending Corner;
     FRoomThemes Decor;
     CHECK(FQuietLine::Next(Desk, Corner, Decor) == FString::Printf("Next hire: a housekeeper, $%d a night", FReception::WageOf(Crew::Housekeeper)), "It names the next rung of the staff ladder first");
+    CHECK(FQuietLine::Goal(Desk, Corner, Decor).Contains("machine"), "While the day's end says what to save for, staffed or not");
+    {
+        // A motel that has earned the lot, with nobody hired: the way to morning names the lot, and so does a quiet moment once it is paid for.
+        FReception Grown;
+        for (int32 K = 0; K < 40; ++K) Grown.Receipts.Add({0, 0, 65, 1, 5});
+        Grown.Stays[3].Visitor = 0;
+        Grown.Works = uint8(1 << SiteWork::Sign | 1 << SiteWork::Donut);
+        Grown.Wing = true;
+        Grown.Books.Cash = FReception::NightlyCost + 1;
+        const FString Saving = FString::Printf("Save $%d more for a repaved lot", FSiteWorks::Plan(SiteWork::Lot).Price - 1);
+        const bool Poor = FQuietLine::Goal(Grown, Corner, Decor) == Saving && FQuietLine::Next(Grown, Corner, Decor).StartsWith("Next hire");
+        Grown.Books.Cash = 5000;
+        const FString Rich = FString::Printf("You can afford a repaved lot: $%d", FSiteWorks::Plan(SiteWork::Lot).Price);
+        CHECK(Poor && FQuietLine::Goal(Grown, Corner, Decor) == Rich && FQuietLine::Next(Grown, Corner, Decor) == Rich,
+            "Something big the motel has earned comes before a machine, and before the next hire once the till can pay for it");
+    }
     Desk.OnBooks = 15;
     Desk.Books.Cash = 0;
     const FString Broke = FQuietLine::Next(Desk, Corner, Decor);
@@ -82,7 +98,7 @@ static void QuietLineChecks()
     for (int32 Reviews = 0; Reviews <= 120; Reviews += 15)
         for (int32 Cash = 0; Cash <= 6000; Cash += 500)
             for (int32 Have = 0; Have < 64; ++Have)
-                for (int32 Staff = 14; Staff < 16; ++Staff)
+                for (int32 Staff : {0, 14, 15})
                 {
                     FReception D;
                     FVending V;
@@ -94,11 +110,11 @@ static void QuietLineChecks()
                     D.Wing = (Have & 2) != 0;
                     D.Works = uint8(Have & 4 ? 7 : 0);
                     for (int32 S = 0; S < Suite::Count; ++S) if ((Have >> (3 + S)) & 1) T.Rooms[S] = RoomTheme::FirstSuite + S;
-                    const FString Says = FQuietLine::Next(D, V, T);
-                    Always &= !Says.IsEmpty();
-                    Longest = FMath::Max(Longest, Says.Len());
-                    for (const FQuietLine::FGoal& Goal : FQuietLine::Goals(D, V, T))
-                        if (Says.StartsWith("You can afford") && Says.Contains(Goal.Name)) True &= Goal.Price <= Goal.Purse && Goal.Earned(D);
+                    const FString Says = FQuietLine::Next(D, V, T), Goal = FQuietLine::Goal(D, V, T);
+                    Always &= !Says.IsEmpty() && !Goal.IsEmpty() && !Goal.Contains("hire");
+                    Longest = FMath::Max(Longest, FMath::Max(Says.Len(), Goal.Len()));
+                    for (const FQuietLine::FGoal& One : FQuietLine::Goals(D, V, T))
+                        if (Goal.StartsWith("You can afford") && Goal.Contains(One.Name)) True &= One.Price <= One.Purse && One.Earned(D);
                     if (Have == 63 && Staff == 15) True &= FQuietLine::Goals(D, V, T).Num() == 0;
                 }
     CHECK(Always && Longest <= 52, "It always has something to say, on one row");

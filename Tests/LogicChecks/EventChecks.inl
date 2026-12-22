@@ -249,14 +249,16 @@ static void EventChecks()
             }
             // The grade counts what is missing, less what the crowd forgives.
             for (int32 Marks = 0; Marks <= All; ++Marks)
+            for (int32 Crates = 0; Crates <= E::Spots; ++Crates)
             {
+                if ((Crates == E::Spots) != ((Marks & SetUpBit) != 0)) continue;
                 int32 Short = 0;
                 for (int32 I = 0; I < P.Needs - 1; ++I) Short += !((Marks >> I) & 1);
-                Graded &= E::GradeOf(K, Marks) == FMath::Clamp(2 - FMath::Max(0, Short - P.Forgives) - !(Marks & SetUpBit), 0, 2);
+                Graded &= E::GradeOf(K, Marks, Crates) == FMath::Clamp(2 - FMath::Max(0, Short - P.Forgives) - (E::Spots - Crates), 0, 2);
             }
         }
         CHECK(Lists && Steps, "Every line of every list can be done, fails only for its own reason, and the objective line says what is missing");
-        CHECK(Graded, "One thing missing is a fair day and two or more a poor one, and the convention lets one thing pass, but never the set-up");
+        CHECK(Graded, "One thing missing is a fair day and two or more a poor one, each crate left shut is one of them, and the convention lets one thing pass, but never a crate");
         FEventWorld W;
         W.Book(MotelEvent::Wedding);
         W.Desk.CheckIn(0, W.Rooms[0]);
@@ -276,8 +278,8 @@ static void EventChecks()
                 W.Book(K);
                 W.Desk.CheckIn(0, W.Rooms[0]);
                 const FMotelEventPlan& P = E::Plan(K);
-                // One crate opened is a start: a fair day with everything else done.
-                for (int32 I = 0; I < (Grade == 2 ? E::Spots : Grade); ++I) W.Events.SetUp(I);
+                // One crate left shut with everything else done is a fair day. One crate opened is a poor one.
+                for (int32 I = 0; I < Grade + 1; ++I) W.Events.SetUp(I);
                 if (Grade < 2 && P.Forgives) W.Shelf = FSupplyStock{{0, 0, 0}, {0, 0, 0}};
                 if (Grade == 0) for (int32 I = 1; I < R::MaxRooms; ++I) W.Rooms[I].Restore(int32(ERoomState::Dirty), Chore::Full);
                 if (Grade == 0 && !P.Forgives) W.Shelf = FSupplyStock{{0, 0, 0}, {0, 0, 0}};
@@ -309,12 +311,28 @@ static void EventChecks()
                     W.Book(K);
                     W.Desk.CheckIn(0, W.Rooms[0]);
                     Shambles &= W.Dusk() && W.Events.Last.Grade == 0 && W.Events.Last.Bare && !W.Events.GlowUntil && E::After(W.Events.Last).Len() <= 66;
-                    // The cans cost the motel a dollar each.
-                    const int32 Net = W.Events.Last.Total() - E::Plan(K).UpFront - W.Events.Last.Cans;
+                    // The cans cost the motel a dollar each. Whatever is left in the lot to clear the next day counts too.
+                    int32 Net = W.Events.Last.Total() - E::Plan(K).UpFront - W.Events.Last.Cans;
+                    for (int32 I = 0; I < E::Spots; ++I) Net += W.Events.HeapAt(I) ? E::HeapPays : 0;
                     Best = FMath::Max(Best, Net);
                     Worst = FMath::Min(Worst, Net);
                 }
         std::printf("        (an event accepted and ignored: $%d at best, $%d at worst)\n", Best, Worst);
+        int32 Press = -1000;
+        for (int32 K = 0; K < E::Count; ++K)
+        {
+            FEventWorld W;
+            for (int32 I = 0; I < R::ReviewWindow; ++I) W.Desk.Receipts.Add(FReceipt{0, 0, 70, 1, 5});
+            W.Machines.ItemPrice = 3;
+            W.Book(K);
+            W.Desk.CheckIn(0, W.Rooms[0]);
+            W.Events.SetUp(0);
+            Shambles &= W.Dusk() && W.Events.Last.Grade == 0;
+            int32 Net = W.Events.Last.Total() - E::Plan(K).UpFront - W.Events.Last.Cans;
+            for (int32 I = 0; I < E::Spots; ++I) Net += W.Events.HeapAt(I) ? E::HeapPays : 0;
+            Press = FMath::Max(Press, Net);
+        }
+        CHECK(Press < 0, "Nor does one press on one crate, with everything else done, pay back the money up front");
         CHECK(Shambles && Best < 0 && Worst >= -40, "An event accepted and ignored is always a shambles, never makes money and loses $40 at most");
 
         // The convention leaves enough cans for the night's guests, and buys none too dear or out of order.
@@ -322,6 +340,14 @@ static void EventChecks()
         W.Book(MotelEvent::Bigfoot);
         W.Desk.Next = 0;
         W.Desk.CheckIn(0, W.Rooms[0]);
+        for (int32 I = 0; I < E::Spots; ++I) W.Events.SetUp(I);
+        FEventWorld Bare = W;
+        Bare.Events.Done = 0;
+        Bare.Dusk();
+        FEventWorld Pair = W;
+        Pair.Events.Done = 5;
+        Pair.Dusk();
+        CHECK(!Bare.Events.Heaps && Pair.Events.Heaps == 5, "A heap of cans is only left at what was set up");
         FEventWorld Few = W, Dear = W, Jam = W;
         Few.Machines.Stock = 5;
         Few.Dusk();
@@ -336,6 +362,18 @@ static void EventChecks()
         Left.Morning(Few.Desk, Few.Machines, Few.News);
         const int32 Cash = Few.Desk.Books.Cash;
         const bool Cleared = Left.Heaps == 7 && Left.ClearHeap(1, Few.Desk) && !Left.ClearHeap(1, Few.Desk) && !Left.ClearHeap(5, Few.Desk) && Few.Desk.Books.Cash == Cash + E::HeapPays;
+        // The glow is on Tab with its last day, then gone.
+        FReception Glow;
+        E Word;
+        Word.GlowUntil = 23;
+        bool Told = true;
+        for (int32 Day = 20; Day < 27; ++Day)
+        {
+            Glow.Day = Day;
+            Word.Tell(Glow);
+            Told &= Word.GlowLine(Glow) == (Day <= 23 ? FString("Guests hope to pay $5 more through day 23") : FString());
+        }
+        CHECK(Told, "While a great event is still talked about, Tab says what it is worth and when it ends");
         ++Few.Desk.Day;
         Left.Morning(Few.Desk, Few.Machines, Few.News);
         CHECK(Cleared && !Left.Heaps && !Left.ClearHeap(0, Few.Desk), "Its heaps of cans pay $5 each the next day, once, and are gone the day after");

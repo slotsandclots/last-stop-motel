@@ -118,7 +118,10 @@ static void ThemeChecks()
         CHECK(Decor.Buy(-1, 0, Desk) == EThemeSale::Unknown && Decor.Buy(4, 0, Desk) == EThemeSale::Unknown &&
             Decor.Buy(0, -1, Desk) == EThemeSale::Unknown && Decor.Buy(0, FRoomThemes::Count, Desk) == EThemeSale::Unknown &&
             Desk.Books.Cash == 150 && Desk.Books.Entries.IsEmpty(), "A room or theme that doesn't exist is refused and costs nothing");
-        // $150 in the till, $20 kept for power: $130 to spend.
+        // $150 in the till, $20 kept for power and $48 for supplies while nobody is staying: $82 to spend.
+        CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Short && Desk.Books.Cash == 150, "With nobody staying, a theme never takes the money for supplies");
+        Desk.Stays[3].Visitor = 0;
+        // With a guest it is $130.
         CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Flamingo && Desk.Books.Cash == 60 &&
             Desk.Books.Total(ELedger::Upgrades) == -90 && Desk.Books.Entries.Num() == 1, "A theme is paid for once, as an upgrade, and goes up in its room");
         CHECK(Decor.Buy(1, RoomTheme::Flamingo, Desk) == EThemeSale::Same && Desk.Books.Cash == 60, "Buying the theme a room already wears charges nothing");
@@ -131,9 +134,12 @@ static void ThemeChecks()
             "Themes leave tonight's power and water money in the till");
         Desk.Books.Record(Desk.Day, ELedger::RoomPayment, 125);
         // With a housekeeper hired, today's $35 wage is kept back too: $145 less $20 and $35 is $90, not $120.
+        Desk.Stays[3].Visitor = INDEX_NONE;
+        Desk.Stays[0].Visitor = 0;
         CHECK(Desk.Employ(Crew::Housekeeper) && Decor.Buy(3, RoomTheme::Atomic, Desk) == EThemeSale::Short && Desk.Books.Cash == 145 &&
             Decor.Buy(1, RoomTheme::Fishing, Desk) == EThemeSale::Done && Decor.In(1) == RoomTheme::Fishing && Desk.Books.Cash == 55 &&
             Decor.Themed() == 2, "Themes keep the housekeeper's wage back too, and a new theme replaces the old one at full price");
+        Desk.Stays[0].Visitor = INDEX_NONE;
         CHECK(Desk.CheckIn(0, Doors[0]) && Decor.Buy(0, RoomTheme::Flamingo, Desk) == EThemeSale::Occupied &&
             Decor.Check(0, RoomTheme::Flamingo, Desk) == EThemeSale::Occupied && Decor.In(0) == RoomTheme::None && Desk.Books.Cash == 55,
             "A room is not redecorated around a guest");

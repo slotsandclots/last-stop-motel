@@ -248,8 +248,9 @@ static void VipChecks()
         FMotel Dear;
         Dear.Bring(Marge);
         for (int32 I = 0; I < 4; ++I) Dear.Desk.Prices[I] = 80;
-        CHECK(FDeskClerk::Holding(Dear.Desk, Dear.Rooms, INDEX_NONE, &Dear.Book) == EClerkHold::Price && FDeskClerk::CanLower(Dear.Desk, Dear.Rooms),
-            "When every rate is over the pie champion's limit, the clerk asks the owner to lower one");
+        const int32 Pick = FDeskClerk::BestRoom(Dear.Desk, Dear.Rooms, INDEX_NONE, &Dear.Book);
+        CHECK(Pick != INDEX_NONE && FVips::Grants(Dear.Desk, Marge, Pick, FDeskClerk::Asks(Dear.Desk, Pick, &Dear.Book)) && !FVips::Grants(Dear.Desk, Marge, Pick, Dear.Desk.Price(Pick)),
+            "When every rate on the board is over the pie champion's limit, the clerk still asks no more than it");
     }
 
     // Saving.

@@ -258,7 +258,7 @@ static void SuiteChecks()
                                 Desk.Prices[Room] = Price;
                                 if (!FDeskClerk::Suits(Desk, Doors, Room, &Book)) continue;
                                 ++Sold;
-                                Clerks &= Desk.Price(Room) <= Desk.WillPayIn(G, Room) + FDeskClerk::Charm && !(R::Profile(G).Quiet && Desk.Noisy(Room));
+                                Clerks &= FDeskClerk::Asks(Desk, Room, &Book) <= Desk.WillPayIn(G, Room) + FDeskClerk::Charm && !(R::Profile(G).Quiet && Desk.Noisy(Room));
                             }
                         }
         CHECK(Tried > 1500 && Floors, "A suite never changes the lowest rate or what a guest pays for any other room");

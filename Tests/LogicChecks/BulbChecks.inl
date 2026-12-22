@@ -74,17 +74,17 @@ static void BulbChecks()
     CHECK(Lamps.Fit(2, Desk) == B::Price && !Lamps.Dark(2) && Desk.Books.Cash == Before - 4 && Desk.Books.Total(ELedger::Upgrades) == -4 &&
         Lamps.Fitted == 1 && Lamps.Fit(2, Desk) == INDEX_NONE && Desk.Books.Cash == Before - 4, "A new bulb costs $4, once");
     bool Never = true;
-    for (int32 Cash = 0; Cash <= 40; ++Cash)
+    for (int32 Cash = 0; Cash <= 90; ++Cash)
         for (int32 Wage : {0, 35})
         {
             R Poor;
             Poor.Books.Cash = Cash;
             Poor.WagesDue = Wage;
-            const int32 Spare = Poor.Spendable();
+            const int32 Spare = Poor.ProjectBudget();
             B Dim;
             Dim.Blow(1, 4);
             const int32 Paid = Dim.Fit(1, Poor);
-            Never &= Paid == FMath::Min(4, Spare) && !Dim.Dark(1) && Poor.Books.Cash == Cash - Paid && Poor.Spendable() == Spare - Paid && Poor.Books.Cash >= 0;
+            Never &= Paid == FMath::Min(4, Spare) && !Dim.Dark(1) && Poor.Books.Cash == Cash - Paid && Poor.ProjectBudget() == Spare - Paid && Poor.Books.Cash >= 0;
         }
     CHECK(Never, "Whatever is in the till, the bulb is fitted, and it never touches the money kept for tonight");
     Desk.Books.Cash = 0;

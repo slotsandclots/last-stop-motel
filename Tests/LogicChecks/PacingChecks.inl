@@ -118,7 +118,7 @@ namespace PacingSim
             return List;
         }
         // The money for a goal right now, by the game's own rule for that kind of purchase, less the owner's cushion.
-        int32 MoneyFor(int32 G) const { return FMath::Max(0, (G < Lot ? M.Desk.Spendable() : M.Desk.ProjectBudget()) - H.Cushion); }
+        int32 MoneyFor(int32 G) const { return FMath::Max(0, M.Desk.ProjectBudget() - H.Cushion); }
         // A plain room for a kit from the near end, or for a suite from the far end.
         int32 EmptyRoom(bool Far) const
         {
@@ -263,7 +263,7 @@ namespace PacingSim
             }
             for (int32 I = 0; I < FMotelEvents::Spots && H.Events == 2; ++I) Events.SetUp(I);
             Shop(Line);
-            while (M.Corner.CanLoad() && D.Buy(ELedger::Supplies, FVending::CasePrice)) M.Corner.Load();
+            while (M.Corner.CanLoad() && FVending::OrderCase(D)) M.Corner.Load();
             if (M.Corner.Has(Machine::Vending)) M.Corner.ItemPrice = 3;
             while (Seat()) {}
             // Never stuck: somebody is staying every night, so every night can end.
