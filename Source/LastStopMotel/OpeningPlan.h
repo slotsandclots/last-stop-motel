@@ -587,7 +587,8 @@ struct FOpeningPlan
         const FLinearColor Dusk(.80f, .74f, .92f), Dark(.40f, .52f, .95f);
         S.Strength = Strength * (Night ? Mix(.12, .32, Rise) : Mix(.12, 1., Rise));
         // The motel's front is in its own shade by evening, so there the sky's light has to go for it to look like dusk.
-        const double Evening = Go < .5 ? Ease(.28, .42, Go) : 0.;
+        // It holds until the middle of the night, or the sky's light would jump up as the moon takes over.
+        const double Evening = Go < .62 ? Ease(.28, .42, Go) : 0.;
         S.Sky = Sky * Mix(Mix(1.35, .5, Evening), Night ? .6 : 1., Rise);
         S.Tint = Night ? Blend(Dawn, Moon, Ease(0, .16, Height)) : Blend(Dawn, Day, Rise);
         S.SkyTint = Night ? Blend(Dusk, Dark, Rise) : Blend(Blend(Dusk, FLinearColor(.5f, .55f, 1.1f), Evening), White, Rise);
@@ -595,8 +596,9 @@ struct FOpeningPlan
         S.Dim = Night ? 1. : 1. - Rise;
         if (T >= FaceAt && T < CheerAt) S.Sky *= 2.;
         const FLinearColor Low(3.6f, 1.6f, 1.6f), Midnight(.035f, .055f, .13f), Noon(1.f, 1.f, 1.f);
+        // The night sky holds until the moon is almost down: any sooner and it goes pink, dark and pink again.
         // The pink they started in clears to the day's blue, and the new morning does the same up to the game's own sky.
-        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, .22, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
+        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, Go < .62 ? .22 : .07, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
             Blend(Low, Blend(FLinearColor(2.4f, 2.2f, 2.4f), Noon, Ease(.84, .97, Go)), Ease(0, .46, Height)));
         return S;
     }

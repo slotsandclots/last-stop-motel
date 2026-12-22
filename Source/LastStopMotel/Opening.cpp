@@ -44,7 +44,9 @@ namespace
     const FVector LetterHook(-291,-512,326);
     constexpr double LetterDrop=43;
     // Where the O belongs, from that hook.
-    const FVector LetterHome(5,-10,11);
+    const FVector LetterHome(5,-6,11);
+    // How far through its repair the O is home, and the finished word takes over from it.
+    constexpr double LetterLands=.6;
     // How a run-down piece goes: pulled off and dropped, shrunk away, lifted off, put back straight, or tossed aside.
     namespace OpeningWay { enum EWay : uint8 { Drop, Shrink, Lift, Straighten, Toss }; }
     // How long each repair takes to happen. It has to be over before the next one starts.
@@ -851,8 +853,9 @@ void AMotelSite::MoveOpening()
     MoveOpeningLoose();
     MoveOpeningRepairs();
     MoveOpeningBulbs();
-    // The mended O takes its place among the letters once it has swung home.
-    const bool Whole=Repaired(OpeningWreck::Letters,T)>=1;
+    // The mended O takes its place among the letters the moment it is home, and its hook goes with it.
+    const bool Whole=Repaired(OpeningWreck::Letters,T)>=LetterLands;
+    if(Whole) Set.Letter->SetVisibility(false,true);
     if(Whole!=Set.SignWhole)
     {
         Set.SignWhole=Whole;
@@ -909,7 +912,7 @@ void AMotelSite::MoveOpeningLoose()
     }
     Set.SparkGlow->SetIntensity(float(600.*Flash));
     // Its repair pulls it up to its place, where it rocks straight.
-    const double Home=Repaired(OpeningWreck::Letters,T), Pull=FOpeningPlan::Ease(0,.6,Home);
+    const double Home=Repaired(OpeningWreck::Letters,T), Pull=FOpeningPlan::Ease(0,LetterLands,Home);
     const double Wind=-8.+5.*FMath::Sin(T*2.1)+2.5*FMath::Sin(T*3.4+1.)+Kick;
     Set.Letter->SetRelativeRotation(FRotator(0,0,Wind*(1.-Pull)));
     Set.LetterFace->SetRelativeLocationAndRotation(FOpeningPlan::Mix({0,0,-LetterDrop},LetterHome,Pull),
@@ -1016,6 +1019,8 @@ void AMotelSite::MoveOpeningRepairs()
 void AMotelSite::MoveOpeningBulbs()
 {
     auto& Set=OpeningSet;
+    // The cinematic's bulbs go as the picture moves into the owner's eyes, so the game's own take over there.
+    if(OpeningTime>=FOpeningPlan::EyesAt) LightSignBulbs(true);
     const double On=OpeningTime-FOpeningPlan::JobStart(OpeningWreck::Power)-.12;
     for(int32 I=0;I<UE_ARRAY_COUNT(Set.Bulbs);++I)
     {
