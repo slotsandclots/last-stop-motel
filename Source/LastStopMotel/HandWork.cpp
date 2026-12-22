@@ -63,10 +63,12 @@ void AMotelSite::PutAway()
     if(!Working()) return;
     const int32 I=Hands.Room;
     const bool AtDesk=Hands.Task==Chore::Reception || Hands.Task==Chore::Computer || Hands.Task==Chore::Finds;
-    const bool Stockroom=Hands.Task==Chore::Stockroom;
+    const bool Stockroom=Hands.Task==Chore::Stockroom, Kitchenette=Hands.Task==Chore::Breakfast;
     Hands=FHandWork{};
     if(AtDesk) return;
     if(Stockroom) { DisplayStock(); return; }
+    // The iron goes on cooking.
+    if(Kitchenette) { MoveBreakfast(); SetActorTickEnabled(true); return; }
     Cloth->SetVisibility(false,true);
     UpdateTools(I);
 }
@@ -168,6 +170,7 @@ void AMotelSite::CancelGrip()
     Hands.Holding=false;
     if(Hands.Task==Chore::Reception || Hands.Task==Chore::Computer || Hands.Task==Chore::Finds) return;
     if(Hands.Task==Chore::Stockroom) DisplayStock();
+    else if(Hands.Task==Chore::Breakfast) GripBreakfast(false);
     else UpdateTools(Hands.Room);
 }
 
@@ -227,7 +230,7 @@ FString AMotelSite::Grip(bool Pressed)
     }
     if(H.Task==Chore::Finds)
     {
-        if(H.Fame) return {};
+        if(H.Fame || H.NightLog) return {};
         const int32 Button=FLostAndFound::Button(H.Cursor);
         if(Pressed) H.Grab=Button;
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
@@ -241,6 +244,7 @@ FString AMotelSite::Grip(bool Pressed)
         return {};
     }
     if(H.Task==Chore::Stockroom) { StockGrip(Pressed); return {}; }
+    if(H.Task==Chore::Breakfast) { GripBreakfast(Pressed); return {}; }
     if(!Pressed && H.Task==Chore::Trash && H.Grab!=INDEX_NONE && !H.Dragged)
     {
         if(H.Grab==2) return FinishWork();
@@ -293,6 +297,7 @@ FString AMotelSite::MoveTool(FVector2D Delta)
         if(H.Grab!=INDEX_NONE) DisplayStock();
         return {};
     }
+    if(H.Task==Chore::Breakfast) { StirBreakfast(Previous); return {}; }
     FWorkProgress& P=Partial[H.Room];
     if(H.Holding && H.Task==Chore::Sink)
     {

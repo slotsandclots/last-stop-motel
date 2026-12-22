@@ -84,12 +84,15 @@ void AMotelSite::Retune()
         for(USceneComponent* C:Board->GetAttachChildren())
             if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("$"))) Line->SetText(FText::FromString(Price));
     };
+    ShowBreakfast();
     for(int32 I=0;I<SiteWork::Count;++I) Letter(WorkBoards[I],FString::Printf(TEXT("$%d"),FSiteWorks::Plan(I).Price));
     if(WorkBoards[SiteWork::Lot])
         for(USceneComponent* C:WorkBoards[SiteWork::Lot]->GetAttachChildren())
             if(auto* Line=Cast<UTextRenderComponent>(C); Line && Line->Text.ToString().StartsWith(TEXT("Guests will pay")))
                 Line->SetText(FText::FromString(FString::Printf(TEXT("Guests will pay $%d more"),FSiteWorks::LotBudget)));
     for(int32 I=MotelPlan::FirstRooms;I<MotelPlan::MaxRooms;++I) Letter(Fixtures[I].Boards,FString::Printf(TEXT("$%d TO OPEN"),MotelPlan::WingPrice));
+    // The pool's board says its price, and its rules may have changed.
+    ShowPool();
     // More or fewer guests a day can put someone at the counter or send them on. A guest on the path keeps their figure.
     if(HasActorBegunPlay() && !Walking() && VisibleGuest!=Register.Customer()) ShowCustomer();
 }
@@ -214,6 +217,7 @@ void AMotelSite::ShowOwned()
     ShowRepairs();
     ShowWing();
     for(int32 I=0;I<MotelPlan::MaxRooms;++I) Refresh(I);
+    ShowBreakfast();
     if(!Walking()) ShowCustomer();
     SetActorTickEnabled(true);
 }
@@ -349,6 +353,10 @@ FString AMotelSite::DebugDo(EDebugDo What)
         Register.Refurbished=uint8((1<<FReception::FirstRooms)-1);
         Vending.Owned=uint8((1<<FVending::Count)-1);
         Register.Works=uint8((1<<SiteWork::Count)-1);
+        SwimPool.Built=PoolStage::Count;
+        SwimPool.Left=0;
+        ShowPool();
+        Kitchen.Owned=true;
         if(!Register.Wing)
         {
             Register.Wing=true;

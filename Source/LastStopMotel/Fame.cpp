@@ -95,7 +95,7 @@ void AMotelSite::EndFameShow()
 void AMotelSite::StartFameShow()
 {
     EndFameShow();
-    FameStory=FFame::Story(Register,Regulars,Finds,Tools,Themes,Vending,GoldRooms);
+    FameStory=FFame::Story(Register,Regulars,Finds,Tools,Themes,Vending,GoldRooms,SwimPool.Built);
     FameLeft=FFame::AfterSeconds;
     FameCardDue=true;
     SetActorTickEnabled(true);

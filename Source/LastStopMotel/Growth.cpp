@@ -17,10 +17,12 @@ void AMotelSite::NoteLevel()
     // A level that lets the owner buy something new out on the property says so, briefly.
     TArray<FString> Things;
     auto Add=[&Things](const TCHAR* Thing) { Things.Add(FString(Thing)); };
+    if(Was<FBreakfast::GateLevel && Level>=FBreakfast::GateLevel && !Kitchen.Owned) Add(TEXT("a breakfast counter"));
     if(Was<MotelPlan::WingLevel && Level>=MotelPlan::WingLevel && !Register.Wing) Add(TEXT("the closed wing"));
     if(Was<FSiteWorks::Plan(SiteWork::Lot).Level && Level>=FSiteWorks::Plan(SiteWork::Lot).Level && !Register.HasWork(SiteWork::Lot)) Add(TEXT("a repaved lot"));
     if(Was<FSiteWorks::Plan(SiteWork::Sign).Level && Level>=FSiteWorks::Plan(SiteWork::Sign).Level && !Register.HasWork(SiteWork::Sign)) Add(TEXT("a neon sign"));
     if(Was<FSiteWorks::Plan(SiteWork::Donut).Level && Level>=FSiteWorks::Plan(SiteWork::Donut).Level && !Register.HasWork(SiteWork::Donut)) Add(TEXT("a giant donut"));
+    if(Was<FSwimPool::Plan(0).Level && Level>=FSwimPool::Plan(0).Level && !SwimPool.Built && !SwimPool.Working()) Add(TEXT("a swimming pool"));
     // The suites are sold on the desk computer, not out on the property, but they are the biggest thing in there.
     int32 Grand=0;
     for(int32 S=0;S<Suite::Count;++S) Grand+=Was<FSuites::Plan(S).Level && Level>=FSuites::Plan(S).Level && !Themes.Built(S);

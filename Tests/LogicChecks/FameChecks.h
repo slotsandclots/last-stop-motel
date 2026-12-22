@@ -27,6 +27,7 @@ static FRoadToFive FameRoad(const FReception& Desk)
     Road.Photos = FRoadToFive::NeedPhotos;
     Road.Golden = FRoadToFive::NeedStars;
     Road.Events = FRoadToFive::NeedEvents;
+    Road.Pool = FRoadToFive::NeedPool;
     return Road;
 }
 

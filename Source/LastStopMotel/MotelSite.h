@@ -25,6 +25,9 @@
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "Pool.h"
+#include "Breakfast.h"
+#include "NightDesk.h"
 #include "Tuning.h"
 #include "MotelSite.generated.h"
 
@@ -321,6 +324,16 @@ public:
     bool CanHireRunner() const { return FStockRunner::Offered(Register) || Runner.Hired() || ((Register.Worked>>Crew::Runner)&1)!=0; }
     // One line on what the runner is doing, for the HUD and the Staff page.
     FString RunnerStatus() const;
+    // The night auditor, on the Staff page's third sheet, and the night log (NightDesk.h).
+    const FNightDesk& NightLog() const { return LateDesk; }
+    bool CanHireAuditor() const { return FNightDesk::Offered(Register) || Register.Employs(Crew::Auditor) || ((Register.Worked>>Crew::Auditor)&1)!=0; }
+    FString AuditorStatus() const;
+    // What the auditor expects of the coming night, for the page that closes the day. Empty without one or on a quiet night.
+    FString NightEve() const;
+    // Whether the clerk keeps a room back tonight.
+    bool HoldsRoom() const;
+    // The scripted playtest's pictures of the night desk. Does nothing in the real game.
+    bool StageNight(bool Full);
     // Things around the motel that are broken and waiting to be mended (Repairs.h).
     const FRepairs& Faults() const { return Repairs; }
     // Lamps with a blown bulb (Bulbs.h), and whether a room's lamp is lit now.
@@ -365,6 +378,11 @@ public:
     // Weekend events (Events.h): the offer or booking, and what its checklist looks at.
     const FMotelEvents& EventBook() const { return Events; }
     FMotelEventView EventView() const { return FMotelEventView{Register,Rooms,Vending,Repairs,Store}; }
+    // The breakfast counter in the lobby (Breakfast.h), and what is on the go there.
+    const FBreakfast& Breakfast() const { return Kitchen; }
+    const FBreakfastWork& BreakfastWork() const { return Pan; }
+    // The scripted playtest's breakfast counter and three guests to check out. Does nothing in the real game.
+    bool StageBreakfast();
     // The scripted playtest's way to see an event's day. Does nothing in the real game.
     bool StageEvent(int32 Kind);
     // More scenes for the scripted playtest's pictures (Staging.cpp). They do nothing in the real game.
@@ -372,6 +390,12 @@ public:
     bool StageCrew();
     bool StageSummary();
     bool StageDonut();
+    // The swimming pool (Pool.h). The rest is for the scripted playtest: the pool at any stage, with leaves in it or
+    // guests, how often the owner walked into it, and whether the opening has it out of sight.
+    const FSwimPool& PoolBook() const { return SwimPool; }
+    bool StagePool(int32 Built, int32 Left, bool Leafy, int32 Swimmers=0);
+    int32 SplashCount() const { return Splashes; }
+    bool PoolPutAway() const;
     // Where the stock runner figure stands now, in the site's own space.
     FVector RunnerSpot() const;
     // The next line about a regular (back in the lot, or what they said on leaving) when it is its turn
@@ -664,6 +688,60 @@ private:
     void RunnerClick(int32 Button);
     void SendRunnerHome();
     FString TakeRunnerNews();
+    // The breakfast counter (Breakfast.cpp): the crate it comes in until it is bought, then the counter.
+    FBreakfast Kitchen;
+    FBreakfastWork Pan;
+    // How far the things on the counter have moved, and the timers round them. None of it is saved.
+    struct FBreakfastShow
+    {
+        // The lid from shut to open, the waffle's trip to its plate, seconds of steam, and seconds until the owner
+        // steps back from a finished breakfast.
+        float Lid=0;
+        float Hop=0;
+        float Clock=0;
+        float Close=0;
+        // The colours and the pattern showing now.
+        int32 Crust=INDEX_NONE;
+        int32 Pattern=INDEX_NONE;
+        FString Lamp;
+        bool Smoke=false;
+        // How long the clerk has held the first bill today.
+        int32 HeldDay=0;
+        float Held=0;
+        // Paying takes a second press: world time from which it counts and until when, for the counter and its sign.
+        double AskFrom[2]={};
+        double AskUntil[2]={};
+    };
+    FBreakfastShow BreakfastShow;
+    FString BreakfastNews;
+    static constexpr int32 BreakfastBits=10, BreakfastPuffCount=5;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastCover;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastRig;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastPot;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastJug;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastLid;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastWaffle;
+    UPROPERTY() TObjectPtr<USceneComponent> BreakfastFruit[2];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastCoffee[3];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastFlat;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastLight;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastBumps[BreakfastBits];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BreakfastPuffs[BreakfastPuffCount];
+    UPROPERTY() TObjectPtr<UTextRenderComponent> BreakfastCard[3];
+    void BuildBreakfast();
+    void ShowBreakfast();
+    void MoveBreakfast();
+    bool TickBreakfast(float DeltaSeconds);
+    void ClearBreakfast();
+    void OpenBreakfast();
+    void GuideBreakfast();
+    void GripBreakfast(bool Pressed);
+    void StirBreakfast(FVector2D Previous);
+    FString ServeBreakfast();
+    FString BreakfastPrompt(bool ForSign) const;
+    FString UseBreakfast(bool ForSign);
+    bool ClerkWaits(float DeltaSeconds);
+    FString BreakfastLine() const;
     FDeskClerk Clerk;
     UPROPERTY() FTravelerRig ClerkRig;
     // The clerk's head nods forward for a nap, under a small "z z z".
@@ -778,6 +856,63 @@ private:
     int32 EventAnswer=0;
     double EventConfirmUntil=0;
     double EventConfirmFrom=0;
+    // The swimming pool (Pool.cpp): its board, what stands on its plot at each stage, what floats in the water, and
+    // the unseen blocks that make all of it solid.
+    FSwimPool SwimPool;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolRoot;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolFence;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolDigger;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolStakes;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolPit;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolMixer;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolWater;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolMurk;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolCrates;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolLounge;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolSlideParts;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolSlide;
+    UPROPERTY() TObjectPtr<USceneComponent> PoolLeaves[FPoolPlace::Spots];
+    UPROPERTY() TObjectPtr<USceneComponent> PoolOddities[FSwimPool::Odds];
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> PoolBlocks[FPoolPlace::MostBlocks];
+    // Five lines on each face of the board.
+    UPROPERTY() TObjectPtr<UTextRenderComponent> PoolBoardText[FSwimPool::BoardLines*2];
+    void BuildPool();
+    void BuildPoolWorks();
+    void BuildPoolWater();
+    void BuildPoolLounge();
+    void BuildPoolSlide();
+    // Brings the plot, its board and its swimmers in line with the rules' state.
+    void ShowPool();
+    // Puts the guests who swim today in the water, and as many others when a picture needs them.
+    void ShowSwimmers(int32 Extras=0);
+    // What the plot looked like when it was last shown, so whoever stands in it is moved only when it changes.
+    int32 PoolShape=INDEX_NONE;
+    // Figures now in the water, one bit each, and how often the owner has walked in.
+    int32 PoolFigures=0;
+    int32 Splashes=0;
+    double PoolConfirmUntil=0;
+    double PoolConfirmFrom=0;
+    FTimerHandle PoolTimer;
+    void WatchPool();
+    FString PoolPrompt(const FString& Tag) const;
+    FString PoolUse(const FString& Tag);
+    // The to-do line for leaves in the water, or nothing.
+    FString PoolLine() const;
+    // The night desk (NightDesk.cpp): the log, what the auditor leaves about, and the thermos for a full log.
+    FNightDesk LateDesk;
+    UPROPERTY() TObjectPtr<USceneComponent> NightBook;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> NightBookAim[2];
+    UPROPERTY() TObjectPtr<USceneComponent> NightKit;
+    UPROPERTY() TObjectPtr<UPointLightComponent> NightGlow;
+    UPROPERTY() TObjectPtr<USceneComponent> NightThermos;
+    void BuildNightDesk();
+    void ShowNightDesk();
+    void OpenNightLog();
+    FString NightLogPrompt() const;
+    void AuditorClick(int32 Button);
+    // Whether somebody odd is due once today closes, and what happens when they are.
+    bool OddNight() const;
+    void SettleNight();
     // The closed wing, Rooms 105 and 106 (Wing.cpp). The boards come down when the owner opens it.
     void BuildBoards(int32 Room);
     void ShowWing();

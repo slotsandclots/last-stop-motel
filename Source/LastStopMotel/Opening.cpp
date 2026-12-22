@@ -101,12 +101,19 @@ void AMotelSite::PlayOpening()
     for(auto& Rig:SuiteRigs) Hide(Rig,true);
     for(auto& Rig:GoldRigs) Hide(Rig,true);
     Hide(FameBanner,true);
+    Hide(BreakfastCover,true);
+    Hide(BreakfastRig,true);
     if(EventPlaques) Hide(EventPlaques->GetAttachParent(),true);
     for(auto& Rig:EventCrates) Hide(Rig,true);
     for(auto& Rig:EventHeaps) Hide(Rig,true);
     for(auto& Rig:EventSets) Hide(Rig,true);
     for(auto& Rig:EventDays) Hide(Rig,true);
     Hide(EventBunting,true);
+    Hide(PoolRoot,true);
+    // And what the nights have left on the front desk.
+    Hide(NightBook,true);
+    Hide(NightKit,true);
+    Hide(NightThermos,true);
     // Fireworks still in the air wait, and a blinking roadside sign isn't caught in a dark moment.
     for(auto& Spark:FameSparks) Hide(Spark,true);
     for(auto& Bit:FameConfetti) Hide(Bit,true);

@@ -19,7 +19,7 @@ namespace
     // Where a box that no longer fits is put down: along the lobby's window wall, or beside the ice machine.
     FVector PutDownSpot(int32 Item)
     {
-        return Item==FVending::BoxItem?FVector(285,1965,0):FVector(45,-600-55*Item,0);
+        return Item==FVending::BoxItem?FVector(285,1965,0):FVector(45,-90-55*Item,0);
     }
 }
 
@@ -262,7 +262,7 @@ void AMotelSite::RunnerClick(int32 Button)
     auto& S=Supplier;
     if(Button==FSupplier::RunnerTab)
     {
-        S.RunnerPage=!S.RunnerPage;
+        S.NextStaffSheet();
         S.Note.Empty();
         return;
     }

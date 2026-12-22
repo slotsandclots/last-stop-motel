@@ -142,6 +142,8 @@ void AMotelSite::ShowCustomer()
         Figures[VisibleGuest].Hit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
     VisibleGuest=Register.Customer();
+    // Whoever is in the pool, now that the last guest has reached their room.
+    ShowSwimmers();
     // Nobody speaks with the last guest's voice.
     if(VisibleGuest!=Before) AMotelSound::ForgetLine(this,true);
     if(VisibleGuest==INDEX_NONE) return;

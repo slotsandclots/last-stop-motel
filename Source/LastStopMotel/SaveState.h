@@ -16,9 +16,12 @@
 #include "Vip.h"
 #include "HallOfFame.h"
 #include "GoldStars.h"
+#include "Pool.h"
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "Breakfast.h"
+#include "NightDesk.h"
 
 // A saved game as plain "key=value" lines, one whole number per key. Keys that a build doesn't know are
 // ignored and missing keys fall back to defaults, so saves from older or newer builds still load.
@@ -147,10 +150,16 @@ struct FMotelSnapshot
     FRoomThemes Themes;
     // Which rooms are finished with a gold star (GoldStars.h).
     FGoldStars Gold;
+    // The swimming pool: its stages, its leaves and who swam (Pool.h).
+    FSwimPool Pool;
     // The day the motel reached five stars, if it has, and which events have gone well (Fame.h).
     FFame Fame;
     // The weekend event on offer or booked, and when the next may come (Events.h).
     FMotelEvents Events;
+    // The breakfast counter, its sign, and who has had breakfast this morning (Breakfast.h).
+    FBreakfast Breakfast;
+    // The night log, and the last night settled (NightDesk.h). Whether the auditor is hired is in the desk's books.
+    FNightDesk Night;
     // The debug menu's marks: whether one of its shortcuts was ever used on this motel, and whether it ever ran with
     // the levels moved. Either way what the motel owns stays on loading, though its reviews may not account for it.
     bool DebugUsed = false;
@@ -189,6 +198,7 @@ struct FMotelSnapshot
         S.Set(TEXT("handyman.seed.hi"), int32(Handyman.Seed >> 16));
         S.Set(TEXT("handyman.seed.lo"), int32(Handyman.Seed & 0xFFFF));
         S.Set(TEXT("runner.backpay"), Desk.RunnerBackPay);
+        S.Set(TEXT("auditor.backpay"), Desk.AuditorBackPay);
         S.Set(TEXT("runner.boxes"), Desk.BoxesRun);
         S.Set(TEXT("runner.boxesclosed"), Desk.BoxesRunClosed);
         S.Set(TEXT("runner.orders"), Runner.Orders);
@@ -227,6 +237,8 @@ struct FMotelSnapshot
             S.Set(Key(TEXT("receipt"), I, TEXT("missed")), R.Missed);
             S.Set(Key(TEXT("receipt"), I, TEXT("snubbed")), R.Snubbed);
             if (R.Critic) S.Set(Key(TEXT("receipt"), I, TEXT("critic")), R.Critic);
+            if (R.Swam) S.Set(Key(TEXT("receipt"), I, TEXT("swam")), 1);
+            if (R.Breakfast) S.Set(Key(TEXT("receipt"), I, TEXT("breakfast")), R.Breakfast);
         }
         // A closed wing has nothing to keep, so its rooms are written only once it is open.
         for (int32 I = 0; I < Desk.Rooms(); ++I)
@@ -314,8 +326,11 @@ struct FMotelSnapshot
         Vips.Write(S, Desk);
         Hall.Write(S);
         Gold.Save(S);
+        Pool.Save(S);
         Fame.Save(S);
         Events.Write(S);
+        Breakfast.Write(S);
+        Night.Write(S);
         if (DebugUsed) S.Set(TEXT("debug.used"), 1);
         if (DebugLevels || FMotelGrowth::StarsMoved()) S.Set(TEXT("debug.levels"), 1);
         return S.ToText();
@@ -372,7 +387,7 @@ struct FMotelSnapshot
         for (int32 I = 0; I < Entries; ++I)
         {
             const int32 Kind = S.Get(Key(TEXT("ledger"), I, TEXT("kind")), -1);
-            if (Kind < 0 || Kind > int32(ELedger::Events)) continue;
+            if (Kind < 0 || Kind > int32(ELedger::Breakfast)) continue;
             D.Books.Record(S.Get(Key(TEXT("ledger"), I, TEXT("day")), 1, 1, D.Day), ELedger(Kind),
                 S.Get(Key(TEXT("ledger"), I, TEXT("amount")), 0, -Big, Big));
         }
@@ -396,6 +411,10 @@ struct FMotelSnapshot
             // Only an ordinary walk-in is ever a critic.
             const int32 Critic = S.Get(Key(TEXT("receipt"), I, TEXT("critic")), 0, 0, CriticNote::All);
             if (Bill.Visitor < FReception::Count && (Critic & CriticNote::Seen)) Bill.Critic = uint8(Critic);
+            Bill.Swam = S.Get(Key(TEXT("receipt"), I, TEXT("swam")), 0) == 1;
+            // A byte no breakfast could have written counts as none.
+            const int32 Ate = S.Get(Key(TEXT("receipt"), I, TEXT("breakfast")), 0, 0, 255);
+            if (Fed::Kind(uint8(Ate)) != Fed::None && Fed::Kind(uint8(Ate)) < Fed::Kinds && Fed::Pattern(uint8(Ate)) < Waffle::Count) Bill.Breakfast = uint8(Ate);
             D.Receipts.Add(Bill);
         }
         // Older saves have no wing: it stays closed. An open wing needs the level its reviews earned.
@@ -509,6 +528,7 @@ struct FMotelSnapshot
         if (Dice) Out.ClerkSeed = Dice;
         // Older saves have no runner: nobody hired, nothing owed and automatic orders on for when one is.
         D.RunnerBackPay = S.Get(TEXT("runner.backpay"), 0, 0, Big);
+        D.AuditorBackPay = S.Get(TEXT("auditor.backpay"), 0, 0, Big);
         D.BoxesRun = S.Get(TEXT("runner.boxes"), 0, 0, Big);
         D.BoxesRunClosed = S.Get(TEXT("runner.boxesclosed"), 0, 0, Big);
         FStockRunner& Run = Out.Runner;
@@ -580,7 +600,10 @@ struct FMotelSnapshot
         // A motel that was famous when it was saved stays famous, and never celebrates again.
         Out.Fame.Load(S, D);
         Out.Gold.Load(S, D);
+        Out.Pool.Load(S, D);
         Out.Events.Read(S, D, V);
+        Out.Breakfast.Read(S, D);
+        Out.Night.Read(S, D);
         *this = Out;
         return true;
     }

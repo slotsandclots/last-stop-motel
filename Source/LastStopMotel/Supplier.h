@@ -40,6 +40,8 @@ struct FSupplier
     int32 StarAsked = INDEX_NONE;
     // The Staff page's second sheet, for the stock runner.
     bool RunnerPage = false;
+    // And its third, for the night auditor.
+    bool AuditorPage = false;
     // The room the Themes page is dressing: 0 for Room 101.
     int32 ThemeRoom = 0;
     // How many rooms the Themes page offers: four, or six once the wing is open. Set when the computer opens.
@@ -122,12 +124,22 @@ struct FSupplier
     // Staff page: one row per job up to the handyman. The stock runner has a sheet of their own.
     static constexpr double StaffStep = 84;
     static constexpr double StaffRowY(int32 Rung) { return UpgradeTop + Rung * StaffStep; }
-    static constexpr int32 StaffButtonOf(int32 Rung) { return Rung == Crew::Housekeeper ? StaffButton : Rung == Crew::Clerk ? ClerkButton : Rung == Crew::Handyman ? HandymanButton : RunnerButton; }
+    static constexpr int32 StaffButtonOf(int32 Rung) { return Rung == Crew::Housekeeper ? StaffButton : Rung == Crew::Clerk ? ClerkButton : Rung == Crew::Handyman ? HandymanButton : Rung == Crew::Runner ? RunnerButton : AuditorButton; }
     // The Staff page's button to and from the stock runner's sheet, and that sheet's own buttons: hire or let
     // go on the first row, and automatic orders on or off on the second.
     static constexpr int32 RunnerTab = 50;
     static constexpr int32 RunnerButton = 51;
     static constexpr int32 RunnerOrders = 52;
+    // The night auditor's sheet comes after the runner's: the same button at the top turns from one to the next. It has
+    // a button to hire or let go and one to keep a room back.
+    static constexpr int32 AuditorButton = 53;
+    static constexpr int32 AuditorHold = 54;
+    void NextStaffSheet()
+    {
+        const bool Auditor = RunnerPage;
+        RunnerPage = !RunnerPage && !AuditorPage;
+        AuditorPage = Auditor;
+    }
     static constexpr double RunnerTabX = 160;
     static constexpr double RunnerTabY = -215;
     static constexpr double RunnerTabHalfWidth = 110;
@@ -200,6 +212,12 @@ struct FSupplier
         if (StaffPage)
         {
             if (FMath::Abs(Cursor.X - RunnerTabX) <= RunnerTabHalfWidth && FMath::Abs(Cursor.Y - RunnerTabY) <= RunnerTabHalfHeight) return RunnerTab;
+            if (AuditorPage)
+            {
+                if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;
+                if (FMath::Abs(Cursor.Y - UpgradeTop) <= 28) return AuditorButton;
+                return FMath::Abs(Cursor.Y - (UpgradeTop + UpgradeStep)) <= 28 ? AuditorHold : INDEX_NONE;
+            }
             if (RunnerPage)
             {
                 if (FMath::Abs(Cursor.X - BuyX) > 90) return INDEX_NONE;

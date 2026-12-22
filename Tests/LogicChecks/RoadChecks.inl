@@ -115,7 +115,8 @@ static void RoadChecks()
         FRoomThemes Decor;
         FGoldStars Gold;
         FFame Fame;
-        auto Now = [&] { return Way::Of(Desk, Decor, Gold, Fame.Hosted); };
+        FSwimPool Swim;
+        auto Now = [&] { return Way::Of(Desk, Decor, Gold, Fame.Hosted, Swim); };
         bool Each = Now().Mask() == (1 << RoadStep::Level | 1 << RoadStep::Wing);
         CHECK(Now().Line(RoadStep::Donut) == FString(TEXT("The giant donut  /  $2400 at its board")), "Once the level and the rating are there, a line says the price");
         Desk.Works = 1 << SiteWork::Donut;
@@ -146,6 +147,9 @@ static void RoadChecks()
         CHECK(Now().Line(RoadStep::Stars) == FString(TEXT("Gold star rooms  /  5 of 6, next $5900")), "The gold stars' line says what the next one costs");
         Each &= !Now().All() && !FFame::Reached(Desk, Now()) && !Fame.Check(Desk, Now());
         Gold.Rooms = 0b111111;
+        Swim.Built = PoolStage::Count - 1;
+        Each &= !Now().All() && !Now().Met(RoadStep::Pool);
+        Swim.Built = PoolStage::Count;
         Each &= Now().All() && Now().Done() == RoadStep::Count;
         CHECK(Each, "Each line gets its tick from the motel's own records, and only then");
         CHECK(FFame::Rated(Desk) && Fame.Check(Desk, Now()) && Fame.Day == Desk.Day, "With 5.0 stars, the last gold star is what makes the motel famous, on the spot");

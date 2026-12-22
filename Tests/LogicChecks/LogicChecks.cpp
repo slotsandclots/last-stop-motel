@@ -17,6 +17,7 @@
 #include "Finds.h"
 #include "Regulars.h"
 #include "SaveState.h"
+#include "Breakfast.h"
 #include "Clerk.h"
 #include "Repairs.h"
 #include "OpeningSound.h"
@@ -1751,8 +1752,11 @@ static void RepairChecks()
 #include "BulbChecks.inl"
 // The road to five stars and the gold star rooms.
 #include "RoadChecks.inl"
+#include "PoolChecks.inl"
 
 // The whole economy, day 1 to the ending.
+#include "BreakfastChecks.inl"
+#include "NightChecks.inl"
 #include "PacingChecks.inl"
 #include "PlayReviewChecks.inl"
 // The debug menu and the numbers it changes.
@@ -1807,6 +1811,9 @@ int main(int Many, char** Words)
     BulbChecks();
     GoldStarChecks();
     RoadChecks();
+    PoolChecks();
+    BreakfastChecks();
+    NightChecks();
     PacingChecks();
     PlayReviewChecks();
     TuningChecks();

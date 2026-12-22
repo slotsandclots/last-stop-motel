@@ -16,6 +16,8 @@ namespace Chore
     // Fitting a new lamp bulb (Bulbs.h). It is a close-up like the others but never a chore a room keeps, so
     // it sits above the bits a room can hold.
     constexpr uint16 Bulb = 256;
+    // Making breakfast at the counter in the lobby (Breakfast.h).
+    constexpr uint16 Breakfast = 512;
 }
 
 struct FRoomTurnover

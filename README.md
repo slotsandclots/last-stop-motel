@@ -67,7 +67,7 @@ Every star in every review also counts toward the motel's **level**. Unlike the 
 | Level | Review stars needed | Who starts stopping by |
 |---|---|---|
 | 1. Roadside stop | 0 | The first six travelers |
-| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) and the closed wing can open (see The closed wing) |
+| 2. Worth the detour | 60 | Birdwatchers: Opal Finch hopes to pay about $90 and calls for a wake-up call. The parking lot can be repaved (see Fixing up the place) and the closed wing can open (see The closed wing). The breakfast counter is for sale (see Breakfast) |
 | 3. Local favorite | 200 | Touring musicians: Gus Novak hopes to pay about $95, leaves a full mess and calls for towels. A neon sign and the World's Largest Donut can go up (see Fixing up the place). The cowboy suite is for sale (see Themed suites) |
 | 4. Talk of the highway | 450 | Antique pickers: Lena Marsh hopes to pay about $105 and spends up to $5 an item at the drinks machine. The haunted and UFO suites are for sale (see Themed suites) |
 
@@ -78,7 +78,7 @@ Each new guest joins the others in turn at the desk and hopes to pay more than t
 The motel's long-term goal is to become famous, and that is the game's ending. It happens the first time both of these are true once the morning's last bill is in:
 
 - **The rating is 5.0:** every one of the last 8 reviews gave five stars.
-- **The motel is built up:** all seven things on the **road to five stars** are done.
+- **The motel is built up:** all eight things on the **road to five stars** are done.
 
 | On the road | What it takes |
 |---|---|
@@ -89,12 +89,13 @@ The motel's long-term goal is to become famous, and that is the game's ending. I
 | **Signed VIP photos** | five of the seven |
 | **Weekend events** | three that went fine or better, of any kind |
 | **Gold star rooms** | all six (see Gold star rooms) |
+| **The swimming pool** | all four stages finished (see Swimming pool) |
 
 Do them in any order. Once one is done it stays done, and nothing you choose can rule one out: a VIP who left unhappy comes back, and an event that went badly is followed by another offer. A bad review in the last 8 only delays the ending. Keep going and it drops out of the count. The last thing on the list can also finish the climb the moment you buy it, if the rating is 5.0 just then.
 
-**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the seven are done, how many of the last 8 reviews gave five stars and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). Below that is the list itself, each line with a tick or the one thing it needs next. The list makes way while you stand in a room that needs cleaning. A notice says when a line gets its tick.
+**Tab** shows the **road to five stars** under the day's panel at the top right: how many of the eight are done, how many of the last 8 reviews gave five stars and what is costing the most of them (rates over budget, quiet guests by the office, unanswered calls, special wishes missed, or things a critic found broken or empty). Below that is the list itself, each line with a tick or the one thing it needs next. The list makes way while you stand in a room that needs cleaning. A notice says when a line gets its tick.
 
-A motel that was already famous in an older save stays famous. A save from before this list counts every weekend event you have already held as one that went well.
+A motel that was already famous in an older save stays famous, with or without a pool. A save from before this list counts every weekend event you have already held as one that went well.
 
 On the day, fireworks and confetti go up over the sign and the lot, the bulbs on the sign chase, and a **FIVE STARS** banner goes up on top of the roadside sign, with five gold stars over the lobby door. A card tells the story of your run: the day, guests and five-star reviews, money taken and spent, purchases, gold star rooms, level, how the regulars feel, and things found, with a row of ticks for the road. If you are in the middle of a chore or at the desk, the card waits until you step back. If you save and quit before closing it, it comes back when you load. Press **E** to close it; the fireworks go on for another 30 seconds, so step outside.
 
@@ -143,7 +144,7 @@ All three works are kept in your save.
 
 Press **Tab** while walking to see supply counts, the chores left in each room, guests, bills and your most recent checkout rating. The bag holds two of each product, or four once you buy the cleaning cart. One unit is used only when its job is finished. Taking out the trash costs nothing. You can leave a job and come back without losing completed steps.
 
-The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the closed wing, the building works, a themed suite or a gold star room: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
+The **to-do line** at the top right says what to do next. Once the day's work is done, staff or no staff, it says **Advance to morning** and the big thing you're saving for, with how much more it takes. That is the breakfast counter, the closed wing, the building works, a themed suite, a gold star room or the pool's next stage: one you have earned and can pay for, or else the cheapest you have earned. Before you have earned any, it is a machine for the drinks corner, and then the level and rating the first big one needs. Once everything is bought, it names what the road to five stars still asks for. When something else needs you that evening, such as a VIP who wants cans, it says that instead.
 
 In a quiet moment while your staff have everything in hand, it says who is busy with what, and then the next person to hire, or a big thing you can already pay for. With everyone hired it is the same goal as at the day's end. A long line takes two rows.
 
@@ -229,7 +230,7 @@ On the pause screen (**Esc**):
 - **M** changes the sound volume (see Sound). It is kept apart from the motel's save.
 - **O** plays the opening again, then hands the motel back as it was.
 
-A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the housekeeper, the clerk, the handyman and the stock runner with their order switch, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
+A save keeps the day, cash and every ledger entry, the guests and their rooms, each room's remaining chores, any lamp with a blown bulb, your bag, the shelf and cartons, boxes waiting or on the way, your upgrades, the closed wing and building works once bought, the day the motel became famous, which rooms have a gold star, how many weekend events went well, how far the swimming pool has got, what floats in it and who swam, each room's theme or suite and whether its centrepiece is playing up, which VIPs have stayed and their signed photos, a weekend event on offer or booked and what is set up for it, the breakfast counter with its sign, the patterns you have seen and who has had breakfast this morning, the housekeeper, the clerk, the handyman, the stock runner with their order switch and the night auditor, the night log with every entry and the switch that keeps a room for 3 AM, anything the handyman has "improved", and the ice and drinks machines with their stock and price. Anything in motion starts fresh: guests are already in their rooms, the housekeeper and the runner start from the lobby and the handyman from the drinks corner, and a chore or a breakfast you were halfway through has to be done again. A box you or the runner were carrying goes back where it was picked up. After **L** you stand at the lobby entrance.
 
 The demo uses simple guest models and fixed walking routes. Guests appear at the counter for arrival and checkout. There is no overnight simulation inside the rooms.
 
@@ -317,6 +318,28 @@ About every two weeks an organiser leaves an offer on the board, **three days ah
 **The convention** needs a drinks machine. It buys up to 12 cans at your price, if that is $3 or less, but only the ones tonight's guests and the neon sign's drivers don't want. A full machine and no neon sign usually means all 12. With the sign up it is more like 5 to 11 with four rooms full, and 1 to 7 with six. The next day a heap of cans is left at each thing you set up, three at most. Clear each with **E** for a **$5** deposit. They are gone the day after. **The car show** needs the repaved parking lot. Its visitors pay $4 each to look: 12 of them below 3.8 stars, 16 from 3.8, 20 from 4.4 and 24 from 4.8, or half as many at a shambles.
 
 Your save remembers an offer, a booking and what is set up, so loading brings the same event. No organiser asks while the scripted playtest runs.
+
+## Swimming pool
+
+The empty end of the lot, past the event ground, is for the biggest thing a motel can save for. The teal board there says **COMING SOON, MAYBE** from the first day. Press **E** at it, and once more to pay. The pool is bought in four stages, and each takes a morning or two to finish.
+
+| Stage | Price | Needs | Ready in | What changes |
+| --- | --- | --- | --- | --- |
+| A hole | $1,500 | level 3, 4.0 stars | 1 morning | An orange fence and a small digger, then a boarded pit with a ladder, a puddle and a sign that calls it a very good hole |
+| Tiles and water | $2,800 | level 4, 4.2 stars | 2 mornings | A cement mixer and tiles, then a raised deck and blue water. The pool opens |
+| Loungers and lights | $3,800 | level 4, 4.3 stars | 1 morning | Four loungers, two umbrellas and a string of lights. One lounger already has a towel on it |
+| The slide | $5,400 | level 4, 4.4 stars | 2 mornings | A pink slide with a duck on top that was not in the plans |
+
+All four come to $13,500. Like every big purchase, a stage leaves the night's bills in the till, and $48 for supplies while nobody is staying. The builders stay inside their fence, so nothing else on the lot waits for them, and a stage you have paid for is never taken away.
+
+- **Who swims:** with water in it, the first guest you check in each day goes for a swim. Each later stage makes room for one more, and a hot day, about two in five, for two more. The check-in notice says who, and they stand in the water until you end the night.
+- **What it does:** a guest who swam says something nice in the review, and gives back one star lost to noise from the office or a call nobody answered. A rate over their budget still counts, and so does a VIP's request. The pool never pays anything.
+- **Leaves:** four nights after the water was last clear, leaves blow in. Net them from the deck, one press of **E** at each of six clumps. The first time, and every third time after that, one of them is something else.
+- **If you leave them,** the water goes green after two more nights and the pool closes. Nobody swims until you skim it. That never costs a star or a tick on the road to five stars.
+- **A handyman** with nothing to mend skims it overnight, just before it would have closed.
+- **Falling in** gets you wet. You are put straight back on the deck.
+
+Boxes can't be put down on the pool's ground once work has started. Any already there are moved beside the board.
 
 ## When money is tight
 
@@ -418,7 +441,7 @@ Once a clerk is on staff, the **Staff** tab offers the third hire: a **handyman*
 
 The handyman waits in the drinks corner in an orange shirt, blue dungarees and a red cap. When something breaks (see the next section) they walk to it and mend it with the same three steps you would use, about 8 seconds each:
 
-- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Repairs are all they do, so blown lamp bulbs stay your job.
+- **What they mend:** the roadside sign first, then the drinks machine, the ice machine and the dripping taps. Blown lamp bulbs stay your job. The one other thing they do is skim a neglected pool (see Swimming pool).
 - **Parts:** they buy them from the till at the usual price, $10 for a tap, $15 for the sign and $20 for a machine. They only use cash you could spend yourself, so the night's power, water and wages stay put, and so does the $48 for supplies while nobody is staying. Parts show under **Upgrades and rooms** in the day summary.
 - **Working together:** you can still mend anything yourself, or finish a repair they started. The parts are only ever paid for once.
 
@@ -468,6 +491,22 @@ The runner has one quirk:
 If the till can't cover the runner's whole wage when you end the night, they take what's there and go home, like the clerk, and the summary says so. The clerk and the handyman are paid first. What the runner was left short is back pay on a tab of their own: it is due, with that day's wage, before they'll come back. With the whole crew on staff the lowest room rate is still $70, so one cheap room a night always keeps the motel running, though not the whole crew.
 
 **Let go** stops the wage from the next night on. A day that has started is still paid that night, and hiring again the same day costs nothing more. A box they were carrying goes back where they picked it up, and the same happens if you load a save made while they had one. The day summary's *Wages* line shows how many boxes they put away.
+
+## The night auditor and the 3 AM guests
+
+From night 4, somebody odd turns up at 3 AM one night in every three. If a clean room is standing empty when you close, they may take it. They pay **$40**, are gone by morning and leave the room to clean, usually just the bed and towels. The day summary has a line about it, and the money is in the **Room payments** row.
+
+- **On your own** you sleep through most of them. You hear the bell about one time in four and let them in yourself in your slippers. The rest drive on, and the summary says what you missed.
+- **With a night auditor** nobody is slept through. Once a stock runner is on staff, the **Staff** tab offers an auditor for **$25** a night: click **Stock runner >**, then **Night auditor >**. You never see them, only a lit lamp, a mug and a jacket on the stool behind the desk. If the till can't pay them, they go home.
+- **Quirk:** the auditor has a feeling the morning before somebody comes, and tells you to keep a clean room free. The downside is that about one guest in five gets the room for half price, for a good story.
+
+A 3 AM guest never costs you a star, and never takes a room that someone staying has, or that a regular or VIP due that morning has wished for. Nobody comes the night before a weekend event. They drive on if you don't have the supplies to redo the room afterwards. The auditor costs more than the late guests bring in: about half the wage comes back. What you are buying is the log.
+
+**The night log** is a navy book on your side of the front desk, there from the first odd guest you know of. Press **E** to read it. It has twelve pages, one for each visitor, with the night they first stayed and what the desk made of them. A blank page has a hint. Four can come any night. The others want something first: a working ice machine, the neon sign, the giant donut, one of the three themed suites clean and empty, a 4.7 rating or a weekend event. Visitors you haven't met are more likely to come. Filling the log puts a gold thermos on the front desk.
+
+On a night with a feeling, a clerk won't give a walk-in the last clean room while someone else is already staying. If one of your suites hasn't had its visitor yet, the clerk sells the other rooms first and keeps that one. That can mean one evening guest fewer, so **Switch off** on the auditor's sheet stops it, and you can still sell that room yourself. It stops by itself once the log is full.
+
+Closing the same night again after loading brings the same visitor at the same bill. Nobody comes at 3 AM while the scripted playtest runs.
 
 ## When things break
 
@@ -523,6 +562,27 @@ The drinks corner past Room 104 has an ice machine and a red drinks machine, bot
 
 Guests use the machines while you sleep, room by room, when you confirm the next morning. The takings go into the till before the night's power and water are paid, and the day summary shows them as **Ice and vending**, with how many items and bags of ice were sold. The Machines page also says which guest found the price too high, or how many sales were lost because the machine ran out. Press **E** on a machine to see its stock and last night's sales.
 
+## Breakfast
+
+From **level 2** a long crate under the lobby's front window is for sale: the **breakfast counter**, $400, waffle iron included. Aim at it and press **E** twice.
+
+On a morning with guests to check out, press **E** at the counter before you collect their bills. Everything is done with the left mouse button and takes about 15 seconds:
+
+1. Drag the **jug** over to the iron. The lid shuts and the waffle starts to cook.
+2. While it cooks, sweep the **coffee pot** over the three mugs and drag two pieces of **fruit** from the crate to the bowl.
+3. Drag the iron's handle up to **lift the lid**. The waffle holds together after 4 seconds, turns golden after 8 (a bell rings) and burns after 14. The bar above the hint shows where it has got to.
+
+- **Ingredients** cost $2 for each guest still to check out, taken when breakfast goes out. That never touches tonight's power and wages or the $48 kept for supplies. If the till is that low, collect a bill first: finished food waits for you. There is nothing to stock.
+- Every guest who had breakfast **tips**: $6 for a golden waffle, $5 for a pale or burnt one. They also give back **one star** lost to office noise or a call nobody answered, though a VIP's call stays theirs to forgive. The checkout notice and the review say what they thought of it.
+- **Skipping it costs nothing.** Guests check out, pay and rate exactly as they would without a counter.
+- The iron presses one of **eight patterns** into the waffle. You don't get to choose, and it shows all eight before one comes round again.
+- You can step away with the right mouse button and come back. The iron doesn't wait for you.
+- A **clerk** holds the first bill for 20 seconds each morning so you can get to the counter, and stops for as long as you are making breakfast.
+
+After **five breakfasts** you can hang a **Help Yourself** sign: $90, on the card at the right-hand end of the counter. On mornings you don't make breakfast, each guest then makes a plain waffle on the way out and tips $3, and you pay the usual $2 for the batter. No star comes back for those, so your own is still worth making.
+
+Breakfast's cost shares the **Supplies ordered** row of the day summary, and the tips are part of **Room payments**.
+
 ## Project notes
 
 The starting folder was empty. The supplied ZIP contained five planning documents. This project uses the installed Unreal Engine 5.9.0 build 61469031. No third-party assets are required.
@@ -532,7 +592,7 @@ The starting folder was empty. The supplied ZIP contained five planning document
 - Build Demo.cmd rebuilds the editor target. The player launcher uses the local engine in game mode. This folder is a development project for this PC.
 - Running `"Play Demo.cmd" -check` starts a scripted local playtest, records the result in Saved/Playtest.log and takes screenshots under Saved. The check moves between test positions and also sends simulated input. A person still needs to judge how walking and aiming feel.
 - GitHub runs the logic checks in Tests/LogicChecks on every pull request (workflow `.github/workflows/logic-checks.yml`). They compile the engine-free headers (money, rooms, guests, supplies, upgrades, motel levels, the wing, building works, undercover critics) against stand-in engine types and play 40 simulated days. Unreal isn't involved, so they don't replace `"Play Demo.cmd" -check`. Any header in Source/LastStopMotel that includes only CoreMinimal.h and other such headers must compile there too.
-- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button, the road to five stars and the opening cinematic.
+- Screen layouts that have to fit (the day summary, the status lines, the to-do line) and the desk computer's colours are in Source/LastStopMotel/HudLayout.h. The staff's way round a guest at the desk is in LobbyWay.h, the five-star banner's place among the other signs in RoadSigns.h, and what the ending asks for in RoadToFive.h. The cloud checks add all of them up. The playtest ends with staged pictures of a full staff, the fullest day summary, the runner passing a guest and the signs from across the lot (Staging.cpp), then a blown lamp bulb being fitted (Bulbs.cpp), a guest checked in with the Match button, the road to five stars, the opening cinematic, the debug menu and a breakfast made by hand (Breakfast.cpp).
 - Sounds are arithmetic in Source/LastStopMotel/SoundBook.h: one table with each sound's loudness, pitch wander, shortest gap and reach, and one recipe for each. MotelSound.cpp plays them. The cloud checks build every sound and test its length, height, start and end. The scripted playtest is silent and keeps its own volume setting.
 - The debug menu's numbers are the ones marked `static inline` instead of `static constexpr`. Source/LastStopMotel/Tuning.h lists them, one line each, and says how to add another. DebugMenu.h is its layout and DebugMenu.cpp draws it and runs the shortcuts. The scripted playtest opens the menu but never reads or writes the file.
 - Tools/CreateMotel.py was used to create the initial map and Blueprints in the editor. It is unnecessary for playing.

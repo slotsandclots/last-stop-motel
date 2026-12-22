@@ -82,7 +82,7 @@ static void QuietLineChecks()
         CHECK(Poor && FQuietLine::Goal(Grown, Corner, Decor) == Rich && FQuietLine::Next(Grown, Corner, Decor) == Rich,
             "Something big the motel has earned comes before a machine, and before the next hire once the till can pay for it");
     }
-    Desk.OnBooks = 15;
+    Desk.OnBooks = uint8((1 << Crew::Count) - 1);
     Desk.Books.Cash = 0;
     const FString Broke = FQuietLine::Next(Desk, Corner, Decor);
     CHECK(Broke.StartsWith("Save $") && Broke.Contains("machine"), "With everyone hired and an empty till it says what to save for");
@@ -146,11 +146,14 @@ static void QuietLineChecks()
     FGoldStars Gold;
     Full.Refurbished = 0;
     Gold.Rooms = 0x30;
-    const FRoadToFive Bare = FRoadToFive::Of(Full, Dressed, Gold, 0);
+    // The pool has its own checks (PoolChecks.inl); here it is finished.
+    FSwimPool Swim;
+    Swim.Built = PoolStage::Count;
+    const FRoadToFive Bare = FRoadToFive::Of(Full, Dressed, Gold, 0, Swim);
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Bare) == FString::Printf("You can afford a refurbished room: $%d", FReception::RefurbPrice), "It doesn't offer a gold star while no room can take one");
     Gold.Rooms = 0;
     Full.Refurbished = 15;
-    FRoadToFive Road = FRoadToFive::Of(Full, Dressed, Gold, 0);
+    FRoadToFive Road = FRoadToFive::Of(Full, Dressed, Gold, 0, Swim);
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == FString::Printf("You can afford a gold star room: $%d", FGoldStars::FirstPrice), "Gold stars are something to save for too");
     Road.Golden = FRoadToFive::NeedStars;
     CHECK(FQuietLine::Goal(Full, Both, Dressed, &Road) == "Next: signed VIP photos, 1 of 5", "Once everything is bought it names what the ending still asks for");
