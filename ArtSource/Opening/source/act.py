@@ -4,7 +4,7 @@ import sys; sys.path[:0]=['/tmp/own','/home/claude/art/scripts/phase2']
 import bpy, math, numpy as np
 from mathutils import Matrix, Vector, Quaternion
 import rig as RG, face
-bpy.ops.wm.open_mainfile(filepath='/tmp/own/tk/owner_rig_face.blend')
+bpy.ops.wm.open_mainfile(filepath='/tmp/own/tk/owner_rig2.blend')
 arm=bpy.data.objects['Armature']; face.add_smile(arm); keep=set(bpy.data.objects)
 R=RG.Rig(arm); src,made=RG.import_ual(); rt=RG.Retarget(R,src)
 rest,rq=R.rest,R.restq; V=Vector; FPS=30
@@ -487,13 +487,13 @@ def faces(name,fr,t0):
             bl=[x for x in BLINK] if name=='A_Arrive' else [1.2,3.9,5.3,7.9,9.5] if name=='A_Drive' else [.45,2.9]
             c=max([ease(x-.07,x,t)*(1-ease(x+.05,x+.16,t)) for x in bl])
         if name=='A_Arrive':
-            jw=syl(t,SAY); hm=ease(H+.1,H+.4,t)-ease(H+1.2,H+1.7,t); on_=ease(H+1.7,H+2.0,t)-ease(H+4.2,H+4.5,t); ad=ease(16.8,17.0,t)-ease(19.4,19.7,t)
-            br=1.2*on_-.35*hm+.9*(ease(17.3,17.55,t)-ease(18.0,18.3,t))-.3*ad; wo=8*ad+7*hm-3*on_
-            sm=.45*(ease(H+3.15,H+3.5,t)-ease(H+4.5,H+4.9,t)); sr=.15*sm
+            jw=.86*syl(t,SAY); hm=ease(H+.1,H+.4,t)-ease(H+1.2,H+1.7,t); on_=ease(H+1.7,H+2.0,t)-ease(H+4.2,H+4.5,t); ad=ease(16.8,17.0,t)-ease(19.4,19.7,t)
+            hit=ease(H+2.70,H+2.82,t)-ease(H+3.45,H+3.7,t); br=.9*(ease(H+1.72,H+1.92,t)-ease(H+2.45,H+2.7,t))+.4*(ease(H+3.12,H+3.28,t)-ease(H+4.1,H+4.4,t))-1.1*hit-.35*hm+.9*(ease(17.3,17.55,t)-ease(18.0,18.3,t))-.3*ad; wo=8*ad+7*hm-3*on_-7*hit; c+=.05*hit
+            sm=.25*(ease(H+1.75,H+2.0,t)-ease(H+2.5,H+2.7,t))+1.0*(ease(H+3.45,H+3.85,t)-ease(H+4.9,H+5.2,t)); sr=.55*sm
             dart=lambda x0,x1:ease(x0,x0+.05,t)-ease(x1,x1+.05,t)
-            a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
+            a+=9*dart(H+.05,H+.4)-10*dart(H+.62,H+1.02); a+=5*dart(H+3.72,H+3.98)-4*dart(H+4.2,H+4.45); b+=5*(1-ease(H+1.2,H+1.4,t))*(t>H)
         if name=='A_Cheer': gl=ease(1.0,1.35,t)-ease(3.6,4.2,t); br=.35*gl+1.5*(ease(.80,1.02,t)-ease(1.25,1.6,t)); sm=1.4*ease(.90,1.32,t); sr=1.4*ease(.95,1.42,t); jw=1.0*(ease(1.05,1.35,t)-ease(3,3.6,t)); b+=-9*(ease(.5,.8,t)-ease(1.28,1.5,t))-2*gl; a+=7*(1-ease(1.28,1.45,t))*(t>.6)-5*(ease(1.62,1.72,t)-ease(2.2,2.4,t)); c+=.30*(ease(1.2,1.55,t)-ease(3.6,4.2,t))
-        if name=='A_Arrive' and (H+1.7<t<H+4 or 16.95<t<19.4): c-=.12
+        if name=='A_Arrive' and (H<t<W0 or 16.95<t<19.4): c-=.20
         b=max(-14,min(18,b)); c=min(1,c+(1-c)*max(0,face.lid_for_pitch(b)))
         for bn,q in(('eye_l',face.eye(a,b)),('eye_r',face.eye(a,b)),('lid_l',face.lid(c)),('lid_r',face.lid(c)),('jaw',face.jaw(min(12,jw))),('smile_l',face.smile(sm,'l')),('smile_r',face.smile(sr,'r')),('brow_l',face.brow(br,wo,'l')),('brow_r',face.brow(br,wo,'r'))): f['Q'][bn]=hq[i]@q@rq[bn]
 def ground(name,act,fr,t0):

@@ -500,9 +500,17 @@ void AMotelSite::BuildOpeningWreck()
         Set.Bits.Add(Bit);
         return C;
     };
+    // Long thin boards across the doors and windows get the modelled plank and its own wood, stretched to their size.
+    UStaticMesh* const Planks[2]={OpeningAsset<UStaticMesh>(TEXT(""),TEXT("SM_PlankA")),OpeningAsset<UStaticMesh>(TEXT(""),TEXT("SM_PlankB"))};
+    auto Plank=[&](const FVector& D,const TCHAR* Hex) -> UStaticMesh*
+    {
+        if(D.X>6 || D.Y<100 || D.Z<15 || D.Z>24) return nullptr;
+        return Hex==OldWood?Planks[0]:Hex==Wood?Planks[1]:nullptr;
+    };
     auto On=[&](int32 Item,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
     {
-        auto* C=Box(P-At[Item],D,Hex,NAME_None,Set.Wreck[Item],Shape,false);
+        auto* C=Box(P-At[Item],D,Hex,NAME_None,Set.Wreck[Item],Shape?Shape:Plank(D,Hex),false);
+        if(!Shape && Plank(D,Hex)) C->SetMaterial(0,nullptr);
         C->SetRelativeRotation(R);
         Keep(Item,C);
         return C;
@@ -518,7 +526,8 @@ void AMotelSite::BuildOpeningWreck()
     bHeld=false;
     auto Hang=[&](USceneComponent* From,FVector P,FVector D,const TCHAR* Hex,FRotator R=FRotator::ZeroRotator,UStaticMesh* Shape=nullptr)
     {
-        auto* C=Box(P,D,Hex,NAME_None,From,Shape,false);
+        auto* C=Box(P,D,Hex,NAME_None,From,Shape?Shape:Plank(D,Hex),false);
+        if(!Shape && Plank(D,Hex)) C->SetMaterial(0,nullptr);
         C->SetRelativeRotation(R);
     };
     Hang(Post,{0,0,87},{9,9,180},OldWood,FRotator(0,0,3));

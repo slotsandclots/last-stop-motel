@@ -24,7 +24,10 @@ used=sorted({m.name for o in ms for m in o.data.materials}); print(used)
 SH='/tmp/p2/phase2/generated/_Shared/textures/'
 for m in used:
     b=m.split('__')[0]
-    if b.startswith('opening_'): continue
+    if b=='opening_props': continue
+    if b.startswith('opening_'):
+        for k in ('BaseColor','ORM','Normal_DX'): shutil.copy(f'/tmp/own/tk/{b}_{k}.png',f'{OUT}/textures/')
+        continue
     for k in ('BaseColor','ORM','Normal_DX'): shutil.copy(f'{SH}{b}_{k}.png',f'{OUT}/textures/')
 print('owner tris',sum(tri(o) for o in ms))
 arm.animation_data.action=None
