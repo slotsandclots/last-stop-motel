@@ -225,8 +225,8 @@ void AMotelSite::HandymanClick()
     const int32 Back=Register.BackPayOf(Crew::Handyman);
     if(!Register.Employ(Crew::Handyman))
     {
-        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d."),
-                Back,FHandyman::Wage,Register.Spendable()):
+        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d.%s"),
+                Back,FHandyman::Wage,Register.ProjectBudget(),*Register.ReserveWhy()):
             FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
                 FHandyman::Wage,Register.Spendable());
         return;

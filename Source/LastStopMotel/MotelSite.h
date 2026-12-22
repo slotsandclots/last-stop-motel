@@ -8,6 +8,7 @@
 #include "Upgrades.h"
 #include "Staff.h"
 #include "Clerk.h"
+#include "Offer.h"
 #include "Repairs.h"
 #include "Critics.h"
 #include "Bulbs.h"
@@ -213,6 +214,10 @@ public:
     FString ClerkStatus() const;
     // What the clerk just did at the desk, given once, then empty.
     FString TakeDeskNews();
+    // Has the store send a free case of what an owner with no guest, no ready room and too little cash is missing
+    // (Rescue.h). Returns the notice, or nothing when no help is needed. The playtest calls SendRescue itself.
+    FString SendRescue();
+    FString TakeStoreNews();
     // The handyman, the third hire on the Staff page (Handyman.h).
     const FHandyman& Fixer() const { return Handyman; }
     // Seconds the handyman takes over each of a repair's three goes with the toolbox.
@@ -312,7 +317,8 @@ private:
     // Collects the bill due from a room, or checks the waiting guest into one, with everything the world
     // shows for it. The owner's desk clicks and the clerk both come through here.
     FString CollectBill(int32 Room, bool ByClerk);
-    FString CheckInGuest(int32 Room, bool ByClerk);
+    // At is a rate for this stay only (Offer.h), or 0 for the room's own. The clerk sets their own.
+    FString CheckInGuest(int32 Room, bool ByClerk, int32 At=0);
     FRoomTurnover Rooms[MotelPlan::MaxRooms];
     FSupplyBag Bag;
     FHandWork Hands;

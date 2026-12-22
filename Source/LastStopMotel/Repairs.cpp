@@ -65,7 +65,7 @@ FString AMotelSite::Mend(int32 Thing)
     {
     case FRepairs::EFix::Short:
         AMotelSound::Play(this,EMotelSound::Refused);
-        return FString::Printf(TEXT("Parts cost $%d  /  You can spend $%d"),FRepairs::Parts(Thing),Register.Spendable());
+        return FString::Printf(TEXT("Parts cost $%d  /  You can spend $%d.%s"),FRepairs::Parts(Thing),Register.ProjectBudget(),*Register.ReserveWhy());
     case FRepairs::EFix::Working:
         AMotelSound::Play(this,EMotelSound::RepairTap);
         return Step?FString(FRepairs::StepLine(Thing,Step)):

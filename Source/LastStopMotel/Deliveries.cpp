@@ -1,8 +1,11 @@
 #include "MotelSite.h"
 #include "MotelSound.h"
+#include "Rescue.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "TimerManager.h"
 
 namespace
@@ -223,6 +226,28 @@ FString AMotelSite::ShopClick(int32 Button)
     S.Note=FString::Printf(TEXT("Paid $%d. %d %s on the way to the lobby entrance."),Cost,Count,Count==1?TEXT("box"):TEXT("boxes"));
     ScheduleDelivery();
     return {};
+}
+
+FString AMotelSite::SendRescue()
+{
+    if(Working() || Register.Report || !GetWorld()) return {};
+    int32 Boxes[FSupplier::Products];
+    for(int32 I=0;I<FSupplier::Products;++I) Boxes[I]=BoxesOf(I);
+    const uint8 Mask=FSupplyRescue::Needed(Register,Rooms,Bag,Store,Boxes);
+    if(!Mask) return {};
+    FShipment Order;
+    for(int32 I=0;I<FSupplier::Products;++I) if((Mask>>I)&1) Order.Items.Add(I);
+    Order.Arrives=GetWorld()->GetTimeSeconds()+Tools.DeliveryWait(DeliverySeconds);
+    Shipments.Add(MoveTemp(Order));
+    ScheduleDelivery();
+    return FSupplyRescue::News(Mask);
+}
+
+FString AMotelSite::TakeStoreNews()
+{
+    // The scripted playtest counts its boxes, so none comes unasked during it.
+    if(FParse::Param(FCommandLine::Get(),TEXT("MotelCheck"))) return {};
+    return SendRescue();
 }
 
 void AMotelSite::ScheduleDelivery()

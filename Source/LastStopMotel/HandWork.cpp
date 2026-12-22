@@ -202,7 +202,7 @@ FString AMotelSite::Grip(bool Pressed)
     if(Pressed) { H.Down=H.Cursor; H.Dragged=false; }
     if(H.Task==Chore::Reception)
     {
-        const int32 Button=FReception::Button(H.Cursor,Register.Rooms());
+        const int32 Button=FReception::Button(H.Cursor,Register.Rooms(),FDeskOffer::Shown(Register,&Regulars)>0);
         if(Pressed) H.Grab=Button;
         else if(H.Grab!=INDEX_NONE && Button==H.Grab)
         {

@@ -115,6 +115,9 @@ void AShiftHUD::DrawHUD()
             P->Announce(RepairNews,7.f);
         else if(const FString DeskNews=P->NoticeEnd<=GetWorld()->GetTimeSeconds()?P->Site->TakeDeskNews():FString(); !DeskNews.IsEmpty())
             P->Announce(DeskNews,5.f);
+        // The store helps out an owner who can't buy what a room needs (Rescue.h).
+        else if(const FString StoreNews=P->NoticeEnd<=GetWorld()->GetTimeSeconds()?P->Site->TakeStoreNews():FString(); !StoreNews.IsEmpty())
+            P->Announce(StoreNews,7.f);
         // What the handyman just mended, in its turn like the others.
         else if(const FString Mended=P->NoticeEnd<=GetWorld()->GetTimeSeconds()?P->Site->TakeHandymanNews():FString(); !Mended.IsEmpty())
             P->Announce(Mended,5.f);
@@ -163,7 +166,7 @@ void AShiftHUD::DrawHUD()
         if(Job.Task==Chore::Reception)
         {
             const FReception& D=Site.Desk();
-            const int32 Due=D.Due(), Guest=D.Customer(), Open=D.Rooms(), Hot=FReception::Button(Job.Cursor,Open);
+            const int32 Due=D.Due(), Guest=D.Customer(), Open=D.Rooms(), Match=FDeskOffer::Shown(D,&Site.Guestbook()), Hot=FReception::Button(Job.Cursor,Open,Match>0);
             const float CX=Centre.X+D.PanelX, CY=Centre.Y, L=CX-258;
             const auto Tile=FLinearColor(.024f,.069f,.074f,.98f);
             const bool Morning=D.ConfirmMorning;
@@ -327,7 +330,8 @@ void AShiftHUD::DrawHUD()
                     FString(Due>=0?TEXT("Payment sends this room to housekeeping."):TEXT("Use - and + to change a room's nightly rate."));
                 Line(D.Note.IsEmpty()?Hint:D.Note,L,CY+101,18,Gold);
             }
-            const bool Enabled=Closed || Morning || Due>=0 || D.Selected>=0;
+            const bool Refused=!Closed && !Morning && Due<0 && D.Selected>=0 && D.TooDear(D.Selected);
+            const bool Enabled=Closed || Morning || Due>=0 || (D.Selected>=0 && !Refused);
             FString Primary=TEXT("Select a ready room");
             if(Closed) Primary=FString::Printf(TEXT("Start day %02d"),D.Day);
             else if(Morning) Primary=TEXT("Confirm next morning");
@@ -338,10 +342,20 @@ void AShiftHUD::DrawHUD()
                 Primary=Tips?FString::Printf(TEXT("Collect $%d with tip and check out"),D.Stays[Due].Rate+Tips):
                     FString::Printf(TEXT("Collect $%d and check out"),D.Stays[Due].Rate);
             }
+            else if(Refused) Primary=FString::Printf(TEXT("They won't pay $%d"),D.Price(D.Selected));
             else if(D.Selected>=0) Primary=FString::Printf(TEXT("Check in   /   Room %d   /   $%d"),D.Selected+101,D.Price(D.Selected));
             else if(Guest<0) Primary=D.Staying()>=Open?TEXT("No rooms available"):TEXT("No more guests today");
-            Panel(L,CY+D.AcceptY-27,516,54,Enabled?(Hot==4?Cream:Gold):Tile);
-            Line(Primary,CX,CY+D.AcceptY-13,23,Enabled?Navy:Muted,true);
+            // With a room picked for a guest, a second button offers it at their own budget for this stay only (Offer.h).
+            const float AcceptW=Match?FReception::AcceptShort:FReception::AcceptWide;
+            Panel(L,CY+D.AcceptY-27,AcceptW,54,Enabled?(Hot==4?Cream:Gold):Tile);
+            Line(Primary,L+AcceptW/2,CY+D.AcceptY-13,Fit(Primary,23,AcceptW-20),Enabled?Navy:Muted,true);
+            if(Match)
+            {
+                const float MatchX=L+FReception::MatchLeft-FReception::AcceptLeft;
+                Panel(MatchX,CY+D.AcceptY-27,FReception::MatchWide,54,Hot==FReception::MatchButton?Cream:Mint);
+                Line(FDeskOffer::Label(D,Match),MatchX+FReception::MatchWide/2,CY+D.AcceptY-19,20,Navy,true);
+                Line(TEXT("for this stay only"),MatchX+FReception::MatchWide/2,CY+D.AcceptY+5,13,Navy,true);
+            }
             if(!Closed && Due<0 && D.Staying())
             {
                 Panel(L,CY+D.MorningY-23,516,46,Hot==5?FLinearColor(.05f,.2f,.21f):Tile);
@@ -556,12 +570,13 @@ void AShiftHUD::DrawHUD()
             const FSupplyStock& Stock=Site.Stock();
             const int32 Hot=Shop.Button(Job.Cursor);
             const FToolkit& Tools=Site.Toolkit();
-            // Purchases keep tonight's power and water money in the till.
+            // Purchases keep tonight's power, water and wages in the till, and an empty motel's next supplies too.
             // Supply orders may use the power and water money while no guest is staying.
             const bool SuppliesPage=!Shop.UpgradesPage && !Shop.StaffPage && !Shop.RoomsPage && !Shop.MachinesPage && !Shop.ThemesPage;
-            // A themed suite leaves in the till what a building work leaves.
             const bool Suites=Shop.ThemesPage && Shop.SuitesPage;
-            const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Suites?Site.Desk().ProjectBudget():Site.Desk().Spendable();
+            const int32 Cash=SuppliesPage?Site.Desk().Budget(ELedger::Supplies):Shop.StaffPage?Site.Desk().Spendable():Site.Desk().ProjectBudget();
+            // Why those pages offer less than the till holds, in the space for the answer to a click.
+            const FString Kept=Site.Desk().ReserveNote();
             const float CX=Centre.X, CY=Centre.Y;
             // Every pair of text and background here keeps a contrast of 4.5 to 1 or better (HudLayout.h).
             const FLinearColor Page=FPagePaint::Page(), Ink=FPagePaint::Ink(), Soft=FPagePaint::Soft(), Owns=FPagePaint::Owned();
@@ -636,7 +651,8 @@ void AShiftHUD::DrawHUD()
                             FString(Decor.Built(I)?TEXT("Move here"):TEXT("Build")),CX+FSupplier::BuyX,Y-12,22,Here?Brand:Can?(Over||Asked?Ink:White):Soft,true);
                     }
                     if(!Shop.Note.IsEmpty())
-                        Line(Shop.Note,CX-515,CY+122,18,Shop.Note.StartsWith(TEXT("Paid"))||Shop.SuiteAsked!=INDEX_NONE?Brand:Warn);
+                        Snug(Shop.Note,CX-515,CY+122,18,1030,Shop.Note.StartsWith(TEXT("Paid"))||Shop.SuiteAsked!=INDEX_NONE?Brand:Warn);
+                    else if(!Kept.IsEmpty()) Snug(Kept,CX-515,CY+122,17,1030,Soft);
                     Line(FSuites::Terms(),CX-515,CY+168,17,Soft);
                     Line(FSuites::MoreTerms(),CX-515,CY+190,17,Soft);
                     Line("Now and then a suite plays up. Press E on it, or its fans keep their tip.",CX-515,CY+212,17,Soft);
@@ -659,11 +675,12 @@ void AShiftHUD::DrawHUD()
                 if(!Suites)
                 {
                     if(!Shop.Note.IsEmpty())
-                        Line(Shop.Note,CX-515,CY+158,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                        Snug(Shop.Note,CX-515,CY+158,18,1030,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
                     else if(Decor.SuiteIn(Room)!=Suite::None)
                         Line(FString::Printf(TEXT("Room %d is the %s. A kit would have to go somewhere else."),101+Room,FRoomThemes::Kit(Decor.In(Room)).Name),CX-515,CY+158,18,Soft);
                     else if(Guest)
                         Line(FString::Printf(TEXT("Room %d has a guest. Redecorate after they check out."),101+Room),CX-515,CY+158,18,Soft);
+                    else if(!Kept.IsEmpty()) Snug(Kept,CX-515,CY+158,17,1030,Soft);
                     Line("One theme per room; a new one replaces the old. Fans tip, and forgive office noise or a missed call.",CX-515,CY+190,17,Soft);
                 }
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
@@ -693,7 +710,8 @@ void AShiftHUD::DrawHUD()
                     Line(Done?TEXT("Deluxe"):TEXT("Refurbish"),CX+FSupplier::BuyX,Y-12,22,Done?Brand:FPagePaint::ButtonText(Afford,Over),true);
                 }
                 if(!Shop.Note.IsEmpty())
-                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                    Snug(Shop.Note,CX-515,CY+150,18,1030,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                else if(!Kept.IsEmpty()) Snug(Kept,CX-515,CY+150,17,1030,Soft);
                 Line("Guests already staying keep the rate they checked in at.",CX-515,CY+190,17,Soft);
                 // Said only once the wing is open, when the owner might look for its rooms here.
                 if(Desk.Wing) Line("Rooms 105 and 106 can't be refurbished yet. They can take a theme.",CX-515,CY+213,17,Soft);
@@ -756,7 +774,8 @@ void AShiftHUD::DrawHUD()
                 }
                 Line(FString::Printf(TEXT("$%d"),V.ItemPrice),CX+FSupplier::BuyX,Y-16,26,On?Ink:Soft,true);
                 if(!Shop.Note.IsEmpty())
-                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))||Shop.Note.StartsWith(TEXT("Price set"))?Brand:Warn);
+                    Snug(Shop.Note,CX-515,CY+150,18,1030,Shop.Note.StartsWith(TEXT("Paid"))||Shop.Note.StartsWith(TEXT("Price set"))?Brand:Warn);
+                else if(!Kept.IsEmpty()) Snug(Kept,CX-515,CY+150,17,1030,Soft);
                 // What happened at the machines last night, with the reason behind any lost sale.
                 const FNightSales& L=V.Last;
                 FString Night=TEXT("Takings go in the till overnight and show on the day summary.");
@@ -880,7 +899,7 @@ void AShiftHUD::DrawHUD()
                             K.Hired()?FString::Printf(TEXT("%s  /  %d %s ready so far"),*Site.StaffStatus(),K.Turned,K.Turned==1?TEXT("room"):TEXT("rooms")):
                             Site.CanHire()?Site.StaffStatus():FString(TEXT("Turn over one room yourself first, so you know the job you're handing over.")),
                         K.Hired(),Site.CanHire(),Empty},
-                    {TEXT("Front desk clerk"),TEXT("8E2F3A"),TEXT("Collects bills, checks guests in at your rates and books wake-up calls."),
+                    {TEXT("Front desk clerk"),TEXT("8E2F3A"),TEXT("Collects bills, checks guests in at what they hope to pay and books wake-up calls."),
                         FString::Printf(TEXT("Never costs you a star. Their guests don't mind paying $%d over. Naps on the odd slow day."),FDeskClerk::Charm),
                         Site.CanHireClerk()?Site.ClerkStatus():FString(TEXT("Opens once a housekeeper is on staff.")),
                         Site.DeskClerk().Hired(),Site.CanHireClerk(),Site.DeskClerk().NeedsDecision()},
@@ -943,7 +962,8 @@ void AShiftHUD::DrawHUD()
                     Line(Owned?TEXT("Owned"):TEXT("Buy"),CX+FSupplier::BuyX,Y-13,23,Owned?Brand:FPagePaint::ButtonText(Afford,Over),true);
                 }
                 if(!Shop.Note.IsEmpty())
-                    Line(Shop.Note,CX-515,CY+150,18,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                    Snug(Shop.Note,CX-515,CY+150,18,1030,Shop.Note.StartsWith(TEXT("Paid"))?Brand:Warn);
+                else if(!Kept.IsEmpty()) Snug(Kept,CX-515,CY+150,17,1030,Soft);
                 Line("Your tools stay with the motel and are kept in your save.",CX-515,CY+190,17,Soft);
                 Line("Right mouse   /   Leave computer",CX,CY+258,17,Soft,true);
                 const FVector2D Point=Centre+Job.Cursor;
@@ -1379,12 +1399,14 @@ void AShiftHUD::DrawHUD()
         Line(Site.LevelStatus(),49,583,15,Cream);
         // The last undercover critic's visit, beside the supply count and below where a find's card shows.
         const int32 Visit=FCritics::LastVisit(D);
+        float Under=178;
         if(Visit!=INDEX_NONE)
         {
             const FReceipt& Critique=D.Receipts[Visit];
             const TArray<FString> Marked=FCritics::Complaints(Critique);
             const int32 Rows=FMath::Min(Marked.Num(),3)+(D.Buzz()?1:0);
             const float Tall=62.f+Rows*18;
+            Under+=Tall+8;
             Panel(446,178,390,Tall,Navy);
             Panel(446,178,5,Tall,Gold);
             Line(FString::Printf(TEXT("LAST CRITIC    /    CHECKED OUT DAY %02d"),Critique.Night+1),465,188,15,Gold);
@@ -1392,6 +1414,15 @@ void AShiftHUD::DrawHUD()
             for(int32 I=0;I<Marked.Num() && I<3;++I) Line(Marked[I],465,232+I*18,15,Muted);
             if(D.Buzz()) Line(FString::Printf(TEXT("Guests hope to pay $%d more through day %d"),FReception::ColumnPay,FReception::ColumnUntil(Critique.Night)),
                 465,232+(Rows-1)*18,15,Mint);
+        }
+        // Word of a great weekend event, for as long as guests bring it up.
+        const FString Glow=Site.EventBook().GlowLine(D);
+        if(!Glow.IsEmpty())
+        {
+            Panel(446,Under,390,54,Navy);
+            Panel(446,Under,5,54,Mint);
+            Line("A GREAT EVENT  /  WORD IS OUT",465,Under+9,15,Mint);
+            Snug(Glow,465,Under+29,15,360,Cream);
         }
     }
 }

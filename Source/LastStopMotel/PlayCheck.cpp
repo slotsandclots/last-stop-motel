@@ -599,8 +599,12 @@ void ACaretaker::RunCheck()
     // Buy the three upgrades on the computer's second page and use each one.
     case 84:
     {
+        // With nobody staying, the money for a case of each supply is kept back too; a guest frees it.
         FToolkit Kit;
         FReception Desk;
+        FRoomTurnover KitRooms[2];
+        Expect(!Kit.Buy(Upgrade::Cart,Desk) && Desk.Books.Entries.IsEmpty() && Desk.CheckIn(0,KitRooms[0]),
+            TEXT("Tools never take an empty motel's supply money"));
         Expect(Kit.Buy(Upgrade::Cart,Desk) && Desk.Books.Cash==FLedger::StartingCash-FToolkit::Price(Upgrade::Cart) &&
             !Kit.Buy(Upgrade::Cart,Desk) && !Kit.Buy(Upgrade::Express,Desk) && !Kit.Buy(FToolkit::Count,Desk) &&
             Desk.Books.Entries.Num()==1 && Desk.Books.Total(ELedger::Upgrades)==-FToolkit::Price(Upgrade::Cart) &&
@@ -608,6 +612,7 @@ void ACaretaker::RunCheck()
             TEXT("Upgrades are paid once and need enough cash"));
         FToolkit Spare;
         FReception Tight;
+        Tight.CheckIn(0,KitRooms[1]);
         Tight.Books.Cash=FToolkit::Price(Upgrade::Cloth)+FReception::NightlyCost-1;
         const bool Refused=!Spare.Buy(Upgrade::Cloth,Tight) && Tight.Books.Entries.IsEmpty();
         ++Tight.Books.Cash;
@@ -630,7 +635,7 @@ void ACaretaker::RunCheck()
         Expect(!Site->Shop().Boxes(),TEXT("Supply buttons are inactive on the upgrades page"));
         const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num();
         const int32 All=FToolkit::Price(Upgrade::Cloth)+FToolkit::Price(Upgrade::Cart)+FToolkit::Price(Upgrade::Express);
-        Expect(D.Spendable()>=All,TEXT("The shift earns enough to buy every upgrade"));
+        Expect(D.ProjectBudget()>=All,TEXT("The shift earns enough to buy every upgrade"));
         Buy(Upgrade::Cloth);
         Expect(Site->Toolkit().Has(Upgrade::Cloth) && D.Books.Cash==Cash-FToolkit::Price(Upgrade::Cloth) &&
             D.Books.Entries.Num()==Entries+1 && Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("Microfiber cloth is paid for"));
@@ -940,8 +945,8 @@ void ACaretaker::RunCheck()
     {
         FReception Book;
         FRoomTurnover Test[4];
-        Book.Books.Cash=FReception::RefurbPrice+FReception::NightlyCost-1;
-        Expect(!Book.Refurbish(0) && Book.Books.Entries.IsEmpty(),TEXT("Refurbishing needs the cash and keeps the night's money"));
+        Book.Books.Cash=FReception::RefurbPrice+FReception::NightlyCost+FReception::SupplyReserve-1;
+        Expect(!Book.Refurbish(0) && Book.Books.Entries.IsEmpty(),TEXT("Refurbishing needs the cash and keeps the money for the night and for supplies"));
         Book.Books.Cash=300;
         Expect(Book.Refurbish(0) && !Book.Refurbish(0) && Book.Books.Total(ELedger::Upgrades)==-FReception::RefurbPrice &&
             Book.Price(0)==FReception::Rate(0)+FReception::RefurbBonus && Book.Price(1)==FReception::Rate(1),
@@ -966,10 +971,10 @@ void ACaretaker::RunCheck()
         Try("Computer");
         Transfer(FVector2D(FSupplier::RoomsTabX,FSupplier::TabY),FVector2D(FSupplier::RoomsTabX,FSupplier::TabY));
         Expect(Site->Shop().RoomsPage && !Site->Shop().StaffPage,TEXT("Rooms tab opens its page"));
-        const int32 Cash=D.Books.Cash;
+        const int32 Cash=D.Books.Cash, Budget=D.ProjectBudget();
         const FVector2D Button(FSupplier::BuyX,FSupplier::RoomTop);
         Transfer(Button,Button);
-        if(Cash-FReception::NightlyCost-D.WagesDue<FReception::RefurbPrice)
+        if(Budget<FReception::RefurbPrice)
         {
             // The scripted shift may end short of $90 to spare; then the page must refuse and say why.
             Expect(!D.IsRefurbished(0) && D.Books.Cash==Cash && Site->Shop().Note.StartsWith(TEXT("Not enough")),
@@ -1028,7 +1033,7 @@ void ACaretaker::RunCheck()
         // The upgrades and the wage leave the till short of a drinks machine, so earn it at the desk: fill the
         // ready rooms, end the night and collect the bills, one step a pass.
         const bool Earned=!Site->Walking() && !D.Report && D.Due()==INDEX_NONE &&
-            D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
+            D.ProjectBudget()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
         if(!Earned && ++WaitChecks<120)
         {
             --CheckStep;
@@ -1060,7 +1065,7 @@ void ACaretaker::RunCheck()
         Press(FSupplier::BuyX+FSupplier::PriceStep,FSupplier::UpgradeTop+2*FSupplier::UpgradeStep);
         Expect(V.ItemPrice==FVending::StartPrice && Site->Shop().Note.StartsWith(TEXT("Buy")),TEXT("The price waits until the drinks machine is bought"));
         const int32 Cash=D.Books.Cash, Entries=D.Books.Entries.Num(), Boxes=Site->PendingBoxes();
-        Expect(D.Spendable()>=FVending::Price(Machine::Vending)+FVending::CasePrice,TEXT("The motel can afford the drinks machine and a case"));
+        Expect(D.ProjectBudget()>=FVending::Price(Machine::Vending)+FVending::CasePrice,TEXT("The motel can afford the drinks machine and a case"));
         MachineButton(Machine::Vending);
         Expect(V.Has(Machine::Vending) && D.Books.Cash==Cash-FVending::Price(Machine::Vending) && D.Books.Entries.Num()==Entries+1 &&
             Site->Shop().Note.StartsWith(TEXT("Paid")),TEXT("The drinks machine is paid for once"));
@@ -1070,7 +1075,7 @@ void ACaretaker::RunCheck()
         Press(FSupplier::BuyX+FSupplier::PriceStep,FSupplier::UpgradeTop+2*FSupplier::UpgradeStep);
         Expect(V.ItemPrice==FVending::StartPrice+1,TEXT("The + button raises the price"));
         // The ice machine is bought when the till allows; otherwise the page says why.
-        const int32 Spare=D.Spendable();
+        const int32 Spare=D.ProjectBudget();
         MachineButton(Machine::Ice);
         Expect(V.Has(Machine::Ice)==(Spare>=FVending::Price(Machine::Ice)) &&
             (V.Has(Machine::Ice) || Site->Shop().Note.StartsWith(TEXT("Not enough"))),TEXT("The ice machine is bought only with enough cash"));

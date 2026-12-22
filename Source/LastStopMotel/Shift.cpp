@@ -143,8 +143,7 @@ FString AMotelSite::Objective(int32 Inside) const
     {
         const TCHAR* Guest=FReception::Profile(Register.Customer()).Name;
         if(Clerk.Hold==EClerkHold::Noise) return FString::Printf(TEXT("%s wants quiet  /  Ready Room 103 or 104"),Guest);
-        return FDeskClerk::CanLower(Register,Rooms)?FString::Printf(TEXT("%s is waiting  /  Lower a rate at the desk"),Guest):
-            FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),Guest);
+        return FString::Printf(TEXT("%s is waiting  /  Check them in yourself"),Guest);
     }
     // A regular is waiting for the room they wish for and none of those is left to clean: the owner decides.
     if(DeskCovered && Clerk.State==EClerkState::Stuck && Clerk.Hold==EClerkHold::Wish && Register.Customer()!=INDEX_NONE &&
@@ -185,7 +184,7 @@ FString AMotelSite::Objective(int32 Inside) const
         if(Register.Customer()!=INDEX_NONE) return TEXT("Check in a guest at reception");
         if(const FString Vip=Vips.ToDo(Register,Vending); !Vip.IsEmpty()) return Vip;
         // A weekend event: an offer to answer, something to set up, or what its day still needs.
-        if(const FString Event=Events.ToDo(EventView()); !Event.IsEmpty()) return Event;
+        if(const FString Event=Events.ToDo(EventView(),FQuietLine::Goal(Register,Vending,Themes)); !Event.IsEmpty()) return Event;
         // A quiet moment is when to say the motel has earned the wing and the till can pay for it.
         if(!Register.Wing && Register.WingEarned() && Register.ProjectBudget()>=MotelPlan::WingPrice)
             return FString::Printf(TEXT("Advance to morning  /  Or open the closed wing past the drinks corner: $%d"),MotelPlan::WingPrice);
@@ -195,7 +194,8 @@ FString AMotelSite::Objective(int32 Inside) const
         // And for the next themed suite, sold on the computer.
         if(const int32 Grand=Themes.ToBuild(Register); Grand!=Suite::None)
             return FString::Printf(TEXT("Advance to morning  /  Or build the %s on the Themes page: $%d"),FSuites::Plan(Grand).Name,FSuites::Plan(Grand).Price);
-        return TEXT("Advance to morning at the desk");
+        // Otherwise the day ends with the big thing the motel is saving for.
+        return TEXT("Advance to morning  /  ")+FQuietLine::Goal(Register,Vending,Themes);
     }
     // The housekeeper's room is theirs. The owner's own work comes first in this line.
     const int32 KeeperRoom=Staff.Hired()?Staff.Room:INDEX_NONE;
@@ -243,7 +243,7 @@ FString AMotelSite::MendLine(bool Urgent) const
         // A tap in a guest's room waits until they check out, and one over a dirty vanity until it is scrubbed.
         if(const int32 TapRoom=FRepairs::TapRoom(Thing); TapRoom!=INDEX_NONE && (Rooms[TapRoom].State()==ERoomState::Occupied || Rooms[TapRoom].Needs(Chore::Sink))) continue;
         // Parts the till can't spare yet are no use pointing at.
-        if(!Repairs.NextStep(Thing) && Register.Spendable()<FRepairs::Parts(Thing)) continue;
+        if(!Repairs.NextStep(Thing) && Register.ProjectBudget()<FRepairs::Parts(Thing)) continue;
         return FString::Printf(TEXT("Mend %s  /  %s"),*FRepairs::Name(Thing),*FRepairs::Cost(Thing));
     }
     return {};
@@ -385,7 +385,7 @@ FString AMotelSite::Use(FName T,FVector Visitor)
     if(R.State()==ERoomState::Occupied && S.Action=="Door" && (Doors[I].Open || InsideRoom(Visitor)==I))
     {
         FVector Local=GetActorTransform().InverseTransformPosition(Visitor);
-        if(Doors[I].Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-100.-460*I)<104)
+        if(Doors[I].Open && FMath::Abs(Local.X)<51 && FMath::Abs(Local.Y-MotelPlan::DoorY(I))<104)
             return TEXT("Step clear of the doorway");
         Doors[I].Open=!Doors[I].Open;
         // The guest's privacy screen in the doorway stands aside while their door is open.

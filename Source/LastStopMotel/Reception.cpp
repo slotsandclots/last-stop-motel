@@ -74,7 +74,7 @@ void AMotelSite::OpenReception()
 FString AMotelSite::DeskClick(int32 Button)
 {
     auto& D=Register;
-    if(Walking() || Button<0 || Button>FReception::LastButton) return {};
+    if(Walking() || Button<0 || Button>FReception::MatchButton) return {};
     if(D.Report)
     {
         if(Button!=4) return {};
@@ -109,7 +109,6 @@ FString AMotelSite::DeskClick(int32 Button)
             D.Note=Wish.IsEmpty()?Themes.Advice(D,Room):Themes.FanNote(Wish,D,Room);
         }
         else D.Note.Empty();
-        if(D.Selected==Room && D.TooDear(Room)) D.Selected=INDEX_NONE;
         return FString::Printf(TEXT("Room %d  /  $%d a night"),101+Room,D.Price(Room));
     }
     if(Button==5)
@@ -119,6 +118,11 @@ FString AMotelSite::DeskClick(int32 Button)
         D.Selected=INDEX_NONE;
         D.Note.Empty();
         return {};
+    }
+    if(Button==FReception::MatchButton)
+    {
+        const int32 Ask=FDeskOffer::Shown(D,&Regulars);
+        return Ask?CheckInGuest(D.Selected,false,Ask):FString();
     }
     // A click on a room's row. Rooms 105 and 106 have rows only once the wing is open.
     const int32 Row=FReception::RowOf(Button);
@@ -150,8 +154,8 @@ FString AMotelSite::DeskClick(int32 Button)
         FString Wish=Regulars.Advice(D,Row);
         if(Wish.IsEmpty()) Wish=FVips::Advice(D,Row);
         D.Note=Wish.IsEmpty()?Themes.Advice(D,Row):Themes.FanNote(Wish,D,Row);
-        // A guest who won't pay the rate isn't offered the room; lower it with - first.
-        if(!D.TooDear(Row)) D.Selected=Row;
+        // A guest who won't pay the room's own rate can still be matched, or the rate lowered with -.
+        D.Selected=Row;
         return {};
     }
     if(D.ConfirmMorning)
@@ -271,13 +275,13 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     return Notice;
 }
 
-FString AMotelSite::CheckInGuest(int32 I,bool ByClerk)
+FString AMotelSite::CheckInGuest(int32 I,bool ByClerk,int32 At)
 {
     auto& D=Register;
     if(!Register.IsOpen(I) || Walking()) return {};
     if(VisibleGuest!=D.Customer()) ShowCustomer();
     // Owner or clerk, a regular's check-in notes whether the room and rate gave them their wish.
-    if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I]))) return {};
+    if(!(ByClerk?FDeskClerk::CheckIn(D,I,Rooms,&Regulars):Regulars.CheckIn(D,I,Rooms[I],At))) return {};
     const FString Vip=Vips.Seat(D,I);
     D.Selected=INDEX_NONE;
     // Any walk-in may be the critic, whoever checks them in. Nothing at the desk says so.

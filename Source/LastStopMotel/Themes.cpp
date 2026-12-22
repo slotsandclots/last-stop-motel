@@ -69,7 +69,7 @@ void AMotelSite::ThemeClick(int32 T)
         S.Note=FString::Printf(TEXT("Room %d is the %s. Move the suite first, on the Suites sheet."),101+Room,FRoomThemes::Kit(Old).Name);
         break;
     case EThemeSale::Short:
-        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d."),Kit.Price,Register.Spendable());
+        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d.%s"),Kit.Price,Register.ProjectBudget(),*Register.ReserveWhy());
         break;
     default:
         break;

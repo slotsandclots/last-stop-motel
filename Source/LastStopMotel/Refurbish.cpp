@@ -54,7 +54,7 @@ void AMotelSite::RefurbishClick(int32 I)
     }
     if(!Register.Refurbish(I))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. Refurbishing costs $%d and you can spend $%d."),FReception::RefurbPrice,Register.Spendable());
+        S.Note=FString::Printf(TEXT("Not enough cash. Refurbishing costs $%d and you can spend $%d.%s"),FReception::RefurbPrice,Register.ProjectBudget(),*Register.ReserveWhy());
         return;
     }
     ShowRefurbs();

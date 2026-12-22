@@ -282,8 +282,8 @@ void AMotelSite::RunnerClick(int32 Button)
     const int32 Back=Register.RunnerBackPay;
     if(!Register.Employ(Crew::Runner))
     {
-        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d."),
-                Back,FStockRunner::Wage,Register.Spendable()):
+        S.Note=Back?FString::Printf(TEXT("Not enough cash. They're owed $%d back pay first, then today's $%d. You can spend $%d.%s"),
+                Back,FStockRunner::Wage,Register.ProjectBudget(),*Register.ReserveWhy()):
             FString::Printf(TEXT("Not enough cash. Today's $%d wage is kept in the till, and you can spend $%d."),
                 FStockRunner::Wage,Register.Spendable());
         return;

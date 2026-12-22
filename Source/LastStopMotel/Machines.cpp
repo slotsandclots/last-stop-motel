@@ -87,9 +87,9 @@ void AMotelSite::MachineClick(int32 I)
             S.Note=FString::Printf(TEXT("Up to %d cases at a time. %d already waiting or on the way."),FVending::MaxBoxes,Have);
             return;
         }
-        if(FVending::CasePrice>Register.Spendable() || !Register.Buy(ELedger::Supplies,FVending::CasePrice))
+        if(!FVending::OrderCase(Register))
         {
-            S.Note=FString::Printf(TEXT("Not enough cash. A case costs $%d and you can spend $%d."),FVending::CasePrice,Register.Spendable());
+            S.Note=FString::Printf(TEXT("Not enough cash. A case costs $%d and you can spend $%d.%s"),FVending::CasePrice,Register.ProjectBudget(),*Register.ReserveWhy());
             return;
         }
         FShipment Order;
@@ -102,7 +102,7 @@ void AMotelSite::MachineClick(int32 I)
     }
     if(!Vending.Buy(I,Register))
     {
-        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d."),FVending::Price(I),Register.Spendable());
+        S.Note=FString::Printf(TEXT("Not enough cash. This costs $%d and you can spend $%d.%s"),FVending::Price(I),Register.ProjectBudget(),*Register.ReserveWhy());
         return;
     }
     ShowMachines();
