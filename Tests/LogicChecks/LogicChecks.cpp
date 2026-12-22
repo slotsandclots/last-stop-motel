@@ -1746,6 +1746,7 @@ static void RepairChecks()
 // Weekend events.
 #include "EventChecks.inl"
 #include "SoundChecks.inl"
+#include "VoiceChecks.inl"
 #include "PolishChecks.inl"
 #include "BulbChecks.inl"
 // The road to five stars and the gold star rooms.
@@ -1755,8 +1756,9 @@ static void RepairChecks()
 #include "PacingChecks.inl"
 #include "PlayReviewChecks.inl"
 
-int main()
+int main(int Many, char** Words)
 {
+    if (Many > 1 && std::string(Words[1]) == "--voice-lines") return ListVoiceLines();
     std::printf("Last Stop Motel logic checks\n");
     LedgerChecks();
     RoomChecks();
@@ -1795,6 +1797,7 @@ int main()
     EventChecks();
     SoundRecipeChecks();
     SoundRuleChecks();
+    VoiceChecks();
     ScreenChecks();
     QuietLineChecks();
     LobbyWayChecks();

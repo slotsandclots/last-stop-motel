@@ -196,7 +196,9 @@ What to listen for:
 
 Footsteps, doors and boxes make their own sounds, and the staff and guests can be heard walking when they are close. Behind it all are the highway, a breeze and a couple of crickets, all quieter indoors, and an old radio in the lobby.
 
-Every sound is made by the game itself while it runs. There are no sound files.
+**Guests talk.** Open the desk and whoever is at the counter says what their card shows, once. Regulars and VIPs have a last word as they leave. The owner speaks twice in the opening. Voices follow the same volume setting, and only one person speaks at a time. Buck the Jackalope never says a thing.
+
+Everything except the voices is made by the game itself while it runs. The voices are recordings in Content/Voices, made with a free AI voice model; Tools/Voices/README.md says how, and covers the licence.
 
 ## Saving
 

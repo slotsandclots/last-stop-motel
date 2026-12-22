@@ -54,6 +54,13 @@ public:
     static void PlayAt(const AActor* Site, EMotelSound Sound, const FVector& Spot, float Delay = 0);
     // A walking figure's footsteps: Was and Now are its pace before and after this frame.
     static void Walk(const AActor* Site, float Was, float Now, const FVector& Spot);
+    // Someone speaks a line at a place in the motel's own space, if it has a recording (VoiceBook.h). One voice at a
+    // time: a new line cuts off the last. The same line twice running is said once, until ForgetLine.
+    static void Say(const AActor* Site, int32 Speaker, const FString& Text, const FVector& Spot);
+    // Lets the last line be said again, for when its speaker leaves the counter. Cut also stops them mid-word.
+    static void ForgetLine(const UObject* Context, bool Cut = false);
+    // The samples of a line's recording, or nothing when there isn't one.
+    static TArray<int16> Recording(int32 Speaker, const FString& Text);
     // Steps the volume through off, low, medium and high, remembers it and returns a line for the pause screen.
     static FString StepVolume(const UObject* Context);
     static FString VolumeText(const UObject* Context);
@@ -88,6 +95,9 @@ private:
     UPROPERTY() FMotelVoice Beds[FSoundBook::Loops];
     UPROPERTY() TMap<int32, TObjectPtr<USoundAttenuation>> Reaches;
     TWeakObjectPtr<AMotelSite> Motel;
+    // Whoever spoke last, and the recording they were given.
+    TWeakObjectPtr<UAudioComponent> Talker;
+    FString Said;
 
     bool Silent() const { return Scripted || FSoundVolume::Fix(Volume) == FSoundVolume::Off; }
     void Ask(EMotelSound Sound, const FVector& Where, bool Placed, float Delay);
@@ -98,5 +108,6 @@ private:
     void MakeNext();
     void TickOwner(float DeltaSeconds);
     void TickBed(int32 Which, float Want, float DeltaSeconds);
+    void Speak(int32 Speaker, const FString& Text, const FVector& Where);
     void Hush();
 };

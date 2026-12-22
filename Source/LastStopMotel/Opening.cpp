@@ -2,6 +2,7 @@
 #include "OpeningPlan.h"
 #include "OpeningSound.h"
 #include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Components/AudioComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
@@ -131,6 +132,8 @@ void AMotelSite::PlayOpening()
     BuildOpeningTruck();
     BuildOpeningOwner();
     BuildOpeningWreck();
+    // Whoever was talking stops, and the owner may say their lines again.
+    AMotelSound::ForgetLine(this,true);
     OpeningTime=0;
     MoveOpening();
     SetActorTickEnabled(true);
@@ -731,7 +734,7 @@ void AMotelSite::BuildOpeningWreck()
 }
 
 // Never quite 0, because the engine may stop a silent sound for good.
-float AMotelSite::OpeningLoudness() const { return FMath::Clamp(1.33f*AMotelSound::Loudness(this),.0008f,1.f); }
+float AMotelSite::OpeningLoudness() const { return FMath::Clamp(1.33f*AMotelSound::Loudness(this)*float(1.-.45*FOpeningPlan::Hush(OpeningTime)),.0008f,1.f); }
 
 void AMotelSite::TickOpening(float Dt)
 {
@@ -755,7 +758,12 @@ void AMotelSite::TickOpening(float Dt)
     }
     // The pause screen's volume key works on the cinematic too.
     else if(OpeningSet.Sound) OpeningSet.Sound->SetVolumeMultiplier(OpeningLoudness());
+    const double Was=OpeningTime;
     OpeningTime+=FMath::Clamp(Dt,.001f,.1f);
+    // The owner's two lines, said where the camera is so they are heard straight on.
+    auto Reached=[&](double At) { return Was<At && OpeningTime>=At; };
+    if(Reached(FOpeningPlan::SighsAt)) AMotelSound::Say(this,FVoiceBook::Owner,FVoiceBook::OwnerSighs(),OpeningEye);
+    if(Reached(FOpeningPlan::BeginsAt())) AMotelSound::Say(this,FVoiceBook::Owner,FVoiceBook::OwnerBegins(),OpeningEye);
     // The game's own first morning is back in place on the cut to the finished motel, and its boards and prices
     // while the cap has the screen dark, so nothing pops up in view.
     if(OpeningTime>=FOpeningPlan::JobStart(OpeningWreck::Power)) ShowGameAgain(OpeningTime<FOpeningPlan::EyesAt);
@@ -1057,6 +1065,7 @@ void AMotelSite::EndOpening(bool bLeaveTruck)
         // Something to bump into while it stands there.
         Box({0,0,80},{400,170,160},TEXT("2A8F86"),NAME_None,ParkedTruck)->SetHiddenInGame(true);
     }
+    AMotelSound::ForgetLine(this,true);
     OpeningTime=-1;
     ShowGameAgain();
     SunLight->SetRelativeRotation(FRotator(FOpeningPlan::DayPitch,FOpeningPlan::DayYaw,0));

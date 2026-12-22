@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
 #include "InputKeyEventArgs.h"
@@ -1433,6 +1434,9 @@ void ACaretaker::RunCheck()
         }
         PauseDemo();
         Expect(Steps && !Paused,TEXT("M steps the sound through off, low, medium and high, and it is remembered"));
+        int32 Mute=0;
+        for(const FVoiceLine& Line:FVoiceBook::Script()) Mute+=AMotelSound::Recording(Line.Speaker,Line.Text).IsEmpty();
+        Expect(Mute==0,TEXT("Every spoken line has a recording that loads"));
         Expect(AMotelSound::Playing(this)==0 && D.Books.Cash==Cash,TEXT("The playtest stays silent and the sound setting leaves the motel alone"));
         break;
     }

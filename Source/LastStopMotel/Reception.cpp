@@ -1,6 +1,8 @@
 #include "Reception.h"
 #include "MotelSite.h"
+#include "LobbyWay.h"
 #include "MotelSound.h"
+#include "VoiceBook.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -69,6 +71,14 @@ void AMotelSite::OpenReception()
     Hands.Room=0;
     Hands.Task=Chore::Reception;
     Hands.Frame({292,-282+FReception::DeskShift,151},{140,-343+FReception::DeskShift,137},755);
+    GuestSpeaks();
+}
+
+void AMotelSite::GuestSpeaks()
+{
+    // While the morning's summary is up the owner is reading, so they wait until it is put away.
+    if(Register.Report || VisibleGuest==INDEX_NONE || VisibleGuest!=Register.Customer()) return;
+    AMotelSound::Say(this,VisibleGuest,FVoiceBook::Card(Register,Regulars,Vips),FLobbyWay::Guest()+FVector(0,0,160));
 }
 
 FString AMotelSite::DeskClick(int32 Button)
@@ -81,6 +91,7 @@ FString AMotelSite::DeskClick(int32 Button)
         D.Report=0;
         // The same button collects the first bill next, so make that a separate, deliberate click.
         Hands.Cursor={0,0};
+        GuestSpeaks();
         return {};
     }
     const int32 Due=D.Due();
@@ -262,6 +273,9 @@ FString AMotelSite::CollectBill(int32 Due,bool ByClerk)
     Refresh(Due);
     // The owner steps back from the desk; when the clerk did it, the owner is busy somewhere else.
     if(!ByClerk) PutAway();
+    // Regulars and VIPs have a last word. A walk-in has said all they had to.
+    const FString LastWord=FVoiceBook::Parting(D,Regulars,Happy!=INDEX_NONE);
+    if(!LastWord.IsEmpty()) AMotelSound::Say(this,D.Receipts.Last().Visitor,LastWord,FLobbyWay::Guest()+FVector(0,0,160));
     SendGuest(INDEX_NONE);
     const auto& Bill=D.Receipts.Last();
     // The till, then what the guest thought of the stay. A critic showing who they are says more than either.
