@@ -1,0 +1,1 @@
+cd /tmp/own; /tmp/bv/bin/python see.py ${1:-tk/owner_rig2.blend} tk/v_ 720x720 hide 1.0,.55,1.62,.05,0,1.60,85 .15,-1.1,1.62,.05,0,1.60,85 -.9,-.7,1.66,.05,0,1.60,85 1.15,0,1.60,.05,0,1.59,85 >/dev/null 2>&1; bash sheet.sh v_ 2
