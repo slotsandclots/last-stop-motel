@@ -1,0 +1,70 @@
+{
+ "Dot": {
+  "char_atlas": {
+   "faces": 1983,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "dot_browlash": {
+   "faces": 280,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 16
+  },
+  "dot_eyes": {
+   "faces": 530,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 10
+  },
+  "dot_outfit": {
+   "faces": 3493,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 1
+  },
+  "dot_shoes": {
+   "faces": 1330,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "dot_skin": {
+   "faces": 6624,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 36
+  },
+  "ALL": {
+   "faces": 14240,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 63,
+   "inward_pct": 26.0,
+   "nonmanifold_edges": 0
+  },
+  "_inv_idx": []
+ }
+}

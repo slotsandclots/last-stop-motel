@@ -1,0 +1,129 @@
+{
+ "name": "Dot",
+ "tris_total": 34574,
+ "tris": {
+  "body": 12092,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "outfit": 9530,
+  "shoes": 2660,
+  "earrings": 192,
+  "hairline": 1780,
+  "scarf": 5720
+ },
+ "materials": [
+  "M_Dot_BrowLash",
+  "M_Dot_Eyes",
+  "M_Dot_Gold",
+  "M_Dot_Outfit",
+  "M_Dot_Shoes",
+  "M_Dot_Skin"
+ ],
+ "n_materials": 6,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.582,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "middleage_caucasian_female",
+   "file": "middleage_caucasian_female/middleage_caucasian_female.mhmat",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow002",
+   "file": "eyebrow002/eyebrow002.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes01",
+   "file": "eyelashes01/eyelashes01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "rehmanpolanski_hair_bun_brown",
+   "file": "rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+   "pack": "hair01"
+  },
+  {
+   "kind": "outfit",
+   "asset": "male_worksuit01",
+   "file": "male_worksuit01/male_worksuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "shoes02",
+   "file": "shoes02/shoes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  },
+  {
+   "kind": "earrings",
+   "asset": "modelled in script (2 torus hoops)",
+   "file": "-",
+   "pack": "own"
+  },
+  {
+   "kind": "hairline",
+   "asset": "modelled in script (thin hair shell at the scarf edge, painted strands in the brow/lash atlas)",
+   "file": "-",
+   "pack": "own"
+  },
+  {
+   "kind": "headscarf",
+   "asset": "modelled in script (cap ray-projected on the scalp over the hair volume, hem, knot, tails)",
+   "file": "-",
+   "pack": "own"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.785,
+  "muscle": 0.45,
+  "weight": 0.75,
+  "height": 0.45,
+  "proportions": 0.4,
+  "cupsize": 0.6,
+  "race": {
+   "african": 0.25,
+   "asian": 0.1,
+   "caucasian": 0.65
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.2,
+  "r-eye-scale-incr": 0.2,
+  "mouth-angles-up": 1.0,
+  "head-round": 0.4,
+  "head-fat-incr": 0.4,
+  "mouth-laugh-lines-in": 0.0,
+  "mouth-laugh-lines-out": 0.6,
+  "nose-scale-horiz-incr": 0.25,
+  "nose-point-width-incr": 0.3,
+  "l-cheek-volume-incr": 0.5,
+  "r-cheek-volume-incr": 0.5,
+  "l-eye-bag-incr": 0.6,
+  "r-eye-bag-incr": 0.6,
+  "neck-double-incr": 0.3,
+  "head-age-incr": 0.7
+ }
+}

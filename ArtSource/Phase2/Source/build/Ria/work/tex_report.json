@@ -1,0 +1,69 @@
+{
+ "ria_hair": {
+  "base": "T_Ria_Hair_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGBA",
+  "normal": "normals.png",
+  "rough": "map 0.83-0.95",
+  "metal": 0
+ },
+ "ria_eyes": {
+  "base": "T_Ria_Eyes_D.png",
+  "base_size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "normal": "flat",
+  "rough": 0.22,
+  "metal": 0
+ },
+ "ria_outfit": {
+  "base": "T_Ria_Outfit_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGB",
+  "normal": "DB-suit-Fem-norm.png",
+  "rough": 0.85,
+  "metal": 0
+ },
+ "ria_skin": {
+  "base": "T_Ria_Skin_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGB",
+  "normal": "flat",
+  "rough": 0.55,
+  "metal": 0
+ },
+ "ria_browlash": {
+  "base": "T_Ria_BrowLash_D.png",
+  "base_size": [
+   1024,
+   2048
+  ],
+  "mode": "RGBA",
+  "normal": "flat",
+  "rough": 0.8,
+  "metal": 0
+ },
+ "ria_shoes": {
+  "base": "T_Ria_Shoes_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGB",
+  "normal": "BalletFlatsPlainNorm.png",
+  "rough": 0.45,
+  "metal": 0
+ },
+ "eye_transparent_faces": 0
+}

@@ -1,0 +1,52 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "gen_eyebrow001_eyelashes01_browlash__645343": {
+  "base": "gen_eyebrow001_eyelashes01_browlash",
+  "tint": "645343",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_hazel__FFFFFF": {
+  "base": "gen_eyes_hazel",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_hat_trucker_cap__346697": {
+  "base": "gen_hat_trucker_cap",
+  "tint": "346697",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit01__455B7C": {
+  "base": "gen_outfit_male_casualsuit01",
+  "tint": "455B7C",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit01__994230": {
+  "base": "gen_outfit_male_casualsuit01",
+  "tint": "994230",
+  "blend": "opaque"
+ },
+ "gen_shoes_shoes01__704D37": {
+  "base": "gen_shoes_shoes01",
+  "tint": "704D37",
+  "blend": "opaque"
+ },
+ "gen_short01_hair__786554": {
+  "base": "gen_short01_hair",
+  "tint": "786554",
+  "blend": "masked two-sided"
+ },
+ "gen_skin_old_caucasian_male_beardbrown__EBA87E": {
+  "base": "gen_skin_old_caucasian_male_beardbrown",
+  "tint": "EBA87E",
+  "blend": "opaque"
+ },
+ "leather__3A2E2A": {
+  "base": "leather",
+  "tint": "3A2E2A",
+  "blend": "opaque"
+ }
+}

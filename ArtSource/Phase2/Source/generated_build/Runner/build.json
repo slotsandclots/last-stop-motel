@@ -1,0 +1,115 @@
+{
+ "name": "Runner",
+ "tris_total": 26500,
+ "tris": {
+  "body": 12580,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 3344,
+  "outfit": 5244,
+  "shoes": 2660,
+  "scalp": 72
+ },
+ "materials": [
+  "gen_eyebrow010_eyelashes01_browlash__231E20",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_male_casualsuit06__325388",
+  "gen_outfit_male_casualsuit06__535961",
+  "gen_shoes_shoes02__FF5044",
+  "gen_short02_hair__221C1F",
+  "gen_skin_young_african_male__A26643"
+ ],
+ "n_materials": 7,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.861,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "young_african_male",
+   "file": "young_african_male/young_african_male.mhmat",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow010",
+   "file": "eyebrow010/eyebrow010.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes01",
+   "file": "eyelashes01/eyelashes01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "short02",
+   "file": "short02/short02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "outfit",
+   "asset": "male_casualsuit06",
+   "file": "male_casualsuit06/male_casualsuit06.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "shoes02",
+   "file": "shoes02/shoes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  }
+ ],
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.485,
+  "muscle": 0.55,
+  "weight": 0.38,
+  "height": 0.56,
+  "proportions": 0.693,
+  "race": {
+   "african": 0.883,
+   "caucasian": 0.117,
+   "asian": 0.0
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.236,
+  "r-eye-scale-incr": 0.236,
+  "mouth-angles-up": 1.0,
+  "head-square": 0.39,
+  "chin-prominent-incr": 0.253,
+  "l-eye-height2-incr": 0.238,
+  "r-eye-height2-incr": 0.238,
+  "l-cheek-volume-incr": 0.388,
+  "r-cheek-volume-incr": 0.388,
+  "chin-width-decr": 0.061,
+  "nose-volume-decr": 0.137,
+  "nose-hump-incr": 0.189,
+  "nose-scale-horiz-incr": 0.289,
+  "forehead-scale-vert-incr": 0.171,
+  "mouth-lowerlip-volume-incr": 0.278,
+  "eyebrows-angle-up": 1.0
+ },
+ "hair_through_hat": 0,
+ "clipping": {
+  "body_through_outfit": 0
+ }
+}

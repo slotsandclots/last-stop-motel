@@ -1,0 +1,113 @@
+{
+ "Maya": {
+  "char_atlas": {
+   "faces": 366,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 1
+  },
+  "fabric_twill__3F5A4A": {
+   "faces": 294,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 2,
+   "inward_pct": 18.7
+  },
+  "maya_browlash": {
+   "faces": 280,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 18
+  },
+  "maya_eyes": {
+   "faces": 530,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 10
+  },
+  "maya_hair": {
+   "faces": 1096,
+   "inverted": 14,
+   "inverted_area_cm2": 91.4,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 8
+  },
+  "maya_jacket": {
+   "faces": 2082,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 13
+  },
+  "maya_outfit": {
+   "faces": 856,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "maya_shoes": {
+   "faces": 1280,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "maya_skin": {
+   "faces": 6752,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 43
+  },
+  "ALL": {
+   "faces": 13536,
+   "inverted": 14,
+   "inverted_area_cm2": 91.4,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 95,
+   "inward_pct": 27.3,
+   "nonmanifold_edges": 0
+  },
+  "_inv_idx": [
+   12358,
+   12475,
+   12487,
+   12511,
+   12536,
+   12574,
+   12579,
+   12605,
+   12617,
+   12619,
+   12622,
+   12625,
+   12638,
+   12648
+  ]
+ }
+}

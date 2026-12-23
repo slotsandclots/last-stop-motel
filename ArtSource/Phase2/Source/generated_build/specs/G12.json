@@ -1,0 +1,202 @@
+{
+ "spec": {
+  "sex": "f",
+  "age": 25,
+  "group": "african",
+  "band": "young",
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.5,
+   "muscle": 0.449,
+   "weight": 0.3,
+   "height": 0.425,
+   "proportions": 0.595,
+   "race": {
+    "african": 0.878,
+    "caucasian": 0.122,
+    "asian": 0.0
+   },
+   "cupsize": 0.53
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.269,
+   "r-eye-scale-incr": 0.269,
+   "mouth-angles-up": 0.799,
+   "head-square": 0.231,
+   "chin-width-decr": 0.111,
+   "l-eye-height2-incr": 0.232,
+   "r-eye-height2-incr": 0.232,
+   "mouth-lowerlip-volume-incr": 0.324,
+   "nose-point-width-incr": 0.13,
+   "forehead-scale-vert-incr": 0.23,
+   "mouth-upperlip-volume-incr": 0.08,
+   "mouth-scale-horiz-incr": 0.131,
+   "nose-scale-vert-decr": 0.285,
+   "nose-scale-horiz-incr": 0.312
+  },
+  "skin_src": "young_african_female",
+  "skin_tone": "8C553D",
+  "beard": null,
+  "iris": "brown",
+  "brow": "eyebrow010",
+  "lash": "eyelashes02",
+  "hair": "toigo_curled_under_bob",
+  "hair_params": {
+   "gain": 0.8,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "241C1C",
+  "brow_hex": "241C1C",
+  "recede": 0.0,
+  "look": "tee_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "female_casualsuit01",
+    "parts": {
+     "0": {
+      "colour": "B09A5E",
+      "name": "mustard_muted"
+     },
+     "1": {
+      "colour": "62789A",
+      "name": "denim_light"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+   "kind": "leather",
+   "kill": null,
+   "rough": 0.55,
+   "colour": "4A2C26"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Sam",
+   "lib": "leather",
+   "hex": "904D30"
+  },
+  "earrings": {
+   "hex": "D4A64A",
+   "r": 0.0065,
+   "t": 0.0013,
+   "style": "drop"
+  },
+  "name": "G12",
+  "seed": 66,
+  "sub_seed": 66012,
+  "attempt": 0,
+  "want": [
+   "hat"
+  ]
+ },
+ "C": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.5,
+   "muscle": 0.449,
+   "weight": 0.3,
+   "height": 0.425,
+   "proportions": 0.595,
+   "race": {
+    "african": 0.878,
+    "caucasian": 0.122,
+    "asian": 0.0
+   },
+   "cupsize": 0.53
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.269,
+   "r-eye-scale-incr": 0.269,
+   "mouth-angles-up": 0.799,
+   "head-square": 0.231,
+   "chin-width-decr": 0.111,
+   "l-eye-height2-incr": 0.232,
+   "r-eye-height2-incr": 0.232,
+   "mouth-lowerlip-volume-incr": 0.324,
+   "nose-point-width-incr": 0.13,
+   "forehead-scale-vert-incr": 0.23,
+   "mouth-upperlip-volume-incr": 0.08,
+   "mouth-scale-horiz-incr": 0.131,
+   "nose-scale-vert-decr": 0.285,
+   "nose-scale-horiz-incr": 0.312
+  },
+  "skin": "young_african_female/young_african_female.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes02/eyelashes02.mhclo",
+  "hair": "toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": {
+   "hex": "D4A64A",
+   "r": 0.0065,
+   "t": 0.0013,
+   "style": "drop"
+  },
+  "slots": {
+   "skin": "gen_skin_young_african_female__A56549",
+   "eyes": "gen_eyes_brown__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes02_browlash__292020",
+   "hair": "gen_toigo_curled_under_bob_hair__261D1D"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "female_casualsuit01/female_casualsuit01.mhclo",
+    "base": "gen_outfit_female_casualsuit01",
+    "parts": {
+     "0": "gen_outfit_female_casualsuit01__C3AB69",
+     "1": "gen_outfit_female_casualsuit01__6E86AB"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+    "slot": "gen_shoes_toigo_ankle_boots_female__53322B",
+    "kill": null
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.05,
+    0.11
+   ],
+   "r": [
+    -0.09,
+    -0.11
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.2,
+   -0.52
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Sam",
+  "bag_tint": "904D30",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "8C553D",
+  "brows": "241C1C",
+  "hair": "241C1C",
+  "female_casualsuit01:0": "mustard_muted B09A5E",
+  "female_casualsuit01:1": "denim_light 62789A",
+  "shoes": "4A2C26",
+  "bag": "leather__904D30"
+ }
+}

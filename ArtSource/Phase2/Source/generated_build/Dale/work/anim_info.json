@@ -1,0 +1,46 @@
+{
+ "A_Idle": {
+  "src": "CMU 137_41 8.7-15.7 s",
+  "frames": 211
+ },
+ "A_Hurry": {
+  "src": "procedural legs (foot-locked) + UAL1 Jog_Fwd_Loop upper body",
+  "frames": 22,
+  "design": {
+   "N": 22,
+   "CYCLE": 2.94,
+   "duty": 0.26,
+   "land": 0.3245,
+   "foot_y": 0.105,
+   "bob": 0.02,
+   "pelvis_z": 0.9589,
+   "lift": 0.2,
+   "lean": 12.0,
+   "toeoff": 62,
+   "head_tilt": 6.0
+  }
+ },
+ "A_Brisk": {
+  "src": "CMU 08_09 1.13-2.07 s",
+  "frames": 20,
+  "design": {
+   "CYCLE": 1.5333,
+   "N": 20
+  }
+ },
+ "A_Talk": {
+  "src": "CMU 19_08 9.8-14.2 s",
+  "frames": 148
+ },
+ "grip_local": [
+  -0.025152485817670822,
+  0.09056615084409714,
+  -0.0015337355434894562
+ ],
+ "QH": [
+  0.6689341068267822,
+  -0.6689340472221375,
+  0.2291882336139679,
+  -0.22918829321861267
+ ]
+}

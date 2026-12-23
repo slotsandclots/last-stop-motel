@@ -1,0 +1,25 @@
+{
+ "inward_area_fraction": {
+  "apron0": 0.0,
+  "apron1": 0.0,
+  "apron2": 0.0,
+  "apronEdge": 0.4969,
+  "apronTrim": 0.4175,
+  "body": 0.0369,
+  "brows": 0.4947,
+  "glasses": 0.4084,
+  "HeldL": 0.3585,
+  "outfit": 0.0154,
+  "pearls": 0.3734,
+  "ribbon": 0.4224,
+  "ribbonIn": 0.46,
+  "ribbonOne": 0.4043,
+  "scalp": 0.0,
+  "shoes": 0.0064,
+  "strands": 0.1032,
+  "strandsGrey": 0.1092,
+  "teeth": 0.3023,
+  "under": 0.0002,
+  "vestIn": 0.0462
+ }
+}

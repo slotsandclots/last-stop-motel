@@ -1,0 +1,219 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 35,
+  "group": "caucasian",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.577,
+   "muscle": 0.36,
+   "weight": 0.3,
+   "height": 0.58,
+   "proportions": 0.415,
+   "race": {
+    "caucasian": 0.873,
+    "african": 0.065,
+    "asian": 0.061
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.158,
+   "r-eye-scale-incr": 0.158,
+   "mouth-angles-up": 1.0,
+   "head-square": 0.467,
+   "neck-scale-horiz-decr": 0.148,
+   "chin-prominent-incr": 0.234,
+   "chin-height-incr": 0.208,
+   "l-eye-height2-incr": 0.132,
+   "r-eye-height2-incr": 0.132,
+   "nose-hump-decr": 0.181,
+   "nose-point-width-incr": 0.285,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin_src": "toigo_light_skin_male_bronze",
+  "skin_tone": "CE9C76",
+  "beard": null,
+  "iris": "blue_grey",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "culturalibre_hair_02",
+  "hair_params": {
+   "gain": 0.85,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "3A3330",
+  "brow_hex": "3A3330",
+  "recede": 0.0,
+  "look": "striped_shirt",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit03",
+    "parts": {
+     "0": {
+      "colour": "4A4470",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "36373C",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes02/shoes02.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.83,
+    0,
+    1,
+    0.2
+   ],
+   "rough": 0.7,
+   "colour": "E4E0D6"
+  },
+  "glasses": {
+   "mhclo": "frankyaye_glasses_library_male/frankyaye_glasses_library_male.mhclo",
+   "recolour": "glasses",
+   "swatch": "frame_dark"
+  },
+  "hat": null,
+  "bag": {
+   "src": "Cal",
+   "lib": "fabric_twill",
+   "hex": "2E3034"
+  },
+  "earrings": null,
+  "who": "Vern Whitlow, ghost enthusiast",
+  "role_kind": null,
+  "slim_neck": "outfit",
+  "tuck": [
+   [
+    "body",
+    "outfit"
+   ]
+  ],
+  "name": "Vern",
+  "seed": "brief",
+  "sub_seed": 660905,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.577,
+   "muscle": 0.36,
+   "weight": 0.3,
+   "height": 0.58,
+   "proportions": 0.415,
+   "race": {
+    "caucasian": 0.873,
+    "african": 0.065,
+    "asian": 0.061
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.158,
+   "r-eye-scale-incr": 0.158,
+   "mouth-angles-up": 1.0,
+   "head-square": 0.467,
+   "neck-scale-horiz-decr": 0.148,
+   "chin-prominent-incr": 0.234,
+   "chin-height-incr": 0.208,
+   "l-eye-height2-incr": 0.132,
+   "r-eye-height2-incr": 0.132,
+   "nose-hump-decr": 0.181,
+   "nose-point-width-incr": 0.285,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "culturalibre_hair_02/culturalibre_hair_02.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_male_bronze__F1B78B",
+   "eyes": "gen_eyes_blue_grey__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__413936",
+   "hair": "gen_culturalibre_hair_02_hair__3E3734"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit03/male_casualsuit03.mhclo",
+    "base": "gen_outfit_male_casualsuit03",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit03__514A7A",
+     "1": "gen_outfit_male_casualsuit03__3D3E43"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes02/shoes02.mhclo",
+    "slot": "gen_shoes_shoes02__FFFFFF",
+    "kill": [
+     0.83,
+     0,
+     1,
+     0.2
+    ]
+   },
+   {
+    "role": "glasses",
+    "mhclo": "frankyaye_glasses_library_male/frankyaye_glasses_library_male.mhclo",
+    "recolour": "glasses"
+   }
+  ],
+  "tuck": [
+   [
+    "body",
+    "outfit"
+   ]
+  ],
+  "slim_neck": "outfit"
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.53
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Cal",
+  "bag_tint": "2E3034",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "CE9C76",
+  "brows": "3A3330",
+  "hair": "3A3330",
+  "male_casualsuit03:0": "brief 4A4470",
+  "male_casualsuit03:1": "brief 36373C",
+  "shoes": "E4E0D6",
+  "bag": "fabric_twill__2E3034"
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "SK": {
+  "armature_objects": [
+   "Armature"
+  ],
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bones": 53,
+  "same_bone_names": true,
+  "same_hierarchy": true,
+  "root": [
+   "Root"
+  ],
+  "rest_bone_pos_max_err_mm": 0.001,
+  "meshes": [
+   "Groom_Bag",
+   "Groom_body",
+   "Groom_brows",
+   "Groom_eyelashes",
+   "Groom_eyes",
+   "Groom_hair",
+   "Groom_leaf",
+   "Groom_outfit",
+   "Groom_rose",
+   "Groom_scalp",
+   "Groom_shoes"
+  ],
+  "slots": [
+   "char_atlas",
+   "fabric_cotton__1F1A1C",
+   "fabric_cotton__26262C",
+   "fabric_cotton__EFE4CE",
+   "gen_eyebrow010_eyelashes01_browlash__231E20",
+   "gen_eyes_brown_dark__FFFFFF",
+   "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32",
+   "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6",
+   "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF",
+   "gen_shoes_shoes04__35302E",
+   "gen_short02_hair__221C1F",
+   "gen_skin_young_african_male__90583C",
+   "plastic_char__4F7A4C",
+   "plastic_char__B23A26"
+  ],
+  "same_slots": true,
+  "height_m": 1.9588,
+  "min_z_m": 0.0,
+  "eyes_ahead_of_head_bone_m": 0.103,
+  "hand_r": [
+   0.243,
+   -0.539,
+   1.197
+  ],
+  "hand_l": [
+   0.243,
+   0.539,
+   1.197
+  ],
+  "ball_l": [
+   0.157,
+   0.227,
+   0.013
+  ],
+  "foot_l": [
+   0.013,
+   0.222,
+   0.084
+  ],
+  "tris": 35674,
+  "faces_plus_x": true,
+  "right_hand_minus_y": true
+ },
+ "A_Brisk": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   20.0
+  ],
+  "ref_range": [
+   0,
+   20
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "6": 0.005,
+   "10": 0.008,
+   "20": 0.001
+  }
+ },
+ "A_Hurry": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   22.0
+  ],
+  "ref_range": [
+   0,
+   22
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "7": 0.001,
+   "11": 0.001,
+   "22": 0.001
+  }
+ },
+ "A_Idle": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   90.0
+  ],
+  "ref_range": [
+   0,
+   90
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "30": 0.001,
+   "45": 0.001,
+   "90": 0.001
+  }
+ }
+}

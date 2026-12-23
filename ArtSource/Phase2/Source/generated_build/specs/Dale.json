@@ -1,0 +1,225 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 55,
+  "group": "caucasian",
+  "band": "old",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.731,
+   "muscle": 0.5,
+   "weight": 0.86,
+   "height": 0.6,
+   "proportions": 0.415,
+   "race": {
+    "caucasian": 0.903,
+    "african": 0.03,
+    "asian": 0.067
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.162,
+   "r-eye-scale-incr": 0.162,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.276,
+   "mouth-scale-horiz-decr": 0.164,
+   "chin-height-decr": 0.243,
+   "l-cheek-volume-incr": 0.288,
+   "r-cheek-volume-incr": 0.288,
+   "forehead-scale-vert-decr": 0.221,
+   "l-ear-flap-decr": 0.198,
+   "r-ear-flap-decr": 0.198,
+   "nose-hump-decr": 0.231,
+   "mouth-lowerlip-volume-decr": 0.085,
+   "head-age-incr": 0.385,
+   "l-eye-bag-incr": 0.348,
+   "r-eye-bag-incr": 0.348,
+   "mouth-laugh-lines-out": 0.348,
+   "eyebrows-angle-down": 0.5,
+   "head-fat-incr": 0.32,
+   "neck-double-incr": 0.24
+  },
+  "skin_src": "old_caucasian_male",
+  "skin_tone": "C98F6B",
+  "beard": "beardbrown",
+  "iris": "hazel",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "short01",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "6B5A4B",
+  "brow_hex": "5A4A3C",
+  "recede": 0.0,
+  "look": "shirt_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit01",
+    "parts": {
+     "0": {
+      "colour": "8A3B2A",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "3E5270",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes01/shoes01.mhclo",
+   "kind": "leather",
+   "kill": [
+    0.83,
+    0.74,
+    1,
+    1
+   ],
+   "rough": 0.55,
+   "colour": "5A3D2B"
+  },
+  "glasses": null,
+  "hat": {
+   "mhclo": "toigo_maga_hat/toigo_maga_hat.mhclo",
+   "colour": "2F5D8A"
+  },
+  "bag": {
+   "src": "Sam",
+   "lib": "leather",
+   "hex": "3A2E2A"
+  },
+  "earrings": null,
+  "who": "Dale Pruitt, long-haul trucker",
+  "role_kind": null,
+  "hat_lift": 0.012,
+  "name": "Dale",
+  "seed": "brief",
+  "sub_seed": 660904,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.731,
+   "muscle": 0.5,
+   "weight": 0.86,
+   "height": 0.6,
+   "proportions": 0.415,
+   "race": {
+    "caucasian": 0.903,
+    "african": 0.03,
+    "asian": 0.067
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.162,
+   "r-eye-scale-incr": 0.162,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.276,
+   "mouth-scale-horiz-decr": 0.164,
+   "chin-height-decr": 0.243,
+   "l-cheek-volume-incr": 0.288,
+   "r-cheek-volume-incr": 0.288,
+   "forehead-scale-vert-decr": 0.221,
+   "l-ear-flap-decr": 0.198,
+   "r-ear-flap-decr": 0.198,
+   "nose-hump-decr": 0.231,
+   "mouth-lowerlip-volume-decr": 0.085,
+   "head-age-incr": 0.385,
+   "l-eye-bag-incr": 0.348,
+   "r-eye-bag-incr": 0.348,
+   "mouth-laugh-lines-out": 0.348,
+   "eyebrows-angle-down": 0.5,
+   "head-fat-incr": 0.32,
+   "neck-double-incr": 0.24
+  },
+  "skin": "old_caucasian_male/old_caucasian_male.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short01/short01.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_old_caucasian_male_beardbrown__EBA87E",
+   "eyes": "gen_eyes_hazel__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__645343",
+   "hair": "gen_short01_hair__786554"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit01/male_casualsuit01.mhclo",
+    "base": "gen_outfit_male_casualsuit01",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit01__994230",
+     "1": "gen_outfit_male_casualsuit01__455B7C"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes01/shoes01.mhclo",
+    "slot": "gen_shoes_shoes01__704D37",
+    "kill": [
+     0.83,
+     0.74,
+     1,
+     1
+    ]
+   },
+   {
+    "role": "hat",
+    "mhclo": "toigo_maga_hat/toigo_maga_hat.mhclo",
+    "slot": "gen_hat_trucker_cap__346697"
+   }
+  ],
+  "hair_cut_under": "hat",
+  "hat_hair_gap": 0.01,
+  "hat_lift": 0.012
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.2,
+   -0.52
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Sam",
+  "bag_tint": "3A2E2A",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "C98F6B",
+  "brows": "5A4A3C",
+  "hair": "6B5A4B",
+  "male_casualsuit01:0": "brief 8A3B2A",
+  "male_casualsuit01:1": "brief 3E5270",
+  "shoes": "5A3D2B",
+  "hat": "2F5D8A",
+  "bag": "leather__3A2E2A"
+ }
+}

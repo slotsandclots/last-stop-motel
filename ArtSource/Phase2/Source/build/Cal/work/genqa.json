@@ -1,0 +1,11 @@
+{
+ "inward_area_fraction": {
+  "body": 0.0576,
+  "camera": 0.2532,
+  "glass": 0.4142,
+  "hat": 0.2218,
+  "lens": 0.1842,
+  "outfit": 0.0172,
+  "shoes": 0.1024
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "name": "G03",
+ "seed": 66,
+ "sub_seed": 66003,
+ "attempt": 0,
+ "sex": "f",
+ "age": 52,
+ "ethnicity_group": "african",
+ "race_macros": {
+  "african": 0.94,
+  "caucasian": 0.06,
+  "asian": 0.0
+ },
+ "height_m": 1.6873,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.708,
+  "muscle": 0.46,
+  "weight": 0.55,
+  "height": 0.516,
+  "proportions": 0.481,
+  "race": {
+   "african": 0.94,
+   "caucasian": 0.06,
+   "asian": 0.0
+  },
+  "cupsize": 0.637
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.193,
+  "r-eye-scale-incr": 0.193,
+  "mouth-angles-up": 0.706,
+  "head-round": 0.2,
+  "nose-scale-vert-decr": 0.282,
+  "nose-hump-incr": 0.125,
+  "l-ear-scale-incr": 0.183,
+  "r-ear-scale-incr": 0.183,
+  "mouth-scale-horiz-incr": 0.147,
+  "l-cheek-bones-incr": 0.308,
+  "r-cheek-bones-incr": 0.308,
+  "eyebrows-trans-down": 0.269,
+  "nose-scale-horiz-incr": 0.173,
+  "mouth-lowerlip-volume-incr": 0.286,
+  "head-age-incr": 0.33,
+  "l-eye-bag-incr": 0.304,
+  "r-eye-bag-incr": 0.304,
+  "mouth-laugh-lines-out": 0.304
+ },
+ "look": "blouse_skirt",
+ "assets": {
+  "skin": "middleage_african_female",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow011",
+  "eyelashes": "eyelashes02",
+  "hair": "short02",
+  "receding": 0.0,
+  "garments": [
+   "female_elegantsuit01"
+  ],
+  "shoes": "toigo_ballet_flats",
+  "glasses": null,
+  "hat": null,
+  "earrings": true,
+  "bag": "Phase 1 June_Prop (fabric_cotton)"
+ },
+ "colours": {
+  "skin": "7E4A34",
+  "brows": "241C1C",
+  "hair": "241C1C",
+  "female_elegantsuit01:0": "white E4E0D6",
+  "female_elegantsuit01:1": "brown 5A4032",
+  "shoes": "6A4630",
+  "bag": "fabric_cotton__D8CDB4"
+ },
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__D8CDB4",
+  "gen_eyebrow011_eyelashes02_browlash__292020",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_female_elegantsuit01__644838",
+  "gen_outfit_female_elegantsuit01__F4F0E5",
+  "gen_shoes_toigo_ballet_flats__774F37",
+  "gen_short02_hair__281F1F",
+  "gen_skin_middleage_african_female__94583F"
+ ],
+ "tris": 27071,
+ "hurry_cycle_m": 2.944,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0005,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 14
+  },
+  "inward_area_fraction": {
+   "body": 0.0309,
+   "earrings": 0.4224,
+   "outfit": 0.0199,
+   "scalp": 0.0,
+   "shoes": 0.0046
+  },
+  "rejected_attempts": []
+ }
+}

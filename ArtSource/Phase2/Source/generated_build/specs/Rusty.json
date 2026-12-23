@@ -1,0 +1,234 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 57,
+  "group": "caucasian",
+  "band": "old",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.746,
+   "muscle": 0.45,
+   "weight": 0.84,
+   "height": 0.5,
+   "proportions": 0.675,
+   "race": {
+    "caucasian": 0.894,
+    "african": 0.061,
+    "asian": 0.045
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.291,
+   "r-eye-scale-incr": 0.291,
+   "mouth-angles-up": 0.5,
+   "head-oval": 0.463,
+   "nose-scale-vert-incr": 0.085,
+   "chin-height-incr": 0.148,
+   "l-ear-scale-incr": 0.185,
+   "r-ear-scale-incr": 0.185,
+   "nose-point-up": 0.212,
+   "forehead-scale-vert-decr": 0.27,
+   "nose-point-width-incr": 0.14,
+   "l-cheek-bones-decr": 0.267,
+   "r-cheek-bones-decr": 0.267,
+   "nose-flaring-decr": 0.218,
+   "head-age-incr": 0.422,
+   "l-eye-bag-incr": 0.378,
+   "r-eye-bag-incr": 0.378,
+   "mouth-laugh-lines-out": 0.378,
+   "mouth-corner-puller": 1.0,
+   "eyebrows-left-up": 0.6,
+   "eye-left-opened-up": 0.6,
+   "eyebrows-right-up": 0.6,
+   "eye-right-opened-up": 0.6,
+   "head-fat-incr": 0.28,
+   "neck-double-incr": 0.21,
+   "l-cheek-volume-incr": 0.252,
+   "r-cheek-volume-incr": 0.252
+  },
+  "skin_src": "old_caucasian_male",
+  "skin_tone": "C98A62",
+  "beard": null,
+  "iris": "green",
+  "brow": "eyebrow010",
+  "lash": "eyelashes01",
+  "hair": "culturalibre_hair_05",
+  "hair_params": {
+   "gain": 0.85,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "8A4A22",
+  "brow_hex": "6E3A1E",
+  "recede": 0.0,
+  "look": "jacket_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit05",
+    "parts": {
+     "0": {
+      "colour": "C8552B",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "F0E4C8",
+      "name": "brief"
+     },
+     "2": {
+      "colour": "3E5270",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes02/shoes02.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.83,
+    0,
+    1,
+    0.2
+   ],
+   "rough": 0.7,
+   "colour": "E4E0D6"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Ben",
+   "lib": "plastic_char",
+   "hex": "2E3034"
+  },
+  "earrings": null,
+  "who": "Rusty Dial, regional radio DJ",
+  "role_kind": null,
+  "vip": true,
+  "name": "Rusty",
+  "seed": "brief",
+  "sub_seed": 3060908,
+  "attempt": 24,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.746,
+   "muscle": 0.45,
+   "weight": 0.84,
+   "height": 0.5,
+   "proportions": 0.675,
+   "race": {
+    "caucasian": 0.894,
+    "african": 0.061,
+    "asian": 0.045
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.291,
+   "r-eye-scale-incr": 0.291,
+   "mouth-angles-up": 0.5,
+   "head-oval": 0.463,
+   "nose-scale-vert-incr": 0.085,
+   "chin-height-incr": 0.148,
+   "l-ear-scale-incr": 0.185,
+   "r-ear-scale-incr": 0.185,
+   "nose-point-up": 0.212,
+   "forehead-scale-vert-decr": 0.27,
+   "nose-point-width-incr": 0.14,
+   "l-cheek-bones-decr": 0.267,
+   "r-cheek-bones-decr": 0.267,
+   "nose-flaring-decr": 0.218,
+   "head-age-incr": 0.422,
+   "l-eye-bag-incr": 0.378,
+   "r-eye-bag-incr": 0.378,
+   "mouth-laugh-lines-out": 0.378,
+   "mouth-corner-puller": 1.0,
+   "eyebrows-left-up": 0.6,
+   "eye-left-opened-up": 0.6,
+   "eyebrows-right-up": 0.6,
+   "eye-right-opened-up": 0.6,
+   "head-fat-incr": 0.28,
+   "neck-double-incr": 0.21,
+   "l-cheek-volume-incr": 0.252,
+   "r-cheek-volume-incr": 0.252
+  },
+  "skin": "old_caucasian_male/old_caucasian_male.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "culturalibre_hair_05/culturalibre_hair_05.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_old_caucasian_male__EBA274",
+   "eyes": "gen_eyes_green__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes01_browlash__7A4122",
+   "hair": "gen_culturalibre_hair_05_hair__904E24"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit05/male_casualsuit05.mhclo",
+    "base": "gen_outfit_male_casualsuit05",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit05__E76333",
+     "1": "gen_outfit_male_casualsuit05__FFFCDD",
+     "2": "gen_outfit_male_casualsuit05__465C7D"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes02/shoes02.mhclo",
+    "slot": "gen_shoes_shoes02__FFFFFF",
+    "kill": [
+     0.83,
+     0,
+     1,
+     0.2
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ben",
+  "bag_tint": "2E3034",
+  "glasses_swatch": "frame_dark",
+  "vip": true
+ },
+ "colours": {
+  "skin": "C98A62",
+  "brows": "6E3A1E",
+  "hair": "8A4A22",
+  "male_casualsuit05:0": "brief C8552B",
+  "male_casualsuit05:1": "brief F0E4C8",
+  "male_casualsuit05:2": "brief 3E5270",
+  "shoes": "E4E0D6",
+  "bag": "plastic_char__2E3034"
+ }
+}

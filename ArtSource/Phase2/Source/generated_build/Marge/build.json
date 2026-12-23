@@ -1,0 +1,141 @@
+{
+ "name": "Marge",
+ "tris_total": 26500,
+ "tris": {
+  "body": 13308,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 3344,
+  "outfit": 1332,
+  "shoes": 1434,
+  "glasses": 4396,
+  "scalp": 86
+ },
+ "materials": [
+  "M_Marge_Glasses",
+  "gen_eyebrow002_eyelashes02_browlash__8C837C",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_outfit_female_elegantsuit01__435371",
+  "gen_outfit_female_elegantsuit01__77A8D2",
+  "gen_shoes_toigo_ballet_flats__774F37",
+  "gen_short02_hair__E7E1D7",
+  "gen_skin_old_caucasian_female__FBB790"
+ ],
+ "n_materials": 8,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.544,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "old_caucasian_female",
+   "file": "old_caucasian_female/old_caucasian_female.mhmat",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow002",
+   "file": "eyebrow002/eyebrow002.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes02",
+   "file": "eyelashes02/eyelashes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "short02",
+   "file": "short02/short02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "outfit",
+   "asset": "female_elegantsuit01",
+   "file": "female_elegantsuit01/female_elegantsuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "toigo_ballet_flats",
+   "file": "toigo_ballet_flats/toigo_ballet_flats.mhclo",
+   "pack": "shoes01"
+  },
+  {
+   "kind": "glasses",
+   "asset": "toigo_round_glasses_leopard",
+   "file": "toigo_round_glasses_leopard/toigo_round_glasses_leopard.mhclo",
+   "pack": "glasses01"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.823,
+  "muscle": 0.444,
+  "weight": 0.74,
+  "height": 0.4,
+  "proportions": 0.569,
+  "race": {
+   "caucasian": 0.947,
+   "african": 0.013,
+   "asian": 0.04
+  },
+  "cupsize": 0.579
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.219,
+  "r-eye-scale-incr": 0.219,
+  "mouth-angles-up": 0.5,
+  "head-rectangular": 0.43,
+  "l-eye-corner1-up": 0.074,
+  "r-eye-corner1-up": 0.074,
+  "nose-scale-horiz-incr": 0.074,
+  "l-eye-height2-decr": 0.29,
+  "r-eye-height2-decr": 0.29,
+  "l-ear-flap-incr": 0.277,
+  "r-ear-flap-incr": 0.277,
+  "nose-volume-incr": 0.061,
+  "chin-prominent-decr": 0.204,
+  "chin-height-decr": 0.21,
+  "nose-point-width-incr": 0.205,
+  "mouth-upperlip-volume-incr": 0.296,
+  "head-age-incr": 0.607,
+  "l-eye-bag-incr": 0.526,
+  "r-eye-bag-incr": 0.526,
+  "mouth-laugh-lines-out": 0.526,
+  "mouth-corner-puller": 0.7,
+  "eyebrows-left-up": 0.5,
+  "eye-left-slit": 0.05,
+  "eye-left-opened-up": 0.4,
+  "eyebrows-left-inner-up": 0.7,
+  "eyebrows-right-up": 0.5,
+  "eye-right-slit": 0.05,
+  "eye-right-opened-up": 0.4,
+  "eyebrows-right-inner-up": 0.7,
+  "head-fat-incr": 0.08,
+  "neck-double-incr": 0.06,
+  "l-cheek-volume-incr": 0.072,
+  "r-cheek-volume-incr": 0.072
+ },
+ "hair_through_hat": 0,
+ "clipping": {
+  "body_through_outfit": 3
+ }
+}

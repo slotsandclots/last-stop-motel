@@ -1,0 +1,186 @@
+{
+ "meshes": {
+  "Ben_Bag": {
+   "verts": 708,
+   "tris": 1372,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__D9A12B",
+    "char_atlas"
+   ]
+  },
+  "Ben_body": {
+   "verts": 5692,
+   "tris": 11218,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_skin"
+   ]
+  },
+  "Ben_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_browlash"
+   ]
+  },
+  "Ben_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_browlash"
+   ]
+  },
+  "Ben_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_eyes"
+   ]
+  },
+  "Ben_glasses": {
+   "verts": 718,
+   "tris": 1252,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Ben_hair": {
+   "verts": 2314,
+   "tris": 3460,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_hair"
+   ]
+  },
+  "Ben_outfit": {
+   "verts": 3195,
+   "tris": 5996,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_outfit"
+   ]
+  },
+  "Ben_shoes": {
+   "verts": 1260,
+   "tris": 2472,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "ben_shoes"
+   ]
+  },
+  "Ben_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 28030,
+ "slots": [
+  "ben_browlash",
+  "ben_eyes",
+  "ben_hair",
+  "ben_outfit",
+  "ben_shoes",
+  "ben_skin",
+  "char_atlas",
+  "plastic_char__D9A12B"
+ ],
+ "rest_height_m": 1.7633,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle",
+  "A_Talk",
+  "A_Walk"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   21
+  ],
+  "fps": 30,
+  "length_s": 0.7
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   241
+  ],
+  "fps": 30,
+  "length_s": 8.0333
+ },
+ "A_Talk": {
+  "frames": [
+   0,
+   208
+  ],
+  "fps": 30,
+  "length_s": 6.9333
+ },
+ "A_Walk": {
+  "frames": [
+   0,
+   40
+  ],
+  "fps": 30,
+  "length_s": 1.3333
+ }
+}

@@ -1,0 +1,2 @@
+# numbers for the given names: pops and speeds in the standing clips
+for n in "$@"; do F=$(ls /home/claude/art/phase2/generated/build/$n/work/char.blend /home/claude/art/phase2/build/$n/work/char.blend 2>/dev/null|head -1); /home/claude/bvenv/bin/python -I /tmp/rev/num.py $F 2>/dev/null; done | awk '/^==/{n=$2} /^A_/{c=$1} (c=="A_Idle"||c=="A_Talk"||c=="A_IdleStaff"){ if(/hand_l/)h=$3; if(/angpop/)print n,c,"hand",h,$4,$5,$6,$7}'

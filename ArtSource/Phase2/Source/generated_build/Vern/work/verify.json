@@ -1,0 +1,178 @@
+{
+ "SK": {
+  "armature_objects": [
+   "Armature"
+  ],
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bones": 53,
+  "same_bone_names": true,
+  "same_hierarchy": true,
+  "root": [
+   "Root"
+  ],
+  "rest_bone_pos_max_err_mm": 0.0,
+  "meshes": [
+   "Vern_Bag",
+   "Vern_body",
+   "Vern_eyebrows",
+   "Vern_eyelashes",
+   "Vern_eyes",
+   "Vern_glasses",
+   "Vern_hair",
+   "Vern_outfit",
+   "Vern_scalp",
+   "Vern_shoes",
+   "Vern_teeth"
+  ],
+  "slots": [
+   "char_atlas",
+   "fabric_twill__2E3034",
+   "gen_culturalibre_hair_02_hair__3E3734",
+   "gen_eyebrow001_eyelashes01_browlash__413936",
+   "gen_eyes_blue_grey__FFFFFF",
+   "gen_outfit_male_casualsuit03__3D3E43",
+   "gen_outfit_male_casualsuit03__514A7A",
+   "gen_shoes_shoes02__FFFFFF",
+   "gen_skin_toigo_light_skin_male_bronze__F1B78B"
+  ],
+  "same_slots": true,
+  "height_m": 1.8557,
+  "min_z_m": 0.0,
+  "eyes_ahead_of_head_bone_m": 0.102,
+  "hand_r": [
+   0.215,
+   -0.501,
+   1.153
+  ],
+  "hand_l": [
+   0.215,
+   0.501,
+   1.153
+  ],
+  "ball_l": [
+   0.147,
+   0.204,
+   0.026
+  ],
+  "foot_l": [
+   0.013,
+   0.201,
+   0.092
+  ],
+  "tris": 26660,
+  "faces_plus_x": true,
+  "right_hand_minus_y": true
+ },
+ "A_Brisk": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   21.0
+  ],
+  "ref_range": [
+   0,
+   21
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.002,
+   "7": 0.002,
+   "10": 0.002,
+   "21": 0.002
+  }
+ },
+ "A_Hurry": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   22.0
+  ],
+  "ref_range": [
+   0,
+   22
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "7": 0.003,
+   "11": 0.002,
+   "22": 0.001
+  }
+ },
+ "A_Idle": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   211.0
+  ],
+  "ref_range": [
+   0,
+   211
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "70": 0.001,
+   "105": 0.001,
+   "211": 0.001
+  }
+ },
+ "A_Talk": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   247.0
+  ],
+  "ref_range": [
+   0,
+   247
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "82": 0.001,
+   "123": 0.001,
+   "247": 0.001
+  }
+ }
+}

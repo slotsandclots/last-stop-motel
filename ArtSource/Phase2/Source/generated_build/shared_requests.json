@@ -1,0 +1,45 @@
+[
+ {
+  "kind": "skin",
+  "base": "gen_skin_old_caucasian_female",
+  "src": "old_caucasian_female",
+  "variant": null
+ },
+ {
+  "kind": "eyes",
+  "base": "gen_eyes_hazel",
+  "iris": "6B5A2E"
+ },
+ {
+  "kind": "browlash",
+  "base": "gen_eyebrow002_eyelashes02_browlash",
+  "brow": "eyebrow002",
+  "lash": "eyelashes02"
+ },
+ {
+  "kind": "hair",
+  "base": "gen_short02_hair",
+  "asset": "short02",
+  "detail": 0.7
+ },
+ {
+  "kind": "garment",
+  "base": "gen_outfit_female_elegantsuit01",
+  "asset": "female_elegantsuit01",
+  "rough": 0.85
+ },
+ {
+  "kind": "shoes",
+  "base": "gen_shoes_toigo_ballet_flats",
+  "mhclo": "toigo_ballet_flats/toigo_ballet_flats.mhclo",
+  "rough": 0.45
+ },
+ {
+  "kind": "lib",
+  "base": "char_atlas"
+ },
+ {
+  "kind": "lib",
+  "base": "leather"
+ }
+]

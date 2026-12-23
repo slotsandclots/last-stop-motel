@@ -1,0 +1,221 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 71,
+  "group": "mixed",
+  "band": "old",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.854,
+   "muscle": 0.45,
+   "weight": 0.745,
+   "height": 0.613,
+   "proportions": 0.537,
+   "race": {
+    "caucasian": 0.658,
+    "african": 0.269,
+    "asian": 0.073
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.194,
+   "r-eye-scale-incr": 0.194,
+   "mouth-angles-up": 0.899,
+   "head-round": 0.421,
+   "nose-point-width-incr": 0.061,
+   "nose-point-up": 0.096,
+   "l-eye-corner1-up": 0.212,
+   "r-eye-corner1-up": 0.212,
+   "forehead-scale-vert-incr": 0.208,
+   "mouth-scale-horiz-decr": 0.19,
+   "l-eye-height2-incr": 0.255,
+   "r-eye-height2-incr": 0.255,
+   "nose-scale-horiz-incr": 0.255,
+   "mouth-lowerlip-volume-incr": 0.21,
+   "head-age-incr": 0.681,
+   "l-eye-bag-incr": 0.585,
+   "r-eye-bag-incr": 0.585,
+   "mouth-laugh-lines-out": 0.585,
+   "head-fat-incr": 0.09,
+   "neck-double-incr": 0.068,
+   "l-cheek-volume-incr": 0.081,
+   "r-cheek-volume-incr": 0.081
+  },
+  "skin_src": "old_caucasian_male",
+  "skin_tone": "9C6442",
+  "beard": "stubble",
+  "iris": "hazel",
+  "brow": "eyebrow012",
+  "lash": "eyelashes01",
+  "hair": "short04",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7,
+   "scalp_reach": 0.045
+  },
+  "hair_long": false,
+  "hair_hex": "C9C4BE",
+  "brow_hex": "5A4E46",
+  "recede": 0.0,
+  "look": "jacket_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit05",
+    "parts": {
+     "0": {
+      "colour": "A4473E",
+      "name": "faded_red"
+     },
+     "1": {
+      "colour": "E6DAC0",
+      "name": "cream"
+     },
+     "2": {
+      "colour": "9A8A62",
+      "name": "khaki"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+   "kind": "leather",
+   "kill": null,
+   "rough": 0.55,
+   "colour": "3A302C"
+  },
+  "glasses": {
+   "mhclo": "spamrakuen_sagerfrogs_glasses_02/spamrakuen_sagerfrogs_glasses_02.mhclo",
+   "recolour": "glasses_wire",
+   "swatch": "frame_wire"
+  },
+  "hat": null,
+  "bag": {
+   "src": "Cal",
+   "lib": "fabric_twill",
+   "hex": "3F5A4A"
+  },
+  "earrings": null,
+  "name": "G11",
+  "seed": 66,
+  "sub_seed": 66011,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.854,
+   "muscle": 0.45,
+   "weight": 0.745,
+   "height": 0.613,
+   "proportions": 0.537,
+   "race": {
+    "caucasian": 0.658,
+    "african": 0.269,
+    "asian": 0.073
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.194,
+   "r-eye-scale-incr": 0.194,
+   "mouth-angles-up": 0.899,
+   "head-round": 0.421,
+   "nose-point-width-incr": 0.061,
+   "nose-point-up": 0.096,
+   "l-eye-corner1-up": 0.212,
+   "r-eye-corner1-up": 0.212,
+   "forehead-scale-vert-incr": 0.208,
+   "mouth-scale-horiz-decr": 0.19,
+   "l-eye-height2-incr": 0.255,
+   "r-eye-height2-incr": 0.255,
+   "nose-scale-horiz-incr": 0.255,
+   "mouth-lowerlip-volume-incr": 0.21,
+   "head-age-incr": 0.681,
+   "l-eye-bag-incr": 0.585,
+   "r-eye-bag-incr": 0.585,
+   "mouth-laugh-lines-out": 0.585,
+   "head-fat-incr": 0.09,
+   "neck-double-incr": 0.068,
+   "l-cheek-volume-incr": 0.081,
+   "r-cheek-volume-incr": 0.081
+  },
+  "skin": "old_caucasian_male/old_caucasian_male.mhmat",
+  "eyebrows": "eyebrow012/eyebrow012.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short04/short04.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_old_caucasian_male_stubble__B7764F",
+   "eyes": "gen_eyes_hazel__FFFFFF",
+   "browlash": "gen_eyebrow012_eyelashes01_browlash__64574E",
+   "hair": "gen_short04_hair__D7D1CB"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit05/male_casualsuit05.mhclo",
+    "base": "gen_outfit_male_casualsuit05",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit05__BE5349",
+     "1": "gen_outfit_male_casualsuit05__FEF1D5",
+     "2": "gen_outfit_male_casualsuit05__AB996D"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+    "slot": "gen_shoes_toigo_ankle_boots_male__463A35",
+    "kill": null
+   },
+   {
+    "role": "glasses",
+    "mhclo": "spamrakuen_sagerfrogs_glasses_02/spamrakuen_sagerfrogs_glasses_02.mhclo",
+    "recolour": "glasses_wire"
+   }
+  ],
+  "scalp_reach": 0.045
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.53
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Cal",
+  "bag_tint": "3F5A4A",
+  "glasses_swatch": "frame_wire"
+ },
+ "colours": {
+  "skin": "9C6442",
+  "brows": "5A4E46",
+  "hair": "C9C4BE",
+  "male_casualsuit05:0": "faded_red A4473E",
+  "male_casualsuit05:1": "cream E6DAC0",
+  "male_casualsuit05:2": "khaki 9A8A62",
+  "shoes": "3A302C",
+  "bag": "fabric_twill__3F5A4A"
+ }
+}

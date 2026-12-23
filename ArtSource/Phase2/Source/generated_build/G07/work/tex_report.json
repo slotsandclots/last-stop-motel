@@ -1,0 +1,47 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "gen_eyebrow003_eyelashes01_browlash__412C27": {
+  "base": "gen_eyebrow003_eyelashes01_browlash",
+  "tint": "412C27",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_blue_grey__FFFFFF": {
+  "base": "gen_eyes_blue_grey",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit02__455B7C": {
+  "base": "gen_outfit_male_casualsuit02",
+  "tint": "455B7C",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit02__6D85AA": {
+  "base": "gen_outfit_male_casualsuit02",
+  "tint": "6D85AA",
+  "blend": "opaque"
+ },
+ "gen_shoes_shoes02__FFFFF7": {
+  "base": "gen_shoes_shoes02",
+  "tint": "FFFFF7",
+  "blend": "opaque"
+ },
+ "gen_short02_hair__3F2B25": {
+  "base": "gen_short02_hair",
+  "tint": "3F2B25",
+  "blend": "masked two-sided"
+ },
+ "gen_skin_toigo_light_skin_male_bronze_stubble__F6B78D": {
+  "base": "gen_skin_toigo_light_skin_male_bronze_stubble",
+  "tint": "F6B78D",
+  "blend": "opaque"
+ },
+ "leather__3A2E2A": {
+  "base": "leather",
+  "tint": "3A2E2A",
+  "blend": "opaque"
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 24,
+  "group": "asian",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.492,
+   "muscle": 0.513,
+   "weight": 0.639,
+   "height": 0.335,
+   "proportions": 0.49,
+   "race": {
+    "asian": 0.884,
+    "caucasian": 0.066,
+    "african": 0.05
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.278,
+   "r-eye-scale-incr": 0.278,
+   "mouth-angles-up": 0.556,
+   "head-oval": 0.473,
+   "mouth-upperlip-volume-incr": 0.246,
+   "chin-height-decr": 0.211,
+   "chin-prominent-decr": 0.323,
+   "l-cheek-bones-decr": 0.246,
+   "r-cheek-bones-decr": 0.246,
+   "nose-flaring-decr": 0.277,
+   "forehead-scale-vert-incr": 0.289,
+   "chin-width-decr": 0.237,
+   "l-eye-epicanthus-in": 0.277,
+   "r-eye-epicanthus-in": 0.282
+  },
+  "skin_src": "toigo_light_skin_male_bronze",
+  "skin_tone": "CF9A70",
+  "beard": "stubble",
+  "iris": "brown_dark",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "short04",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7,
+   "scalp_reach": 0.045
+  },
+  "hair_long": false,
+  "hair_hex": "3A2722",
+  "brow_hex": "3A2722",
+  "recede": 0.0,
+  "look": "sweater_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit06",
+    "parts": {
+     "0": null,
+     "1": {
+      "colour": "C8B08A",
+      "name": "sand"
+     }
+    }
+   },
+   {
+    "role": "jacket",
+    "asset": "toigo_fisherman_sweater",
+    "parts": {
+     "0": {
+      "colour": "8E9C7C",
+      "name": "sage"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+   "kind": "leather",
+   "kill": null,
+   "rough": 0.55,
+   "colour": "2A2624"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Maya",
+   "lib": "fabric_twill",
+   "hex": "B88A30"
+  },
+  "earrings": null,
+  "name": "G05",
+  "seed": 66,
+  "sub_seed": 166005,
+  "attempt": 1,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.492,
+   "muscle": 0.513,
+   "weight": 0.639,
+   "height": 0.335,
+   "proportions": 0.49,
+   "race": {
+    "asian": 0.884,
+    "caucasian": 0.066,
+    "african": 0.05
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.278,
+   "r-eye-scale-incr": 0.278,
+   "mouth-angles-up": 0.556,
+   "head-oval": 0.473,
+   "mouth-upperlip-volume-incr": 0.246,
+   "chin-height-decr": 0.211,
+   "chin-prominent-decr": 0.323,
+   "l-cheek-bones-decr": 0.246,
+   "r-cheek-bones-decr": 0.246,
+   "nose-flaring-decr": 0.277,
+   "forehead-scale-vert-incr": 0.289,
+   "chin-width-decr": 0.237,
+   "l-eye-epicanthus-in": 0.277,
+   "r-eye-epicanthus-in": 0.282
+  },
+  "skin": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short04/short04.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_male_bronze_stubble__F2B584",
+   "eyes": "gen_eyes_brown_dark__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__412C27",
+   "hair": "gen_short04_hair__3F2B25"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit06/male_casualsuit06.mhclo",
+    "base": "gen_outfit_male_casualsuit06",
+    "parts": {
+     "0": null,
+     "1": "gen_outfit_male_casualsuit06__DEC49A"
+    }
+   },
+   {
+    "role": "jacket",
+    "mhclo": "toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+    "base": "gen_outfit_toigo_fisherman_sweater",
+    "parts": {
+     "0": "gen_outfit_toigo_fisherman_sweater__A2B28E"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+    "slot": "gen_shoes_toigo_ankle_boots_male__332E2C",
+    "kill": null
+   }
+  ],
+  "scalp_reach": 0.045
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.175,
+   -0.49
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Maya",
+  "bag_tint": "B88A30",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "CF9A70",
+  "brows": "3A2722",
+  "hair": "3A2722",
+  "male_casualsuit06:1": "sand C8B08A",
+  "toigo_fisherman_sweater:0": "sage 8E9C7C",
+  "shoes": "2A2624",
+  "bag": "fabric_twill__B88A30"
+ }
+}

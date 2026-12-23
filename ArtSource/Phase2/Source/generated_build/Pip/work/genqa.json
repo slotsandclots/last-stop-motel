@@ -1,0 +1,19 @@
+{
+ "inward_area_fraction": {
+  "body": 0.048,
+  "brows": 0.4954,
+  "hat": 0.0,
+  "hatBand": 0.1389,
+  "HeldL": 0.401,
+  "jacket": 0.0494,
+  "mouthIn": 0.3359,
+  "outfit": 0.0,
+  "pack": 0.2515,
+  "packTrim": 0.438,
+  "scalp": 0.0,
+  "shoes": 0.1117,
+  "smile": 0.5091,
+  "straps": 0.4741,
+  "teeth": 0.3116
+ }
+}

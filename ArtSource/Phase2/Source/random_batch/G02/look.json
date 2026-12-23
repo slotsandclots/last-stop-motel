@@ -1,0 +1,116 @@
+{
+ "name": "G02",
+ "seed": 66,
+ "sub_seed": 66002,
+ "attempt": 0,
+ "sex": "f",
+ "age": 38,
+ "ethnicity_group": "asian",
+ "race_macros": {
+  "asian": 0.746,
+  "caucasian": 0.221,
+  "african": 0.033
+ },
+ "height_m": 1.6275,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.6,
+  "muscle": 0.398,
+  "weight": 0.38,
+  "height": 0.563,
+  "proportions": 0.502,
+  "race": {
+   "asian": 0.746,
+   "caucasian": 0.221,
+   "african": 0.033
+  },
+  "cupsize": 0.555
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.153,
+  "r-eye-scale-incr": 0.153,
+  "mouth-angles-up": 0.586,
+  "head-rectangular": 0.299,
+  "nose-scale-vert-decr": 0.14,
+  "mouth-upperlip-volume-decr": 0.282,
+  "l-eye-corner1-up": 0.161,
+  "r-eye-corner1-up": 0.161,
+  "eyebrows-trans-up": 0.198,
+  "l-cheek-bones-decr": 0.265,
+  "r-cheek-bones-decr": 0.265,
+  "l-ear-flap-decr": 0.086,
+  "r-ear-flap-decr": 0.086,
+  "l-ear-scale-decr": 0.142,
+  "r-ear-scale-decr": 0.142,
+  "forehead-scale-vert-incr": 0.083,
+  "nose-flaring-decr": 0.218,
+  "l-eye-epicanthus-in": 0.291,
+  "r-eye-epicanthus-in": 0.371
+ },
+ "look": "tee_jeans",
+ "assets": {
+  "skin": "middleage_caucasian_female",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes02",
+  "hair": "long01",
+  "receding": 0.0,
+  "garments": [
+   "female_casualsuit01"
+  ],
+  "shoes": "shoes05",
+  "glasses": null,
+  "hat": null,
+  "earrings": true,
+  "bag": "Phase 1 Sam_Prop (leather)"
+ },
+ "colours": {
+  "skin": "BC8458",
+  "brows": "241C1C",
+  "hair": "241C1C",
+  "female_casualsuit01:0": "cream E6DAC0",
+  "female_casualsuit01:1": "denim_light 62789A",
+  "shoes": "E6D9BF",
+  "bag": "leather__3A2E2A"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow002_eyelashes02_browlash__292020",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_long01_hair__271F1F",
+  "gen_outfit_female_casualsuit01__6E86AB",
+  "gen_outfit_female_casualsuit01__FEF1D5",
+  "gen_shoes_shoes05__FFFFE6",
+  "gen_skin_middleage_caucasian_female__DC9B68",
+  "leather__3A2E2A"
+ ],
+ "tris": 27122,
+ "hurry_cycle_m": 2.942,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0002,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.0539,
+   "earrings": 0.4847,
+   "outfit": 0.0128,
+   "scalp": 0.0,
+   "shoes": 0.1119
+  },
+  "rejected_attempts": []
+ }
+}

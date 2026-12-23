@@ -1,0 +1,67 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__2C2022": {
+  "base": "fabric_cotton",
+  "tint": "2C2022",
+  "blend": "opaque"
+ },
+ "fabric_cotton__A83A30": {
+  "base": "fabric_cotton",
+  "tint": "A83A30",
+  "blend": "opaque"
+ },
+ "fabric_cotton__C2493C": {
+  "base": "fabric_cotton",
+  "tint": "C2493C",
+  "blend": "opaque"
+ },
+ "fabric_twill__2F7F86": {
+  "base": "fabric_twill",
+  "tint": "2F7F86",
+  "blend": "opaque"
+ },
+ "gen_eyebrow010_eyelashes02_browlash__322427": {
+  "base": "gen_eyebrow010_eyelashes02_browlash",
+  "tint": "322427",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_hazel__FFFFFF": {
+  "base": "gen_eyes_hazel",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_female_casualsuit01__465C7D": {
+  "base": "gen_outfit_female_casualsuit01",
+  "tint": "465C7D",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_fisherman_sweater__FEC943": {
+  "base": "gen_outfit_toigo_fisherman_sweater",
+  "tint": "FEC943",
+  "blend": "opaque"
+ },
+ "gen_shoes_shoes05__FFFFFF": {
+  "base": "gen_shoes_shoes05",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_skin_toigo_light_skin_female_bronze__C37E55": {
+  "base": "gen_skin_toigo_light_skin_female_bronze",
+  "tint": "C37E55",
+  "blend": "opaque"
+ },
+ "gen_toigo_curled_under_bob_hair__35282D": {
+  "base": "gen_toigo_curled_under_bob_hair",
+  "tint": "35282D",
+  "blend": "masked two-sided"
+ },
+ "plastic_char__FFF4DC": {
+  "base": "plastic_char",
+  "tint": "FFF4DC",
+  "blend": "opaque"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "Sam": {
+  "char_atlas": {
+   "faces": 930,
+   "inverted": 5,
+   "inverted_area_cm2": 0.1,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 8
+  },
+  "leather__904D30": {
+   "faces": 294,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "sam_browlash": {
+   "faces": 280,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 8
+  },
+  "sam_eyes": {
+   "faces": 530,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 4
+  },
+  "sam_hair": {
+   "faces": 525,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 20
+  },
+  "sam_outfit": {
+   "faces": 5750,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 139,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 1
+  },
+  "sam_shoes": {
+   "faces": 1408,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "sam_skin": {
+   "faces": 5854,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 38
+  },
+  "ALL": {
+   "faces": 15571,
+   "inverted": 5,
+   "inverted_area_cm2": 0.1,
+   "winding_flip_faces": 139,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 79,
+   "inward_pct": 22.8,
+   "nonmanifold_edges": 0
+  },
+  "_inv_idx": [
+   6220,
+   6226,
+   6232,
+   6238,
+   6244
+  ]
+ }
+}

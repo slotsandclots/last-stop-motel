@@ -5,13 +5,13 @@ Measured on the final clips in `Ghost.blend` (same data as the FBX files in `ani
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
 | A_Hurry | 22 | 30 | 0.7333 | **2.94** | 4.009 | 4.006–4.01 (0.002) | -0.0 |
-| A_Brisk | 20 | 30 | 0.6667 | **1.534** | 2.301 | 2.3–2.302 (0.001) | -0.0012 |
-| A_Idle | 90 | 30 | 3.0 | n/a | 0 | max foot slide 0.0021 | -0.0001 |
+| A_Brisk | 20 | 30 | 0.6667 | **1.441** | 2.161 | 1.241–2.3 (0.299) | -0.0003 |
+| A_Idle | 241 | 30 | 8.0333 | n/a | 0 | max foot slide 0.0 | -0.0 |
 
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.94 m (median per frame 2.94 m), per foot {'l': 4.009, 'r': 4.008} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.10× the authored playback rate (cadence 147–180 steps/min).
-- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.534 m.
+- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.441 m.
 - A_Hurry: pelvis X range [0.0069, 0.0069] m (first = last), head height [1.542, 1.574] m, head tilt [1.8, 1.8]°, bag bottom [0.348, 0.39] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Brisk: pelvis X range [0.0069, 0.0069] m (first = last), head height [1.623, 1.659] m, head tilt [-4.0, -3.0]°, bag bottom [0.423, 0.472] m, loop seam 0.0 mm, lowest shoe point -0.0012 m.
-- A_Idle: pelvis X range [-0.035, -0.0328] m (first = last), head height [1.62, 1.64] m, head tilt [-4.0, 1.0]°, bag bottom [0.43, 0.455] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_Brisk: pelvis X range [-0.0077, 0.0221] m (first = last), head height [1.605, 1.648] m, head tilt [-0.7, 2.1]°, bag bottom [0.415, 0.469] m, loop seam 0.0 mm, lowest shoe point -0.0003 m.
+- A_Idle: pelvis X range [-0.042, -0.0137] m (first = last), head height [1.64, 1.657] m, head tilt [-5.7, 8.7]°, bag bottom [0.448, 0.472] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
 
 Per-frame planted slide speeds are in `build/Ghost/work/gaits.json`.

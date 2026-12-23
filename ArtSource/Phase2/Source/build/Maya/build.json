@@ -1,0 +1,122 @@
+{
+ "name": "Maya",
+ "tris_total": 25756,
+ "tris": {
+  "body": 12336,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 2192,
+  "outfit": 1712,
+  "jacket": 4164,
+  "shoes": 2560,
+  "earrings": 192
+ },
+ "materials": [
+  "M_Maya_BrowLash",
+  "M_Maya_Eyes",
+  "M_Maya_Gold",
+  "M_Maya_Hair",
+  "M_Maya_Jacket",
+  "M_Maya_Outfit",
+  "M_Maya_Shoes",
+  "M_Maya_Skin"
+ ],
+ "n_materials": 8,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.625,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "young_african_female",
+   "file": "young_african_female/young_african_female.mhmat",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow010",
+   "file": "eyebrow010/eyebrow010.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes02",
+   "file": "eyelashes02/eyelashes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "afro01",
+   "file": "afro01/afro01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "outfit",
+   "asset": "female_casualsuit01",
+   "file": "female_casualsuit01/female_casualsuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "jacket",
+   "asset": "toigo_fisherman_sweater",
+   "file": "toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+   "pack": "shirts01"
+  },
+  {
+   "kind": "shoes",
+   "asset": "shoes05",
+   "file": "shoes05/shoes05.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  },
+  {
+   "kind": "earrings",
+   "asset": "modelled in script (2 torus hoops)",
+   "file": "-",
+   "pack": "own"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.515,
+  "muscle": 0.5,
+  "weight": 0.62,
+  "height": 0.42,
+  "proportions": 0.6,
+  "cupsize": 0.6,
+  "race": {
+   "african": 0.85,
+   "asian": 0.0,
+   "caucasian": 0.15
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.3,
+  "r-eye-scale-incr": 0.3,
+  "mouth-angles-up": 1.0,
+  "nose-scale-horiz-incr": 0.35,
+  "nose-flaring-incr": 0.3,
+  "mouth-lowerlip-volume-incr": 0.55,
+  "mouth-upperlip-volume-incr": 0.45,
+  "mouth-scale-horiz-incr": 0.2,
+  "l-cheek-bones-incr": 0.4,
+  "r-cheek-bones-incr": 0.4,
+  "chin-width-decr": 0.2,
+  "head-oval": 0.4
+ }
+}

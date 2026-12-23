@@ -1035,7 +1035,7 @@ void ACaretaker::RunCheck()
         // ready rooms, end the night and collect the bills, one step a pass.
         const bool Earned=!Site->Walking() && !D.Report && D.Due()==INDEX_NONE &&
             D.ProjectBudget()>=FVending::Price(Machine::Vending)+FVending::CasePrice;
-        if(!Earned && ++WaitChecks<120)
+        if(!Earned && ++WaitChecks<160)
         {
             --CheckStep;
             if(Site->Walking()) break;

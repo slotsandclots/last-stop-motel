@@ -1,0 +1,137 @@
+{
+ "name": "Opal",
+ "tris_total": 26499,
+ "tris": {
+  "body": 11300,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 1530,
+  "outfit": 3473,
+  "shoes": 4120,
+  "glasses": 1452,
+  "hat": 1244,
+  "scalp": 780
+ },
+ "materials": [
+  "M_Opal_Glasses",
+  "char_atlas",
+  "gen_eyebrow010_eyelashes02_browlash__938B83",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_hat_fedora01__EDDBAA",
+  "gen_outfit_male_casualsuit05__81944A",
+  "gen_outfit_male_casualsuit05__AB996D",
+  "gen_shoes_toigo_ankle_boots_female__644531",
+  "gen_skin_old_caucasian_female__FEBE94",
+  "gen_toigo_curled_under_bob_hair__C0BCAF"
+ ],
+ "n_materials": 10,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.569,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "old_caucasian_female",
+   "file": "old_caucasian_female/old_caucasian_female.mhmat",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow010",
+   "file": "eyebrow010/eyebrow010.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes02",
+   "file": "eyelashes02/eyelashes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "toigo_curled_under_bob",
+   "file": "toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
+   "pack": "hair01"
+  },
+  {
+   "kind": "outfit",
+   "asset": "male_casualsuit05",
+   "file": "male_casualsuit05/male_casualsuit05.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "toigo_ankle_boots_female",
+   "file": "toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+   "pack": "shoes01"
+  },
+  {
+   "kind": "glasses",
+   "asset": "spamrakuen_sagerfrogs_glasses_02",
+   "file": "spamrakuen_sagerfrogs_glasses_02/spamrakuen_sagerfrogs_glasses_02.mhclo",
+   "pack": "glasses01"
+  },
+  {
+   "kind": "hat",
+   "asset": "fedora01",
+   "file": "fedora01/fedora01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.785,
+  "muscle": 0.397,
+  "weight": 0.52,
+  "height": 0.47,
+  "proportions": 0.689,
+  "race": {
+   "caucasian": 0.857,
+   "african": 0.043,
+   "asian": 0.101
+  },
+  "cupsize": 0.466
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.247,
+  "r-eye-scale-incr": 0.247,
+  "mouth-angles-up": 1.0,
+  "head-oval": 0.201,
+  "l-cheek-bones-incr": 0.079,
+  "r-cheek-bones-incr": 0.079,
+  "nose-point-width-incr": 0.151,
+  "mouth-scale-horiz-incr": 0.136,
+  "nose-scale-vert-incr": 0.195,
+  "chin-width-decr": 0.297,
+  "neck-scale-horiz-decr": 0.116,
+  "l-ear-flap-decr": 0.137,
+  "r-ear-flap-decr": 0.137,
+  "l-eye-height2-incr": 0.078,
+  "r-eye-height2-incr": 0.078,
+  "head-age-incr": 0.515,
+  "l-eye-bag-incr": 0.452,
+  "r-eye-bag-incr": 0.452,
+  "mouth-laugh-lines-out": 0.452,
+  "eyebrows-angle-down": 0.5
+ },
+ "hair_through_hat": 0,
+ "clipping": {
+  "body_through_outfit": 11
+ }
+}

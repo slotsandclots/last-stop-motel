@@ -1,0 +1,15 @@
+{
+ "inward_area_fraction": {
+  "belt": 0.46,
+  "body": 0.0495,
+  "buckle": 0.4078,
+  "hammer": 0.5184,
+  "hat": 0.1321,
+  "outfit": 0.0173,
+  "pouches": 0.3603,
+  "scalp": 0.0,
+  "shoes": 0.0159,
+  "teeth": 0.3188,
+  "tools": 0.4151
+ }
+}

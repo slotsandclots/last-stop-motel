@@ -4,11 +4,11 @@ Measured on the final clips in `Clerk.blend` (same data as the FBX files in `ani
 
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
-| A_IdleStaff | 75 | 30 | 2.5 | n/a | 0 | max foot slide 0.0047 | -0.0001 |
+| A_IdleStaff | 226 | 30 | 7.5333 | n/a | 0 | max foot slide 0.0 | -0.0 |
 | A_Serve | 72 | 30 | 2.4 | n/a | 0 | max foot slide 0.005 | -0.0001 |
 | A_Nap | 150 | 30 | 5.0 | n/a | 0 | max foot slide 0.0 | 0.0 |
 
-- A_IdleStaff: pelvis X range [-0.0334, -0.0314] m (first = last), head height [1.576, 1.591] m, head tilt [-3.1, 1.4]°, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_IdleStaff: pelvis X range [-0.1644, 0.0002] m (first = last), head height [1.544, 1.567] m, head tilt [-9.5, 6.8]°, loop seam 0.0 mm, lowest shoe point -0.0 m.
 - A_Serve: pelvis X range [-0.0334, -0.0314] m (first = last), head height [1.553, 1.577] m, head tilt [14.0, 22.0]°, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 - A_Nap: pelvis X range [-0.0316, -0.0316] m (first = last), head height [1.47, 1.495] m, head tilt [58.9, 60.8]°, loop seam 0.0 mm, lowest shoe point 0.0 m.
 

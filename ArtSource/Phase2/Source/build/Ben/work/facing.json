@@ -1,0 +1,99 @@
+{
+ "Ben": {
+  "ben_browlash": {
+   "faces": 280,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 12
+  },
+  "ben_eyes": {
+   "faces": 530,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 5
+  },
+  "ben_hair": {
+   "faces": 1730,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 11
+  },
+  "ben_outfit": {
+   "faces": 2998,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 40,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 1
+  },
+  "ben_shoes": {
+   "faces": 1526,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 2
+  },
+  "ben_skin": {
+   "faces": 6180,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 31
+  },
+  "char_atlas": {
+   "faces": 1018,
+   "inverted": 10,
+   "inverted_area_cm2": 1.4,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 87
+  },
+  "plastic_char__D9A12B": {
+   "faces": 294,
+   "inverted": 0,
+   "inverted_area_cm2": 0.0,
+   "winding_flip_faces": 0,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 0
+  },
+  "ALL": {
+   "faces": 14556,
+   "inverted": 10,
+   "inverted_area_cm2": 1.4,
+   "winding_flip_faces": 40,
+   "nonmanifold_faces": 0,
+   "duplicate_faces": 0,
+   "coincident_faces": 149,
+   "inward_pct": 21.4,
+   "nonmanifold_edges": 0
+  },
+  "_inv_idx": [
+   6749,
+   6751,
+   6772,
+   6779,
+   6782,
+   6786,
+   6795,
+   6798,
+   6801,
+   6808
+  ]
+ }
+}

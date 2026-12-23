@@ -1,0 +1,107 @@
+{
+ "name": "Ben",
+ "tris_total": 27158,
+ "tris": {
+  "body": 11218,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 3460,
+  "outfit": 5996,
+  "shoes": 2472,
+  "glasses": 1412
+ },
+ "materials": [
+  "M_Ben_BrowLash",
+  "M_Ben_Eyes",
+  "M_Ben_Glasses",
+  "M_Ben_Hair",
+  "M_Ben_Outfit",
+  "M_Ben_Shoes",
+  "M_Ben_Skin"
+ ],
+ "n_materials": 7,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.737,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "toigo_light_skin_male_bronze",
+   "file": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+   "pack": "skins02"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow012",
+   "file": "eyebrow012/eyebrow012.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes01",
+   "file": "eyelashes01/eyelashes01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "culturalibre_hair_02",
+   "file": "culturalibre_hair_02/culturalibre_hair_02.mhclo",
+   "pack": "hair01"
+  },
+  {
+   "kind": "outfit",
+   "asset": "male_casualsuit05",
+   "file": "male_casualsuit05/male_casualsuit05.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "toigo_ankle_boots_male",
+   "file": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+   "pack": "shoes01"
+  },
+  {
+   "kind": "glasses",
+   "asset": "frankyaye_glasses_library_male",
+   "file": "frankyaye_glasses_library_male/frankyaye_glasses_library_male.mhclo",
+   "pack": "glasses01"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  }
+ ],
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.577,
+  "muscle": 0.56,
+  "weight": 0.6,
+  "height": 0.5,
+  "proportions": 0.55,
+  "race": {
+   "african": 0.15,
+   "asian": 0.2,
+   "caucasian": 0.65
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.3,
+  "r-eye-scale-incr": 0.3,
+  "mouth-angles-up": 1.0,
+  "l-eye-bag-incr": 0.35,
+  "r-eye-bag-incr": 0.35,
+  "nose-scale-horiz-incr": 0.1
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "name": "G09",
+ "seed": 66,
+ "sub_seed": 66009,
+ "attempt": 0,
+ "sex": "f",
+ "age": 25,
+ "ethnicity_group": "mixed",
+ "race_macros": {
+  "caucasian": 0.603,
+  "african": 0.331,
+  "asian": 0.066
+ },
+ "height_m": 1.6546,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.5,
+  "muscle": 0.586,
+  "weight": 0.405,
+  "height": 0.506,
+  "proportions": 0.696,
+  "race": {
+   "caucasian": 0.603,
+   "african": 0.331,
+   "asian": 0.066
+  },
+  "cupsize": 0.445
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.223,
+  "r-eye-scale-incr": 0.223,
+  "mouth-angles-up": 0.59,
+  "head-square": 0.258,
+  "nose-volume-decr": 0.109,
+  "nose-point-up": 0.085,
+  "forehead-scale-vert-incr": 0.196,
+  "l-eye-height2-decr": 0.15,
+  "r-eye-height2-decr": 0.15,
+  "mouth-upperlip-volume-decr": 0.171,
+  "mouth-scale-horiz-incr": 0.298,
+  "mouth-lowerlip-volume-decr": 0.222,
+  "l-cheek-bones-incr": 0.345,
+  "r-cheek-bones-incr": 0.345
+ },
+ "look": "sweater_jeans",
+ "assets": {
+  "skin": "toigo_light_skin_female_bronze",
+  "beard": null,
+  "eyes": "hazel",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes02",
+  "hair": "toigo_inverted_bob",
+  "receding": 0.0,
+  "garments": [
+   "female_casualsuit01",
+   "toigo_fisherman_sweater"
+  ],
+  "shoes": "shoes05",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Ria_Prop (leather)"
+ },
+ "colours": {
+  "skin": "AD6D48",
+  "brows": "56413A",
+  "hair": "56413A",
+  "female_casualsuit01:1": "charcoal 36373C",
+  "toigo_fisherman_sweater:0": "dusty_pink BA8577",
+  "shoes": "9DAA8A",
+  "bag": "leather__5A3A2C"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow010_eyelashes02_browlash__604941",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_outfit_female_casualsuit01__3D3E44",
+  "gen_outfit_toigo_fisherman_sweater__D39888",
+  "gen_shoes_shoes05__BECDA7",
+  "gen_skin_toigo_light_skin_female_bronze__CB8156",
+  "gen_toigo_inverted_bob_hair__56413A",
+  "leather__5A3A2C"
+ ],
+ "tris": 26444,
+ "hurry_cycle_m": 2.942,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0002,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0,
+   "body_through_jacket": 0,
+   "outfit_through_jacket": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.0512,
+   "jacket": 0.0444,
+   "outfit": 0.0,
+   "scalp": 0.0,
+   "shoes": 0.1117
+  },
+  "rejected_attempts": []
+ }
+}

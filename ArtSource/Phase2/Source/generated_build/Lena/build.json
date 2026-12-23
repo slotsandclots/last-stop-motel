@@ -1,0 +1,134 @@
+{
+ "name": "Lena",
+ "tris_total": 25631,
+ "tris": {
+  "body": 10932,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 4108,
+  "outfit": 827,
+  "jacket": 3464,
+  "shoes": 2604,
+  "earrings": 280,
+  "scalp": 816
+ },
+ "materials": [
+  "M_Lena_Gold",
+  "char_atlas",
+  "gen_eyebrow010_eyelashes02_browlash__533224",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_long01_hair__73442E",
+  "gen_outfit_female_casualsuit01__465C7D",
+  "gen_outfit_female_elegantsuit01__836399",
+  "gen_shoes_toigo_ankle_boots_female__764E36",
+  "gen_skin_middleage_caucasian_female__B77451"
+ ],
+ "n_materials": 9,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.645,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "middleage_caucasian_female",
+   "file": "middleage_caucasian_female/middleage_caucasian_female.mhmat",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow010",
+   "file": "eyebrow010/eyebrow010.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes02",
+   "file": "eyelashes02/eyelashes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "long01",
+   "file": "long01/long01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "outfit",
+   "asset": "female_casualsuit01",
+   "file": "female_casualsuit01/female_casualsuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "jacket",
+   "asset": "female_elegantsuit01",
+   "file": "female_elegantsuit01/female_elegantsuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "toigo_ankle_boots_female",
+   "file": "toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+   "pack": "shoes01"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  },
+  {
+   "kind": "earrings",
+   "asset": "modelled in script (2 torus hoops)",
+   "file": "-",
+   "pack": "own"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.631,
+  "muscle": 0.449,
+  "weight": 0.48,
+  "height": 0.55,
+  "proportions": 0.668,
+  "race": {
+   "caucasian": 0.511,
+   "african": 0.215,
+   "asian": 0.274
+  },
+  "cupsize": 0.472
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.295,
+  "r-eye-scale-incr": 0.295,
+  "mouth-angles-up": 1.0,
+  "head-rectangular": 0.319,
+  "mouth-lowerlip-volume-incr": 0.306,
+  "l-cheek-volume-incr": 0.099,
+  "r-cheek-volume-incr": 0.099,
+  "neck-scale-horiz-decr": 0.097,
+  "nose-scale-vert-incr": 0.14,
+  "chin-width-incr": 0.083,
+  "chin-height-incr": 0.171,
+  "l-cheek-bones-decr": 0.323,
+  "r-cheek-bones-decr": 0.323,
+  "chin-prominent-incr": 0.156,
+  "nose-scale-horiz-incr": 0.332,
+  "eyebrows-angle-down": 0.5
+ },
+ "hair_through_hat": 0,
+ "clipping": {
+  "body_through_outfit": 0,
+  "body_through_jacket": 23,
+  "outfit_through_jacket": 0
+ }
+}

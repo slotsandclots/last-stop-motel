@@ -1,0 +1,231 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 44,
+  "group": "caucasian",
+  "band": "mid",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.646,
+   "muscle": 0.6,
+   "weight": 0.4,
+   "height": 0.62,
+   "proportions": 0.594,
+   "race": {
+    "caucasian": 0.89,
+    "african": 0.073,
+    "asian": 0.037
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.21,
+   "r-eye-scale-incr": 0.21,
+   "mouth-angles-up": 0.5,
+   "head-rectangular": 0.296,
+   "mouth-lowerlip-volume-incr": 0.181,
+   "nose-point-width-incr": 0.285,
+   "nose-scale-vert-incr": 0.328,
+   "chin-prominent-decr": 0.066,
+   "nose-flaring-incr": 0.102,
+   "nose-point-up": 0.268,
+   "l-cheek-volume-incr": 0.162,
+   "r-cheek-volume-incr": 0.162,
+   "mouth-corner-puller": 0.45,
+   "eyebrows-left-up": 0.4,
+   "eye-left-slit": 0.2,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.4,
+   "eye-right-slit": 0.2,
+   "eye-right-opened-up": 0.4,
+   "chin-prominent-incr": 0.35,
+   "l-cheek-bones-incr": 0.5,
+   "r-cheek-bones-incr": 0.5
+  },
+  "skin_src": "middleage_caucasian_male",
+  "skin_tone": "B07A50",
+  "beard": null,
+  "iris": "hazel",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "culturalibre_hair_02",
+  "hair_params": {
+   "gain": 0.85,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "3B2A20",
+  "brow_hex": "2E211A",
+  "recede": 0.0,
+  "look": "suit_tie",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "toigo_male_suit_tie_and_jacket",
+    "parts": {
+     "0": {
+      "colour": "1F2A44",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "F0ECE2",
+      "name": "brief"
+     },
+     "2": {
+      "swatch": "canvas_navy"
+     },
+     "3": {
+      "colour": "1F2A44",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes04/shoes04.mhclo",
+   "kind": "leather",
+   "kill": [
+    0.83,
+    0.74,
+    1,
+    1
+   ],
+   "rough": 0.45,
+   "colour": "3A302C"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Maya",
+   "lib": "fabric_twill",
+   "hex": "5A4032"
+  },
+  "earrings": null,
+  "who": "Lorenzo Dashwell, film star in hiding",
+  "role_kind": null,
+  "vip": true,
+  "name": "Lorenzo",
+  "seed": "brief",
+  "sub_seed": 1360914,
+  "attempt": 7,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.646,
+   "muscle": 0.6,
+   "weight": 0.4,
+   "height": 0.62,
+   "proportions": 0.594,
+   "race": {
+    "caucasian": 0.89,
+    "african": 0.073,
+    "asian": 0.037
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.21,
+   "r-eye-scale-incr": 0.21,
+   "mouth-angles-up": 0.5,
+   "head-rectangular": 0.296,
+   "mouth-lowerlip-volume-incr": 0.181,
+   "nose-point-width-incr": 0.285,
+   "nose-scale-vert-incr": 0.328,
+   "chin-prominent-decr": 0.066,
+   "nose-flaring-incr": 0.102,
+   "nose-point-up": 0.268,
+   "l-cheek-volume-incr": 0.162,
+   "r-cheek-volume-incr": 0.162,
+   "mouth-corner-puller": 0.45,
+   "eyebrows-left-up": 0.4,
+   "eye-left-slit": 0.2,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.4,
+   "eye-right-slit": 0.2,
+   "eye-right-opened-up": 0.4,
+   "chin-prominent-incr": 0.35,
+   "l-cheek-bones-incr": 0.5,
+   "r-cheek-bones-incr": 0.5
+  },
+  "skin": "middleage_caucasian_male/middleage_caucasian_male.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "culturalibre_hair_02/culturalibre_hair_02.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_middleage_caucasian_male__CE905F",
+   "eyes": "gen_eyes_hazel__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__34261E",
+   "hair": "gen_culturalibre_hair_02_hair__3F2D23"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+    "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+    "parts": {
+     "0": "gen_outfit_toigo_male_suit_tie_and_jacket__24304D",
+     "1": "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFF9",
+     "2": {
+      "swatch": "canvas_navy"
+     },
+     "3": "gen_outfit_toigo_male_suit_tie_and_jacket__24304D"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes04/shoes04.mhclo",
+    "slot": "gen_shoes_shoes04__483C38",
+    "kill": [
+     0.83,
+     0.74,
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.175,
+   -0.49
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Maya",
+  "bag_tint": "5A4032",
+  "glasses_swatch": "frame_dark",
+  "vip": true
+ },
+ "colours": {
+  "skin": "B07A50",
+  "brows": "2E211A",
+  "hair": "3B2A20",
+  "toigo_male_suit_tie_and_jacket:0": "brief 1F2A44",
+  "toigo_male_suit_tie_and_jacket:1": "brief F0ECE2",
+  "toigo_male_suit_tie_and_jacket:2": "char_atlas:canvas_navy",
+  "toigo_male_suit_tie_and_jacket:3": "brief 1F2A44",
+  "shoes": "3A302C",
+  "bag": "fabric_twill__5A4032"
+ }
+}

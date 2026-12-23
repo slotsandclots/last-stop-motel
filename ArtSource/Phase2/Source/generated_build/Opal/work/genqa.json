@@ -1,0 +1,13 @@
+{
+ "inward_area_fraction": {
+  "body": 0.0677,
+  "glasses": 0.3539,
+  "hat": 0.1316,
+  "outfit": 0.0414,
+  "shoes": 0.0252,
+  "strands": 0.1372,
+  "strandsGrey": 0.1424,
+  "teeth": 0.303,
+  "under": 0.0
+ }
+}

@@ -1,0 +1,329 @@
+{
+ "meshes": {
+  "Saint_Bag": {
+   "verts": 1960,
+   "tris": 3876,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Saint_bandana": {
+   "verts": 1316,
+   "tris": 2620,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A8322A"
+   ]
+  },
+  "Saint_body": {
+   "verts": 5694,
+   "tris": 11220,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_middleage_caucasian_male_stubble__C5885F"
+   ]
+  },
+  "Saint_brows": {
+   "verts": 4320,
+   "tris": 6880,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__4A3F38"
+   ]
+  },
+  "Saint_chain": {
+   "verts": 150,
+   "tris": 296,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Saint_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_blue_grey__FFFFFF"
+   ]
+  },
+  "Saint_fringe": {
+   "verts": 2490,
+   "tris": 4316,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__9A7048"
+   ]
+  },
+  "Saint_hair": {
+   "verts": 2849,
+   "tris": 5560,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__332A24"
+   ]
+  },
+  "Saint_locks": {
+   "verts": 16380,
+   "tris": 31080,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__3A312A"
+   ]
+  },
+  "Saint_locksGrey": {
+   "verts": 3270,
+   "tris": 6204,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__4E443C"
+   ]
+  },
+  "Saint_moustache": {
+   "verts": 7968,
+   "tris": 12736,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__6E6259"
+   ]
+  },
+  "Saint_outfit": {
+   "verts": 2210,
+   "tris": 4042,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_male_casualsuit05__805739",
+    "gen_outfit_male_casualsuit05__9E9485",
+    "gen_outfit_male_casualsuit05__2B2B30"
+   ]
+  },
+  "Saint_pendant": {
+   "verts": 160,
+   "tris": 316,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Saint_scalp": {
+   "verts": 213,
+   "tris": 288,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_culturalibre_hair_01_hair__64574E"
+   ]
+  },
+  "Saint_shadesF": {
+   "verts": 672,
+   "tris": 1328,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Saint_shadesL": {
+   "verts": 182,
+   "tris": 300,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Saint_shoes": {
+   "verts": 2084,
+   "tris": 4120,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_toigo_ankle_boots_male__332E2C"
+   ]
+  },
+  "Saint_strands": {
+   "verts": 17230,
+   "tris": 23368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__3A312A"
+   ]
+  },
+  "Saint_strandsGrey": {
+   "verts": 3725,
+   "tris": 5040,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__4E443C"
+   ]
+  },
+  "Saint_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Saint_under": {
+   "verts": 3062,
+   "tris": 5820,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__332A24"
+   ]
+  },
+  "Saint_vestIn": {
+   "verts": 340,
+   "tris": 616,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 131726,
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__332A24",
+  "fabric_cotton__3A312A",
+  "fabric_cotton__4A3F38",
+  "fabric_cotton__4E443C",
+  "fabric_cotton__6E6259",
+  "fabric_cotton__A8322A",
+  "gen_culturalibre_hair_01_hair__64574E",
+  "gen_eyes_blue_grey__FFFFFF",
+  "gen_outfit_male_casualsuit05__2B2B30",
+  "gen_outfit_male_casualsuit05__805739",
+  "gen_outfit_male_casualsuit05__9E9485",
+  "gen_shoes_toigo_ankle_boots_male__332E2C",
+  "gen_skin_middleage_caucasian_male_stubble__C5885F",
+  "leather__9A7048"
+ ],
+ "rest_height_m": 1.9175,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle",
+  "A_Talk"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   19
+  ],
+  "fps": 30,
+  "length_s": 0.6333
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   214
+  ],
+  "fps": 30,
+  "length_s": 7.1333
+ },
+ "A_Talk": {
+  "frames": [
+   0,
+   156
+  ],
+  "fps": 30,
+  "length_s": 5.2
+ }
+}

@@ -34,6 +34,8 @@ problems, report = [], []
 # both meshes and clips (Interchange folds Blender's armature scale into meshes but not into clips).
 ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
 FBX_SCALE = 100.0
+# What ArtSlots.cpp moves on a face.
+FACE = {"Blink", "Smile", "BrowUp", "Jaw", "Wide", "Round", "LookL", "LookR", "LookU", "LookD"}
 
 
 def task(path, folder, name, options=None):
@@ -66,6 +68,20 @@ elif not master.get_editor_property("used_with_skeletal_mesh"):
     problems.append("M_Motel_Master is not enabled for skeletal meshes: run Tools/ImportCharacters.py first")
 
 
+def moves_faces(material):
+    """Without this flag a face that moves is drawn in the grey default material outside the editor."""
+    if material and not material.get_editor_property("used_with_morph_targets"):
+        material.set_editor_property("used_with_morph_targets", True)
+        mel.recompile_material(material)
+        assets.save_loaded_asset(material)
+        report.append(f"{material.get_name()} can be used on moving faces")
+
+
+moves_faces(master)
+if assets.does_asset_exist(masked_path):
+    moves_faces(assets.load_asset(masked_path))
+
+
 def masked_master(sample):
     """M_Character_Masked: like M_Motel_Master without Glow, masked by BaseColorTex alpha, two-sided."""
     if assets.does_asset_exist(masked_path):
@@ -75,6 +91,7 @@ def masked_master(sample):
     m.set_editor_property("two_sided", True)
     m.set_editor_property("opacity_mask_clip_value", 0.33)
     m.set_editor_property("used_with_skeletal_mesh", True)
+    m.set_editor_property("used_with_morph_targets", True)
     # Dithered fades the card edges with TAA instead of a hard cut, which reads closer to real hair.
     m.set_editor_property("dither_opacity_mask", True)
 
@@ -180,7 +197,7 @@ def import_character(name, src, dest, shared):
     if skeleton:
         ui.set_editor_property("skeleton", skeleton)
     data = ui.get_editor_property("skeletal_mesh_import_data")
-    data.set_editor_property("import_morph_targets", False)
+    data.set_editor_property("import_morph_targets", True)      # the moving face (face.py)
     data.set_editor_property("use_t0_as_ref_pose", False)
     data.set_editor_property("import_uniform_scale", FBX_SCALE)
     tools.import_asset_tasks([task(fbx, dest, f"SK_{name}", ui)])
@@ -209,6 +226,10 @@ def import_character(name, src, dest, shared):
                                   instance(str(m.get_editor_property("material_slot_name")), tex, dest + "/Materials"))
         mesh.set_editor_property("materials", mats)
     assets.save_loaded_asset(mesh)
+    faces = {str(m) for m in mesh.get_all_morph_target_names()}
+    if faces and not FACE <= faces:
+        problems.append(f"{name}: the face is missing {sorted(FACE - faces)}")
+    report.append(f"{name}: {len(faces)} face shapes")
     b = mesh.get_imported_bounds()
     low, high = b.origin.z - b.box_extent.z, b.origin.z + b.box_extent.z
     line = f"{name}: {len(mesh.get_editor_property('materials'))} materials, feet {low:.1f} cm, top {high:.1f} cm"

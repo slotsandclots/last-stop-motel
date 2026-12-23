@@ -82,6 +82,9 @@
  },
  "slots": [
   "char_atlas",
+  "fabric_cotton__A19B91",
+  "fabric_cotton__A7A298",
+  "fabric_cotton__BDB8AE",
   "fabric_twill__3F5A4A",
   "gen_eyebrow010_eyelashes02_browlash__938B83",
   "gen_eyes_hazel__FFFFFF",
@@ -89,10 +92,9 @@
   "gen_outfit_male_casualsuit05__81944A",
   "gen_outfit_male_casualsuit05__AB996D",
   "gen_shoes_toigo_ankle_boots_female__644531",
-  "gen_skin_old_caucasian_female__FEBE94",
-  "gen_toigo_curled_under_bob_hair__C0BCAF"
+  "gen_skin_old_caucasian_female__FEBE94"
  ],
- "tris": 26291,
+ "tris": 89955,
  "hurry_cycle_m": 2.949,
  "qa": {
   "ok": false,
@@ -114,8 +116,10 @@
    "glasses": 0.3539,
    "hat": 0.1316,
    "outfit": 0.0414,
-   "scalp": 0.0,
-   "shoes": 0.0252
+   "shoes": 0.0252,
+   "strands": 0.1372,
+   "strandsGrey": 0.1424,
+   "under": 0.0
   },
   "rejected_attempts": [
    [
@@ -134,6 +138,36 @@
     "bag in legs (2 verts)"
    ],
    [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 83317",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 79909",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 90451",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 89187",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 88407",
+    "slots 12",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 89955",
+    "slots 12",
     "bag in legs (2 verts)"
    ]
   ]

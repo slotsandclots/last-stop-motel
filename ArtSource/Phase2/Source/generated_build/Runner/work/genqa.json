@@ -1,0 +1,14 @@
+{
+ "inward_area_fraction": {
+  "bands": 0.3232,
+  "body": 0.0387,
+  "headset": 0.4075,
+  "outfit": 0.0172,
+  "scalp": 0.0,
+  "shoes": 0.1017,
+  "strands": 0.2065,
+  "sweatband": 0.4498,
+  "teeth": 0.2924,
+  "vest": 0.4689
+ }
+}

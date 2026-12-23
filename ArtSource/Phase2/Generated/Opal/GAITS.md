@@ -5,13 +5,13 @@ Measured on the final clips in `Opal.blend` (same data as the FBX files in `anim
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
 | A_Hurry | 22 | 30 | 0.7333 | **2.949** | 4.021 | 4.009–4.044 (0.017) | -0.0 |
-| A_Brisk | 19 | 30 | 0.6333 | **1.465** | 2.313 | 2.299–2.355 (0.021) | -0.0002 |
-| A_Idle | 75 | 30 | 2.5 | n/a | 0 | max foot slide 0.0033 | -0.0 |
+| A_Brisk | 19 | 30 | 0.6333 | **1.453** | 2.295 | 2.276–2.3 (0.009) | -0.0004 |
+| A_Idle | 283 | 30 | 9.4333 | n/a | 0 | max foot slide 0.0 | -0.0 |
 
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.949 m (median per frame 2.94 m), per foot {'l': 4.021, 'r': 4.021} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.09× the authored playback rate (cadence 146–179 steps/min).
-- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.465 m.
+- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.453 m.
 - A_Hurry: pelvis X range [0.0264, 0.0264] m (first = last), head height [1.265, 1.298] m, head tilt [-1.1, -1.1]°, bag bottom [0.139, 0.179] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_Brisk: pelvis X range [0.0264, 0.0264] m (first = last), head height [1.385, 1.421] m, head tilt [-3.9, -2.8]°, bag bottom [0.258, 0.304] m, loop seam 0.0 mm, lowest shoe point -0.0002 m.
-- A_Idle: pelvis X range [-0.0081, -0.0063] m (first = last), head height [1.429, 1.442] m, head tilt [-5.4, -1.0]°, bag bottom [0.303, 0.318] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- A_Brisk: pelvis X range [-0.0004, 0.0335] m (first = last), head height [1.349, 1.434] m, head tilt [-2.5, -0.8]°, bag bottom [0.22, 0.31] m, loop seam 0.0 mm, lowest shoe point -0.0004 m.
+- A_Idle: pelvis X range [-0.005, 0.0182] m (first = last), head height [1.438, 1.455] m, head tilt [-8.4, 5.8]°, bag bottom [0.32, 0.34] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
 
 Per-frame planted slide speeds are in `build/Opal/work/gaits.json`.

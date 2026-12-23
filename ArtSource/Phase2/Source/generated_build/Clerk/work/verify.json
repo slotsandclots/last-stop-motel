@@ -1,0 +1,149 @@
+{
+ "SK": {
+  "armature_objects": [
+   "Armature"
+  ],
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bones": 53,
+  "same_bone_names": true,
+  "same_hierarchy": true,
+  "root": [
+   "Root"
+  ],
+  "rest_bone_pos_max_err_mm": 0.0,
+  "meshes": [
+   "Clerk_body",
+   "Clerk_eyebrows",
+   "Clerk_eyelashes",
+   "Clerk_eyes",
+   "Clerk_hair",
+   "Clerk_outfit",
+   "Clerk_scalp",
+   "Clerk_shoes",
+   "Clerk_teeth"
+  ],
+  "slots": [
+   "char_atlas",
+   "gen_eyebrow001_eyelashes01_browlash__533629",
+   "gen_eyes_green__FFFFFF",
+   "gen_outfit_clerk_waistcoat__313642",
+   "gen_outfit_clerk_waistcoat__9F3642",
+   "gen_outfit_clerk_waistcoat__FFFFE8",
+   "gen_shoes_shoes04__35302E",
+   "gen_short04_hair__61402E",
+   "gen_skin_toigo_light_skin_male_bronze__FEBF92"
+  ],
+  "same_slots": true,
+  "height_m": 1.7636,
+  "min_z_m": -0.0,
+  "eyes_ahead_of_head_bone_m": 0.098,
+  "hand_r": [
+   0.207,
+   -0.484,
+   1.086
+  ],
+  "hand_l": [
+   0.207,
+   0.484,
+   1.086
+  ],
+  "ball_l": [
+   0.144,
+   0.199,
+   0.01
+  ],
+  "foot_l": [
+   0.016,
+   0.196,
+   0.074
+  ],
+  "tris": 26315,
+  "faces_plus_x": true,
+  "right_hand_minus_y": true
+ },
+ "A_IdleStaff": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   226.0
+  ],
+  "ref_range": [
+   0,
+   226
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "75": 0.001,
+   "113": 0.001,
+   "226": 0.001
+  }
+ },
+ "A_Nap": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   150.0
+  ],
+  "ref_range": [
+   0,
+   150
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "50": 0.001,
+   "75": 0.001,
+   "150": 0.001
+  }
+ },
+ "A_Serve": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   72.0
+  ],
+  "ref_range": [
+   0,
+   72
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "24": 0.001,
+   "36": 0.001,
+   "72": 0.001
+  }
+ }
+}

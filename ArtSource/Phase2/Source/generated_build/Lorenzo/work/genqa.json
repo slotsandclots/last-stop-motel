@@ -1,0 +1,16 @@
+{
+ "inward_area_fraction": {
+  "body": 0.0811,
+  "brows": 0.4932,
+  "HeldL": 0.5226,
+  "moustache": 0.4711,
+  "outfit": 0.0182,
+  "scarf": 0.327,
+  "shadesF": 0.357,
+  "shadesL": 0.0,
+  "shoes": 0.1015,
+  "square": 0.359,
+  "strands": 0.0488,
+  "teeth": 0.3074
+ }
+}

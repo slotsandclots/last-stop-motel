@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/SaveGame.h"
 #include "SoundBook.h"
+#include "FaceBook.h"
 #include "MotelSound.generated.h"
 
 class AMotelSite;
@@ -61,6 +62,8 @@ public:
     static void ForgetLine(const UObject* Context, bool Cut = false);
     // The voice goes along with whoever is talking as they walk off.
     static void FollowSpeaker(const AActor* Site, const FVector& Spot);
+    // Whether someone is speaking right now, and the shape of their mouth.
+    static bool Speaking(const UObject* Context, FMouthShape& Mouth);
     // The samples of a line's recording, or nothing when there isn't one.
     static TArray<int16> Recording(int32 Speaker, const FString& Text);
     // Steps the volume through off, low, medium and high, remembers it and returns a line for the pause screen.
@@ -99,6 +102,8 @@ private:
     TWeakObjectPtr<AMotelSite> Motel;
     // Whoever spoke last, and the recording they were given.
     TWeakObjectPtr<UAudioComponent> Talker;
+    TArray<FMouthShape> Lips;
+    float LipsAt = 0;
     FString Said;
 
     bool Silent() const { return Scripted || FSoundVolume::Fix(Volume) == FSoundVolume::Off; }

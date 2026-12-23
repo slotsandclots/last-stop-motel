@@ -1,0 +1,189 @@
+{
+ "meshes": {
+  "Dot_Bag": {
+   "verts": 969,
+   "tris": 1894,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Dot_body": {
+   "verts": 6090,
+   "tris": 12092,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_skin"
+   ]
+  },
+  "Dot_earrings": {
+   "verts": 112,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Dot_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_browlash"
+   ]
+  },
+  "Dot_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_browlash"
+   ]
+  },
+  "Dot_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_eyes"
+   ]
+  },
+  "Dot_hairline": {
+   "verts": 1092,
+   "tris": 1780,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_browlash"
+   ]
+  },
+  "Dot_outfit": {
+   "verts": 5200,
+   "tris": 9530,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_outfit"
+   ]
+  },
+  "Dot_rag": {
+   "verts": 8,
+   "tris": 12,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Dot_scarf": {
+   "verts": 2915,
+   "tris": 5720,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_browlash"
+   ]
+  },
+  "Dot_shoes": {
+   "verts": 1380,
+   "tris": 2660,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "dot_shoes"
+   ]
+  },
+  "Dot_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 36140,
+ "slots": [
+  "char_atlas",
+  "dot_browlash",
+  "dot_eyes",
+  "dot_outfit",
+  "dot_shoes",
+  "dot_skin"
+ ],
+ "rest_height_m": 1.6131,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Clean",
+  "A_IdleStaff",
+  "A_Walk"
+ ],
+ "A_Clean": {
+  "frames": [
+   0,
+   90
+  ],
+  "fps": 30,
+  "length_s": 3.0
+ },
+ "A_IdleStaff": {
+  "frames": [
+   0,
+   226
+  ],
+  "fps": 30,
+  "length_s": 7.5333
+ },
+ "A_Walk": {
+  "frames": [
+   0,
+   19
+  ],
+  "fps": 30,
+  "length_s": 0.6333
+ }
+}

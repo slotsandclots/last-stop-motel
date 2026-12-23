@@ -209,13 +209,24 @@ void AMotelSound::ForgetLine(const UObject* Context,bool Cut)
     AMotelSound* Player=SoundFor(Context);
     if(!Player) return;
     Player->Said.Empty();
-    if(Cut && Player->Talker.IsValid()) Player->Talker->Stop();
+    if(!Cut) return;
+    if(Player->Talker.IsValid()) Player->Talker->Stop();
+    Player->Lips.Reset();
 }
 
 void AMotelSound::FollowSpeaker(const AActor* Site,const FVector& Spot)
 {
     const AMotelSound* Player=SoundFor(Site);
     if(Player && Player->Talker.IsValid()) Player->Talker->SetWorldLocation(Site->GetActorTransform().TransformPosition(Spot));
+}
+
+bool AMotelSound::Speaking(const UObject* Context,FMouthShape& Mouth)
+{
+    Mouth=FMouthShape{};
+    const AMotelSound* Player=SoundFor(Context);
+    if(!Player || Player->LipsAt*FFaceBook::PerSecond>=Player->Lips.Num()) return false;
+    Mouth=FFaceBook::MouthAt(Player->Lips,Player->LipsAt);
+    return true;
 }
 
 TArray<int16> AMotelSound::Recording(int32 Speaker,const FString& Text)
@@ -237,6 +248,7 @@ void AMotelSound::Speak(int32 Speaker,const FString& Text,const FVector& Where)
     // Tick clears away a voice that was cut off once its time is up.
     if(Talker.IsValid()) Talker->Stop();
     Talker.Reset();
+    Lips.Reset();
     const TArray<int16> Data=Recording(Speaker,Text);
     if(Data.IsEmpty()) return;
     FMotelVoice Voice;
@@ -247,6 +259,8 @@ void AMotelSound::Speak(int32 Speaker,const FString& Text,const FVector& Where)
     if(!Voice.Player) return;
     Voice.Left=float(Data.Num())/FSoundBook::Rate+.3f;
     Talker=Voice.Player.Get();
+    Lips=FFaceBook::Mouth(Data,FSoundBook::Rate);
+    LipsAt=0;
     Voices.Add(Voice);
 }
 
@@ -254,6 +268,7 @@ void AMotelSound::Hush()
 {
     for(FMotelVoice& Voice:Voices) if(IsValid(Voice.Player)) Voice.Player->Stop();
     Voices.Reset();
+    Lips.Reset();
     Queue.Reset();
     for(FMotelVoice& Bed:Beds)
     {
@@ -277,6 +292,7 @@ void AMotelSound::Tick(float Dt)
         Voices.RemoveAt(I);
     }
     if(Paused) return;
+    LipsAt+=Dt;
     for(int32 I=Queue.Num()-1;I>=0;--I)
     {
         Queue[I].Wait-=Dt;

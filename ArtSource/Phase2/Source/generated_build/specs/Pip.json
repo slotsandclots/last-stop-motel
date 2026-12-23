@@ -1,0 +1,233 @@
+{
+ "spec": {
+  "sex": "f",
+  "age": 24,
+  "group": "mixed",
+  "band": "young",
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.492,
+   "muscle": 0.494,
+   "weight": 0.42,
+   "height": 0.62,
+   "proportions": 0.598,
+   "race": {
+    "caucasian": 0.56,
+    "african": 0.373,
+    "asian": 0.067
+   },
+   "cupsize": 0.625
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.218,
+   "r-eye-scale-incr": 0.218,
+   "mouth-angles-up": 0.5,
+   "head-diamond": 0.365,
+   "l-cheek-volume-incr": 0.279,
+   "r-cheek-volume-incr": 0.279,
+   "mouth-lowerlip-volume-incr": 0.205,
+   "nose-point-up": 0.186,
+   "nose-hump-incr": 0.231,
+   "l-ear-scale-incr": 0.221,
+   "r-ear-scale-incr": 0.221,
+   "nose-scale-vert-incr": 0.272,
+   "nose-scale-horiz-incr": 0.225,
+   "mouth-corner-puller": 0.9,
+   "mouth-part-later": 0.5,
+   "eyebrows-left-up": 0.9,
+   "eye-left-slit": 0.05,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.9,
+   "eye-right-slit": 0.05,
+   "eye-right-opened-up": 0.4
+  },
+  "skin_src": "toigo_light_skin_female_bronze",
+  "skin_tone": "A66B47",
+  "beard": null,
+  "iris": "hazel",
+  "brow": "eyebrow010",
+  "lash": "eyelashes02",
+  "hair": "toigo_curled_under_bob",
+  "hair_params": {
+   "gain": 0.8,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "33262B",
+  "brow_hex": "2C2022",
+  "recede": 0.0,
+  "look": "sweater_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "female_casualsuit01",
+    "parts": {
+     "0": null,
+     "1": {
+      "colour": "3E5270",
+      "name": "brief"
+     }
+    }
+   },
+   {
+    "role": "jacket",
+    "asset": "toigo_fisherman_sweater",
+    "parts": {
+     "0": {
+      "colour": "E0B13A",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes05/shoes05.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.75,
+    0,
+    1,
+    0.17
+   ],
+   "rough": 0.7,
+   "colour": "E4E0D6"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Cal",
+   "lib": "fabric_twill",
+   "hex": "2F3B52"
+  },
+  "earrings": null,
+  "who": "Pip Larkin, travel vlogger",
+  "role_kind": null,
+  "vip": true,
+  "name": "Pip",
+  "seed": "brief",
+  "sub_seed": 760912,
+  "attempt": 1,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.492,
+   "muscle": 0.494,
+   "weight": 0.42,
+   "height": 0.62,
+   "proportions": 0.598,
+   "race": {
+    "caucasian": 0.56,
+    "african": 0.373,
+    "asian": 0.067
+   },
+   "cupsize": 0.625
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.218,
+   "r-eye-scale-incr": 0.218,
+   "mouth-angles-up": 0.5,
+   "head-diamond": 0.365,
+   "l-cheek-volume-incr": 0.279,
+   "r-cheek-volume-incr": 0.279,
+   "mouth-lowerlip-volume-incr": 0.205,
+   "nose-point-up": 0.186,
+   "nose-hump-incr": 0.231,
+   "l-ear-scale-incr": 0.221,
+   "r-ear-scale-incr": 0.221,
+   "nose-scale-vert-incr": 0.272,
+   "nose-scale-horiz-incr": 0.225,
+   "mouth-corner-puller": 0.9,
+   "mouth-part-later": 0.5,
+   "eyebrows-left-up": 0.9,
+   "eye-left-slit": 0.05,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.9,
+   "eye-right-slit": 0.05,
+   "eye-right-opened-up": 0.4
+  },
+  "skin": "toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes02/eyelashes02.mhclo",
+  "hair": "toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_female_bronze__C37E55",
+   "eyes": "gen_eyes_hazel__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes02_browlash__322427",
+   "hair": "gen_toigo_curled_under_bob_hair__35282D"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "female_casualsuit01/female_casualsuit01.mhclo",
+    "base": "gen_outfit_female_casualsuit01",
+    "parts": {
+     "0": null,
+     "1": "gen_outfit_female_casualsuit01__465C7D"
+    }
+   },
+   {
+    "role": "jacket",
+    "mhclo": "toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+    "base": "gen_outfit_toigo_fisherman_sweater",
+    "parts": {
+     "0": "gen_outfit_toigo_fisherman_sweater__FEC943"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes05/shoes05.mhclo",
+    "slot": "gen_shoes_shoes05__FFFFFF",
+    "kill": [
+     0.75,
+     0,
+     1,
+     0.17
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.05,
+    0.11
+   ],
+   "r": [
+    -0.09,
+    -0.11
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.53
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Cal",
+  "bag_tint": "2F3B52",
+  "glasses_swatch": "frame_dark",
+  "vip": true
+ },
+ "colours": {
+  "skin": "A66B47",
+  "brows": "2C2022",
+  "hair": "33262B",
+  "female_casualsuit01:1": "brief 3E5270",
+  "toigo_fisherman_sweater:0": "brief E0B13A",
+  "shoes": "E4E0D6",
+  "bag": "fabric_twill__2F3B52"
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "dot_outfit": {
+  "base": "T_Dot_Outfit_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGB",
+  "normal": "T_Dot_Outfit_N.png",
+  "rough": 0.85,
+  "metal": 0
+ },
+ "dot_skin": {
+  "base": "T_Dot_Skin_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGB",
+  "normal": "flat",
+  "rough": 0.55,
+  "metal": 0
+ },
+ "dot_shoes": {
+  "base": "T_Dot_Shoes_D.png",
+  "base_size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "normal": "flat",
+  "rough": 0.7,
+  "metal": 0
+ },
+ "dot_eyes": {
+  "base": "T_Dot_Eyes_D.png",
+  "base_size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "normal": "flat",
+  "rough": 0.22,
+  "metal": 0
+ },
+ "dot_browlash": {
+  "base": "T_Dot_BrowLash_D.png",
+  "base_size": [
+   2048,
+   2048
+  ],
+  "mode": "RGBA",
+  "normal": "flat",
+  "rough": 0.8,
+  "metal": 0
+ },
+ "eye_transparent_faces": 0
+}

@@ -1,0 +1,200 @@
+{
+ "spec": {
+  "sex": "f",
+  "age": 29,
+  "group": "caucasian",
+  "band": "young",
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.531,
+   "muscle": 0.42,
+   "weight": 0.5,
+   "height": 0.5,
+   "proportions": 0.567,
+   "race": {
+    "caucasian": 0.934,
+    "african": 0.013,
+    "asian": 0.053
+   },
+   "cupsize": 0.619
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.265,
+   "r-eye-scale-incr": 0.265,
+   "mouth-angles-up": 0.5,
+   "head-round": 0.31,
+   "chin-width-decr": 0.13,
+   "l-cheek-bones-incr": 0.08,
+   "r-cheek-bones-incr": 0.08,
+   "mouth-lowerlip-volume-decr": 0.263,
+   "mouth-upperlip-volume-incr": 0.346,
+   "forehead-scale-vert-incr": 0.289,
+   "l-ear-flap-decr": 0.279,
+   "r-ear-flap-decr": 0.279,
+   "mouth-corner-puller": 0.75,
+   "mouth-part-later": 0.25,
+   "eyebrows-left-up": 0.55,
+   "eye-left-slit": 0.25,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.55,
+   "eye-right-slit": 0.25,
+   "eye-right-opened-up": 0.4
+  },
+  "skin_src": "toigo_light_skin_female_bronze",
+  "skin_tone": "D9A27E",
+  "beard": null,
+  "iris": "blue_grey",
+  "brow": "eyebrow002",
+  "lash": "eyelashes02",
+  "hair": "toigo_curled_under_bob",
+  "hair_params": {
+   "gain": 0.8,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "6B3A22",
+  "brow_hex": "4E2C1C",
+  "recede": 0.0,
+  "look": "dress",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "toigo_camisole_dress_with_full_skirt",
+    "parts": {
+     "0": {
+      "colour": "F6F0E6",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "toigo_ballet_flats/toigo_ballet_flats.mhclo",
+   "kind": "flat",
+   "kill": null,
+   "rough": 0.45,
+   "colour": "B23A26"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Ben",
+   "lib": "plastic_char",
+   "hex": "2E3034"
+  },
+  "earrings": null,
+  "who": "the bride",
+  "role_kind": null,
+  "vip": true,
+  "name": "Bride",
+  "seed": "brief",
+  "sub_seed": 960917,
+  "attempt": 3,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.531,
+   "muscle": 0.42,
+   "weight": 0.5,
+   "height": 0.5,
+   "proportions": 0.567,
+   "race": {
+    "caucasian": 0.934,
+    "african": 0.013,
+    "asian": 0.053
+   },
+   "cupsize": 0.619
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.265,
+   "r-eye-scale-incr": 0.265,
+   "mouth-angles-up": 0.5,
+   "head-round": 0.31,
+   "chin-width-decr": 0.13,
+   "l-cheek-bones-incr": 0.08,
+   "r-cheek-bones-incr": 0.08,
+   "mouth-lowerlip-volume-decr": 0.263,
+   "mouth-upperlip-volume-incr": 0.346,
+   "forehead-scale-vert-incr": 0.289,
+   "l-ear-flap-decr": 0.279,
+   "r-ear-flap-decr": 0.279,
+   "mouth-corner-puller": 0.75,
+   "mouth-part-later": 0.25,
+   "eyebrows-left-up": 0.55,
+   "eye-left-slit": 0.25,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.55,
+   "eye-right-slit": 0.25,
+   "eye-right-opened-up": 0.4
+  },
+  "skin": "toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat",
+  "eyebrows": "eyebrow002/eyebrow002.mhclo",
+  "eyelashes": "eyelashes02/eyelashes02.mhclo",
+  "hair": "toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_female_bronze__FEBE94",
+   "eyes": "gen_eyes_blue_grey__FFFFFF",
+   "browlash": "gen_eyebrow002_eyelashes02_browlash__573220",
+   "hair": "gen_toigo_curled_under_bob_hair__6F3D24"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "toigo_camisole_dress_with_full_skirt/toigo_camisole_dress_with_full_skirt.mhclo",
+    "base": "gen_outfit_toigo_camisole_dress_with_full_skirt",
+    "parts": {
+     "0": "gen_outfit_toigo_camisole_dress_with_full_skirt__FFFFFF"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "toigo_ballet_flats/toigo_ballet_flats.mhclo",
+    "slot": "gen_shoes_toigo_ballet_flats__C7422C",
+    "kill": null
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.05,
+    0.11
+   ],
+   "r": [
+    -0.09,
+    -0.11
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ben",
+  "bag_tint": "2E3034",
+  "glasses_swatch": "frame_dark",
+  "vip": true
+ },
+ "colours": {
+  "skin": "D9A27E",
+  "brows": "4E2C1C",
+  "hair": "6B3A22",
+  "toigo_camisole_dress_with_full_skirt:0": "brief F6F0E6",
+  "shoes": "B23A26",
+  "bag": "plastic_char__2E3034"
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "meshes": {
+  "Dale_Bag": {
+   "verts": 676,
+   "tris": 1308,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__3A2E2A",
+    "char_atlas"
+   ]
+  },
+  "Dale_body": {
+   "verts": 5568,
+   "tris": 10966,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_old_caucasian_male_beardbrown__EBA87E"
+   ]
+  },
+  "Dale_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow001_eyelashes01_browlash__645343"
+   ]
+  },
+  "Dale_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow001_eyelashes01_browlash__645343"
+   ]
+  },
+  "Dale_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_hazel__FFFFFF"
+   ]
+  },
+  "Dale_hair": {
+   "verts": 294,
+   "tris": 440,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short01_hair__786554"
+   ]
+  },
+  "Dale_hat": {
+   "verts": 1593,
+   "tris": 3005,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_hat_trucker_cap__346697"
+   ]
+  },
+  "Dale_outfit": {
+   "verts": 3403,
+   "tris": 6668,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_male_casualsuit01__994230",
+    "gen_outfit_male_casualsuit01__455B7C"
+   ]
+  },
+  "Dale_scalp": {
+   "verts": 6,
+   "tris": 4,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short01_hair__786554"
+   ]
+  },
+  "Dale_shoes": {
+   "verts": 1434,
+   "tris": 2816,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_shoes01__704D37"
+   ]
+  },
+  "Dale_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 27467,
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow001_eyelashes01_browlash__645343",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_hat_trucker_cap__346697",
+  "gen_outfit_male_casualsuit01__455B7C",
+  "gen_outfit_male_casualsuit01__994230",
+  "gen_shoes_shoes01__704D37",
+  "gen_short01_hair__786554",
+  "gen_skin_old_caucasian_male_beardbrown__EBA87E",
+  "leather__3A2E2A"
+ ],
+ "rest_height_m": 1.8935,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle",
+  "A_Talk"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   20
+  ],
+  "fps": 30,
+  "length_s": 0.6667
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   211
+  ],
+  "fps": 30,
+  "length_s": 7.0333
+ },
+ "A_Talk": {
+  "frames": [
+   0,
+   148
+  ],
+  "fps": 30,
+  "length_s": 4.9333
+ }
+}

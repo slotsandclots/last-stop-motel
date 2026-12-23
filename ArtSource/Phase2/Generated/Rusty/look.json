@@ -90,7 +90,7 @@
   "fabric_cotton__74391A",
   "fabric_cotton__7A3E1C",
   "fabric_cotton__7F411D",
-  "fabric_cotton__8A6750",
+  "fabric_cotton__84502F",
   "gen_eyes_green__FFFFFF",
   "gen_outfit_male_casualsuit05__465C7D",
   "gen_outfit_male_casualsuit05__E76333",
@@ -126,8 +126,8 @@
    "moustache": 0.4875,
    "outfit": 0.0407,
    "shoes": 0.0992,
-   "strands": 0.0689,
-   "strandsGrey": 0.0703,
+   "strands": 0.0695,
+   "strandsGrey": 0.0631,
    "vestIn": 0.042
   },
   "rejected_attempts": [
@@ -151,6 +151,30 @@
    ],
    [
     "tris 107801"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Rusty_anim.log)"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
    ],
    [
     "tris 107657"

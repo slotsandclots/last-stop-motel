@@ -1,0 +1,26 @@
+{
+ "A_IdleStaff": {
+  "src": "CMU 18_08 1.0-8.5 s",
+  "frames": 226
+ },
+ "A_Serve": {
+  "src": "UAL1 Idle_Loop + arm IK over a 1.05 m counter",
+  "frames": 72,
+  "counter_top_m": 1.05
+ },
+ "A_Nap": {
+  "src": "UAL1 Idle_Loop frame 0 + procedural slump and breathing",
+  "frames": 150
+ },
+ "grip_local": [
+  -0.02615782618522644,
+  0.08971959352493286,
+  0.0009954720735549927
+ ],
+ "QH": [
+  0.6752821207046509,
+  -0.6752821207046509,
+  0.20974768698215485,
+  -0.20974761247634888
+ ]
+}

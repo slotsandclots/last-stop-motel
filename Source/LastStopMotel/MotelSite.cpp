@@ -550,6 +550,7 @@ void AMotelSite::Tick(float Dt)
     Moving|=TickClerk(Dt);
     Moving|=TickHandyman(Dt);
     Moving|=TickRunner(Dt);
+    Moving|=TickFaces(Dt);
     Moving|=TickSign(Dt);
     Moving|=TickFame(Dt);
     for(int32 i=0;i<MotelPlan::MaxRooms;i++)

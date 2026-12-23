@@ -1,0 +1,496 @@
+{
+ "meshes": {
+  "Buck_antlers": {
+   "verts": 1924,
+   "tris": 3800,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__8A6A42"
+   ]
+  },
+  "Buck_Bag": {
+   "verts": 2708,
+   "tris": 5356,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas",
+    "fabric_cotton__D2682F"
+   ]
+  },
+  "Buck_body": {
+   "verts": 2102,
+   "tris": 4200,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A9794A"
+   ]
+  },
+  "Buck_bodyFuzz": {
+   "verts": 39000,
+   "tris": 13000,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A97B4C"
+   ]
+  },
+  "Buck_brows": {
+   "verts": 340,
+   "tris": 672,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__6B4726"
+   ]
+  },
+  "Buck_buttons": {
+   "verts": 430,
+   "tris": 840,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_chin": {
+   "verts": 552,
+   "tris": 1100,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_cuffs": {
+   "verts": 448,
+   "tris": 896,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_twill__EFE6D2"
+   ]
+  },
+  "Buck_ears": {
+   "verts": 1204,
+   "tris": 2400,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A9794A"
+   ]
+  },
+  "Buck_earsFuzz": {
+   "verts": 7200,
+   "tris": 2400,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A97B4C"
+   ]
+  },
+  "Buck_earsIn": {
+   "verts": 554,
+   "tris": 1100,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__D9A08A"
+   ]
+  },
+  "Buck_eyes": {
+   "verts": 844,
+   "tris": 1680,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_glint": {
+   "verts": 388,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_head": {
+   "verts": 2102,
+   "tris": 4200,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A9794A"
+   ]
+  },
+  "Buck_headFuzz": {
+   "verts": 42000,
+   "tris": 14000,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A97B4C"
+   ]
+  },
+  "Buck_iris": {
+   "verts": 194,
+   "tris": 320,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__8A5A24"
+   ]
+  },
+  "Buck_jacket": {
+   "verts": 1923,
+   "tris": 3543,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_twill__EFE6D2"
+   ]
+  },
+  "Buck_mouth": {
+   "verts": 314,
+   "tris": 624,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_muzzle": {
+   "verts": 1002,
+   "tris": 2000,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_muzzleFuzz": {
+   "verts": 7200,
+   "tris": 2400,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_name": {
+   "verts": 845,
+   "tris": 1280,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_nose": {
+   "verts": 222,
+   "tris": 440,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__B4565A"
+   ]
+  },
+  "Buck_noseGl": {
+   "verts": 72,
+   "tris": 140,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_number": {
+   "verts": 1381,
+   "tris": 2300,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_outfit": {
+   "verts": 2128,
+   "tris": 4008,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_twill__2F7F86"
+   ]
+  },
+  "Buck_paw_l": {
+   "verts": 1404,
+   "tris": 2800,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_paw_r": {
+   "verts": 1404,
+   "tris": 2800,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_pupils": {
+   "verts": 194,
+   "tris": 320,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_shoes": {
+   "verts": 1904,
+   "tris": 3800,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__6B4726"
+   ]
+  },
+  "Buck_socks": {
+   "verts": 1040,
+   "tris": 2000,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_twill__2F7F86"
+   ]
+  },
+  "Buck_sockStripe": {
+   "verts": 400,
+   "tris": 776,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__D2682F"
+   ]
+  },
+  "Buck_tail": {
+   "verts": 352,
+   "tris": 700,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_tailFuzz": {
+   "verts": 1500,
+   "tris": 500,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EBD8B6"
+   ]
+  },
+  "Buck_teeth": {
+   "verts": 192,
+   "tris": 376,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_toes": {
+   "verts": 216,
+   "tris": 416,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_tongue": {
+   "verts": 182,
+   "tris": 360,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Buck_trim": {
+   "verts": 1296,
+   "tris": 2588,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__D2682F"
+   ]
+  }
+ },
+ "tris_total": 90775,
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__6B4726",
+  "fabric_cotton__8A6A42",
+  "fabric_cotton__A9794A",
+  "fabric_cotton__A97B4C",
+  "fabric_cotton__D2682F",
+  "fabric_cotton__D9A08A",
+  "fabric_cotton__EBD8B6",
+  "fabric_twill__2F7F86",
+  "fabric_twill__EFE6D2",
+  "leather__8A5A24",
+  "plastic_char__B4565A"
+ ],
+ "rest_height_m": 2.1279,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   21
+  ],
+  "fps": 30,
+  "length_s": 0.7
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   90
+  ],
+  "fps": 30,
+  "length_s": 3.0
+ }
+}

@@ -67,10 +67,21 @@ Verify (FBX re-import: hierarchy, facing +X, right hand -Y, rest bones, soles z=
 
 | Id | Who | Height m | Tris | Slots | A_Hurry CYCLE m | QA |
 |---|---|---|---|---|---|---|
-| Opal | Opal Finch, birdwatcher, f 62 | 1.6383 | 26,291 | 10 | 2.949 | OK |
-| Gus | Gus Novak, touring accordionist, m 50 | 1.7652 | 26,891 | 10 | 2.94 | OK |
+| Opal | Opal Finch, birdwatcher, f 62 | 1.6283 | 89,955 | 12 | 2.949 | FAIL |
+| Gus | Gus Novak, touring accordionist, m 50 | 1.7512 | 26,892 | 10 | 2.94 | OK |
 | Lena | Lena Marsh, antique picker, f 42 | 1.6806 | 25,959 | 9 | 2.948 | OK |
 | Dale | Dale Pruitt, long-haul trucker, m 55 | 1.8935 | 26,827 | 10 | 2.94 | OK |
 | Vern | Vern Whitlow, ghost enthusiast, m 35 | 1.8557 | 26,020 | 9 | 2.942 | FAIL |
 | DotK | Dot Kowalski, retired bookkeeper, f 74 | 1.4461 | 25,932 | 9 | 2.943 | OK |
 | Clerk | front desk clerk, m 30 | 1.7636 | 25,675 | 9 | n/a | OK |
+| Rusty | Rusty Dial, regional radio DJ, m 57 | 1.7797 | 107,657 | 12 | 2.943 | FAIL |
+| Marge | Marge Pettibone, county fair pie champion, f 67 | 1.5853 | 131,338 | 20 | 2.944 | FAIL |
+| Buck | Buck the Jackalope, minor league mascot, m 30 | 2.1279 | 90,775 | 12 | 2.965 | FAIL |
+| Saint | The Gravel Saints (their singer), on a comeback tour, m 52 | 1.9175 | 131,086 | 15 | 2.946 | FAIL |
+| Pip | Pip Larkin, travel vlogger, f 24 | 1.8175 | 43,136 | 13 | 2.942 | OK |
+| Ghost | Ghost O'Clock (its host), ghost-hunting TV, m 38 | 1.8493 | 74,270 | 13 | 2.94 | FAIL |
+| Lorenzo | Lorenzo Dashwell, film star in hiding, m 44 | 1.9073 | 116,918 | 13 | 2.94 | FAIL |
+| Handy | the handyman, m 54 | 1.7816 | 27,464 | 11 | n/a | FAIL |
+| Runner | the stock runner, m 23 | 1.8938 | 80,168 | 13 | n/a | OK |
+| Bride | the bride, f 29 | 1.648 | 78,987 | 14 | 2.944 | FAIL |
+| Groom | the groom, m 31 | 1.9588 | 35,674 | 14 | 2.94 | FAIL |

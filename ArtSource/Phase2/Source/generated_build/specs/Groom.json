@@ -1,0 +1,233 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 31,
+  "group": "african",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.546,
+   "muscle": 0.55,
+   "weight": 0.55,
+   "height": 0.6,
+   "proportions": 0.461,
+   "race": {
+    "african": 0.9,
+    "caucasian": 0.1,
+    "asian": 0.0
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.158,
+   "r-eye-scale-incr": 0.158,
+   "mouth-angles-up": 0.5,
+   "head-invertedtriangular": 0.298,
+   "l-cheek-bones-incr": 0.387,
+   "r-cheek-bones-incr": 0.387,
+   "nose-flaring-decr": 0.284,
+   "nose-point-up": 0.253,
+   "l-eye-corner1-up": 0.134,
+   "r-eye-corner1-up": 0.134,
+   "nose-scale-vert-incr": 0.335,
+   "mouth-scale-horiz-incr": 0.246,
+   "l-eye-height2-decr": 0.091,
+   "r-eye-height2-decr": 0.091,
+   "nose-scale-horiz-incr": 0.231,
+   "mouth-lowerlip-volume-incr": 0.246,
+   "mouth-corner-puller": 0.7,
+   "eyebrows-left-up": 0.5,
+   "eye-left-slit": 0.25,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.5,
+   "eye-right-slit": 0.25,
+   "eye-right-opened-up": 0.4
+  },
+  "skin_src": "young_african_male",
+  "skin_tone": "7A4A32",
+  "beard": null,
+  "iris": "brown_dark",
+  "brow": "eyebrow010",
+  "lash": "eyelashes01",
+  "hair": "short02",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "1F1A1C",
+  "brow_hex": "1F1A1C",
+  "recede": 0.0,
+  "look": "suit_tie",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "toigo_male_suit_tie_and_jacket",
+    "parts": {
+     "0": {
+      "colour": "EFE4CE",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "F6F1E8",
+      "name": "brief"
+     },
+     "2": {
+      "swatch": "tie_burgundy"
+     },
+     "3": {
+      "colour": "26262C",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes04/shoes04.mhclo",
+   "kind": "leather",
+   "kill": [
+    0.83,
+    0.74,
+    1,
+    1
+   ],
+   "rough": 0.45,
+   "colour": "2A2624"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Ben",
+   "lib": "plastic_char",
+   "hex": "2E3034"
+  },
+  "earrings": null,
+  "who": "the groom",
+  "role_kind": null,
+  "vip": true,
+  "name": "Groom",
+  "seed": "brief",
+  "sub_seed": 3060918,
+  "attempt": 24,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.546,
+   "muscle": 0.55,
+   "weight": 0.55,
+   "height": 0.6,
+   "proportions": 0.461,
+   "race": {
+    "african": 0.9,
+    "caucasian": 0.1,
+    "asian": 0.0
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.158,
+   "r-eye-scale-incr": 0.158,
+   "mouth-angles-up": 0.5,
+   "head-invertedtriangular": 0.298,
+   "l-cheek-bones-incr": 0.387,
+   "r-cheek-bones-incr": 0.387,
+   "nose-flaring-decr": 0.284,
+   "nose-point-up": 0.253,
+   "l-eye-corner1-up": 0.134,
+   "r-eye-corner1-up": 0.134,
+   "nose-scale-vert-incr": 0.335,
+   "mouth-scale-horiz-incr": 0.246,
+   "l-eye-height2-decr": 0.091,
+   "r-eye-height2-decr": 0.091,
+   "nose-scale-horiz-incr": 0.231,
+   "mouth-lowerlip-volume-incr": 0.246,
+   "mouth-corner-puller": 0.7,
+   "eyebrows-left-up": 0.5,
+   "eye-left-slit": 0.25,
+   "eye-left-opened-up": 0.4,
+   "eyebrows-right-up": 0.5,
+   "eye-right-slit": 0.25,
+   "eye-right-opened-up": 0.4
+  },
+  "skin": "young_african_male/young_african_male.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short02/short02.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_young_african_male__90583C",
+   "eyes": "gen_eyes_brown_dark__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes01_browlash__231E20",
+   "hair": "gen_short02_hair__221C1F"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+    "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+    "parts": {
+     "0": "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6",
+     "1": "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF",
+     "2": {
+      "swatch": "tie_burgundy"
+     },
+     "3": "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes04/shoes04.mhclo",
+    "slot": "gen_shoes_shoes04__35302E",
+    "kill": [
+     0.83,
+     0.74,
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ben",
+  "bag_tint": "2E3034",
+  "glasses_swatch": "frame_dark",
+  "vip": true
+ },
+ "colours": {
+  "skin": "7A4A32",
+  "brows": "1F1A1C",
+  "hair": "1F1A1C",
+  "toigo_male_suit_tie_and_jacket:0": "brief EFE4CE",
+  "toigo_male_suit_tie_and_jacket:1": "brief F6F1E8",
+  "toigo_male_suit_tie_and_jacket:2": "char_atlas:tie_burgundy",
+  "toigo_male_suit_tie_and_jacket:3": "brief 26262C",
+  "shoes": "2A2624",
+  "bag": "plastic_char__2E3034"
+ }
+}

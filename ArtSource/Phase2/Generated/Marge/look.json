@@ -122,7 +122,7 @@
   "unweighted": 0,
   "lowest_foot_z": {
    "A_Hurry": -0.0001,
-   "A_Brisk": -0.0003,
+   "A_Brisk": -0.0001,
    "A_Idle": -0.0001
   },
   "bag_verts_inside": 0,
@@ -177,6 +177,27 @@
    ],
    [
     "tris 124310"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Marge_anim.log)"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
    ],
    [
     "tris 131338"
