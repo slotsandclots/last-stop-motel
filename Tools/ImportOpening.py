@@ -19,7 +19,8 @@ masked_path = "/Game/Art/Phase2/Materials/M_Character_Masked"
 CARDS = ("_hair", "_browlash")
 # Part: expected size in centimetres (x, y, z).
 PARTS = {"PickupBody": (522, 208, 174), "PickupDoor": (121, 46, 127), "PickupWheel": (74, 25, 74),
-         "PickupCargo": (226, 108, 158), "Cactus": (37, 49, 97)}
+         "PickupCargo": (226, 108, 158), "Cactus": (37, 49, 97),
+         "PlankA": (107, 99, 106), "PlankB": (107, 99, 106)}
 CLIPS = {"A_Drive": 10.4, "A_Arrive": 22.4, "A_Hammer": .433, "A_Ladder": .433, "A_Pull": .867, "A_Pry": .867,
          "A_Cheer": 5.7}
 tools = ue.AssetToolsHelpers.get_asset_tools()

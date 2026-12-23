@@ -60,10 +60,13 @@ struct FOpeningAct
 
 struct FOpeningPlan
 {
-    static constexpr double Length = 47.9;
+    // The time-lapse is quick: one repair a Beat, starting a moment after its picture comes up. The owner's clips are
+    // made for a beat of ClipBeat and run faster to fit. Power is when the last job, the power box, comes round.
+    static constexpr double Works = 36, Lead = .2, Beat = .44, ClipBeat = .86, Power = Works + Lead + OpeningWreck::Power * Beat;
+    static constexpr double Length = Power + 6.;
     static constexpr double Start(int32 Shot)
     {
-        constexpr double At[OpeningShot::Count + 1] = {0, 6, 10.4, 14, 20, 21.5, 22.9, 24.3, 28.7, 32.6, 41.4, Length};
+        constexpr double At[OpeningShot::Count + 1] = {0, 6, 10.4, 14, 20, 22.6, 25.2, 27.6, 32.4, Works, Power + .9, Length};
         return At[Shot];
     }
     static int32 ShotAt(double T)
@@ -84,12 +87,12 @@ struct FOpeningPlan
     static FVector Mix(const FVector& A, const FVector& B, double Alpha) { return A + (B - A) * Alpha; }
 
     // ---- Fixing up ---------------------------------------------------------------------------------
-    static constexpr double Beat = .86;
-    static constexpr double JobStart(int32 Item) { return Start(OpeningShot::FixUp) + Item * Beat; }
+    static constexpr double JobStart(int32 Item) { return Works + Lead + Item * Beat; }
     // When a run-down piece is put right: once their hands have it loose, or else about half a beat in.
     static constexpr double FixedAt(int32 Item)
     {
-        return JobStart(Item) + (Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Weeds ? .6 : Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103 ? .6 : .36);
+        const bool Pulls = Item == OpeningWreck::SaleBoard || Item == OpeningWreck::Weeds || Item == OpeningWreck::Entrance || Item == OpeningWreck::Room101 || Item == OpeningWreck::Room103;
+        return JobStart(Item) + (Pulls ? .6 : .36) * Beat / ClipBeat;
     }
     // How far what they are pulling at has come with their hands: X toward them, Z up.
     static FVector Pulled(int32 Item, double T)
@@ -161,10 +164,8 @@ struct FOpeningPlan
     // title. The game then keeps it until the player looks away.
     static bool TruckHere(double T)
     {
-        // Out of the way of the time-lapse's close views, and there in every wide one.
-        if (T < Start(OpeningShot::FixUp)) return true;
-        const int32 Job = JobAt(T);
-        return Job == OpeningWreck::SaleBoard || Job == OpeningWreck::Entrance || Job == OpeningWreck::Room102 || Job == OpeningWreck::Junk || Job == OpeningWreck::Power;
+        // Off for supplies once the work is going, which leaves the rooms in the clear, and back when it is done.
+        return T < JobStart(OpeningWreck::Room101) || T >= Power;
     }
 
     // ---- The new owner -----------------------------------------------------------------------------
@@ -172,7 +173,7 @@ struct FOpeningPlan
     static constexpr double SeatX = 12, SeatY = -42;
     static constexpr double StandX = -960, StandY = -150;
     // The top of the lot, where they stand, and where the game puts the player's eyes at the start.
-    static constexpr double LotZ = -2, EyesAt = 45.96, HomeX = -1110, HomeY = -195, HomeZ = 161;
+    static constexpr double LotZ = -2, EyesAt = Power + 4.5, HomeX = -1110, HomeY = -195, HomeZ = 161;
     static void Walk(FOpeningPose& P, FVector From, FVector To, double Begin, double End, double T)
     {
         const double Alpha = Ease(Begin, End, T), Span = FVector::Dist(From, To);
@@ -264,7 +265,7 @@ struct FOpeningPlan
         {
             // X, Y, Z, yaw, arms raised
             {-694, -589, 0, 0, 105}, {-85, -345, 0, 0, 105}, {-85, 270, 0, 0, 105}, {-85, 622, 0, 0, 105}, {-85, 1190, 0, 0, 105},
-            {-605, 250, LotZ, 0, 50}, {-386, 60, LotZ, 0, 66}, {-318, 330, 118, 0, 118}, {-352, -322, 118, 0, 118}, {HomeX, HomeY, LotZ, 14, 150}
+            {-605, 250, LotZ, 0, 50}, {-386, 60, LotZ, 0, 66}, {-318, 330, 118, 0, 118}, {-352, -322, 118, 0, 118}, {-560, -300, LotZ, -33, 150}
         };
         const int32 At = JobAt(T);
         P.X = Spots[At][0]; P.Y = Spots[At][1]; P.Z = Spots[At][2]; P.Yaw = Spots[At][3];
@@ -282,7 +283,7 @@ struct FOpeningPlan
     }
     // The same story for the modelled owner. The clips are made in Blender on this clock: A_Drive in the
     // pickup's space, A_Arrive in the set's, and the rest as short loops at each job.
-    static constexpr double WalkOff = 29.6, WalkEnds = 34.1;
+    static constexpr double WalkOff = 33.3, WalkEnds = WalkOff + 4.5;
     static constexpr double CheerLength = 5.7;
     static FOpeningAct Act(double T)
     {
@@ -305,8 +306,8 @@ struct FOpeningPlan
         A.Yaw = At.Yaw;
         // Pulling and prying happen once a job, in step with what comes loose. Hammering goes round.
         const int32 Job = JobAt(T);
-        const double Into = T - JobStart(Job);
-        A.Time = FMath::Min(Into, Beat);
+        const double Into = FMath::Max(0., T - JobStart(Job));
+        A.Time = FMath::Min(Into, Beat) * ClipBeat / Beat;
         switch (Job)
         {
         case OpeningWreck::Weeds: case OpeningWreck::Junk: A.Clip = TEXT("A_Pull"); break;
@@ -315,7 +316,7 @@ struct FOpeningPlan
         case OpeningWreck::Power: A.Clip = TEXT("A_Cheer"); A.Time = FMath::Min(Into, CheerLength); break;
         default:
             A.Clip = Job == OpeningWreck::Gutter || Job == OpeningWreck::Letters ? TEXT("A_Ladder") : TEXT("A_Hammer");
-            A.Time = FMath::Fmod(Into, Beat / 2);
+            A.Time = FMath::Min(Into, Beat) / Beat * .43;
             A.Hammer = true;
             break;
         }
@@ -323,7 +324,7 @@ struct FOpeningPlan
     }
     static int32 JobAt(double T)
     {
-        const int32 Job = int32((T - Start(OpeningShot::FixUp)) / Beat);
+        const int32 Job = int32((T - JobStart(0)) / Beat);
         return Job < 0 ? 0 : Job >= OpeningWreck::Count ? int32(OpeningWreck::Count) - 1 : Job;
     }
     // Until the back of their cap fills the picture.
@@ -345,8 +346,8 @@ struct FOpeningPlan
         return FVector(Late ? -500. : -560., Y, 34. + 26. * FMath::Abs(FMath::Sin(Y / 62.)));
     }
 
-    // Cuts inside a shot: to the owner's face for the first line, and again once the sign has come on.
-    static constexpr double AdAt = 16.72, FaceAt = 41.2, CheerAt = 42.2;
+    // When their fists are up.
+    static constexpr double CheerAt = Power + 1.;
 
     // ---- Camera ------------------------------------------------------------------------------------
     // HomeEye and HomeLook are the owner's own eyes at the start of the game, where the last shot ends.
@@ -356,22 +357,13 @@ struct FOpeningPlan
         const double From = Start(Shot), To = Start(Shot + 1), A = Clamp01((T - From) / (To - From)), Soft = Ease(0, 1, A);
         const FVector Car = Truck(T).Spot;
         FOpeningCamera C;
-        if (T >= FaceAt && T < CheerAt)
-        {
-            // Their face in the light of the sign, a little from the side.
-            const double In = (T - FaceAt) / (CheerAt - FaceAt);
-            C.Eye = Mix(FVector(HomeX + 262, HomeY - 58, 146), FVector(HomeX + 246, HomeY - 54, 147), In);
-            C.Look = FVector(HomeX, HomeY + 6, 154);
-            C.Fov = 24;
-            return C;
-        }
         switch (Shot)
         {
         case OpeningShot::Road:
-            // Low on the shoulder: a lot of sky, the road running off to nothing, and a pickup coming straight at us.
-            C.Eye = Mix(FVector(-2320, -330, 30), FVector(-2290, -250, 40), A);
-            C.Look = Car + FVector(-90 + 40 * A, 0, 60) + FVector(0, 0, Mix(620, 150, Ease(.1, 1., A)));
-            C.Fov = Mix(34, 46, A * A);
+            // The verge across the road, with the motel asleep behind it. The pickup comes down the highway.
+            C.Eye = Mix(FVector(-2640, -980, 95), FVector(-2600, -860, 120), A);
+            C.Look = Mix(FVector(-1500, 1300, 190), Car + FVector(300, 0, 110), Ease(.45, 1., A));
+            C.Fov = 60;
             break;
         case OpeningShot::TurnIn:
             // From the driver's side, so the pickup and the owner both face the same way as in the next shot.
@@ -389,18 +381,10 @@ struct FOpeningPlan
             break;
         }
         case OpeningShot::Look:
-            if (T >= AdAt)
-            {
-                // From the motel's side for the line: waist up, hand on the cap.
-                const double In = Ease(AdAt, To, T);
-                C.Eye = Mix(FVector(-640, -196, 150), FVector(-668, -190, 152), In);
-                C.Look = FVector(StandX, StandY + 14, 143);
-                C.Fov = 34;
-                break;
-            }
-            C.Eye = Mix(FVector(-1690, -330, 112), FVector(-1530, -300, 118), Soft);
-            C.Look = C.Eye + FVector(1000, 80, 62);
-            C.Fov = 58;
+            // One long look: in slowly behind them, with the whole sorry place in front.
+            C.Eye = Mix(FVector(-1530, -400, 128), FVector(-1290, -285, 188), Soft);
+            C.Look = Mix(FVector(-300, -90, 178), FVector(0, 40, 182), Soft);
+            C.Fov = 66;
             break;
         case OpeningShot::Sign:
             C.Eye = Mix(FVector(-700, -735, 178), FVector(-655, -712, 194), A);
@@ -408,9 +392,9 @@ struct FOpeningPlan
             C.Fov = 66;
             break;
         case OpeningShot::Boards:
-            C.Eye = Mix(FVector(-400, 200, 120), FVector(-372, 236, 124), A);
-            C.Look = FVector(0, 325, 136);
-            C.Fov = 60;
+            C.Eye = Mix(FVector(-430, 40, 128), FVector(-430, 420, 138), A);
+            C.Look = Mix(FVector(0, 200, 132), FVector(0, 600, 132), A);
+            C.Fov = 66;
             break;
         case OpeningShot::ForSale:
             C.Eye = Mix(FVector(-945, -440, 40), FVector(-915, -452, 48), A);
@@ -435,62 +419,11 @@ struct FOpeningPlan
             break;
         }
         case OpeningShot::FixUp:
-        {
-            // A new set-up for every job, coming back to the wide view of the whole place in between.
-            const int32 Job = JobAt(T);
-            const double In = Clamp01((T - JobStart(Job)) / Beat);
-            switch (Job)
-            {
-            case OpeningWreck::SaleBoard:
-                C.Eye = Mix(FVector(-760, -960, 92), FVector(-752, -940, 94), In);
-                C.Look = FVector(-640, -580, 108);
-                C.Fov = 54;
-                break;
-            case OpeningWreck::Entrance:
-                C.Eye = Mix(FVector(-640, -140, 106), FVector(-620, -150, 108), In);
-                C.Look = FVector(-60, -330, 134);
-                C.Fov = 50;
-                break;
-            case OpeningWreck::Room102:
-                C.Eye = Mix(FVector(-520, 850, 104), FVector(-500, 842, 106), In);
-                C.Look = FVector(-50, 640, 142);
-                C.Fov = 54;
-                break;
-            case OpeningWreck::Room101:
-                C.Eye = Mix(FVector(-330, 128, 108), FVector(-315, 136, 110), In);
-                C.Look = FVector(-40, 288, 138);
-                C.Fov = 62;
-                break;
-            case OpeningWreck::Room103:
-                C.Eye = Mix(FVector(-385, 1390, 104), FVector(-370, 1375, 106), In);
-                C.Look = FVector(-50, 1190, 140);
-                C.Fov = 62;
-                break;
-            case OpeningWreck::Weeds:
-                C.Eye = Mix(FVector(-850, 60, 40), FVector(-835, 72, 42), In);
-                C.Look = FVector(-560, 262, 92);
-                C.Fov = 58;
-                break;
-            case OpeningWreck::Gutter:
-                C.Eye = Mix(FVector(-690, 130, 96), FVector(-675, 140, 98), In);
-                C.Look = FVector(-260, 372, 196);
-                C.Fov = 60;
-                break;
-            case OpeningWreck::Letters:
-                C.Eye = Mix(FVector(-690, -650, 66), FVector(-672, -640, 70), In);
-                C.Look = FVector(-290, -462, 292);
-                C.Fov = 66;
-                break;
-            case OpeningWreck::Power:
-                return Ending(T, HomeEye, HomeLook, HomeFov);
-            default:
-                C.Eye = Wide(A);
-                C.Look = C.Eye + FVector(1000, 250, -70);
-                C.Fov = 78;
-                break;
-            }
+            // The whole motel in one steady picture while the repairs and a day and a night fly over it. The title carries on from here.
+            C.Eye = Wide(Clamp01((T - Works) / (CheerAt - Works)));
+            C.Look = C.Eye + WideAim();
+            C.Fov = 78;
             break;
-        }
         default:
             return Ending(T, HomeEye, HomeLook, HomeFov);
         }
@@ -500,50 +433,23 @@ struct FOpeningPlan
     }
     // The time-lapse's wide view.
     static FVector Wide(double A) { return Mix(FVector(-1470, -400, 262), FVector(-1440, -385, 252), A); }
-    // The last shot, one move from the finished sign to the game: up at the sign past the owner's raised fists, back
-    // and up to take in the whole place, then down behind their cap, through it, and out of their own eyes.
+    static FVector WideAim() { return FVector(1000, 250, -70); }
+    // The last shot, one move from the time-lapse into the owner's own eyes. They are up ahead admiring the sign until
+    // the picture blinks, and then it is us standing there.
     static FOpeningCamera Ending(double T, const FVector& HomeEye, const FVector& HomeLook, double HomeFov)
     {
-        constexpr double Opens = 42.5, Wider = 43.9, Dive = 44.3, Near = EyesAt - .16, Settled = 46.8;
-        constexpr double Gap = 34, Inside = 19, Pace = (Gap - Inside) / (EyesAt - Near);
-        const FVector Ahead = (HomeLook - HomeEye).GetSafeNormal();
-        const FVector Low(-1500, -190, 70), Sign(-290, -385, 338), High = HomeEye - Ahead * 430. + FVector(0, 0, 44);
+        const double Glide = Ease(Power + 1.7, EyesAt, T);
         FOpeningCamera C;
-        if (T < Dive)
-        {
-            const double Back = Ease(Opens, Wider, T), Creep = Clamp01((T - JobStart(OpeningWreck::Power)) / (Dive - JobStart(OpeningWreck::Power)));
-            C.Eye = Mix(Low + FVector(30, 0, 0) * Creep, High, Back);
-            C.Look = C.Eye + Mix((Sign - Low).GetSafeNormal(), (Ahead + FVector(0, 0, -.02)).GetSafeNormal(), Back) * 1000.;
-            C.Fov = Mix(34, 72, Back);
-            return C;
-        }
-        // How far behind their eyes: in to the cap, steadily through it, and to a stop.
-        double Left = 0;
-        if (T < Near)
-        {
-            const double S = (T - Dive) / (Near - Dive), S2 = S * S, S3 = S2 * S;
-            Left = (2 * S3 - 3 * S2 + 1) * 430. + (3 * S2 - 2 * S3) * Gap - (S3 - S2) * (Near - Dive) * Pace;
-        }
-        else if (T < EyesAt) Left = Gap - Pace * (T - Near);
-        else
-        {
-            const double S = Clamp01((T - EyesAt) / .5);
-            Left = Inside * (1. - S) * (1. - S);
-        }
-        const double Down = Ease(Dive, Near - .25, T);
-        C.Eye = HomeEye - Ahead * Left + FVector(0, 0, 44) * (1. - Down);
-        C.Look = C.Eye + Mix((Ahead + FVector(0, 0, -.02)).GetSafeNormal(), Ahead, Down) * 1000.;
-        C.Fov = T < EyesAt ? Mix(72, 48, Ease(Dive, Near, T)) : Mix(48, HomeFov, Ease(EyesAt, Settled, T));
+        C.Eye = Mix(Wide(Clamp01((T - Works) / (CheerAt - Works))), HomeEye, Glide);
+        C.Look = C.Eye + Mix(WideAim().GetSafeNormal(), (HomeLook - HomeEye).GetSafeNormal(), Glide) * 1000.;
+        C.Fov = Mix(78, HomeFov, Glide);
         return C;
     }
-    // Which set-up the camera is on. It cuts whenever this changes: at every shot but the title, and for each job of
-    // the time-lapse.
+    // Which set-up the camera is on. It cuts whenever this changes: at every shot but the title.
     static int32 ViewAt(double T)
     {
         const int32 Shot = ShotAt(T);
-        if (Shot == OpeningShot::Look && T >= AdAt) return -1;
-        if (T >= FaceAt && T < CheerAt) return -2;
-        return Shot < OpeningShot::FixUp ? Shot : OpeningShot::Count + JobAt(T);
+        return Shot < OpeningShot::FixUp ? Shot : int32(OpeningShot::FixUp);
     }
 
     // ---- Light -------------------------------------------------------------------------------------
@@ -566,7 +472,7 @@ struct FOpeningPlan
             S.Sky = Sky * Mix(1.25, 1.4, Up);
             S.Tint = Blend(Dawn, Day, .45 * Up);
             // The dark hill behind the owner's face needs more light than the rest.
-            if ((T >= AdAt && T < Start(OpeningShot::Sign)) || (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn))) S.Sky *= 1.8;
+            if (T >= Start(OpeningShot::Hero) && T < Start(OpeningShot::WalkIn)) S.Sky *= 1.8;
             S.Dome = Heaven(S, Strength, Blend(Peach, Pink, Up));
             return S;
         }
@@ -594,11 +500,10 @@ struct FOpeningPlan
         S.SkyTint = Night ? Blend(Dusk, Dark, Rise) : Blend(Blend(Dusk, FLinearColor(.5f, .55f, 1.1f), Evening), White, Rise);
         S.Night = Night ? Ease(0, .3, Height) : 0.;
         S.Dim = Night ? 1. : 1. - Rise;
-        if (T >= FaceAt && T < CheerAt) S.Sky *= 2.;
         const FLinearColor Low(3.6f, 1.6f, 1.6f), Midnight(.035f, .055f, .13f), Noon(1.f, 1.f, 1.f);
         // The night sky holds until the moon is almost down: any sooner and it goes pink, dark and pink again.
         // The pink they started in clears to the day's blue, and the new morning does the same up to the game's own sky.
-        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, Go < .62 ? .22 : .07, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
+        S.Dome = Heaven(S, Strength, Night ? Blend(Low, Midnight, Ease(0, Go < .62 ? .4 : .1, Height)) : Go < .5 ? Blend(Low, Blend(Pink, Noon, Ease(0, .3, Go)), Rise) :
             Blend(Low, Blend(FLinearColor(2.4f, 2.2f, 2.4f), Noon, Ease(.84, .97, Go)), Ease(0, .46, Height)));
         return S;
     }
@@ -615,37 +520,19 @@ struct FOpeningPlan
         return FLinearColor(A.R + (B.R - A.R) * F, A.G + (B.G - A.G) * F, A.B + (B.B - A.B) * F);
     }
 
-    // A soft warm lamp beside the camera wherever a face or a job would be lost in the shade. False when it is off.
+    // A soft warm lamp beside the camera for the owner's face. False when it is off.
     static bool Fill(double T, FVector& Spot, double& Strength)
     {
-        const int32 Shot = ShotAt(T), Job = Shot >= OpeningShot::FixUp ? JobAt(T) : -1;
         Strength = 3400;
-        if (Shot == OpeningShot::Hero) Spot = FVector(StandX + 210, StandY - 40, 172);
-        else if (Shot == OpeningShot::Look && T >= AdAt) Spot = FVector(StandX + 230, StandY - 30, 180);
-        else if (Job == OpeningWreck::Entrance) Spot = FVector(-300, -300, 190);
-        else if (Job == OpeningWreck::Room101) Spot = FVector(-250, 200, 190);
-        else if (Job == OpeningWreck::Room102) Spot = FVector(-280, 700, 190);
-        else if (Job == OpeningWreck::Room103)
-        {
-            // Dusk: only enough to pick them out, or the wall would be as bright as at noon.
-            Spot = FVector(-250, 1290, 190);
-            Strength = 700;
-        }
-        // The sign's own light on them as it comes on.
-        else if (Shot >= OpeningShot::FixUp && T >= FaceAt && T < CheerAt)
-        {
-            Spot = FVector(HomeX + 200, HomeY - 50, 235);
-            Strength = 2600 + 1400 * Ease(FaceAt, FaceAt + .3, T);
-        }
-        else return false;
-        return true;
+        Spot = FVector(StandX + 210, StandY - 40, 172);
+        return ShotAt(T) == OpeningShot::Hero;
     }
 
     // ---- On screen ---------------------------------------------------------------------------------
     // How much of the picture is black.
     static double Fade(double T)
     {
-        // Up from black at the start, and one blink as the camera arrives behind the owner's eyes.
+        // Up from black at the start, and one blink as the camera arrives where the owner's eyes will be.
         if (T < 10) return 1. - Ease(.1, 1.2, T);
         return Ease(EyesAt - .07, EyesAt - .01, T) * (1. - Ease(EyesAt + .05, EyesAt + .3, T));
     }
@@ -657,7 +544,7 @@ struct FOpeningPlan
     {
         const double H = Start(OpeningShot::Hero);
         if (T >= 16.9 && T < 19.7) return TEXT("Well. It looked better in the ad.");
-        if (T >= H + 1.9 && T < Start(OpeningShot::WalkIn)) return TEXT("All right. Let's fix this place up.");
+        if (T >= H + 1.9 && T < H + 4.6) return TEXT("All right. Let's fix this place up.");
         return TEXT("");
     }
     // When the owner says each of those out loud, and how far the music steps back while they do, 0 to 1.
@@ -668,6 +555,6 @@ struct FOpeningPlan
         const auto Around = [T](double At) { return Ease(At - .3, At, T) * (1. - Ease(At + 1.9, At + 2.5, T)); };
         return FMath::Max(Around(SighsAt), Around(BeginsAt()));
     }
-    // The motel's own sign is the title. This is the small line under it, 0 to 1.
-    static double Title(double T) { return Ease(42.8, 43.4, T) * (1. - Ease(44.2, 44.6, T)); }
+    // The title over the last shot, 0 to 1.
+    static double Title(double T) { return Ease(Power + 1.2, Power + 1.8, T) * (1. - Ease(Power + 3.6, Power + 4.2, T)); }
 };

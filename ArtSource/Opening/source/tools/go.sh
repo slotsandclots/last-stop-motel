@@ -1,0 +1,1 @@
+cd /tmp/own && /tmp/bv/bin/python perform.py 2>&1 | grep -v INFO | grep -i 'error\|tuck\|fastest\|lowest\|Trace\|line' ; /tmp/bv/bin/python export.py /tmp/own/lfs_pending/ArtSource/Opening > ex.log 2>&1; grep -i "error\|Trace" ex.log; tail -1 ex.log

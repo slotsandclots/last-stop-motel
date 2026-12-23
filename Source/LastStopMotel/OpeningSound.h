@@ -91,17 +91,14 @@ struct FOpeningSound
         };
         Boot(12.2, .42);
         Boot(12.42, .46);
-        FOpeningPose Was = FOpeningPlan::Owner(13);
-        double Walked = 0;
-        for (double T = 13; T < FOpeningPlan::Start(OpeningShot::FixUp); T += .01)
-        {
-            const FOpeningPose Is = FOpeningPlan::Owner(T);
-            Walked += FMath::Min(20., FMath::Sqrt((Is.X - Was.X) * (Is.X - Was.X) + (Is.Y - Was.Y) * (Is.Y - Was.Y)));
-            Was = Is;
-            if (Walked < 72) continue;
-            Walked -= 72;
-            Boot(T, FOpeningPlan::ShotAt(T) == OpeningShot::WalkIn ? .3 : .2);
-        }
+        // The rest are where the recorded walk puts its heels down (ArtSource/Opening/source/play.py).
+        for (const double At : {13.25, 13.45, 13.6, 14.05, 14.2, 14.55, 16.11, 16.45}) Boot(At, .2);
+        for (const double At : {1.03, 1.56, 2.06, 2.53, 2.96, 3.48}) Boot(FOpeningPlan::Start(OpeningShot::WalkIn) + At, .3);
+        // One clap, then the palms rubbed together.
+        const double Clap = FOpeningPlan::Start(OpeningShot::Hero) + 2.72;
+        Hit(Clap, .30, 900, 420, .035, .85, .75);
+        Hit(Clap, .14, 260, 170, .07, .5, .4);
+        for (int32 I = 0; I < 5; ++I) Hit(Clap + .34 + I * .27, .06, 0, 0, .2, 1., .8);
         // Reception's plank drops, the sign spits, Room 101's plank lets go, and the for-sale board squeaks.
         const double Sign = FOpeningPlan::Start(OpeningShot::Sign), Boards = FOpeningPlan::Start(OpeningShot::Boards), Sale = FOpeningPlan::Start(OpeningShot::ForSale);
         Hit(Sign - .98, .2, 170, 110, .12, .5, .3);
@@ -111,9 +108,9 @@ struct FOpeningSound
         Hit(Sale + .3, .05, 610, 720, .3, .05, .3);
         Hit(Sale + 1.1, .04, 700, 590, .3, .05, .3);
         // The toolbox is set down, and later comes up off the ground with a rattle.
-        Hit(16.25, .22, 210, 130, .1, .5, .4);
-        for (int32 I = 0; I < 3; ++I) Hit(16.27 + I * .05, .07, 1250 - 170 * I, 900, .05, .45, .7);
-        const double Lift = FOpeningPlan::Start(OpeningShot::WalkIn) + .35;
+        Hit(15.16, .22, 210, 130, .1, .5, .4);
+        for (int32 I = 0; I < 3; ++I) Hit(15.18 + I * .05, .07, 1250 - 170 * I, 900, .05, .45, .7);
+        const double Lift = FOpeningPlan::Start(OpeningShot::WalkIn) + .64;
         for (int32 I = 0; I < 4; ++I) Hit(Lift + I * .07, .1 - .018 * I, 1150 + 260 * (I % 3), 900, .06, .45, .7);
 
         // A plucked string: noise in a loop as long as one wave, dulled a little each time round.
@@ -156,7 +153,7 @@ struct FOpeningSound
             {1.6, 0, .30, 5, 0}, {2.3, 19, .20, 3.5, .06}, {3.3, 22, .20, 3, .06}, {4.0, 19, .16, 3, 0}, {4.8, 15, .20, 4, .06},
             {7.0, 8, .24, 4, 0}, {7.9, 15, .16, 3, .05}, {8.9, 12, .18, 3.5, .05},
             {14.3, 0, .30, 5, 0}, {15.2, 19, .20, 3.5, .06}, {16.1, 22, .20, 3, .06}, {16.9, 24, .20, 3.5, .06}, {18.3, 19, .18, 3.5, .06},
-            {20.2, 5, .24, 4, 0}, {20.9, 17, .16, 3, .05}, {21.6, 8, .24, 4, 0}, {22.3, 15, .16, 3, .05}, {23.0, 10, .24, 4, 0}, {23.7, 14, .16, 3, .05}
+            {20.3, 5, .24, 4, 0}, {21.2, 17, .16, 3, .05}, {22.8, 8, .24, 4, 0}, {23.8, 15, .16, 3, .05}, {25.3, 10, .24, 4, 0}, {26.3, 14, .16, 3, .05}
         };
         for (const FNote& N : Lonely) Pluck(N.At, Note(N.Half), N.Level, N.Ring, N.Slide);
         auto Strum = [&](double At, int32 Root, bool Minor, double Level, double Ring)
