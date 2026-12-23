@@ -1,0 +1,158 @@
+{
+ "SK": {
+  "armature_objects": [
+   "Armature"
+  ],
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bones": 53,
+  "same_bone_names": true,
+  "same_hierarchy": true,
+  "root": [
+   "Root"
+  ],
+  "rest_bone_pos_max_err_mm": 0.0,
+  "meshes": [
+   "Bride_Bag",
+   "Bride_body",
+   "Bride_brows",
+   "Bride_crownA",
+   "Bride_crownB",
+   "Bride_eyelashes",
+   "Bride_eyes",
+   "Bride_hair",
+   "Bride_outfit",
+   "Bride_sash",
+   "Bride_scalp",
+   "Bride_shoes",
+   "Bride_veil"
+  ],
+  "slots": [
+   "fabric_cotton__4E2C1C",
+   "fabric_cotton__B23A26",
+   "fabric_cotton__F6F0E6",
+   "fabric_cotton__FBF7EF",
+   "gen_eyebrow002_eyelashes02_browlash__573220",
+   "gen_eyes_blue_grey__FFFFFF",
+   "gen_outfit_toigo_camisole_dress_with_full_skirt__FFFFFF",
+   "gen_shoes_toigo_ballet_flats__C7422C",
+   "gen_skin_toigo_light_skin_female_bronze__FEBE94",
+   "gen_toigo_curled_under_bob_hair__6F3D24",
+   "plastic_char__4F7A4C",
+   "plastic_char__B23A26",
+   "plastic_char__D8705A",
+   "plastic_char__F4E3DA"
+  ],
+  "same_slots": true,
+  "height_m": 1.648,
+  "min_z_m": 0.0,
+  "eyes_ahead_of_head_bone_m": 0.085,
+  "hand_r": [
+   0.165,
+   -0.424,
+   0.986
+  ],
+  "hand_l": [
+   0.165,
+   0.424,
+   0.986
+  ],
+  "ball_l": [
+   0.137,
+   0.173,
+   0.018
+  ],
+  "foot_l": [
+   0.028,
+   0.167,
+   0.076
+  ],
+  "tris": 78987,
+  "faces_plus_x": true,
+  "right_hand_minus_y": true
+ },
+ "A_Brisk": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   20.0
+  ],
+  "ref_range": [
+   0,
+   20
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "6": 0.001,
+   "10": 0.001,
+   "20": 0.001
+  }
+ },
+ "A_Hurry": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   22.0
+  ],
+  "ref_range": [
+   0,
+   22
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "7": 0.001,
+   "11": 0.001,
+   "22": 0.001
+  }
+ },
+ "A_Idle": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   90.0
+  ],
+  "ref_range": [
+   0,
+   90
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.001,
+   "30": 0.001,
+   "45": 0.001,
+   "90": 0.001
+  }
+ }
+}

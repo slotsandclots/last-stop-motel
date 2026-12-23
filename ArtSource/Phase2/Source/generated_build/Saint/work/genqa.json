@@ -1,0 +1,23 @@
+{
+ "inward_area_fraction": {
+  "bandana": 0.4881,
+  "body": 0.0568,
+  "brows": 0.4933,
+  "chain": 0.4212,
+  "fringe": 0.3922,
+  "locks": 0.4178,
+  "locksGrey": 0.4297,
+  "moustache": 0.469,
+  "outfit": 0.0407,
+  "pendant": 0.461,
+  "scalp": 0.0,
+  "shadesF": 0.3289,
+  "shadesL": 0.0,
+  "shoes": 0.0153,
+  "strands": 0.0879,
+  "strandsGrey": 0.0738,
+  "teeth": 0.3174,
+  "under": 0.0,
+  "vestIn": 0.0381
+ }
+}

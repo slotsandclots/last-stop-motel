@@ -11,7 +11,7 @@
   "african": 0.073,
   "asian": 0.037
  },
- "height_m": 1.8963,
+ "height_m": 1.9073,
  "phenotype": {
   "gender": 1.0,
   "age": 0.646,
@@ -84,10 +84,10 @@
  "slots": [
   "char_atlas",
   "fabric_cotton__1E1613",
-  "fabric_cotton__2A1E17",
+  "fabric_cotton__251B16",
   "fabric_cotton__2A1F19",
+  "fabric_cotton__2B201A",
   "fabric_cotton__A8322A",
-  "gen_culturalibre_hair_02_hair__3F2D23",
   "gen_eyes_hazel__FFFFFF",
   "gen_outfit_toigo_male_suit_tie_and_jacket__24304D",
   "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFF9",
@@ -96,16 +96,16 @@
   "leather__3A241A",
   "leather__7A4A2C"
  ],
- "tris": 59554,
+ "tris": 116918,
  "hurry_cycle_m": 2.94,
  "qa": {
-  "ok": true,
+  "ok": false,
   "verify": true,
   "max_influences": 4,
   "unweighted": 0,
   "lowest_foot_z": {
    "A_Hurry": 0.0,
-   "A_Brisk": -0.0003,
+   "A_Brisk": -0.0005,
    "A_Idle": -0.0001
   },
   "bag_verts_inside": 0,
@@ -119,13 +119,12 @@
    "HeldL": 0.5224,
    "moustache": 0.4711,
    "outfit": 0.0182,
-   "scalp": 0.0,
    "scarf": 0.327,
    "shadesF": 0.357,
    "shadesL": 0.0,
    "shoes": 0.1015,
    "square": 0.359,
-   "under": 0.0
+   "strands": 0.0488
   },
   "rejected_attempts": [
    [
@@ -149,6 +148,27 @@
    ],
    [
     "bag in legs (2 verts)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Lorenzo_anim.log)"
+   ],
+   [
+    "tris 116922"
+   ],
+   [
+    "tris 116922"
+   ],
+   [
+    "tris 116922"
+   ],
+   [
+    "tris 116918"
+   ],
+   [
+    "tris 116918"
+   ],
+   [
+    "tris 116918"
    ]
   ]
  },

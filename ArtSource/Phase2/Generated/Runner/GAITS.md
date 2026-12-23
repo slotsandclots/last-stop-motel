@@ -4,19 +4,19 @@ Measured on the final clips in `Runner.blend` (same data as the FBX files in `an
 
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
-| A_Walk | 20 | 30 | 0.6667 | **1.401** | 2.102 | 2.098–2.105 (0.003) | -0.0 |
+| A_Walk | 21 | 30 | 0.7 | **1.433** | 2.046 | 1.764–2.1 (0.093) | -0.0002 |
 | A_Carry | 20 | 30 | 0.6667 | **1.401** | 2.102 | 2.098–2.105 (0.003) | -0.0 |
 | A_Cheer | 20 | 30 | 0.6667 | **1.401** | 2.102 | 2.098–2.105 (0.003) | -0.0 |
-| A_IdleStaff | 60 | 30 | 2.0 | n/a | 0 | max foot slide 0.0036 | -0.0001 |
+| A_IdleStaff | 241 | 30 | 8.0333 | n/a | 0 | max foot slide 0.0 | -0.0 |
 | A_Hold | 60 | 30 | 2.0 | n/a | 0 | max foot slide 0.0036 | -0.0001 |
 | A_Stock | 40 | 30 | 1.3333 | n/a | 0 | max foot slide 0.0053 | -0.0001 |
 | A_Phone | 60 | 30 | 2.0 | n/a | 0 | max foot slide 0.0036 | -0.0001 |
 
-- **A_Walk** (UAL Walk_Loop, optional slow walk): not foot-locked, so the slide speed varies a little (2.098–2.105 m/s). Best fit CYCLE = 1.401 m (median 1.4 m), natural speed 2.102 m/s. Use A_Hurry at guest speeds.
-- A_Walk: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.66, 1.692] m, head tilt [-1.9, -0.8]°, loop seam 0.0 mm, lowest shoe point -0.0 m.
+- **A_Walk** (UAL Walk_Loop, optional slow walk): not foot-locked, so the slide speed varies a little (1.764–2.1 m/s). Best fit CYCLE = 1.433 m (median 1.44 m), natural speed 2.046 m/s. Use A_Hurry at guest speeds.
+- A_Walk: pelvis X range [-0.0076, 0.0261] m (first = last), head height [1.64, 1.696] m, head tilt [-1.3, -0.0]°, loop seam 0.0 mm, lowest shoe point -0.0002 m.
 - A_Carry: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.66, 1.692] m, head tilt [-1.9, -0.8]°, loop seam 0.0 mm, lowest shoe point -0.0 m.
 - A_Cheer: pelvis X range [0.0074, 0.0074] m (first = last), head height [1.66, 1.692] m, head tilt [-1.9, -0.8]°, loop seam 0.0 mm, lowest shoe point -0.0 m.
-- A_IdleStaff: pelvis X range [-0.0352, -0.033] m (first = last), head height [1.682, 1.698] m, head tilt [-3.4, 1.1]°, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_IdleStaff: pelvis X range [-0.0418, -0.013] m (first = last), head height [1.685, 1.703] m, head tilt [-6.5, 7.8]°, loop seam 0.0 mm, lowest shoe point -0.0 m.
 - A_Hold: pelvis X range [-0.0352, -0.033] m (first = last), head height [1.682, 1.698] m, head tilt [-3.4, 1.1]°, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 - A_Stock: pelvis X range [-0.0352, -0.033] m (first = last), head height [1.671, 1.69] m, head tilt [0.6, 5.0]°, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 - A_Phone: pelvis X range [-0.0352, -0.033] m (first = last), head height [1.682, 1.698] m, head tilt [-3.4, 1.1]°, loop seam 0.0 mm, lowest shoe point -0.0001 m.

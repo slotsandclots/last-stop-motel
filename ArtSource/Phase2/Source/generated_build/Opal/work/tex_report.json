@@ -1,0 +1,62 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__A19B91": {
+  "base": "fabric_cotton",
+  "tint": "A19B91",
+  "blend": "opaque"
+ },
+ "fabric_cotton__A7A298": {
+  "base": "fabric_cotton",
+  "tint": "A7A298",
+  "blend": "opaque"
+ },
+ "fabric_cotton__BDB8AE": {
+  "base": "fabric_cotton",
+  "tint": "BDB8AE",
+  "blend": "opaque"
+ },
+ "fabric_twill__3F5A4A": {
+  "base": "fabric_twill",
+  "tint": "3F5A4A",
+  "blend": "opaque"
+ },
+ "gen_eyebrow010_eyelashes02_browlash__938B83": {
+  "base": "gen_eyebrow010_eyelashes02_browlash",
+  "tint": "938B83",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_hazel__FFFFFF": {
+  "base": "gen_eyes_hazel",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_hat_fedora01__EDDBAA": {
+  "base": "gen_hat_fedora01",
+  "tint": "EDDBAA",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit05__81944A": {
+  "base": "gen_outfit_male_casualsuit05",
+  "tint": "81944A",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit05__AB996D": {
+  "base": "gen_outfit_male_casualsuit05",
+  "tint": "AB996D",
+  "blend": "opaque"
+ },
+ "gen_shoes_toigo_ankle_boots_female__644531": {
+  "base": "gen_shoes_toigo_ankle_boots_female",
+  "tint": "644531",
+  "blend": "opaque"
+ },
+ "gen_skin_old_caucasian_female__FEBE94": {
+  "base": "gen_skin_old_caucasian_female",
+  "tint": "FEBE94",
+  "blend": "opaque"
+ }
+}

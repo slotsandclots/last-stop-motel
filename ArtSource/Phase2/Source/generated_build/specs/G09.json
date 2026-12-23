@@ -1,0 +1,217 @@
+{
+ "spec": {
+  "sex": "f",
+  "age": 25,
+  "group": "mixed",
+  "band": "young",
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.5,
+   "muscle": 0.586,
+   "weight": 0.405,
+   "height": 0.506,
+   "proportions": 0.696,
+   "race": {
+    "caucasian": 0.603,
+    "african": 0.331,
+    "asian": 0.066
+   },
+   "cupsize": 0.445
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.223,
+   "r-eye-scale-incr": 0.223,
+   "mouth-angles-up": 0.59,
+   "head-square": 0.258,
+   "nose-volume-decr": 0.109,
+   "nose-point-up": 0.085,
+   "forehead-scale-vert-incr": 0.196,
+   "l-eye-height2-decr": 0.15,
+   "r-eye-height2-decr": 0.15,
+   "mouth-upperlip-volume-decr": 0.171,
+   "mouth-scale-horiz-incr": 0.298,
+   "mouth-lowerlip-volume-decr": 0.222,
+   "l-cheek-bones-incr": 0.345,
+   "r-cheek-bones-incr": 0.345
+  },
+  "skin_src": "toigo_light_skin_female_bronze",
+  "skin_tone": "AD6D48",
+  "beard": null,
+  "iris": "hazel",
+  "brow": "eyebrow010",
+  "lash": "eyelashes02",
+  "hair": "toigo_inverted_bob",
+  "hair_params": {
+   "gain": 0.8,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "56413A",
+  "brow_hex": "56413A",
+  "recede": 0.0,
+  "look": "sweater_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "female_casualsuit01",
+    "parts": {
+     "0": null,
+     "1": {
+      "colour": "36373C",
+      "name": "charcoal"
+     }
+    }
+   },
+   {
+    "role": "jacket",
+    "asset": "toigo_fisherman_sweater",
+    "parts": {
+     "0": {
+      "colour": "BA8577",
+      "name": "dusty_pink"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes05/shoes05.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.75,
+    0,
+    1,
+    0.17
+   ],
+   "rough": 0.7,
+   "colour": "9DAA8A"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Ria",
+   "lib": "leather",
+   "hex": "5A3A2C"
+  },
+  "earrings": null,
+  "name": "G09",
+  "seed": 66,
+  "sub_seed": 66009,
+  "attempt": 0,
+  "want": [
+   "hat"
+  ]
+ },
+ "C": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.5,
+   "muscle": 0.586,
+   "weight": 0.405,
+   "height": 0.506,
+   "proportions": 0.696,
+   "race": {
+    "caucasian": 0.603,
+    "african": 0.331,
+    "asian": 0.066
+   },
+   "cupsize": 0.445
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.223,
+   "r-eye-scale-incr": 0.223,
+   "mouth-angles-up": 0.59,
+   "head-square": 0.258,
+   "nose-volume-decr": 0.109,
+   "nose-point-up": 0.085,
+   "forehead-scale-vert-incr": 0.196,
+   "l-eye-height2-decr": 0.15,
+   "r-eye-height2-decr": 0.15,
+   "mouth-upperlip-volume-decr": 0.171,
+   "mouth-scale-horiz-incr": 0.298,
+   "mouth-lowerlip-volume-decr": 0.222,
+   "l-cheek-bones-incr": 0.345,
+   "r-cheek-bones-incr": 0.345
+  },
+  "skin": "toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes02/eyelashes02.mhclo",
+  "hair": "toigo_inverted_bob/toigo_inverted_bob.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_female_bronze__CB8156",
+   "eyes": "gen_eyes_hazel__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes02_browlash__604941",
+   "hair": "gen_toigo_inverted_bob_hair__56413A"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "female_casualsuit01/female_casualsuit01.mhclo",
+    "base": "gen_outfit_female_casualsuit01",
+    "parts": {
+     "0": null,
+     "1": "gen_outfit_female_casualsuit01__3D3E44"
+    }
+   },
+   {
+    "role": "jacket",
+    "mhclo": "toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+    "base": "gen_outfit_toigo_fisherman_sweater",
+    "parts": {
+     "0": "gen_outfit_toigo_fisherman_sweater__D39888"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes05/shoes05.mhclo",
+    "slot": "gen_shoes_shoes05__BECDA7",
+    "kill": [
+     0.75,
+     0,
+     1,
+     0.17
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.05,
+    0.11
+   ],
+   "r": [
+    -0.09,
+    -0.11
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.16,
+   -0.47
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ria",
+  "bag_tint": "5A3A2C",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "AD6D48",
+  "brows": "56413A",
+  "hair": "56413A",
+  "female_casualsuit01:1": "charcoal 36373C",
+  "toigo_fisherman_sweater:0": "dusty_pink BA8577",
+  "shoes": "9DAA8A",
+  "bag": "leather__5A3A2C"
+ }
+}

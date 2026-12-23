@@ -1,0 +1,125 @@
+{
+ "name": "Ria",
+ "tris_total": 28373,
+ "tris": {
+  "body": 11258,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 4228,
+  "outfit": 6539,
+  "shoes": 2238,
+  "glasses": 1318,
+  "earrings": 192
+ },
+ "materials": [
+  "M_Ria_BrowLash",
+  "M_Ria_Eyes",
+  "M_Ria_Glasses",
+  "M_Ria_Gold",
+  "M_Ria_Hair",
+  "M_Ria_Outfit",
+  "M_Ria_Shoes",
+  "M_Ria_Skin"
+ ],
+ "n_materials": 8,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.735,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "toigo_light_skin_female_bronze",
+   "file": "toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat",
+   "pack": "skins01"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow009",
+   "file": "eyebrow009/eyebrow009.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes03",
+   "file": "eyelashes03/eyelashes03.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "culturalibre_hair_01",
+   "file": "culturalibre_hair_01/culturalibre_hair_01.mhclo",
+   "pack": "hair01"
+  },
+  {
+   "kind": "outfit",
+   "asset": "toigo_female_double-breasted_suit",
+   "file": "toigo_female_double-breasted_suit/toigo_female_double-breasted_suit.mhclo",
+   "pack": "suits01"
+  },
+  {
+   "kind": "shoes",
+   "asset": "toigo_ballet_flats",
+   "file": "toigo_ballet_flats/toigo_ballet_flats.mhclo",
+   "pack": "shoes01"
+  },
+  {
+   "kind": "glasses",
+   "asset": "toigo_round_glasses_leopard",
+   "file": "toigo_round_glasses_leopard/toigo_round_glasses_leopard.mhclo",
+   "pack": "glasses01"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  },
+  {
+   "kind": "earrings",
+   "asset": "modelled in script (2 torus hoops)",
+   "file": "-",
+   "pack": "own"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.585,
+  "muscle": 0.45,
+  "weight": 0.38,
+  "height": 0.63,
+  "proportions": 0.75,
+  "cupsize": 0.4,
+  "race": {
+   "african": 0.05,
+   "asian": 0.45,
+   "caucasian": 0.5
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.2,
+  "r-eye-scale-incr": 0.2,
+  "mouth-angles-up": 0.6,
+  "head-oval": 0.5,
+  "head-scale-horiz-decr": 0.1,
+  "chin-prominent-incr": 0.3,
+  "chin-width-decr": 0.3,
+  "nose-scale-vert-incr": 0.2,
+  "nose-hump-incr": 0.25,
+  "nose-point-width-decr": 0.3,
+  "l-cheek-bones-incr": 0.5,
+  "r-cheek-bones-incr": 0.5,
+  "eyebrows-trans-up": 0.4,
+  "mouth-lowerlip-volume-incr": 0.2,
+  "neck-scale-horiz-decr": 0.2
+ }
+}

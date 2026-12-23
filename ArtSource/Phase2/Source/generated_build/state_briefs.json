@@ -1,0 +1,1534 @@
+{
+ "Opal": {
+  "attempt": 0,
+  "status": "built",
+  "qa": {
+   "tris": 89955,
+   "slots": 12,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__A19B91",
+    "fabric_cotton__A7A298",
+    "fabric_cotton__BDB8AE",
+    "fabric_twill__3F5A4A",
+    "gen_eyebrow010_eyelashes02_browlash__938B83",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_hat_fedora01__EDDBAA",
+    "gen_outfit_male_casualsuit05__81944A",
+    "gen_outfit_male_casualsuit05__AB996D",
+    "gen_shoes_toigo_ankle_boots_female__644531",
+    "gen_skin_old_caucasian_female__FEBE94"
+   ],
+   "height_m": 1.6283,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.949,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0002,
+    "A_Idle": -0.0
+   },
+   "bag_inside": 2,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 11
+   },
+   "inward": {
+    "body": 0.0677,
+    "glasses": 0.3539,
+    "hat": 0.1316,
+    "outfit": 0.0414,
+    "shoes": 0.0252,
+    "strands": 0.1372,
+    "strandsGrey": 0.1424,
+    "under": 0.0
+   },
+   "problems": [
+    "tris 89955",
+    "slots 12",
+    "bag in legs (2 verts)"
+   ],
+   "ok": false
+  },
+  "minutes": 0.5,
+  "rejected": [
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 83317",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 79909",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 90451",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 89187",
+    "slots 13",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 88407",
+    "slots 12",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 89955",
+    "slots 12",
+    "bag in legs (2 verts)"
+   ]
+  ]
+ },
+ "Gus": {
+  "attempt": 0,
+  "status": "built",
+  "qa": {
+   "tris": 26892,
+   "slots": 10,
+   "slot_names": [
+    "char_atlas",
+    "gen_eyebrow001_eyelashes01_browlash__312927",
+    "gen_eyes_brown__FFFFFF",
+    "gen_hat_jujube_newsboy_cap__41474D",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__3D3F44",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__9F3644",
+    "gen_shoes_shoes04__35302E",
+    "gen_short01_hair__312927",
+    "gen_skin_middleage_caucasian_male_beard__EBA87E",
+    "plastic_char__2E3034"
+   ],
+   "height_m": 1.7512,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.94,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0002,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "body": 0.0877,
+    "hat": 0.0062,
+    "outfit": 0.0198,
+    "scalp": 0.0,
+    "shoes": 0.1009
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.3
+ },
+ "Lena": {
+  "attempt": 0,
+  "status": "built",
+  "qa": {
+   "tris": 25959,
+   "slots": 9,
+   "slot_names": [
+    "char_atlas",
+    "gen_eyebrow010_eyelashes02_browlash__533224",
+    "gen_eyes_brown_dark__FFFFFF",
+    "gen_long01_hair__73442E",
+    "gen_outfit_female_casualsuit01__465C7D",
+    "gen_outfit_female_elegantsuit01__836399",
+    "gen_shoes_toigo_ankle_boots_female__764E36",
+    "gen_skin_middleage_caucasian_female__B77451",
+    "leather__8A5A3C"
+   ],
+   "height_m": 1.6806,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.948,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0003,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0,
+    "body_through_jacket": 23,
+    "outfit_through_jacket": 0
+   },
+   "inward": {
+    "body": 0.0828,
+    "earrings": 0.4294,
+    "jacket": 0.0257,
+    "outfit": 0.0,
+    "scalp": 0.0,
+    "shoes": 0.0257
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.3
+ },
+ "Dale": {
+  "attempt": 0,
+  "status": "built",
+  "qa": {
+   "tris": 26827,
+   "slots": 10,
+   "slot_names": [
+    "char_atlas",
+    "gen_eyebrow001_eyelashes01_browlash__645343",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_hat_trucker_cap__346697",
+    "gen_outfit_male_casualsuit01__455B7C",
+    "gen_outfit_male_casualsuit01__994230",
+    "gen_shoes_shoes01__704D37",
+    "gen_short01_hair__786554",
+    "gen_skin_old_caucasian_male_beardbrown__EBA87E",
+    "leather__3A2E2A"
+   ],
+   "height_m": 1.8935,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.94,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 1,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 20
+   },
+   "inward": {
+    "body": 0.0704,
+    "hat": 0.1344,
+    "outfit": 0.0389,
+    "scalp": 0.0,
+    "shoes": 0.0998
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.3
+ },
+ "Vern": {
+  "attempt": 1,
+  "status": "built",
+  "qa": {
+   "tris": 26020,
+   "slots": 9,
+   "slot_names": [
+    "char_atlas",
+    "fabric_twill__2E3034",
+    "gen_culturalibre_hair_02_hair__3E3734",
+    "gen_eyebrow001_eyelashes01_browlash__413936",
+    "gen_eyes_blue_grey__FFFFFF",
+    "gen_outfit_male_casualsuit03__3D3E43",
+    "gen_outfit_male_casualsuit03__514A7A",
+    "gen_shoes_shoes02__FFFFFF",
+    "gen_skin_toigo_light_skin_male_bronze__F1B78B"
+   ],
+   "height_m": 1.8557,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.942,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 1,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 31
+   },
+   "inward": {
+    "body": 0.058,
+    "glasses": 0.2981,
+    "outfit": 0.0566,
+    "scalp": 0.0,
+    "shoes": 0.1004
+   },
+   "problems": [
+    "clipping body_through_outfit 31"
+   ],
+   "ok": false
+  },
+  "minutes": 0.3,
+  "rejected": [
+   [
+    "clipping body_through_outfit 31"
+   ]
+  ]
+ },
+ "DotK": {
+  "attempt": 0,
+  "status": "built",
+  "qa": {
+   "tris": 25932,
+   "slots": 9,
+   "slot_names": [
+    "char_atlas",
+    "gen_eyebrow011_eyelashes02_browlash__999188",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_outfit_toigo_female_suit__BB628D",
+    "gen_outfit_toigo_female_suit__FFF5D8",
+    "gen_rehmanpolanski_hair_bun_brown_hair__DED9D0",
+    "gen_shoes_toigo_ballet_flats__302C2A",
+    "gen_skin_old_caucasian_female__FEC29A",
+    "leather__5A3A2C"
+   ],
+   "height_m": 1.4461,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.943,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0001,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "body": 0.039,
+    "earrings": 0.4847,
+    "glasses": 0.4158,
+    "outfit": 0.0215,
+    "scalp": 0.0,
+    "shoes": 0.0061
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.3
+ },
+ "Clerk": {
+  "attempt": 0,
+  "status": "built",
+  "qa": {
+   "tris": 25675,
+   "slots": 9,
+   "slot_names": [
+    "char_atlas",
+    "gen_eyebrow001_eyelashes01_browlash__533629",
+    "gen_eyes_green__FFFFFF",
+    "gen_outfit_clerk_waistcoat__313642",
+    "gen_outfit_clerk_waistcoat__9F3642",
+    "gen_outfit_clerk_waistcoat__FFFFE8",
+    "gen_shoes_shoes04__35302E",
+    "gen_short04_hair__61402E",
+    "gen_skin_toigo_light_skin_male_bronze__FEBF92"
+   ],
+   "height_m": 1.7636,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": null,
+   "lowest_foot_z": {
+    "A_IdleStaff": -0.0001,
+    "A_Serve": -0.0001,
+    "A_Nap": -0.0
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 6
+   },
+   "inward": {
+    "body": 0.0789,
+    "outfit": 0.0227,
+    "scalp": 0.0,
+    "shoes": 0.1023
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.3
+ },
+ "Rusty": {
+  "attempt": 24,
+  "status": "built",
+  "qa": {
+   "tris": 107657,
+   "slots": 12,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__74391A",
+    "fabric_cotton__7A3E1C",
+    "fabric_cotton__7F411D",
+    "fabric_cotton__84502F",
+    "gen_eyes_green__FFFFFF",
+    "gen_outfit_male_casualsuit05__465C7D",
+    "gen_outfit_male_casualsuit05__E76333",
+    "gen_outfit_male_casualsuit05__FFFCDD",
+    "gen_shoes_shoes02__FFFFFF",
+    "gen_skin_old_caucasian_male__EBA274",
+    "plastic_char__D8CDB4"
+   ],
+   "height_m": 1.7797,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.943,
+   "lowest_foot_z": {
+    "A_Hurry": 0.0,
+    "A_Brisk": -0.0,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 14
+   },
+   "inward": {
+    "body": 0.0628,
+    "brows": 0.4931,
+    "HeldL": 0.2129,
+    "hpCups": 0.4523,
+    "hpPads": 0.4468,
+    "hpTrim": 0.5006,
+    "moustache": 0.4875,
+    "outfit": 0.0407,
+    "shoes": 0.0992,
+    "strands": 0.0695,
+    "strandsGrey": 0.0631,
+    "vestIn": 0.042
+   },
+   "problems": [
+    "tris 107657"
+   ],
+   "ok": false
+  },
+  "minutes": 0.4,
+  "rejected": [
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 43693"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 128643"
+   ],
+   [
+    "tris 99818"
+   ],
+   [
+    "tris 107667"
+   ],
+   [
+    "tris 107801"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Rusty_anim.log)"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ],
+   [
+    "tris 107657"
+   ]
+  ]
+ },
+ "Marge": {
+  "attempt": 24,
+  "status": "built",
+  "qa": {
+   "tris": 131338,
+   "slots": 20,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__9A928A",
+    "fabric_cotton__BDB6AB",
+    "fabric_cotton__C2493C",
+    "fabric_cotton__C6BFB4",
+    "fabric_cotton__CFC8BD",
+    "fabric_cotton__DCD6CC",
+    "fabric_cotton__E0A296",
+    "fabric_cotton__F4EADA",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_outfit_female_elegantsuit01__435371",
+    "gen_outfit_female_elegantsuit01__77A8D2",
+    "gen_shoes_toigo_ballet_flats__774F37",
+    "gen_short02_hair__E7E1D7",
+    "gen_skin_old_caucasian_female__FBB790",
+    "leather__8A5F34",
+    "leather__B98A52",
+    "plastic_char__1F4FA8",
+    "plastic_char__8E2A2E",
+    "plastic_char__D9A45C"
+   ],
+   "height_m": 1.5853,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.944,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0001,
+    "A_Brisk": -0.0001,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 3
+   },
+   "inward": {
+    "apron0": 0.0,
+    "apron1": 0.0,
+    "apron2": 0.0,
+    "apronEdge": 0.4969,
+    "apronTrim": 0.4175,
+    "body": 0.0369,
+    "brows": 0.4947,
+    "glasses": 0.4084,
+    "HeldL": 0.273,
+    "outfit": 0.0154,
+    "pearls": 0.3734,
+    "ribbon": 0.4224,
+    "ribbonIn": 0.46,
+    "ribbonOne": 0.4043,
+    "scalp": 0.0,
+    "shoes": 0.0064,
+    "strands": 0.1032,
+    "strandsGrey": 0.1092,
+    "under": 0.0002,
+    "vestIn": 0.0462
+   },
+   "problems": [
+    "tris 131338"
+   ],
+   "ok": false
+  },
+  "minutes": 0.4,
+  "rejected": [
+   [
+    "bag in legs (5 verts)"
+   ],
+   [
+    "tris 43954"
+   ],
+   [
+    "tris 82256",
+    "weights"
+   ],
+   [
+    "tris 163936"
+   ],
+   [
+    "tris 122637"
+   ],
+   [
+    "tris 123333"
+   ],
+   [
+    "tris 123752"
+   ],
+   [
+    "tris 124310"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Marge_anim.log)"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ],
+   [
+    "tris 131338"
+   ]
+  ]
+ },
+ "Buck": {
+  "attempt": 28,
+  "status": "built",
+  "qa": {
+   "tris": 90775,
+   "slots": 12,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__6B4726",
+    "fabric_cotton__8A6A42",
+    "fabric_cotton__A9794A",
+    "fabric_cotton__A97B4C",
+    "fabric_cotton__D2682F",
+    "fabric_cotton__D9A08A",
+    "fabric_cotton__EBD8B6",
+    "fabric_twill__2F7F86",
+    "fabric_twill__EFE6D2",
+    "leather__8A5A24",
+    "plastic_char__B4565A"
+   ],
+   "height_m": 2.1279,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.965,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 3,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "antlers": 0.2225,
+    "body": 0.0346,
+    "bodyFuzz": 0.0029,
+    "brows": 0.3841,
+    "buttons": 0.4688,
+    "chin": 0.2805,
+    "cuffs": 0.4641,
+    "ears": 0.0586,
+    "earsFuzz": 0.1059,
+    "earsIn": 0.0503,
+    "glint": 0.0,
+    "head": 0.0,
+    "headFuzz": 0.0,
+    "iris": 0.0,
+    "jacket": 0.0,
+    "mouth": 0.3252,
+    "muzzle": 0.2991,
+    "muzzleFuzz": 0.2494,
+    "name": 0.0,
+    "nose": 0.3937,
+    "noseGl": 0.4357,
+    "number": 0.0023,
+    "outfit": 0.0733,
+    "paw_l": 0.017,
+    "paw_r": 0.017,
+    "pupils": 0.0,
+    "shoes": 0.0,
+    "socks": 0.0,
+    "sockStripe": 0.0724,
+    "tail": 0.2793,
+    "tailFuzz": 0.3341,
+    "teeth": 0.3863,
+    "toes": 0.3993,
+    "tongue": 0.3006,
+    "trim": 0.4564
+   },
+   "problems": [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   "ok": false
+  },
+  "minutes": 0.8,
+  "rejected": [
+   [
+    "inverted shell outfit 0.1331"
+   ],
+   [
+    "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Buck_prep.log)"
+   ],
+   [
+    "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Buck_prep.log)"
+   ],
+   [
+    "tris 64924",
+    "hurry CYCLE 2.965",
+    "bag in legs (7 verts)"
+   ],
+   [
+    "hurry CYCLE 2.965",
+    "bag in legs (18 verts)"
+   ],
+   [
+    "hurry CYCLE 2.965"
+   ],
+   [
+    "hurry CYCLE 2.965",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 81158",
+    "hurry CYCLE 2.965",
+    "bag in legs (4 verts)"
+   ],
+   [
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90821",
+    "hurry CYCLE 2.965",
+    "bag in legs (4 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Buck_anim.log)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (79 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (66 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 90775",
+    "hurry CYCLE 2.965",
+    "bag in legs (3 verts)"
+   ]
+  ]
+ },
+ "Saint": {
+  "attempt": 41,
+  "status": "built",
+  "qa": {
+   "tris": 131086,
+   "slots": 15,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__332A24",
+    "fabric_cotton__3A312A",
+    "fabric_cotton__4A3F38",
+    "fabric_cotton__4E443C",
+    "fabric_cotton__6E6259",
+    "fabric_cotton__A8322A",
+    "gen_culturalibre_hair_01_hair__64574E",
+    "gen_eyes_blue_grey__FFFFFF",
+    "gen_outfit_male_casualsuit05__2B2B30",
+    "gen_outfit_male_casualsuit05__805739",
+    "gen_outfit_male_casualsuit05__9E9485",
+    "gen_shoes_toigo_ankle_boots_male__332E2C",
+    "gen_skin_middleage_caucasian_male_stubble__C5885F",
+    "leather__9A7048"
+   ],
+   "height_m": 1.9175,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.946,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0004,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 1,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 15
+   },
+   "inward": {
+    "bandana": 0.4881,
+    "body": 0.0568,
+    "brows": 0.4933,
+    "chain": 0.4212,
+    "fringe": 0.3922,
+    "locks": 0.4178,
+    "locksGrey": 0.4297,
+    "moustache": 0.469,
+    "outfit": 0.0407,
+    "pendant": 0.461,
+    "scalp": 0.0,
+    "shadesF": 0.3289,
+    "shadesL": 0.0,
+    "shoes": 0.0153,
+    "strands": 0.0879,
+    "strandsGrey": 0.0738,
+    "under": 0.0,
+    "vestIn": 0.0381
+   },
+   "problems": [
+    "tris 131086"
+   ],
+   "ok": false
+  },
+  "minutes": 0.5,
+  "rejected": [
+   [
+    "bag in legs (4 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (6 verts)"
+   ],
+   [
+    "tris 41734",
+    "weights",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 48388",
+    "bag in legs (4 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (5 verts)"
+   ],
+   [
+    "bag in legs (4 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Saint_prep.log)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 111105",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (5 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "FAILED at export (see /home/claude/art/phase2/generated/build/logs/Saint_export.log)"
+   ],
+   [
+    "tris 131964"
+   ],
+   [
+    "tris 107716",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 107887"
+   ],
+   [
+    "tris 107302"
+   ],
+   [
+    "tris 107532",
+    "bag in legs (3 verts)"
+   ],
+   [
+    "tris 107455"
+   ],
+   [
+    "tris 105873"
+   ],
+   [
+    "tris 105190"
+   ],
+   [
+    "tris 135714"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Saint_anim.log)"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "tris 120858"
+   ],
+   [
+    "tris 130162"
+   ],
+   [
+    "tris 130162"
+   ],
+   [
+    "tris 130298"
+   ],
+   [
+    "tris 131050"
+   ],
+   [
+    "tris 131086"
+   ]
+  ]
+ },
+ "Pip": {
+  "attempt": 1,
+  "status": "built",
+  "qa": {
+   "tris": 43136,
+   "slots": 13,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__2C2022",
+    "fabric_cotton__A83A30",
+    "fabric_cotton__C2493C",
+    "fabric_twill__2F7F86",
+    "gen_eyebrow010_eyelashes02_browlash__322427",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_outfit_female_casualsuit01__465C7D",
+    "gen_outfit_toigo_fisherman_sweater__FEC943",
+    "gen_shoes_shoes05__FFFFFF",
+    "gen_skin_toigo_light_skin_female_bronze__C37E55",
+    "gen_toigo_curled_under_bob_hair__35282D",
+    "plastic_char__FFF4DC"
+   ],
+   "height_m": 1.8175,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.942,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0002,
+    "A_Brisk": -0.0002,
+    "A_Idle": -0.0
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0,
+    "body_through_jacket": 0,
+    "outfit_through_jacket": 0
+   },
+   "inward": {
+    "body": 0.048,
+    "brows": 0.4954,
+    "hat": 0.0,
+    "hatBand": 0.1389,
+    "HeldL": 0.4025,
+    "jacket": 0.0494,
+    "mouthIn": 0.3359,
+    "outfit": 0.0,
+    "pack": 0.2515,
+    "packTrim": 0.438,
+    "scalp": 0.0,
+    "shoes": 0.1117,
+    "smile": 0.5091,
+    "straps": 0.4741
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.5,
+  "rejected": [
+   [
+    "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Pip_prep.log)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Pip_anim.log)"
+   ],
+   [
+    "bag in legs (4 verts)"
+   ],
+   [
+    "bag in legs (8 verts)"
+   ]
+  ]
+ },
+ "Ghost": {
+  "attempt": 28,
+  "status": "built",
+  "qa": {
+   "tris": 74270,
+   "slots": 13,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__1B1D21",
+    "fabric_cotton__22252A",
+    "fabric_cotton__3A3A3E",
+    "gen_eyebrow003_eyelashes01_browlash__23272B",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_outfit_male_casualsuit05__2B2D32",
+    "gen_outfit_male_casualsuit05__303032",
+    "gen_outfit_male_casualsuit05__475766",
+    "gen_shoes_shoes01__36312E",
+    "gen_short04_hair__22252A",
+    "gen_skin_middleage_caucasian_male_beard__E1A57B",
+    "plastic_char__58C46A"
+   ],
+   "height_m": 1.8493,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.94,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.0,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 9,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 17
+   },
+   "inward": {
+    "beard": 0.408,
+    "beardUnder": 0.3386,
+    "body": 0.0584,
+    "brows": 0.4931,
+    "goggles": 0.3089,
+    "gStrap": 0.4922,
+    "HeldL": 0.2235,
+    "hpCups": 0.4108,
+    "hpPads": 0.4201,
+    "hpTrim": 0.4456,
+    "moustache": 0.484,
+    "nvGlow": 0.4094,
+    "nvLens": 0.4763,
+    "outfit": 0.0391,
+    "scalp": 0.0,
+    "shoes": 0.1021,
+    "tubeRing": 0.4082,
+    "tubes": 0.2772,
+    "vestIn": 0.0411
+   },
+   "problems": [
+    "bag in legs (9 verts)"
+   ],
+   "ok": false
+  },
+  "minutes": 0.7,
+  "rejected": [
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 55474",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (4 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "FAILED at export (see /home/claude/art/phase2/generated/build/logs/Ghost_export.log)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Ghost_anim.log)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ]
+  ]
+ },
+ "Lorenzo": {
+  "attempt": 7,
+  "status": "built",
+  "qa": {
+   "tris": 116918,
+   "slots": 13,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__1E1613",
+    "fabric_cotton__251B16",
+    "fabric_cotton__2A1F19",
+    "fabric_cotton__2B201A",
+    "fabric_cotton__A8322A",
+    "gen_eyes_hazel__FFFFFF",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__24304D",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFF9",
+    "gen_shoes_shoes04__483C38",
+    "gen_skin_middleage_caucasian_male__CE905F",
+    "leather__3A241A",
+    "leather__7A4A2C"
+   ],
+   "height_m": 1.9073,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.94,
+   "lowest_foot_z": {
+    "A_Hurry": 0.0,
+    "A_Brisk": -0.0005,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "body": 0.0811,
+    "brows": 0.4932,
+    "HeldL": 0.5224,
+    "moustache": 0.4711,
+    "outfit": 0.0182,
+    "scarf": 0.327,
+    "shadesF": 0.357,
+    "shadesL": 0.0,
+    "shoes": 0.1015,
+    "square": 0.359,
+    "strands": 0.0488
+   },
+   "problems": [
+    "tris 116918"
+   ],
+   "ok": false
+  },
+  "minutes": 0.5,
+  "rejected": [
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "tris 45749",
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (2 verts)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Lorenzo_anim.log)"
+   ],
+   [
+    "tris 116922"
+   ],
+   [
+    "tris 116922"
+   ],
+   [
+    "tris 116922"
+   ],
+   [
+    "tris 116918"
+   ],
+   [
+    "tris 116918"
+   ],
+   [
+    "tris 116918"
+   ]
+  ]
+ },
+ "Handy": {
+  "attempt": 2,
+  "status": "built",
+  "qa": {
+   "tris": 27464,
+   "slots": 11,
+   "slot_names": [
+    "char_atlas",
+    "gen_eyebrow010_eyelashes01_browlash__645343",
+    "gen_eyes_green__FFFFFF",
+    "gen_hat_trucker_cap__C2402A",
+    "gen_outfit_male_worksuit01__3D5B8A",
+    "gen_outfit_male_worksuit01__F38631",
+    "gen_shoes_toigo_ankle_boots_male__584031",
+    "gen_short04_hair__76614F",
+    "gen_skin_middleage_caucasian_male_stubble__D98D5E",
+    "leather__6B4326",
+    "leather__7E5230"
+   ],
+   "height_m": 1.7816,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": null,
+   "lowest_foot_z": {
+    "A_Walk": -0.0,
+    "A_IdleStaff": -0.0,
+    "A_Fix": -0.0001
+   },
+   "bag_inside": 10,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "belt": 0.46,
+    "body": 0.0495,
+    "buckle": 0.4078,
+    "hammer": 0.5184,
+    "hat": 0.1321,
+    "outfit": 0.0173,
+    "pouches": 0.3603,
+    "scalp": 0.0,
+    "shoes": 0.0159,
+    "tools": 0.4151
+   },
+   "problems": [
+    "bag in legs (10 verts)"
+   ],
+   "ok": false
+  },
+  "minutes": 0.2,
+  "rejected": [
+   [
+    "bag in legs (10 verts)"
+   ],
+   [
+    "bag in legs (10 verts)"
+   ]
+  ]
+ },
+ "Runner": {
+  "attempt": 22,
+  "status": "built",
+  "qa": {
+   "tris": 80168,
+   "slots": 13,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__1C1718",
+    "fabric_cotton__241E1F",
+    "fabric_cotton__FFF1CA",
+    "fabric_twill__E3C52B",
+    "gen_eyebrow010_eyelashes01_browlash__231E20",
+    "gen_eyes_brown_dark__FFFFFF",
+    "gen_outfit_male_casualsuit06__325388",
+    "gen_outfit_male_casualsuit06__535961",
+    "gen_shoes_shoes02__FF5044",
+    "gen_short02_hair__221C1F",
+    "gen_skin_young_african_male__A26643",
+    "plastic_char__FFF1CA"
+   ],
+   "height_m": 1.8938,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": null,
+   "lowest_foot_z": {
+    "A_Walk": -0.0,
+    "A_Carry": -0.0,
+    "A_Cheer": -0.0,
+    "A_IdleStaff": -0.0001,
+    "A_Hold": -0.0001,
+    "A_Stock": -0.0001,
+    "A_Phone": -0.0001
+   },
+   "bag_inside": 0,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "bands": 0.3232,
+    "body": 0.0387,
+    "headset": 0.4075,
+    "outfit": 0.0172,
+    "scalp": 0.0,
+    "shoes": 0.1017,
+    "strands": 0.2065,
+    "sweatband": 0.4498,
+    "vest": 0.4689
+   },
+   "problems": [],
+   "ok": true
+  },
+  "minutes": 0.4,
+  "rejected": [
+   [
+    "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Runner_prep.log)"
+   ],
+   [
+    "tris 131312"
+   ]
+  ]
+ },
+ "Bride": {
+  "attempt": 3,
+  "status": "built",
+  "qa": {
+   "tris": 78987,
+   "slots": 14,
+   "slot_names": [
+    "fabric_cotton__4E2C1C",
+    "fabric_cotton__B23A26",
+    "fabric_cotton__F6F0E6",
+    "fabric_cotton__FBF7EF",
+    "gen_eyebrow002_eyelashes02_browlash__573220",
+    "gen_eyes_blue_grey__FFFFFF",
+    "gen_outfit_toigo_camisole_dress_with_full_skirt__FFFFFF",
+    "gen_shoes_toigo_ballet_flats__C7422C",
+    "gen_skin_toigo_light_skin_female_bronze__FEBE94",
+    "gen_toigo_curled_under_bob_hair__6F3D24",
+    "plastic_char__4F7A4C",
+    "plastic_char__B23A26",
+    "plastic_char__D8705A",
+    "plastic_char__F4E3DA"
+   ],
+   "height_m": 1.648,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.944,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0001,
+    "A_Brisk": -0.0005,
+    "A_Idle": -0.0
+   },
+   "bag_inside": 158,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "body": 0.0352,
+    "brows": 0.4949,
+    "crownA": 0.3239,
+    "crownB": 0.3324,
+    "outfit": 0.1075,
+    "sash": 0.362,
+    "scalp": 0.0,
+    "shoes": 0.005,
+    "veil": 0.0021
+   },
+   "problems": [
+    "bag in legs (158 verts)"
+   ],
+   "ok": false
+  },
+  "minutes": 0.3,
+  "rejected": [
+   [
+    "FAILED at genbuild (see /home/claude/art/phase2/generated/build/logs/Bride_genbuild.log)"
+   ],
+   [
+    "bag in legs (109 verts)"
+   ],
+   [
+    "bag in legs (66 verts)"
+   ],
+   [
+    "bag in legs (158 verts)"
+   ]
+  ]
+ },
+ "Groom": {
+  "attempt": 24,
+  "status": "built",
+  "qa": {
+   "tris": 35674,
+   "slots": 14,
+   "slot_names": [
+    "char_atlas",
+    "fabric_cotton__1F1A1C",
+    "fabric_cotton__26262C",
+    "fabric_cotton__EFE4CE",
+    "gen_eyebrow010_eyelashes01_browlash__231E20",
+    "gen_eyes_brown_dark__FFFFFF",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF",
+    "gen_shoes_shoes04__35302E",
+    "gen_short02_hair__221C1F",
+    "gen_skin_young_african_male__90583C",
+    "plastic_char__4F7A4C",
+    "plastic_char__B23A26"
+   ],
+   "height_m": 1.9588,
+   "verify": true,
+   "max_infl": 4,
+   "unweighted": 0,
+   "hurry_cycle": 2.94,
+   "lowest_foot_z": {
+    "A_Hurry": -0.0,
+    "A_Brisk": -0.001,
+    "A_Idle": -0.0001
+   },
+   "bag_inside": 5,
+   "facing_ok": true,
+   "hair_through_hat": 0,
+   "clipping": {
+    "body_through_outfit": 0
+   },
+   "inward": {
+    "body": 0.0816,
+    "brows": 0.4937,
+    "leaf": 0.4609,
+    "outfit": 0.0185,
+    "rose": 0.4443,
+    "scalp": 0.0,
+    "shoes": 0.1011
+   },
+   "problems": [
+    "bag in legs (5 verts)"
+   ],
+   "ok": false
+  },
+  "minutes": 0.2,
+  "rejected": [
+   [
+    "FAILED at genbuild (see /home/claude/art/phase2/generated/build/logs/Groom_genbuild.log)"
+   ],
+   [
+    "bag in legs (6 verts)"
+   ],
+   [
+    "bag in legs (6 verts)"
+   ],
+   [
+    "bag in legs (5 verts)"
+   ]
+  ]
+ }
+}

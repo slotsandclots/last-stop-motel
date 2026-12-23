@@ -1,0 +1,191 @@
+{
+ "meshes": {
+  "Vern_Bag": {
+   "verts": 562,
+   "tris": 1084,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_twill__2E3034",
+    "char_atlas"
+   ]
+  },
+  "Vern_body": {
+   "verts": 5654,
+   "tris": 11140,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_toigo_light_skin_male_bronze__F1B78B"
+   ]
+  },
+  "Vern_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow001_eyelashes01_browlash__413936"
+   ]
+  },
+  "Vern_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow001_eyelashes01_browlash__413936"
+   ]
+  },
+  "Vern_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_blue_grey__FFFFFF"
+   ]
+  },
+  "Vern_glasses": {
+   "verts": 718,
+   "tris": 1252,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Vern_hair": {
+   "verts": 2314,
+   "tris": 3460,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_culturalibre_hair_02_hair__3E3734"
+   ]
+  },
+  "Vern_outfit": {
+   "verts": 2499,
+   "tris": 4800,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_male_casualsuit03__514A7A",
+    "gen_outfit_male_casualsuit03__3D3E43"
+   ]
+  },
+  "Vern_scalp": {
+   "verts": 6,
+   "tris": 4,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_culturalibre_hair_02_hair__3E3734"
+   ]
+  },
+  "Vern_shoes": {
+   "verts": 1380,
+   "tris": 2660,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_shoes02__FFFFFF"
+   ]
+  },
+  "Vern_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 26660,
+ "slots": [
+  "char_atlas",
+  "fabric_twill__2E3034",
+  "gen_culturalibre_hair_02_hair__3E3734",
+  "gen_eyebrow001_eyelashes01_browlash__413936",
+  "gen_eyes_blue_grey__FFFFFF",
+  "gen_outfit_male_casualsuit03__3D3E43",
+  "gen_outfit_male_casualsuit03__514A7A",
+  "gen_shoes_shoes02__FFFFFF",
+  "gen_skin_toigo_light_skin_male_bronze__F1B78B"
+ ],
+ "rest_height_m": 1.8557,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle",
+  "A_Talk"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   21
+  ],
+  "fps": 30,
+  "length_s": 0.7
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   211
+  ],
+  "fps": 30,
+  "length_s": 7.0333
+ },
+ "A_Talk": {
+  "frames": [
+   0,
+   247
+  ],
+  "fps": 30,
+  "length_s": 8.2333
+ }
+}

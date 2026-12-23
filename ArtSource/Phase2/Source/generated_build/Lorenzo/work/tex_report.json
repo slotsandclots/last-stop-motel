@@ -1,0 +1,67 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__1E1613": {
+  "base": "fabric_cotton",
+  "tint": "1E1613",
+  "blend": "opaque"
+ },
+ "fabric_cotton__251B16": {
+  "base": "fabric_cotton",
+  "tint": "251B16",
+  "blend": "opaque"
+ },
+ "fabric_cotton__2A1F19": {
+  "base": "fabric_cotton",
+  "tint": "2A1F19",
+  "blend": "opaque"
+ },
+ "fabric_cotton__2B201A": {
+  "base": "fabric_cotton",
+  "tint": "2B201A",
+  "blend": "opaque"
+ },
+ "fabric_cotton__A8322A": {
+  "base": "fabric_cotton",
+  "tint": "A8322A",
+  "blend": "opaque"
+ },
+ "gen_eyes_hazel__FFFFFF": {
+  "base": "gen_eyes_hazel",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_male_suit_tie_and_jacket__24304D": {
+  "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+  "tint": "24304D",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFF9": {
+  "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+  "tint": "FFFFF9",
+  "blend": "opaque"
+ },
+ "gen_shoes_shoes04__483C38": {
+  "base": "gen_shoes_shoes04",
+  "tint": "483C38",
+  "blend": "opaque"
+ },
+ "gen_skin_middleage_caucasian_male__CE905F": {
+  "base": "gen_skin_middleage_caucasian_male",
+  "tint": "CE905F",
+  "blend": "opaque"
+ },
+ "leather__3A241A": {
+  "base": "leather",
+  "tint": "3A241A",
+  "blend": "opaque"
+ },
+ "leather__7A4A2C": {
+  "base": "leather",
+  "tint": "7A4A2C",
+  "blend": "opaque"
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 30,
+  "group": "caucasian",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.538,
+   "muscle": 0.392,
+   "weight": 0.46,
+   "height": 0.52,
+   "proportions": 0.42,
+   "race": {
+    "caucasian": 0.875,
+    "african": 0.058,
+    "asian": 0.067
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.215,
+   "r-eye-scale-incr": 0.215,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.484,
+   "nose-point-width-decr": 0.182,
+   "mouth-lowerlip-volume-incr": 0.206,
+   "nose-volume-incr": 0.257,
+   "l-cheek-volume-decr": 0.209,
+   "r-cheek-volume-decr": 0.209,
+   "l-ear-flap-incr": 0.263,
+   "r-ear-flap-incr": 0.263,
+   "nose-point-down": 0.227,
+   "nose-scale-horiz-incr": 0.314,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin_src": "toigo_light_skin_male_bronze",
+  "skin_tone": "D9A37C",
+  "beard": null,
+  "iris": "green",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "short04",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7,
+   "scalp_reach": 0.045
+  },
+  "hair_long": false,
+  "hair_hex": "5A3B2A",
+  "brow_hex": "4A3024",
+  "recede": 0.0,
+  "look": "waistcoat",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "clerk_waistcoat",
+    "parts": {
+     "0": {
+      "colour": "8E2F3A",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "F4E9D2",
+      "name": "brief"
+     },
+     "2": {
+      "swatch": "canvas_navy"
+     },
+     "3": {
+      "colour": "2B2F3A",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes04/shoes04.mhclo",
+   "kind": "leather",
+   "kill": [
+    0.83,
+    0.74,
+    1,
+    1
+   ],
+   "rough": 0.45,
+   "colour": "2A2624"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": null,
+  "earrings": null,
+  "who": "front desk clerk",
+  "role_kind": "clerk",
+  "name": "Clerk",
+  "seed": "brief",
+  "sub_seed": 660907,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.538,
+   "muscle": 0.392,
+   "weight": 0.46,
+   "height": 0.52,
+   "proportions": 0.42,
+   "race": {
+    "caucasian": 0.875,
+    "african": 0.058,
+    "asian": 0.067
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.215,
+   "r-eye-scale-incr": 0.215,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.484,
+   "nose-point-width-decr": 0.182,
+   "mouth-lowerlip-volume-incr": 0.206,
+   "nose-volume-incr": 0.257,
+   "l-cheek-volume-decr": 0.209,
+   "r-cheek-volume-decr": 0.209,
+   "l-ear-flap-incr": 0.263,
+   "r-ear-flap-incr": 0.263,
+   "nose-point-down": 0.227,
+   "nose-scale-horiz-incr": 0.314,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short04/short04.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_male_bronze__FEBF92",
+   "eyes": "gen_eyes_green__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__533629",
+   "hair": "gen_short04_hair__61402E"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+    "base": "gen_outfit_clerk_waistcoat",
+    "parts": {
+     "0": "gen_outfit_clerk_waistcoat__9F3642",
+     "1": "gen_outfit_clerk_waistcoat__FFFFE8",
+     "2": {
+      "swatch": "canvas_navy"
+     },
+     "3": "gen_outfit_clerk_waistcoat__313642"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes04/shoes04.mhclo",
+    "slot": "gen_shoes_shoes04__35302E",
+    "kill": [
+     0.83,
+     0.74,
+     1,
+     1
+    ]
+   }
+  ],
+  "scalp_reach": 0.045,
+  "armhole": {
+   "vest": "gen_outfit_clerk_waistcoat__9F3642",
+   "shirt": "gen_outfit_clerk_waistcoat__FFFFE8"
+  }
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "no_bag": true,
+  "bag_src": "Ben",
+  "clips": "clerk",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "D9A37C",
+  "brows": "4A3024",
+  "hair": "5A3B2A",
+  "clerk_waistcoat:0": "brief 8E2F3A",
+  "clerk_waistcoat:1": "brief F4E9D2",
+  "clerk_waistcoat:2": "char_atlas:canvas_navy",
+  "clerk_waistcoat:3": "brief 2B2F3A",
+  "shoes": "2A2624"
+ }
+}

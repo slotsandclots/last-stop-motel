@@ -1,0 +1,257 @@
+{
+ "meshes": {
+  "Runner_bands": {
+   "verts": 768,
+   "tris": 1536,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__FFF1CA"
+   ]
+  },
+  "Runner_body": {
+   "verts": 6374,
+   "tris": 12580,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_young_african_male__A26643"
+   ]
+  },
+  "Runner_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes01_browlash__231E20"
+   ]
+  },
+  "Runner_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes01_browlash__231E20"
+   ]
+  },
+  "Runner_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_brown_dark__FFFFFF"
+   ]
+  },
+  "Runner_hair": {
+   "verts": 2481,
+   "tris": 4768,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__1C1718"
+   ]
+  },
+  "Runner_headset": {
+   "verts": 304,
+   "tris": 596,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Runner_outfit": {
+   "verts": 2743,
+   "tris": 5244,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_male_casualsuit06__325388",
+    "gen_outfit_male_casualsuit06__535961"
+   ]
+  },
+  "Runner_scalp": {
+   "verts": 57,
+   "tris": 72,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short02_hair__221C1F"
+   ]
+  },
+  "Runner_shoes": {
+   "verts": 1380,
+   "tris": 2660,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_shoes02__FF5044"
+   ]
+  },
+  "Runner_strands": {
+   "verts": 34975,
+   "tris": 44768,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__241E1F"
+   ]
+  },
+  "Runner_sweatband": {
+   "verts": 480,
+   "tris": 960,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__FFF1CA"
+   ]
+  },
+  "Runner_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Runner_vest": {
+   "verts": 2680,
+   "tris": 5364,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_twill__E3C52B"
+   ]
+  }
+ },
+ "tris_total": 80808,
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__1C1718",
+  "fabric_cotton__241E1F",
+  "fabric_cotton__FFF1CA",
+  "fabric_twill__E3C52B",
+  "gen_eyebrow010_eyelashes01_browlash__231E20",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_male_casualsuit06__325388",
+  "gen_outfit_male_casualsuit06__535961",
+  "gen_shoes_shoes02__FF5044",
+  "gen_short02_hair__221C1F",
+  "gen_skin_young_african_male__A26643",
+  "plastic_char__FFF1CA"
+ ],
+ "rest_height_m": 1.8938,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Carry",
+  "A_Cheer",
+  "A_Hold",
+  "A_IdleStaff",
+  "A_Phone",
+  "A_Stock",
+  "A_Walk"
+ ],
+ "A_Carry": {
+  "frames": [
+   0,
+   20
+  ],
+  "fps": 30,
+  "length_s": 0.6667
+ },
+ "A_Cheer": {
+  "frames": [
+   0,
+   20
+  ],
+  "fps": 30,
+  "length_s": 0.6667
+ },
+ "A_Hold": {
+  "frames": [
+   0,
+   60
+  ],
+  "fps": 30,
+  "length_s": 2.0
+ },
+ "A_IdleStaff": {
+  "frames": [
+   0,
+   241
+  ],
+  "fps": 30,
+  "length_s": 8.0333
+ },
+ "A_Phone": {
+  "frames": [
+   0,
+   60
+  ],
+  "fps": 30,
+  "length_s": 2.0
+ },
+ "A_Stock": {
+  "frames": [
+   0,
+   40
+  ],
+  "fps": 30,
+  "length_s": 1.3333
+ },
+ "A_Walk": {
+  "frames": [
+   0,
+   21
+  ],
+  "fps": 30,
+  "length_s": 0.7
+ }
+}

@@ -1,0 +1,239 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 50,
+  "group": "caucasian",
+  "band": "mid",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.692,
+   "muscle": 0.395,
+   "weight": 0.6,
+   "height": 0.5,
+   "proportions": 0.689,
+   "race": {
+    "caucasian": 0.847,
+    "african": 0.055,
+    "asian": 0.098
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.249,
+   "r-eye-scale-incr": 0.249,
+   "mouth-angles-up": 1.0,
+   "head-invertedtriangular": 0.238,
+   "l-ear-flap-incr": 0.231,
+   "r-ear-flap-incr": 0.231,
+   "nose-flaring-incr": 0.257,
+   "chin-height-incr": 0.205,
+   "nose-volume-decr": 0.093,
+   "nose-hump-incr": 0.265,
+   "head-age-incr": 0.293,
+   "l-eye-bag-incr": 0.274,
+   "r-eye-bag-incr": 0.274,
+   "mouth-laugh-lines-out": 0.274,
+   "l-cheek-volume-incr": 0.178,
+   "r-cheek-volume-incr": 0.178,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin_src": "middleage_caucasian_male",
+  "skin_tone": "C98F6B",
+  "beard": "beard",
+  "iris": "brown",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "short01",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "2B2422",
+  "brow_hex": "2B2422",
+  "recede": 0.0,
+  "look": "blazer",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "toigo_male_suit_tie_and_jacket",
+    "parts": {
+     "0": {
+      "colour": "8E2F3C",
+      "name": "brief"
+     },
+     "1": {
+      "swatch": "cream"
+     },
+     "2": {
+      "swatch": "tie_mustard"
+     },
+     "3": {
+      "colour": "36373C",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes04/shoes04.mhclo",
+   "kind": "leather",
+   "kill": [
+    0.83,
+    0.74,
+    1,
+    1
+   ],
+   "rough": 0.45,
+   "colour": "2A2624"
+  },
+  "glasses": null,
+  "hat": {
+   "mhclo": "jujube_newsboy_cap/jujube_newsboy_cap.mhclo",
+   "colour": "3A3F45"
+  },
+  "bag": {
+   "src": "Ben",
+   "lib": "plastic_char",
+   "hex": "2E3034"
+  },
+  "earrings": null,
+  "who": "Gus Novak, touring accordionist",
+  "role_kind": null,
+  "hat_lift": -0.014,
+  "hat_hair_gap": 0.001,
+  "bag_off": [
+   0.0,
+   -0.185,
+   -0.535
+  ],
+  "name": "Gus",
+  "seed": "brief",
+  "sub_seed": 660902,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.692,
+   "muscle": 0.395,
+   "weight": 0.6,
+   "height": 0.5,
+   "proportions": 0.689,
+   "race": {
+    "caucasian": 0.847,
+    "african": 0.055,
+    "asian": 0.098
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.249,
+   "r-eye-scale-incr": 0.249,
+   "mouth-angles-up": 1.0,
+   "head-invertedtriangular": 0.238,
+   "l-ear-flap-incr": 0.231,
+   "r-ear-flap-incr": 0.231,
+   "nose-flaring-incr": 0.257,
+   "chin-height-incr": 0.205,
+   "nose-volume-decr": 0.093,
+   "nose-hump-incr": 0.265,
+   "head-age-incr": 0.293,
+   "l-eye-bag-incr": 0.274,
+   "r-eye-bag-incr": 0.274,
+   "mouth-laugh-lines-out": 0.274,
+   "l-cheek-volume-incr": 0.178,
+   "r-cheek-volume-incr": 0.178,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin": "middleage_caucasian_male/middleage_caucasian_male.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short01/short01.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_middleage_caucasian_male_beard__EBA87E",
+   "eyes": "gen_eyes_brown__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__312927",
+   "hair": "gen_short01_hair__312927"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+    "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+    "parts": {
+     "0": "gen_outfit_toigo_male_suit_tie_and_jacket__9F3644",
+     "1": {
+      "swatch": "cream"
+     },
+     "2": {
+      "swatch": "tie_mustard"
+     },
+     "3": "gen_outfit_toigo_male_suit_tie_and_jacket__3D3F44"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes04/shoes04.mhclo",
+    "slot": "gen_shoes_shoes04__35302E",
+    "kill": [
+     0.83,
+     0.74,
+     1,
+     1
+    ]
+   },
+   {
+    "role": "hat",
+    "mhclo": "jujube_newsboy_cap/jujube_newsboy_cap.mhclo",
+    "slot": "gen_hat_jujube_newsboy_cap__41474D"
+   }
+  ],
+  "hair_cut_under": "hat",
+  "hat_hair_gap": 0.001,
+  "hat_lift": -0.014
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.185,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ben",
+  "bag_tint": "2E3034",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "C98F6B",
+  "brows": "2B2422",
+  "hair": "2B2422",
+  "toigo_male_suit_tie_and_jacket:0": "brief 8E2F3C",
+  "toigo_male_suit_tie_and_jacket:1": "char_atlas:cream",
+  "toigo_male_suit_tie_and_jacket:2": "char_atlas:tie_mustard",
+  "toigo_male_suit_tie_and_jacket:3": "brief 36373C",
+  "shoes": "2A2624",
+  "hat": "3A3F45",
+  "bag": "plastic_char__2E3034"
+ }
+}

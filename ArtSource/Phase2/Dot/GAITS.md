@@ -4,13 +4,13 @@ Measured on the final clips in `Dot.blend` (same data as the FBX files in `anims
 
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
-| A_Walk | 17 | 30 | 0.5667 | **1.189** | 2.099 | 2.063–2.103 (0.01) | -0.0005 |
-| A_IdleStaff | 120 | 30 | 4.0 | n/a | 0 | max foot slide 0.1238 | -0.0001 |
+| A_Walk | 19 | 30 | 0.6333 | **1.303** | 2.058 | 1.956–2.1 (0.047) | -0.0007 |
+| A_IdleStaff | 226 | 30 | 7.5333 | n/a | 0 | max foot slide 0.0 | -0.0 |
 | A_Clean | 90 | 30 | 3.0 | n/a | 0 | max foot slide 0.002 | -0.0001 |
 
-- **A_Walk** (Dot, 2.1 m/s): procedural, foot-locked heel-to-toe walk (double support, no flight) with the UAL walk upper body and the caddy. Design cycle 1.33 m over 19 frames; measured **CYCLE = 1.189 m** (median 1.191 m), natural speed 2.099 m/s, so at 2.1 m/s it plays at 1.00× (cadence 212 steps/min). Per foot {'l': 2.102, 'r': 2.096} m/s.
-- A_Walk: pelvis X range [0.028, 0.028] m (first = last), head height [1.367, 1.4] m, head tilt [-3.5, -2.5]°, bag bottom [0.323, 0.364] m, loop seam 0.0 mm, lowest shoe point -0.0005 m.
-- A_IdleStaff: pelvis X range [0.028, 0.028] m (first = last), head height [1.417, 1.423] m, head tilt [-8.9, -2.7]°, bag bottom [0.371, 0.396] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- **A_Walk** (Dot, 2.1 m/s): procedural, foot-locked heel-to-toe walk (double support, no flight) with the UAL walk upper body and the caddy. Design cycle 1.33 m over 19 frames; measured **CYCLE = 1.303 m** (median 1.312 m), natural speed 2.058 m/s, so at 2.1 m/s it plays at 1.02× (cadence 193 steps/min). Per foot {'l': 2.059, 'r': 2.056} m/s.
+- A_Walk: pelvis X range [0.0017, 0.035] m (first = last), head height [1.381, 1.428] m, head tilt [-2.6, -0.9]°, bag bottom [0.339, 0.391] m, loop seam 0.0 mm, lowest shoe point -0.0007 m.
+- A_IdleStaff: pelvis X range [-0.1078, 0.0327] m (first = last), head height [1.391, 1.414] m, head tilt [-11.9, 4.3]°, bag bottom [0.36, 0.393] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
 - A_Clean: pelvis X range [0.0453, 0.0626] m (first = last), head height [1.338, 1.356] m, head tilt [23.1, 43.9]°, bag bottom [0.422, 0.442] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
 
 Per-frame planted slide speeds are in `build/Dot/work/gaits.json`.

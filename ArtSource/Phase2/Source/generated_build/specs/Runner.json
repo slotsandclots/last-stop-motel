@@ -1,0 +1,203 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 23,
+  "group": "african",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.485,
+   "muscle": 0.55,
+   "weight": 0.38,
+   "height": 0.56,
+   "proportions": 0.693,
+   "race": {
+    "african": 0.883,
+    "caucasian": 0.117,
+    "asian": 0.0
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.236,
+   "r-eye-scale-incr": 0.236,
+   "mouth-angles-up": 1.0,
+   "head-square": 0.39,
+   "chin-prominent-incr": 0.253,
+   "l-eye-height2-incr": 0.238,
+   "r-eye-height2-incr": 0.238,
+   "l-cheek-volume-incr": 0.388,
+   "r-cheek-volume-incr": 0.388,
+   "chin-width-decr": 0.061,
+   "nose-volume-decr": 0.137,
+   "nose-hump-incr": 0.189,
+   "nose-scale-horiz-incr": 0.289,
+   "forehead-scale-vert-incr": 0.171,
+   "mouth-lowerlip-volume-incr": 0.278,
+   "eyebrows-angle-up": 1.0
+  },
+  "skin_src": "young_african_male",
+  "skin_tone": "8A5638",
+  "beard": null,
+  "iris": "brown_dark",
+  "brow": "eyebrow010",
+  "lash": "eyelashes01",
+  "hair": "short02",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "1F1A1C",
+  "brow_hex": "1F1A1C",
+  "recede": 0.0,
+  "look": "tee_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit06",
+    "parts": {
+     "0": {
+      "colour": "2C4A7A",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "4A4F57",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes02/shoes02.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.83,
+    0,
+    1,
+    0.2
+   ],
+   "rough": 0.7,
+   "colour": "D23C32"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": null,
+  "earrings": null,
+  "who": "the stock runner",
+  "role_kind": null,
+  "vip": true,
+  "crew": "runner",
+  "name": "Runner",
+  "seed": "brief",
+  "sub_seed": 2860916,
+  "attempt": 22,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.485,
+   "muscle": 0.55,
+   "weight": 0.38,
+   "height": 0.56,
+   "proportions": 0.693,
+   "race": {
+    "african": 0.883,
+    "caucasian": 0.117,
+    "asian": 0.0
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.236,
+   "r-eye-scale-incr": 0.236,
+   "mouth-angles-up": 1.0,
+   "head-square": 0.39,
+   "chin-prominent-incr": 0.253,
+   "l-eye-height2-incr": 0.238,
+   "r-eye-height2-incr": 0.238,
+   "l-cheek-volume-incr": 0.388,
+   "r-cheek-volume-incr": 0.388,
+   "chin-width-decr": 0.061,
+   "nose-volume-decr": 0.137,
+   "nose-hump-incr": 0.189,
+   "nose-scale-horiz-incr": 0.289,
+   "forehead-scale-vert-incr": 0.171,
+   "mouth-lowerlip-volume-incr": 0.278,
+   "eyebrows-angle-up": 1.0
+  },
+  "skin": "young_african_male/young_african_male.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short02/short02.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_young_african_male__A26643",
+   "eyes": "gen_eyes_brown_dark__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes01_browlash__231E20",
+   "hair": "gen_short02_hair__221C1F"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit06/male_casualsuit06.mhclo",
+    "base": "gen_outfit_male_casualsuit06",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit06__325388",
+     "1": "gen_outfit_male_casualsuit06__535961"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes02/shoes02.mhclo",
+    "slot": "gen_shoes_shoes02__FF5044",
+    "kill": [
+     0.83,
+     0,
+     1,
+     0.2
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "no_bag": true,
+  "bag_src": "Ben",
+  "clips": "runner",
+  "vip": true,
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "8A5638",
+  "brows": "1F1A1C",
+  "hair": "1F1A1C",
+  "male_casualsuit06:0": "brief 2C4A7A",
+  "male_casualsuit06:1": "brief 4A4F57",
+  "shoes": "D23C32"
+ }
+}

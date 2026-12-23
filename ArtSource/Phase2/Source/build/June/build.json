@@ -1,0 +1,123 @@
+{
+ "name": "June",
+ "tris_total": 28348,
+ "tris": {
+  "body": 10896,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 4108,
+  "outfit": 4236,
+  "jacket": 3668,
+  "shoes": 2560,
+  "earrings": 280
+ },
+ "materials": [
+  "M_June_BrowLash",
+  "M_June_Eyes",
+  "M_June_Gold",
+  "M_June_Hair",
+  "M_June_Jacket",
+  "M_June_Outfit",
+  "M_June_Shoes",
+  "M_June_Skin"
+ ],
+ "n_materials": 8,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.663,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "toigo_light_skin_female_bronze",
+   "file": "toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat",
+   "pack": "skins01"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow011",
+   "file": "eyebrow011/eyebrow011.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes02",
+   "file": "eyelashes02/eyelashes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "long01",
+   "file": "long01/long01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "outfit",
+   "asset": "female_casualsuit01",
+   "file": "female_casualsuit01/female_casualsuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "jacket",
+   "asset": "male_casualsuit05",
+   "file": "male_casualsuit05/male_casualsuit05.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "shoes05",
+   "file": "shoes05/shoes05.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  },
+  {
+   "kind": "earrings",
+   "asset": "modelled in script (2 torus hoops)",
+   "file": "-",
+   "pack": "own"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.538,
+  "muscle": 0.5,
+  "weight": 0.55,
+  "height": 0.56,
+  "proportions": 0.6,
+  "cupsize": 0.5,
+  "race": {
+   "african": 0.1,
+   "asian": 0.15,
+   "caucasian": 0.75
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.25,
+  "r-eye-scale-incr": 0.25,
+  "mouth-angles-up": 1.0,
+  "l-eye-height2-decr": 0.3,
+  "r-eye-height2-decr": 0.3,
+  "head-round": 0.25,
+  "nose-scale-horiz-decr": 0.15,
+  "nose-point-width-decr": 0.2,
+  "mouth-lowerlip-volume-incr": 0.25,
+  "mouth-upperlip-volume-incr": 0.15,
+  "l-cheek-volume-incr": 0.25,
+  "r-cheek-volume-incr": 0.25,
+  "nose-point-up": 0.3
+ }
+}

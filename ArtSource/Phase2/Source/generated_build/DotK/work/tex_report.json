@@ -1,0 +1,47 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "gen_eyebrow011_eyelashes02_browlash__999188": {
+  "base": "gen_eyebrow011_eyelashes02_browlash",
+  "tint": "999188",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_hazel__FFFFFF": {
+  "base": "gen_eyes_hazel",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_female_suit__BB628D": {
+  "base": "gen_outfit_toigo_female_suit",
+  "tint": "BB628D",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_female_suit__FFF5D8": {
+  "base": "gen_outfit_toigo_female_suit",
+  "tint": "FFF5D8",
+  "blend": "opaque"
+ },
+ "gen_rehmanpolanski_hair_bun_brown_hair__DED9D0": {
+  "base": "gen_rehmanpolanski_hair_bun_brown_hair",
+  "tint": "DED9D0",
+  "blend": "masked two-sided"
+ },
+ "gen_shoes_toigo_ballet_flats__302C2A": {
+  "base": "gen_shoes_toigo_ballet_flats",
+  "tint": "302C2A",
+  "blend": "opaque"
+ },
+ "gen_skin_old_caucasian_female__FEC29A": {
+  "base": "gen_skin_old_caucasian_female",
+  "tint": "FEC29A",
+  "blend": "opaque"
+ },
+ "leather__5A3A2C": {
+  "base": "leather",
+  "tint": "5A3A2C",
+  "blend": "opaque"
+ }
+}

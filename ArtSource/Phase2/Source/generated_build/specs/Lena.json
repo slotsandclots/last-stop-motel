@@ -1,0 +1,260 @@
+{
+ "spec": {
+  "sex": "f",
+  "age": 42,
+  "group": "mixed",
+  "band": "mid",
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.631,
+   "muscle": 0.449,
+   "weight": 0.48,
+   "height": 0.55,
+   "proportions": 0.668,
+   "race": {
+    "caucasian": 0.511,
+    "african": 0.215,
+    "asian": 0.274
+   },
+   "cupsize": 0.472
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.295,
+   "r-eye-scale-incr": 0.295,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.319,
+   "mouth-lowerlip-volume-incr": 0.306,
+   "l-cheek-volume-incr": 0.099,
+   "r-cheek-volume-incr": 0.099,
+   "neck-scale-horiz-decr": 0.097,
+   "nose-scale-vert-incr": 0.14,
+   "chin-width-incr": 0.083,
+   "chin-height-incr": 0.171,
+   "l-cheek-bones-decr": 0.323,
+   "r-cheek-bones-decr": 0.323,
+   "chin-prominent-incr": 0.156,
+   "nose-scale-horiz-incr": 0.332,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin_src": "middleage_caucasian_female",
+  "skin_tone": "9C6244",
+  "beard": null,
+  "iris": "brown_dark",
+  "brow": "eyebrow010",
+  "lash": "eyelashes02",
+  "hair": "long01",
+  "hair_params": {
+   "gain": 0.75,
+   "detail": 0.7
+  },
+  "hair_long": true,
+  "hair_hex": "6B3F2A",
+  "brow_hex": "4A2C20",
+  "recede": 0.0,
+  "look": "blouse_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "female_casualsuit01",
+    "parts": {
+     "0": {
+      "swatch": "tee_cream"
+     },
+     "1": {
+      "colour": "3E5270",
+      "name": "brief"
+     }
+    }
+   },
+   {
+    "role": "jacket",
+    "asset": "female_elegantsuit01",
+    "parts": {
+     "0": {
+      "colour": "7A5C8E",
+      "name": "brief"
+     },
+     "1": null
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+   "kind": "leather",
+   "kill": null,
+   "rough": 0.55,
+   "colour": "6A4630"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Sam",
+   "lib": "leather",
+   "hex": "8A5A3C"
+  },
+  "earrings": {
+   "hex": "D4A64A",
+   "r": 0.0065,
+   "t": 0.0015,
+   "style": "hoop"
+  },
+  "who": "Lena Marsh, antique picker",
+  "role_kind": null,
+  "undershirt": true,
+  "slim_neck": "jacket",
+  "tuck": [
+   [
+    "body",
+    "outfit"
+   ],
+   [
+    "body",
+    "jacket"
+   ],
+   [
+    "outfit",
+    "jacket"
+   ]
+  ],
+  "name": "Lena",
+  "seed": "brief",
+  "sub_seed": 660903,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.631,
+   "muscle": 0.449,
+   "weight": 0.48,
+   "height": 0.55,
+   "proportions": 0.668,
+   "race": {
+    "caucasian": 0.511,
+    "african": 0.215,
+    "asian": 0.274
+   },
+   "cupsize": 0.472
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.295,
+   "r-eye-scale-incr": 0.295,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.319,
+   "mouth-lowerlip-volume-incr": 0.306,
+   "l-cheek-volume-incr": 0.099,
+   "r-cheek-volume-incr": 0.099,
+   "neck-scale-horiz-decr": 0.097,
+   "nose-scale-vert-incr": 0.14,
+   "chin-width-incr": 0.083,
+   "chin-height-incr": 0.171,
+   "l-cheek-bones-decr": 0.323,
+   "r-cheek-bones-decr": 0.323,
+   "chin-prominent-incr": 0.156,
+   "nose-scale-horiz-incr": 0.332,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin": "middleage_caucasian_female/middleage_caucasian_female.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes02/eyelashes02.mhclo",
+  "hair": "long01/long01.mhclo",
+  "hair_long": true,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": {
+   "hex": "D4A64A",
+   "r": 0.0065,
+   "t": 0.0015,
+   "style": "hoop"
+  },
+  "slots": {
+   "skin": "gen_skin_middleage_caucasian_female__B77451",
+   "eyes": "gen_eyes_brown_dark__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes02_browlash__533224",
+   "hair": "gen_long01_hair__73442E"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "female_casualsuit01/female_casualsuit01.mhclo",
+    "base": "gen_outfit_female_casualsuit01",
+    "parts": {
+     "0": {
+      "swatch": "tee_cream"
+     },
+     "1": "gen_outfit_female_casualsuit01__465C7D"
+    }
+   },
+   {
+    "role": "jacket",
+    "mhclo": "female_elegantsuit01/female_elegantsuit01.mhclo",
+    "base": "gen_outfit_female_elegantsuit01",
+    "parts": {
+     "0": "gen_outfit_female_elegantsuit01__836399",
+     "1": null
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+    "slot": "gen_shoes_toigo_ankle_boots_female__764E36",
+    "kill": null
+   }
+  ],
+  "tuck": [
+   [
+    "body",
+    "outfit"
+   ],
+   [
+    "body",
+    "jacket"
+   ],
+   [
+    "outfit",
+    "jacket"
+   ]
+  ],
+  "undershirt": true,
+  "slim_neck": "jacket"
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.05,
+    0.11
+   ],
+   "r": [
+    -0.09,
+    -0.11
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.2,
+   -0.52
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Sam",
+  "bag_tint": "8A5A3C",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "9C6244",
+  "brows": "4A2C20",
+  "hair": "6B3F2A",
+  "female_casualsuit01:0": "char_atlas:tee_cream",
+  "female_casualsuit01:1": "brief 3E5270",
+  "female_elegantsuit01:0": "brief 7A5C8E",
+  "shoes": "6A4630",
+  "bag": "leather__8A5A3C"
+ }
+}

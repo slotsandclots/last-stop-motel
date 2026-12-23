@@ -1,0 +1,124 @@
+{
+ "SK": {
+  "armature_objects": [
+   "Armature"
+  ],
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bones": 53,
+  "same_bone_names": true,
+  "same_hierarchy": true,
+  "root": [
+   "Root"
+  ],
+  "rest_bone_pos_max_err_mm": 0.001,
+  "meshes": [
+   "G11_Bag",
+   "G11_body",
+   "G11_eyebrows",
+   "G11_eyelashes",
+   "G11_eyes",
+   "G11_glasses",
+   "G11_hair",
+   "G11_outfit",
+   "G11_scalp",
+   "G11_shoes"
+  ],
+  "slots": [
+   "char_atlas",
+   "fabric_twill__3F5A4A",
+   "gen_eyebrow012_eyelashes01_browlash__64574E",
+   "gen_eyes_hazel__FFFFFF",
+   "gen_outfit_male_casualsuit05__AB996D",
+   "gen_outfit_male_casualsuit05__BE5349",
+   "gen_outfit_male_casualsuit05__FEF1D5",
+   "gen_shoes_toigo_ankle_boots_male__463A35",
+   "gen_short04_hair__D7D1CB",
+   "gen_skin_old_caucasian_male_stubble__B7764F"
+  ],
+  "same_slots": true,
+  "height_m": 1.9102,
+  "min_z_m": 0.0,
+  "eyes_ahead_of_head_bone_m": 0.106,
+  "hand_r": [
+   0.212,
+   -0.506,
+   1.207
+  ],
+  "hand_l": [
+   0.212,
+   0.506,
+   1.207
+  ],
+  "ball_l": [
+   0.139,
+   0.196,
+   0.032
+  ],
+  "foot_l": [
+   -0.0,
+   0.193,
+   0.098
+  ],
+  "tris": 26242,
+  "faces_plus_x": true,
+  "right_hand_minus_y": true
+ },
+ "A_Hurry": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   22.0
+  ],
+  "ref_range": [
+   0,
+   22
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.0,
+   "7": 0.001,
+   "11": 0.0,
+   "22": 0.0
+  }
+ },
+ "A_Idle": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   75.0
+  ],
+  "ref_range": [
+   0,
+   75
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.0,
+   "25": 0.001,
+   "37": 0.001,
+   "75": 0.0
+  }
+ }
+}

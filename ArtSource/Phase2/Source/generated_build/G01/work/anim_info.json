@@ -1,0 +1,34 @@
+{
+ "A_Idle": {
+  "src": "UAL1 Idle_Loop",
+  "frames": 75
+ },
+ "A_Hurry": {
+  "src": "procedural legs (foot-locked) + UAL1 Jog_Fwd_Loop upper body",
+  "frames": 22,
+  "design": {
+   "N": 22,
+   "CYCLE": 2.94,
+   "duty": 0.26,
+   "land": 0.2956,
+   "foot_y": 0.105,
+   "bob": 0.02,
+   "pelvis_z": 0.8611,
+   "lift": 0.2,
+   "lean": 12.0,
+   "toeoff": 62,
+   "head_tilt": 6.0
+  }
+ },
+ "grip_local": [
+  -0.021887922659516335,
+  0.08902111649513245,
+  -0.004306323826313019
+ ],
+ "QH": [
+  0.6707807779312134,
+  -0.6707807183265686,
+  0.22372573614120483,
+  -0.22372576594352722
+ ]
+}

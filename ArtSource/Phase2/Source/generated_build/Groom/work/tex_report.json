@@ -1,0 +1,72 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__1F1A1C": {
+  "base": "fabric_cotton",
+  "tint": "1F1A1C",
+  "blend": "opaque"
+ },
+ "fabric_cotton__26262C": {
+  "base": "fabric_cotton",
+  "tint": "26262C",
+  "blend": "opaque"
+ },
+ "fabric_cotton__EFE4CE": {
+  "base": "fabric_cotton",
+  "tint": "EFE4CE",
+  "blend": "opaque"
+ },
+ "gen_eyebrow010_eyelashes01_browlash__231E20": {
+  "base": "gen_eyebrow010_eyelashes01_browlash",
+  "tint": "231E20",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_brown_dark__FFFFFF": {
+  "base": "gen_eyes_brown_dark",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32": {
+  "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+  "tint": "2C2C32",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6": {
+  "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+  "tint": "FFFEE6",
+  "blend": "opaque"
+ },
+ "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF": {
+  "base": "gen_outfit_toigo_male_suit_tie_and_jacket",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_shoes_shoes04__35302E": {
+  "base": "gen_shoes_shoes04",
+  "tint": "35302E",
+  "blend": "opaque"
+ },
+ "gen_short02_hair__221C1F": {
+  "base": "gen_short02_hair",
+  "tint": "221C1F",
+  "blend": "masked two-sided"
+ },
+ "gen_skin_young_african_male__90583C": {
+  "base": "gen_skin_young_african_male",
+  "tint": "90583C",
+  "blend": "opaque"
+ },
+ "plastic_char__4F7A4C": {
+  "base": "plastic_char",
+  "tint": "4F7A4C",
+  "blend": "opaque"
+ },
+ "plastic_char__B23A26": {
+  "base": "plastic_char",
+  "tint": "B23A26",
+  "blend": "opaque"
+ }
+}

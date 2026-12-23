@@ -1,0 +1,245 @@
+{
+ "meshes": {
+  "Lorenzo_Bag": {
+   "verts": 2102,
+   "tris": 4156,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__7A4A2C",
+    "leather__3A241A",
+    "char_atlas"
+   ]
+  },
+  "Lorenzo_body": {
+   "verts": 5378,
+   "tris": 10596,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_middleage_caucasian_male__CE905F"
+   ]
+  },
+  "Lorenzo_brows": {
+   "verts": 4320,
+   "tris": 6880,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__2A1F19"
+   ]
+  },
+  "Lorenzo_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_hazel__FFFFFF"
+   ]
+  },
+  "Lorenzo_hair": {
+   "verts": 2496,
+   "tris": 4808,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__251B16"
+   ]
+  },
+  "Lorenzo_HeldL": {
+   "verts": 2165,
+   "tris": 2354,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Lorenzo_moustache": {
+   "verts": 6248,
+   "tris": 9936,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__1E1613"
+   ]
+  },
+  "Lorenzo_outfit": {
+   "verts": 4157,
+   "tris": 7680,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 0.9999,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_toigo_male_suit_tie_and_jacket__24304D",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFF9",
+    "char_atlas"
+   ]
+  },
+  "Lorenzo_scarf": {
+   "verts": 2204,
+   "tris": 4200,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A8322A"
+   ]
+  },
+  "Lorenzo_shadesF": {
+   "verts": 654,
+   "tris": 1296,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Lorenzo_shadesL": {
+   "verts": 182,
+   "tris": 300,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Lorenzo_shoes": {
+   "verts": 1106,
+   "tris": 2160,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_shoes04__483C38"
+   ]
+  },
+  "Lorenzo_square": {
+   "verts": 72,
+   "tris": 132,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__A8322A"
+   ]
+  },
+  "Lorenzo_strands": {
+   "verts": 43225,
+   "tris": 61360,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__2B201A"
+   ]
+  },
+  "Lorenzo_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 117558,
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__1E1613",
+  "fabric_cotton__251B16",
+  "fabric_cotton__2A1F19",
+  "fabric_cotton__2B201A",
+  "fabric_cotton__A8322A",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__24304D",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFF9",
+  "gen_shoes_shoes04__483C38",
+  "gen_skin_middleage_caucasian_male__CE905F",
+  "leather__3A241A",
+  "leather__7A4A2C"
+ ],
+ "rest_height_m": 1.9073,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle",
+  "A_Talk"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   20
+  ],
+  "fps": 30,
+  "length_s": 0.6667
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   211
+  ],
+  "fps": 30,
+  "length_s": 7.0333
+ },
+ "A_Talk": {
+  "frames": [
+   0,
+   247
+  ],
+  "fps": 30,
+  "length_s": 8.2333
+ }
+}

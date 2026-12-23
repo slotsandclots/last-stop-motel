@@ -1,0 +1,243 @@
+{
+ "meshes": {
+  "Handy_Bag": {
+   "verts": 304,
+   "tris": 584,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Handy_belt": {
+   "verts": 320,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__6B4326"
+   ]
+  },
+  "Handy_body": {
+   "verts": 6090,
+   "tris": 12092,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_middleage_caucasian_male_stubble__D98D5E"
+   ]
+  },
+  "Handy_buckle": {
+   "verts": 56,
+   "tris": 108,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Handy_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes01_browlash__645343"
+   ]
+  },
+  "Handy_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes01_browlash__645343"
+   ]
+  },
+  "Handy_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_green__FFFFFF"
+   ]
+  },
+  "Handy_hair": {
+   "verts": 377,
+   "tris": 440,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short04_hair__76614F"
+   ]
+  },
+  "Handy_hammer": {
+   "verts": 56,
+   "tris": 108,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Handy_hat": {
+   "verts": 2317,
+   "tris": 4441,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_hat_trucker_cap__C2402A"
+   ]
+  },
+  "Handy_outfit": {
+   "verts": 1588,
+   "tris": 2795,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_male_worksuit01__3D5B8A",
+    "gen_outfit_male_worksuit01__F38631"
+   ]
+  },
+  "Handy_pouches": {
+   "verts": 224,
+   "tris": 432,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__7E5230"
+   ]
+  },
+  "Handy_scalp": {
+   "verts": 13,
+   "tris": 12,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short04_hair__76614F"
+   ]
+  },
+  "Handy_shoes": {
+   "verts": 2084,
+   "tris": 4120,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_toigo_ankle_boots_male__584031"
+   ]
+  },
+  "Handy_teeth": {
+   "verts": 362,
+   "tris": 640,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "Handy_tools": {
+   "verts": 40,
+   "tris": 72,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  }
+ },
+ "tris_total": 28104,
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow010_eyelashes01_browlash__645343",
+  "gen_eyes_green__FFFFFF",
+  "gen_hat_trucker_cap__C2402A",
+  "gen_outfit_male_worksuit01__3D5B8A",
+  "gen_outfit_male_worksuit01__F38631",
+  "gen_shoes_toigo_ankle_boots_male__584031",
+  "gen_short04_hair__76614F",
+  "gen_skin_middleage_caucasian_male_stubble__D98D5E",
+  "leather__6B4326",
+  "leather__7E5230"
+ ],
+ "rest_height_m": 1.7816,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Fix",
+  "A_IdleStaff",
+  "A_Walk"
+ ],
+ "A_Fix": {
+  "frames": [
+   0,
+   48
+  ],
+  "fps": 30,
+  "length_s": 1.6
+ },
+ "A_IdleStaff": {
+  "frames": [
+   0,
+   241
+  ],
+  "fps": 30,
+  "length_s": 8.0333
+ },
+ "A_Walk": {
+  "frames": [
+   0,
+   21
+  ],
+  "fps": 30,
+  "length_s": 0.7
+ }
+}

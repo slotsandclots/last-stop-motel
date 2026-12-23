@@ -1,0 +1,208 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 66,
+  "group": "caucasian",
+  "band": "old",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.815,
+   "muscle": 0.407,
+   "weight": 0.562,
+   "height": 0.418,
+   "proportions": 0.433,
+   "race": {
+    "caucasian": 0.879,
+    "african": 0.066,
+    "asian": 0.055
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.236,
+   "r-eye-scale-incr": 0.236,
+   "mouth-angles-up": 0.665,
+   "head-rectangular": 0.47,
+   "nose-volume-incr": 0.188,
+   "chin-height-incr": 0.176,
+   "nose-point-up": 0.121,
+   "mouth-lowerlip-volume-decr": 0.085,
+   "nose-scale-horiz-decr": 0.221,
+   "nose-hump-incr": 0.213,
+   "chin-prominent-decr": 0.179,
+   "neck-scale-horiz-decr": 0.125,
+   "head-age-incr": 0.589,
+   "l-eye-bag-incr": 0.511,
+   "r-eye-bag-incr": 0.511,
+   "mouth-laugh-lines-out": 0.511
+  },
+  "skin_src": "old_caucasian_male",
+  "skin_tone": "C98B62",
+  "beard": null,
+  "iris": "blue_grey",
+  "brow": "eyebrow001",
+  "lash": "eyelashes01",
+  "hair": "short01",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "B1ABA4",
+  "brow_hex": "5A4E46",
+  "recede": 0.0,
+  "look": "jacket_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit05",
+    "parts": {
+     "0": {
+      "colour": "A4522F",
+      "name": "rust"
+     },
+     "1": {
+      "colour": "E6DAC0",
+      "name": "cream"
+     },
+     "2": {
+      "colour": "5A4032",
+      "name": "brown"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes04/shoes04.mhclo",
+   "kind": "leather",
+   "kill": [
+    0.83,
+    0.74,
+    1,
+    1
+   ],
+   "rough": 0.45,
+   "colour": "5A3D2B"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Sam",
+   "lib": "leather",
+   "hex": "904D30"
+  },
+  "earrings": null,
+  "name": "G10",
+  "seed": 66,
+  "sub_seed": 66010,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.815,
+   "muscle": 0.407,
+   "weight": 0.562,
+   "height": 0.418,
+   "proportions": 0.433,
+   "race": {
+    "caucasian": 0.879,
+    "african": 0.066,
+    "asian": 0.055
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.236,
+   "r-eye-scale-incr": 0.236,
+   "mouth-angles-up": 0.665,
+   "head-rectangular": 0.47,
+   "nose-volume-incr": 0.188,
+   "chin-height-incr": 0.176,
+   "nose-point-up": 0.121,
+   "mouth-lowerlip-volume-decr": 0.085,
+   "nose-scale-horiz-decr": 0.221,
+   "nose-hump-incr": 0.213,
+   "chin-prominent-decr": 0.179,
+   "neck-scale-horiz-decr": 0.125,
+   "head-age-incr": 0.589,
+   "l-eye-bag-incr": 0.511,
+   "r-eye-bag-incr": 0.511,
+   "mouth-laugh-lines-out": 0.511
+  },
+  "skin": "old_caucasian_male/old_caucasian_male.mhmat",
+  "eyebrows": "eyebrow001/eyebrow001.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short01/short01.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_old_caucasian_male__EBA474",
+   "eyes": "gen_eyes_blue_grey__FFFFFF",
+   "browlash": "gen_eyebrow001_eyelashes01_browlash__64574E",
+   "hair": "gen_short01_hair__C5BEB6"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit05/male_casualsuit05.mhclo",
+    "base": "gen_outfit_male_casualsuit05",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit05__BE6038",
+     "1": "gen_outfit_male_casualsuit05__FEF1D5",
+     "2": "gen_outfit_male_casualsuit05__644838"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes04/shoes04.mhclo",
+    "slot": "gen_shoes_shoes04__6F4C36",
+    "kill": [
+     0.83,
+     0.74,
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.2,
+   -0.52
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Sam",
+  "bag_tint": "904D30",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "C98B62",
+  "brows": "5A4E46",
+  "hair": "B1ABA4",
+  "male_casualsuit05:0": "rust A4522F",
+  "male_casualsuit05:1": "cream E6DAC0",
+  "male_casualsuit05:2": "brown 5A4032",
+  "shoes": "5A3D2B",
+  "bag": "leather__904D30"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__9DAA8A": {
+  "base": "fabric_cotton",
+  "tint": "9DAA8A",
+  "blend": "opaque"
+ },
+ "gen_eyebrow001_eyelashes01_browlash__4F342F": {
+  "base": "gen_eyebrow001_eyelashes01_browlash",
+  "tint": "4F342F",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_brown__FFFFFF": {
+  "base": "gen_eyes_brown",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit01__313A53": {
+  "base": "gen_outfit_male_casualsuit01",
+  "tint": "313A53",
+  "blend": "opaque"
+ },
+ "gen_outfit_male_casualsuit01__8C4134": {
+  "base": "gen_outfit_male_casualsuit01",
+  "tint": "8C4134",
+  "blend": "opaque"
+ },
+ "gen_shoes_shoes01__704D37": {
+  "base": "gen_shoes_shoes01",
+  "tint": "704D37",
+  "blend": "opaque"
+ },
+ "gen_short01_hair__4F3430": {
+  "base": "gen_short01_hair",
+  "tint": "4F3430",
+  "blend": "masked two-sided"
+ },
+ "gen_skin_middleage_caucasian_male_beard__F2AE84": {
+  "base": "gen_skin_middleage_caucasian_male_beard",
+  "tint": "F2AE84",
+  "blend": "opaque"
+ }
+}

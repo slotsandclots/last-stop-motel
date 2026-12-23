@@ -1,0 +1,119 @@
+{
+ "name": "Vern",
+ "tris_total": 26076,
+ "tris": {
+  "body": 11140,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 3460,
+  "outfit": 4800,
+  "shoes": 2660,
+  "glasses": 1412,
+  "scalp": 4
+ },
+ "materials": [
+  "M_Vern_Glasses",
+  "gen_culturalibre_hair_02_hair__3E3734",
+  "gen_eyebrow001_eyelashes01_browlash__413936",
+  "gen_eyes_blue_grey__FFFFFF",
+  "gen_outfit_male_casualsuit03__3D3E43",
+  "gen_outfit_male_casualsuit03__514A7A",
+  "gen_shoes_shoes02__FFFFFF",
+  "gen_skin_toigo_light_skin_male_bronze__F1B78B"
+ ],
+ "n_materials": 8,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.828,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "toigo_light_skin_male_bronze",
+   "file": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+   "pack": "skins02"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow001",
+   "file": "eyebrow001/eyebrow001.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes01",
+   "file": "eyelashes01/eyelashes01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "culturalibre_hair_02",
+   "file": "culturalibre_hair_02/culturalibre_hair_02.mhclo",
+   "pack": "hair01"
+  },
+  {
+   "kind": "outfit",
+   "asset": "male_casualsuit03",
+   "file": "male_casualsuit03/male_casualsuit03.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "shoes",
+   "asset": "shoes02",
+   "file": "shoes02/shoes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "glasses",
+   "asset": "frankyaye_glasses_library_male",
+   "file": "frankyaye_glasses_library_male/frankyaye_glasses_library_male.mhclo",
+   "pack": "glasses01"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  }
+ ],
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.577,
+  "muscle": 0.36,
+  "weight": 0.3,
+  "height": 0.58,
+  "proportions": 0.415,
+  "race": {
+   "caucasian": 0.873,
+   "african": 0.065,
+   "asian": 0.061
+  }
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.158,
+  "r-eye-scale-incr": 0.158,
+  "mouth-angles-up": 1.0,
+  "head-square": 0.467,
+  "neck-scale-horiz-decr": 0.148,
+  "chin-prominent-incr": 0.234,
+  "chin-height-incr": 0.208,
+  "l-eye-height2-incr": 0.132,
+  "r-eye-height2-incr": 0.132,
+  "nose-hump-decr": 0.181,
+  "nose-point-width-incr": 0.285,
+  "eyebrows-angle-down": 0.5
+ },
+ "hair_through_hat": 0,
+ "clipping": {
+  "body_through_outfit": 31
+ }
+}

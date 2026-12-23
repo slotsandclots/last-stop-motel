@@ -1,0 +1,39 @@
+{
+ "left_toe_ue_cm": [
+  20.7,
+  -18.6,
+  1.6
+ ],
+ "right_hand_ue_cm": [
+  19.7,
+  48.3,
+  108.4
+ ],
+ "facing_ok": true,
+ "bag_penetration": {
+  "A_Brisk": {
+   "max_bag_verts_inside": 0,
+   "max_depth_mm": 0.0,
+   "worst_frame": null,
+   "bag_verts": 708
+  },
+  "A_Hurry": {
+   "max_bag_verts_inside": 0,
+   "max_depth_mm": 0.0,
+   "worst_frame": null,
+   "bag_verts": 708
+  },
+  "A_Idle": {
+   "max_bag_verts_inside": 14,
+   "max_depth_mm": 12.8,
+   "worst_frame": 212,
+   "bag_verts": 708
+  },
+  "A_Talk": {
+   "max_bag_verts_inside": 0,
+   "max_depth_mm": 0.0,
+   "worst_frame": null,
+   "bag_verts": 708
+  }
+ }
+}

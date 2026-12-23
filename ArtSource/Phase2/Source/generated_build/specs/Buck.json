@@ -1,0 +1,208 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 30,
+  "group": "caucasian",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.538,
+   "muscle": 0.5,
+   "weight": 0.6,
+   "height": 0.5,
+   "proportions": 0.69,
+   "race": {
+    "caucasian": 0.882,
+    "african": 0.018,
+    "asian": 0.099
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.297,
+   "r-eye-scale-incr": 0.297,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.247,
+   "eyebrows-trans-up": 0.128,
+   "forehead-scale-vert-decr": 0.115,
+   "nose-point-width-decr": 0.347,
+   "neck-scale-horiz-decr": 0.18,
+   "chin-width-decr": 0.156,
+   "l-eye-height2-incr": 0.074,
+   "r-eye-height2-incr": 0.074,
+   "l-cheek-volume-incr": 0.061,
+   "r-cheek-volume-incr": 0.061,
+   "mouth-lowerlip-volume-incr": 0.252,
+   "l-cheek-bones-decr": 0.073,
+   "r-cheek-bones-decr": 0.073,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin_src": "toigo_light_skin_male_bronze",
+  "skin_tone": "C98F6B",
+  "beard": null,
+  "iris": "blue_grey",
+  "brow": "eyebrow012",
+  "lash": "eyelashes01",
+  "hair": "short01",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "6B5A4B",
+  "brow_hex": "5A4A3C",
+  "recede": 0.0,
+  "look": "tee_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit06",
+    "parts": {
+     "0": {
+      "colour": "A9794A",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "3E5270",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes02/shoes02.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.83,
+    0,
+    1,
+    0.2
+   ],
+   "rough": 0.7,
+   "colour": "E4E0D6"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Maya",
+   "lib": "fabric_twill",
+   "hex": "2F3B52"
+  },
+  "earrings": null,
+  "who": "Buck the Jackalope, minor league mascot",
+  "role_kind": null,
+  "vip": true,
+  "name": "Buck",
+  "seed": "brief",
+  "sub_seed": 3460910,
+  "attempt": 28,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.538,
+   "muscle": 0.5,
+   "weight": 0.6,
+   "height": 0.5,
+   "proportions": 0.69,
+   "race": {
+    "caucasian": 0.882,
+    "african": 0.018,
+    "asian": 0.099
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.297,
+   "r-eye-scale-incr": 0.297,
+   "mouth-angles-up": 1.0,
+   "head-rectangular": 0.247,
+   "eyebrows-trans-up": 0.128,
+   "forehead-scale-vert-decr": 0.115,
+   "nose-point-width-decr": 0.347,
+   "neck-scale-horiz-decr": 0.18,
+   "chin-width-decr": 0.156,
+   "l-eye-height2-incr": 0.074,
+   "r-eye-height2-incr": 0.074,
+   "l-cheek-volume-incr": 0.061,
+   "r-cheek-volume-incr": 0.061,
+   "mouth-lowerlip-volume-incr": 0.252,
+   "l-cheek-bones-decr": 0.073,
+   "r-cheek-bones-decr": 0.073,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+  "eyebrows": "eyebrow012/eyebrow012.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short01/short01.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_male_bronze__EBA87E",
+   "eyes": "gen_eyes_blue_grey__FFFFFF",
+   "browlash": "gen_eyebrow012_eyelashes01_browlash__645343",
+   "hair": "gen_short01_hair__786554"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit06/male_casualsuit06.mhclo",
+    "base": "gen_outfit_male_casualsuit06",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit06__BB8653",
+     "1": "gen_outfit_male_casualsuit06__465C7D"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes02/shoes02.mhclo",
+    "slot": "gen_shoes_shoes02__FFFFFF",
+    "kill": [
+     0.83,
+     0,
+     1,
+     0.2
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.175,
+   -0.49
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Maya",
+  "bag_tint": "2F3B52",
+  "glasses_swatch": "frame_dark",
+  "vip": true
+ },
+ "colours": {
+  "skin": "C98F6B",
+  "brows": "5A4A3C",
+  "hair": "6B5A4B",
+  "male_casualsuit06:0": "brief A9794A",
+  "male_casualsuit06:1": "brief 3E5270",
+  "shoes": "E4E0D6",
+  "bag": "fabric_twill__2F3B52"
+ }
+}

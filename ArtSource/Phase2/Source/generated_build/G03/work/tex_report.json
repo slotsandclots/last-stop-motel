@@ -1,0 +1,47 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__D8CDB4": {
+  "base": "fabric_cotton",
+  "tint": "D8CDB4",
+  "blend": "opaque"
+ },
+ "gen_eyebrow011_eyelashes02_browlash__292020": {
+  "base": "gen_eyebrow011_eyelashes02_browlash",
+  "tint": "292020",
+  "blend": "masked two-sided"
+ },
+ "gen_eyes_brown_dark__FFFFFF": {
+  "base": "gen_eyes_brown_dark",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_female_elegantsuit01__644838": {
+  "base": "gen_outfit_female_elegantsuit01",
+  "tint": "644838",
+  "blend": "opaque"
+ },
+ "gen_outfit_female_elegantsuit01__F4F0E5": {
+  "base": "gen_outfit_female_elegantsuit01",
+  "tint": "F4F0E5",
+  "blend": "opaque"
+ },
+ "gen_shoes_toigo_ballet_flats__774F37": {
+  "base": "gen_shoes_toigo_ballet_flats",
+  "tint": "774F37",
+  "blend": "opaque"
+ },
+ "gen_short02_hair__281F1F": {
+  "base": "gen_short02_hair",
+  "tint": "281F1F",
+  "blend": "masked two-sided"
+ },
+ "gen_skin_middleage_african_female__94583F": {
+  "base": "gen_skin_middleage_african_female",
+  "tint": "94583F",
+  "blend": "opaque"
+ }
+}

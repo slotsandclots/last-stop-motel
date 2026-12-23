@@ -1,0 +1,102 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__9A928A": {
+  "base": "fabric_cotton",
+  "tint": "9A928A",
+  "blend": "opaque"
+ },
+ "fabric_cotton__BDB6AB": {
+  "base": "fabric_cotton",
+  "tint": "BDB6AB",
+  "blend": "opaque"
+ },
+ "fabric_cotton__C2493C": {
+  "base": "fabric_cotton",
+  "tint": "C2493C",
+  "blend": "opaque"
+ },
+ "fabric_cotton__C6BFB4": {
+  "base": "fabric_cotton",
+  "tint": "C6BFB4",
+  "blend": "opaque"
+ },
+ "fabric_cotton__CFC8BD": {
+  "base": "fabric_cotton",
+  "tint": "CFC8BD",
+  "blend": "opaque"
+ },
+ "fabric_cotton__DCD6CC": {
+  "base": "fabric_cotton",
+  "tint": "DCD6CC",
+  "blend": "opaque"
+ },
+ "fabric_cotton__E0A296": {
+  "base": "fabric_cotton",
+  "tint": "E0A296",
+  "blend": "opaque"
+ },
+ "fabric_cotton__F4EADA": {
+  "base": "fabric_cotton",
+  "tint": "F4EADA",
+  "blend": "opaque"
+ },
+ "gen_eyes_hazel__FFFFFF": {
+  "base": "gen_eyes_hazel",
+  "tint": "FFFFFF",
+  "blend": "opaque"
+ },
+ "gen_outfit_female_elegantsuit01__435371": {
+  "base": "gen_outfit_female_elegantsuit01",
+  "tint": "435371",
+  "blend": "opaque"
+ },
+ "gen_outfit_female_elegantsuit01__77A8D2": {
+  "base": "gen_outfit_female_elegantsuit01",
+  "tint": "77A8D2",
+  "blend": "opaque"
+ },
+ "gen_shoes_toigo_ballet_flats__774F37": {
+  "base": "gen_shoes_toigo_ballet_flats",
+  "tint": "774F37",
+  "blend": "opaque"
+ },
+ "gen_short02_hair__E7E1D7": {
+  "base": "gen_short02_hair",
+  "tint": "E7E1D7",
+  "blend": "masked two-sided"
+ },
+ "gen_skin_old_caucasian_female__FBB790": {
+  "base": "gen_skin_old_caucasian_female",
+  "tint": "FBB790",
+  "blend": "opaque"
+ },
+ "leather__8A5F34": {
+  "base": "leather",
+  "tint": "8A5F34",
+  "blend": "opaque"
+ },
+ "leather__B98A52": {
+  "base": "leather",
+  "tint": "B98A52",
+  "blend": "opaque"
+ },
+ "plastic_char__1F4FA8": {
+  "base": "plastic_char",
+  "tint": "1F4FA8",
+  "blend": "opaque"
+ },
+ "plastic_char__8E2A2E": {
+  "base": "plastic_char",
+  "tint": "8E2A2E",
+  "blend": "opaque"
+ },
+ "plastic_char__D9A45C": {
+  "base": "plastic_char",
+  "tint": "D9A45C",
+  "blend": "opaque"
+ }
+}

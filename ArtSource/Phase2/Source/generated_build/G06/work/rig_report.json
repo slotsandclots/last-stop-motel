@@ -1,0 +1,161 @@
+{
+ "meshes": {
+  "G06_Bag": {
+   "verts": 676,
+   "tris": 1308,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "leather__904D30",
+    "char_atlas"
+   ]
+  },
+  "G06_body": {
+   "verts": 6138,
+   "tris": 12112,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_middleage_african_female__73422E"
+   ]
+  },
+  "G06_earrings": {
+   "verts": 112,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "G06_eyebrows": {
+   "verts": 124,
+   "tris": 192,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes02_browlash__292020"
+   ]
+  },
+  "G06_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes02_browlash__292020"
+   ]
+  },
+  "G06_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_brown__FFFFFF"
+   ]
+  },
+  "G06_glasses": {
+   "verts": 3554,
+   "tris": 3624,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "char_atlas"
+   ]
+  },
+  "G06_hair": {
+   "verts": 3718,
+   "tris": 5352,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_ponytail01_hair__271E1E"
+   ]
+  },
+  "G06_outfit": {
+   "verts": 1105,
+   "tris": 1788,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_toigo_female_suit__AC9A6E",
+    "gen_outfit_toigo_female_suit__BED3E9"
+   ]
+  },
+  "G06_shoes": {
+   "verts": 144,
+   "tris": 262,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_toigo_ankle_boots_female__644531"
+   ]
+  }
+ },
+ "tris_total": 26258,
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow010_eyelashes02_browlash__292020",
+  "gen_eyes_brown__FFFFFF",
+  "gen_outfit_toigo_female_suit__AC9A6E",
+  "gen_outfit_toigo_female_suit__BED3E9",
+  "gen_ponytail01_hair__271E1E",
+  "gen_shoes_toigo_ankle_boots_female__644531",
+  "gen_skin_middleage_african_female__73422E",
+  "leather__904D30"
+ ],
+ "rest_height_m": 1.6777,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Hurry",
+  "A_Idle"
+ ],
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   75
+  ],
+  "fps": 30,
+  "length_s": 2.5
+ }
+}

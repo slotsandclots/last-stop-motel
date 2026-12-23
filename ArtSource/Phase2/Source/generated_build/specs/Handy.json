@@ -1,0 +1,215 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 54,
+  "group": "caucasian",
+  "band": "mid",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.723,
+   "muscle": 0.55,
+   "weight": 0.7,
+   "height": 0.5,
+   "proportions": 0.567,
+   "race": {
+    "caucasian": 0.966,
+    "african": 0.025,
+    "asian": 0.009
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.275,
+   "r-eye-scale-incr": 0.275,
+   "mouth-angles-up": 1.0,
+   "head-invertedtriangular": 0.373,
+   "chin-width-incr": 0.288,
+   "neck-scale-horiz-decr": 0.156,
+   "l-ear-flap-incr": 0.115,
+   "r-ear-flap-incr": 0.115,
+   "l-ear-scale-incr": 0.176,
+   "r-ear-scale-incr": 0.176,
+   "nose-volume-incr": 0.135,
+   "head-age-incr": 0.367,
+   "l-eye-bag-incr": 0.333,
+   "r-eye-bag-incr": 0.333,
+   "mouth-laugh-lines-out": 0.333,
+   "l-cheek-volume-incr": 0.012,
+   "r-cheek-volume-incr": 0.012,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin_src": "middleage_caucasian_male",
+  "skin_tone": "B9784F",
+  "beard": "stubble",
+  "iris": "green",
+  "brow": "eyebrow010",
+  "lash": "eyelashes01",
+  "hair": "short04",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7,
+   "scalp_reach": 0.045
+  },
+  "hair_long": false,
+  "hair_hex": "6E5A4A",
+  "brow_hex": "5A4A3C",
+  "recede": 0.0,
+  "look": "overalls",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_worksuit01",
+    "parts": {
+     "0": {
+      "colour": "35507A",
+      "name": "brief"
+     },
+     "1": {
+      "colour": "D9772B",
+      "name": "brief"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+   "kind": "leather",
+   "kill": null,
+   "rough": 0.55,
+   "colour": "4A3528"
+  },
+  "glasses": null,
+  "hat": {
+   "mhclo": "toigo_maga_hat/toigo_maga_hat.mhclo",
+   "colour": "B23A26"
+  },
+  "bag": {
+   "src": "Ben",
+   "lib": "plastic_char",
+   "hex": "2E3034"
+  },
+  "earrings": null,
+  "who": "the handyman",
+  "role_kind": null,
+  "vip": true,
+  "crew": "handy",
+  "name": "Handy",
+  "seed": "brief",
+  "sub_seed": 760915,
+  "attempt": 1,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.723,
+   "muscle": 0.55,
+   "weight": 0.7,
+   "height": 0.5,
+   "proportions": 0.567,
+   "race": {
+    "caucasian": 0.966,
+    "african": 0.025,
+    "asian": 0.009
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.275,
+   "r-eye-scale-incr": 0.275,
+   "mouth-angles-up": 1.0,
+   "head-invertedtriangular": 0.373,
+   "chin-width-incr": 0.288,
+   "neck-scale-horiz-decr": 0.156,
+   "l-ear-flap-incr": 0.115,
+   "r-ear-flap-incr": 0.115,
+   "l-ear-scale-incr": 0.176,
+   "r-ear-scale-incr": 0.176,
+   "nose-volume-incr": 0.135,
+   "head-age-incr": 0.367,
+   "l-eye-bag-incr": 0.333,
+   "r-eye-bag-incr": 0.333,
+   "mouth-laugh-lines-out": 0.333,
+   "l-cheek-volume-incr": 0.012,
+   "r-cheek-volume-incr": 0.012,
+   "eyebrows-angle-down": 0.5
+  },
+  "skin": "middleage_caucasian_male/middleage_caucasian_male.mhmat",
+  "eyebrows": "eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short04/short04.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_middleage_caucasian_male_stubble__D98D5E",
+   "eyes": "gen_eyes_green__FFFFFF",
+   "browlash": "gen_eyebrow010_eyelashes01_browlash__645343",
+   "hair": "gen_short04_hair__76614F"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_worksuit01/male_worksuit01.mhclo",
+    "base": "gen_outfit_male_worksuit01",
+    "parts": {
+     "0": "gen_outfit_male_worksuit01__3D5B8A",
+     "1": "gen_outfit_male_worksuit01__F38631"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo",
+    "slot": "gen_shoes_toigo_ankle_boots_male__584031",
+    "kill": null
+   },
+   {
+    "role": "hat",
+    "mhclo": "toigo_maga_hat/toigo_maga_hat.mhclo",
+    "slot": "gen_hat_trucker_cap__C2402A"
+   }
+  ],
+  "scalp_reach": 0.045,
+  "hair_cut_under": "hat",
+  "hat_hair_gap": 0.01
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.165,
+   -0.535
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ben",
+  "bag_tint": "2E3034",
+  "glasses_swatch": "frame_dark",
+  "vip": true,
+  "clips": "handy"
+ },
+ "colours": {
+  "skin": "B9784F",
+  "brows": "5A4A3C",
+  "hair": "6E5A4A",
+  "male_worksuit01:0": "brief 35507A",
+  "male_worksuit01:1": "brief D9772B",
+  "shoes": "4A3528",
+  "hat": "B23A26",
+  "bag": "plastic_char__2E3034"
+ }
+}

@@ -5,13 +5,13 @@ Measured on the final clips in `Marge.blend` (same data as the FBX files in `ani
 | clip | frames | fps | length s | CYCLE m | natural speed m/s | slide speed min–max m/s (std) | lowest foot z m |
 |---|---|---|---|---|---|---|---|
 | A_Hurry | 22 | 30 | 0.7333 | **2.944** | 4.014 | 4.009–4.023 (0.007) | -0.0001 |
-| A_Brisk | 19 | 30 | 0.6333 | **1.461** | 2.306 | 2.299–2.321 (0.008) | -0.0003 |
-| A_Idle | 90 | 30 | 3.0 | n/a | 0 | max foot slide 0.0 | -0.0001 |
+| A_Brisk | 19 | 30 | 0.6333 | **1.452** | 2.293 | 2.274–2.3 (0.011) | -0.0004 |
+| A_Idle | 226 | 30 | 7.5333 | n/a | 0 | max foot slide 0.0 | -0.0 |
 
 - **A_Hurry** (guests): procedural, foot-locked legs built on the same 2.94 m design cycle as Ben (22 frames). Measured CYCLE = 2.944 m (median per frame 2.94 m), per foot {'l': 4.014, 'r': 4.014} m/s. Ben measures 2.949 m, so the game can use one value (2.949) for every guest. At 3.6–4.4 m/s that is 0.90–1.10× the authored playback rate (cadence 147–179 steps/min).
-- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.461 m.
+- **A_Brisk** (what the game plays for guests, 2.04 to 2.65 m/s): foot-locked heel-to-toe walk. Measured CYCLE = 1.452 m.
 - A_Hurry: pelvis X range [0.0275, 0.0275] m (first = last), head height [1.193, 1.225] m, head tilt [-1.1, -1.1]°, bag bottom [0.169, 0.209] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
-- A_Brisk: pelvis X range [0.0275, 0.0275] m (first = last), head height [1.327, 1.364] m, head tilt [-3.9, -2.9]°, bag bottom [0.304, 0.349] m, loop seam 0.0 mm, lowest shoe point -0.0003 m.
-- A_Idle: pelvis X range [-0.0054, -0.0037] m (first = last), head height [1.351, 1.368] m, head tilt [-3.6, 0.9]°, bag bottom [0.329, 0.35] m, loop seam 0.0 mm, lowest shoe point -0.0001 m.
+- A_Brisk: pelvis X range [0.002, 0.0344] m (first = last), head height [1.291, 1.376] m, head tilt [-2.5, -0.8]°, bag bottom [0.264, 0.354] m, loop seam 0.0 mm, lowest shoe point -0.0004 m.
+- A_Idle: pelvis X range [-0.105, 0.0316] m (first = last), head height [1.354, 1.376] m, head tilt [-11.8, 4.4]°, bag bottom [0.34, 0.372] m, loop seam 0.0 mm, lowest shoe point -0.0 m.
 
 Per-frame planted slide speeds are in `build/Marge/work/gaits.json`.

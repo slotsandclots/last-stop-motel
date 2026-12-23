@@ -1,0 +1,189 @@
+{
+ "meshes": {
+  "Groom_Bag": {
+   "verts": 761,
+   "tris": 1480,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__EFE4CE",
+    "fabric_cotton__26262C"
+   ]
+  },
+  "Groom_body": {
+   "verts": 5380,
+   "tris": 10596,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_young_african_male__90583C"
+   ]
+  },
+  "Groom_brows": {
+   "verts": 4320,
+   "tris": 6880,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__1F1A1C"
+   ]
+  },
+  "Groom_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow010_eyelashes01_browlash__231E20"
+   ]
+  },
+  "Groom_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_brown_dark__FFFFFF"
+   ]
+  },
+  "Groom_hair": {
+   "verts": 1755,
+   "tris": 3344,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short02_hair__221C1F"
+   ]
+  },
+  "Groom_leaf": {
+   "verts": 144,
+   "tris": 280,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__4F7A4C"
+   ]
+  },
+  "Groom_outfit": {
+   "verts": 4158,
+   "tris": 7680,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF",
+    "char_atlas",
+    "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32"
+   ]
+  },
+  "Groom_rose": {
+   "verts": 884,
+   "tris": 1708,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__B23A26"
+   ]
+  },
+  "Groom_scalp": {
+   "verts": 70,
+   "tris": 86,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_short02_hair__221C1F"
+   ]
+  },
+  "Groom_shoes": {
+   "verts": 1122,
+   "tris": 2192,
+   "max_influences": 3,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_shoes04__35302E"
+   ]
+  }
+ },
+ "tris_total": 35674,
+ "slots": [
+  "char_atlas",
+  "fabric_cotton__1F1A1C",
+  "fabric_cotton__26262C",
+  "fabric_cotton__EFE4CE",
+  "gen_eyebrow010_eyelashes01_browlash__231E20",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__2C2C32",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__FFFEE6",
+  "gen_outfit_toigo_male_suit_tie_and_jacket__FFFFFF",
+  "gen_shoes_shoes04__35302E",
+  "gen_short02_hair__221C1F",
+  "gen_skin_young_african_male__90583C",
+  "plastic_char__4F7A4C",
+  "plastic_char__B23A26"
+ ],
+ "rest_height_m": 1.9588,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   20
+  ],
+  "fps": 30,
+  "length_s": 0.6667
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   90
+  ],
+  "fps": 30,
+  "length_s": 3.0
+ }
+}

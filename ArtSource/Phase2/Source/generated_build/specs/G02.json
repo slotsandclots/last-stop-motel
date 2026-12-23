@@ -1,0 +1,220 @@
+{
+ "spec": {
+  "sex": "f",
+  "age": 38,
+  "group": "asian",
+  "band": "mid",
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.6,
+   "muscle": 0.398,
+   "weight": 0.38,
+   "height": 0.563,
+   "proportions": 0.502,
+   "race": {
+    "asian": 0.746,
+    "caucasian": 0.221,
+    "african": 0.033
+   },
+   "cupsize": 0.555
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.153,
+   "r-eye-scale-incr": 0.153,
+   "mouth-angles-up": 0.586,
+   "head-rectangular": 0.299,
+   "nose-scale-vert-decr": 0.14,
+   "mouth-upperlip-volume-decr": 0.282,
+   "l-eye-corner1-up": 0.161,
+   "r-eye-corner1-up": 0.161,
+   "eyebrows-trans-up": 0.198,
+   "l-cheek-bones-decr": 0.265,
+   "r-cheek-bones-decr": 0.265,
+   "l-ear-flap-decr": 0.086,
+   "r-ear-flap-decr": 0.086,
+   "l-ear-scale-decr": 0.142,
+   "r-ear-scale-decr": 0.142,
+   "forehead-scale-vert-incr": 0.083,
+   "nose-flaring-decr": 0.218,
+   "l-eye-epicanthus-in": 0.291,
+   "r-eye-epicanthus-in": 0.371
+  },
+  "skin_src": "middleage_caucasian_female",
+  "skin_tone": "BC8458",
+  "beard": null,
+  "iris": "brown_dark",
+  "brow": "eyebrow002",
+  "lash": "eyelashes02",
+  "hair": "long01",
+  "hair_params": {
+   "gain": 0.75,
+   "detail": 0.7
+  },
+  "hair_long": true,
+  "hair_hex": "241C1C",
+  "brow_hex": "241C1C",
+  "recede": 0.0,
+  "look": "tee_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "female_casualsuit01",
+    "parts": {
+     "0": {
+      "colour": "E6DAC0",
+      "name": "cream"
+     },
+     "1": {
+      "colour": "62789A",
+      "name": "denim_light"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes05/shoes05.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.75,
+    0,
+    1,
+    0.17
+   ],
+   "rough": 0.7,
+   "colour": "E6D9BF"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Sam",
+   "lib": "leather",
+   "hex": "3A2E2A"
+  },
+  "earrings": {
+   "hex": "D4A64A",
+   "r": 0.0045,
+   "t": 0.0015,
+   "style": "drop"
+  },
+  "name": "G02",
+  "seed": 66,
+  "sub_seed": 66002,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 0.0,
+   "age": 0.6,
+   "muscle": 0.398,
+   "weight": 0.38,
+   "height": 0.563,
+   "proportions": 0.502,
+   "race": {
+    "asian": 0.746,
+    "caucasian": 0.221,
+    "african": 0.033
+   },
+   "cupsize": 0.555
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.153,
+   "r-eye-scale-incr": 0.153,
+   "mouth-angles-up": 0.586,
+   "head-rectangular": 0.299,
+   "nose-scale-vert-decr": 0.14,
+   "mouth-upperlip-volume-decr": 0.282,
+   "l-eye-corner1-up": 0.161,
+   "r-eye-corner1-up": 0.161,
+   "eyebrows-trans-up": 0.198,
+   "l-cheek-bones-decr": 0.265,
+   "r-cheek-bones-decr": 0.265,
+   "l-ear-flap-decr": 0.086,
+   "r-ear-flap-decr": 0.086,
+   "l-ear-scale-decr": 0.142,
+   "r-ear-scale-decr": 0.142,
+   "forehead-scale-vert-incr": 0.083,
+   "nose-flaring-decr": 0.218,
+   "l-eye-epicanthus-in": 0.291,
+   "r-eye-epicanthus-in": 0.371
+  },
+  "skin": "middleage_caucasian_female/middleage_caucasian_female.mhmat",
+  "eyebrows": "eyebrow002/eyebrow002.mhclo",
+  "eyelashes": "eyelashes02/eyelashes02.mhclo",
+  "hair": "long01/long01.mhclo",
+  "hair_long": true,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": {
+   "hex": "D4A64A",
+   "r": 0.0045,
+   "t": 0.0015,
+   "style": "drop"
+  },
+  "slots": {
+   "skin": "gen_skin_middleage_caucasian_female__DC9B68",
+   "eyes": "gen_eyes_brown_dark__FFFFFF",
+   "browlash": "gen_eyebrow002_eyelashes02_browlash__292020",
+   "hair": "gen_long01_hair__271F1F"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "female_casualsuit01/female_casualsuit01.mhclo",
+    "base": "gen_outfit_female_casualsuit01",
+    "parts": {
+     "0": "gen_outfit_female_casualsuit01__FEF1D5",
+     "1": "gen_outfit_female_casualsuit01__6E86AB"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes05/shoes05.mhclo",
+    "slot": "gen_shoes_shoes05__FFFFE6",
+    "kill": [
+     0.75,
+     0,
+     1,
+     0.17
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.05,
+    0.11
+   ],
+   "r": [
+    -0.09,
+    -0.11
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.2,
+   -0.52
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Sam",
+  "bag_tint": "3A2E2A",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "BC8458",
+  "brows": "241C1C",
+  "hair": "241C1C",
+  "female_casualsuit01:0": "cream E6DAC0",
+  "female_casualsuit01:1": "denim_light 62789A",
+  "shoes": "E6D9BF",
+  "bag": "leather__3A2E2A"
+ }
+}

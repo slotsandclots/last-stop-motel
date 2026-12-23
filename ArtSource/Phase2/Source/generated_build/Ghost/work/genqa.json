@@ -1,0 +1,24 @@
+{
+ "inward_area_fraction": {
+  "beard": 0.408,
+  "beardUnder": 0.3386,
+  "body": 0.0584,
+  "brows": 0.4931,
+  "goggles": 0.3089,
+  "gStrap": 0.4922,
+  "HeldL": 0.2234,
+  "hpCups": 0.4108,
+  "hpPads": 0.4201,
+  "hpTrim": 0.4456,
+  "moustache": 0.484,
+  "nvGlow": 0.4094,
+  "nvLens": 0.4763,
+  "outfit": 0.0391,
+  "scalp": 0.0,
+  "shoes": 0.1021,
+  "teeth": 0.309,
+  "tubeRing": 0.4082,
+  "tubes": 0.2772,
+  "vestIn": 0.0411
+ }
+}

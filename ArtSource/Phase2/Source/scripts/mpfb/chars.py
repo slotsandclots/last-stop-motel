@@ -1,0 +1,40 @@
+"""Character configs for the MPFB test (Ben, June). All asset paths are relative to the MPFB data dir."""
+CHARS = {
+    'Ben': dict(
+        phenotype=dict(gender=1.0, age=0.577, muscle=0.56, weight=0.6, height=0.5, proportions=0.55,
+                       race=dict(african=0.15, asian=0.2, caucasian=0.65)),
+        targets={'head-scale-vert-incr': .35, 'head-scale-horiz-incr': .35, 'head-scale-depth-incr': .3,
+                 'l-eye-scale-incr': .3, 'r-eye-scale-incr': .3, 'mouth-angles-up': 1.0,
+                 'l-eye-bag-incr': .35, 'r-eye-bag-incr': .35, 'nose-scale-horiz-incr': .1},
+        skin='toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat', skin_hex='B77455',
+        iris_hex='5A3A22', brow_hex='231F1E', iris_scale=1.18,
+        eyebrows='eyebrow012/eyebrow012.mhclo', eyelashes='eyelashes01/eyelashes01.mhclo',
+        hair='culturalibre_hair_02/culturalibre_hair_02.mhclo', hair_hex='272629', hair_gain=.85, hair_detail=.6, sss=.08,
+        beard=dict(hex='362D29', density=.94, mous=.016, neck=.09, throat=.04, blur=2.5),
+        dec_hands=.3, dec_parts={'shoes': .6},
+        clothes=[
+            dict(role='outfit', mhclo='male_casualsuit05/male_casualsuit05.mhclo', recolour='ben_outfit', rough=.85),
+            dict(role='shoes', mhclo='toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo', recolour='ben_boots', rough=.55),
+            dict(role='glasses', mhclo='frankyaye_glasses_library_male/frankyaye_glasses_library_male.mhclo', recolour='glasses', alpha=True, rough=.3, spec=.6),
+        ]),
+    'June': dict(
+        phenotype=dict(gender=0.0, age=0.538, muscle=0.5, weight=0.55, height=0.58, proportions=0.6, cupsize=0.5,
+                       race=dict(african=0.1, asian=0.15, caucasian=0.75)),
+        targets={'head-scale-vert-incr': .35, 'head-scale-horiz-incr': .35, 'head-scale-depth-incr': .3,
+                 'l-eye-scale-incr': .25, 'r-eye-scale-incr': .25, 'mouth-angles-up': 1.0,
+                 'l-eye-height2-decr': .3, 'r-eye-height2-decr': .3,
+                 'head-round': .25, 'nose-scale-horiz-decr': .15, 'nose-point-width-decr': .2,
+                 'mouth-lowerlip-volume-incr': .25, 'mouth-upperlip-volume-incr': .15,
+                 'l-cheek-volume-incr': .25, 'r-cheek-volume-incr': .25},
+        skin='toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat', skin_hex='CD895F',
+        iris_hex='5A3A22', brow_hex='2E1F1C', iris_scale=1.2,
+        eyebrows='eyebrow011/eyebrow011.mhclo', eyelashes='eyelashes02/eyelashes02.mhclo',
+        hair='long01/long01.mhclo', hair_hex='472E2A', hair_gain=.75, hair_detail=.7,
+        hair_push=['jacket'], hair_gap=.01, hair_push_zmax=1.5,
+        dec_hands=.3, earrings=dict(hex='D4A64A', r=.0065, t=.0013),
+        clothes=[
+            dict(role='outfit', mhclo='female_casualsuit01/female_casualsuit01.mhclo', recolour='june_outfit', rough=.85),
+            dict(role='jacket', mhclo='male_casualsuit05/male_casualsuit05.mhclo', recolour='june_jacket', rough=.85),
+            dict(role='shoes', mhclo='shoes05/shoes05.mhclo', recolour='june_shoes', rough=.7),
+        ]),
+}

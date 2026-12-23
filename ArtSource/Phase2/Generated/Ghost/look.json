@@ -102,7 +102,7 @@
   "unweighted": 0,
   "lowest_foot_z": {
    "A_Hurry": -0.0,
-   "A_Brisk": -0.0012,
+   "A_Brisk": -0.0,
    "A_Idle": -0.0001
   },
   "bag_verts_inside": 9,
@@ -116,7 +116,7 @@
    "body": 0.0584,
    "brows": 0.4931,
    "goggles": 0.3089,
-   "gStrap": 0.492,
+   "gStrap": 0.4922,
    "HeldL": 0.2235,
    "hpCups": 0.4108,
    "hpPads": 0.4201,
@@ -162,6 +162,24 @@
    ],
    [
     "bag in legs (2 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Ghost_anim.log)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
+   ],
+   [
+    "bag in legs (9 verts)"
    ],
    [
     "bag in legs (9 verts)"

@@ -1,0 +1,17 @@
+{
+ "inward_area_fraction": {
+  "body": 0.0628,
+  "brows": 0.4931,
+  "HeldL": 0.2126,
+  "hpCups": 0.4523,
+  "hpPads": 0.4468,
+  "hpTrim": 0.5006,
+  "moustache": 0.4875,
+  "outfit": 0.0407,
+  "shoes": 0.0992,
+  "strands": 0.0695,
+  "strandsGrey": 0.0631,
+  "teeth": 0.3187,
+  "vestIn": 0.042
+ }
+}

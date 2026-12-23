@@ -1,0 +1,62 @@
+{
+ "char_atlas": {
+  "base": "char_atlas",
+  "tint": null,
+  "blend": "opaque"
+ },
+ "fabric_cotton__6B4726": {
+  "base": "fabric_cotton",
+  "tint": "6B4726",
+  "blend": "opaque"
+ },
+ "fabric_cotton__8A6A42": {
+  "base": "fabric_cotton",
+  "tint": "8A6A42",
+  "blend": "opaque"
+ },
+ "fabric_cotton__A9794A": {
+  "base": "fabric_cotton",
+  "tint": "A9794A",
+  "blend": "opaque"
+ },
+ "fabric_cotton__A97B4C": {
+  "base": "fabric_cotton",
+  "tint": "A97B4C",
+  "blend": "opaque"
+ },
+ "fabric_cotton__D2682F": {
+  "base": "fabric_cotton",
+  "tint": "D2682F",
+  "blend": "opaque"
+ },
+ "fabric_cotton__D9A08A": {
+  "base": "fabric_cotton",
+  "tint": "D9A08A",
+  "blend": "opaque"
+ },
+ "fabric_cotton__EBD8B6": {
+  "base": "fabric_cotton",
+  "tint": "EBD8B6",
+  "blend": "opaque"
+ },
+ "fabric_twill__2F7F86": {
+  "base": "fabric_twill",
+  "tint": "2F7F86",
+  "blend": "opaque"
+ },
+ "fabric_twill__EFE6D2": {
+  "base": "fabric_twill",
+  "tint": "EFE6D2",
+  "blend": "opaque"
+ },
+ "leather__8A5A24": {
+  "base": "leather",
+  "tint": "8A5A24",
+  "blend": "opaque"
+ },
+ "plastic_char__B4565A": {
+  "base": "plastic_char",
+  "tint": "B4565A",
+  "blend": "opaque"
+ }
+}

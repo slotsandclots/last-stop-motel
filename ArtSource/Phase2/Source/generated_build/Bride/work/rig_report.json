@@ -1,0 +1,213 @@
+{
+ "meshes": {
+  "Bride_Bag": {
+   "verts": 13408,
+   "tris": 25856,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__F4E3DA",
+    "plastic_char__D8705A",
+    "plastic_char__B23A26",
+    "plastic_char__4F7A4C",
+    "fabric_cotton__F6F0E6"
+   ]
+  },
+  "Bride_body": {
+   "verts": 7455,
+   "tris": 14718,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_skin_toigo_light_skin_female_bronze__FEBE94"
+   ]
+  },
+  "Bride_brows": {
+   "verts": 4324,
+   "tris": 6888,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__4E2C1C"
+   ]
+  },
+  "Bride_crownA": {
+   "verts": 2652,
+   "tris": 5124,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__F4E3DA"
+   ]
+  },
+  "Bride_crownB": {
+   "verts": 3536,
+   "tris": 6832,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "plastic_char__D8705A"
+   ]
+  },
+  "Bride_eyelashes": {
+   "verts": 250,
+   "tris": 368,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyebrow002_eyelashes02_browlash__573220"
+   ]
+  },
+  "Bride_eyes": {
+   "verts": 552,
+   "tris": 1060,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_eyes_blue_grey__FFFFFF"
+   ]
+  },
+  "Bride_hair": {
+   "verts": 1507,
+   "tris": 2852,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_toigo_curled_under_bob_hair__6F3D24"
+   ]
+  },
+  "Bride_outfit": {
+   "verts": 4037,
+   "tris": 7787,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_outfit_toigo_camisole_dress_with_full_skirt__FFFFFF"
+   ]
+  },
+  "Bride_sash": {
+   "verts": 1046,
+   "tris": 2072,
+   "max_influences": 4,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__B23A26"
+   ]
+  },
+  "Bride_scalp": {
+   "verts": 544,
+   "tris": 952,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_toigo_curled_under_bob_hair__6F3D24"
+   ]
+  },
+  "Bride_shoes": {
+   "verts": 1866,
+   "tris": 3582,
+   "max_influences": 2,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "gen_shoes_toigo_ballet_flats__C7422C"
+   ]
+  },
+  "Bride_veil": {
+   "verts": 495,
+   "tris": 896,
+   "max_influences": 1,
+   "unweighted": 0,
+   "non_bone_groups": [],
+   "weight_sum_min": 1.0,
+   "weight_sum_max": 1.0,
+   "slots": [
+    "fabric_cotton__FBF7EF"
+   ]
+  }
+ },
+ "tris_total": 78987,
+ "slots": [
+  "fabric_cotton__4E2C1C",
+  "fabric_cotton__B23A26",
+  "fabric_cotton__F6F0E6",
+  "fabric_cotton__FBF7EF",
+  "gen_eyebrow002_eyelashes02_browlash__573220",
+  "gen_eyes_blue_grey__FFFFFF",
+  "gen_outfit_toigo_camisole_dress_with_full_skirt__FFFFFF",
+  "gen_shoes_toigo_ballet_flats__C7422C",
+  "gen_skin_toigo_light_skin_female_bronze__FEBE94",
+  "gen_toigo_curled_under_bob_hair__6F3D24",
+  "plastic_char__4F7A4C",
+  "plastic_char__B23A26",
+  "plastic_char__D8705A",
+  "plastic_char__F4E3DA"
+ ],
+ "rest_height_m": 1.648,
+ "rest_min_z": 0.0,
+ "bones": 53,
+ "clips": [
+  "A_Brisk",
+  "A_Hurry",
+  "A_Idle"
+ ],
+ "A_Brisk": {
+  "frames": [
+   0,
+   20
+  ],
+  "fps": 30,
+  "length_s": 0.6667
+ },
+ "A_Hurry": {
+  "frames": [
+   0,
+   22
+  ],
+  "fps": 30,
+  "length_s": 0.7333
+ },
+ "A_Idle": {
+  "frames": [
+   0,
+   90
+  ],
+  "fps": 30,
+  "length_s": 3.0
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "name": "G10",
+ "seed": 66,
+ "sub_seed": 66010,
+ "attempt": 0,
+ "sex": "m",
+ "age": 66,
+ "ethnicity_group": "caucasian",
+ "race_macros": {
+  "caucasian": 0.879,
+  "african": 0.066,
+  "asian": 0.055
+ },
+ "height_m": 1.7129,
+ "phenotype": {
+  "gender": 1.0,
+  "age": 0.815,
+  "muscle": 0.407,
+  "weight": 0.562,
+  "height": 0.418,
+  "proportions": 0.433,
+  "race": {
+   "caucasian": 0.879,
+   "african": 0.066,
+   "asian": 0.055
+  }
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.236,
+  "r-eye-scale-incr": 0.236,
+  "mouth-angles-up": 0.665,
+  "head-rectangular": 0.47,
+  "nose-volume-incr": 0.188,
+  "chin-height-incr": 0.176,
+  "nose-point-up": 0.121,
+  "mouth-lowerlip-volume-decr": 0.085,
+  "nose-scale-horiz-decr": 0.221,
+  "nose-hump-incr": 0.213,
+  "chin-prominent-decr": 0.179,
+  "neck-scale-horiz-decr": 0.125,
+  "head-age-incr": 0.589,
+  "l-eye-bag-incr": 0.511,
+  "r-eye-bag-incr": 0.511,
+  "mouth-laugh-lines-out": 0.511
+ },
+ "look": "jacket_jeans",
+ "assets": {
+  "skin": "old_caucasian_male",
+  "beard": null,
+  "eyes": "blue_grey",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes01",
+  "hair": "short01",
+  "receding": 0.0,
+  "garments": [
+   "male_casualsuit05"
+  ],
+  "shoes": "shoes04",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Sam_Prop (leather)"
+ },
+ "colours": {
+  "skin": "C98B62",
+  "brows": "5A4E46",
+  "hair": "B1ABA4",
+  "male_casualsuit05:0": "rust A4522F",
+  "male_casualsuit05:1": "cream E6DAC0",
+  "male_casualsuit05:2": "brown 5A4032",
+  "shoes": "5A3D2B",
+  "bag": "leather__904D30"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow001_eyelashes01_browlash__64574E",
+  "gen_eyes_blue_grey__FFFFFF",
+  "gen_outfit_male_casualsuit05__644838",
+  "gen_outfit_male_casualsuit05__BE6038",
+  "gen_outfit_male_casualsuit05__FEF1D5",
+  "gen_shoes_shoes04__6F4C36",
+  "gen_short01_hair__C5BEB6",
+  "gen_skin_old_caucasian_male__EBA474",
+  "leather__904D30"
+ ],
+ "tris": 26616,
+ "hurry_cycle_m": 2.94,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": 0.0,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 11
+  },
+  "inward_area_fraction": {
+   "body": 0.0631,
+   "outfit": 0.0431,
+   "scalp": 0.0,
+   "shoes": 0.0991
+  },
+  "rejected_attempts": []
+ }
+}

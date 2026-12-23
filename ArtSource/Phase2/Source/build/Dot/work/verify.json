@@ -1,0 +1,149 @@
+{
+ "SK": {
+  "armature_objects": [
+   "Armature"
+  ],
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bones": 53,
+  "same_bone_names": true,
+  "same_hierarchy": true,
+  "root": [
+   "Root"
+  ],
+  "rest_bone_pos_max_err_mm": 0.0,
+  "meshes": [
+   "Dot_Bag",
+   "Dot_body",
+   "Dot_earrings",
+   "Dot_eyebrows",
+   "Dot_eyelashes",
+   "Dot_eyes",
+   "Dot_hairline",
+   "Dot_outfit",
+   "Dot_rag",
+   "Dot_scarf",
+   "Dot_shoes",
+   "Dot_teeth"
+  ],
+  "slots": [
+   "char_atlas",
+   "dot_browlash",
+   "dot_eyes",
+   "dot_outfit",
+   "dot_shoes",
+   "dot_skin"
+  ],
+  "same_slots": true,
+  "height_m": 1.6131,
+  "min_z_m": 0.0,
+  "eyes_ahead_of_head_bone_m": 0.081,
+  "hand_r": [
+   0.195,
+   -0.42,
+   0.982
+  ],
+  "hand_l": [
+   0.195,
+   0.42,
+   0.982
+  ],
+  "ball_l": [
+   0.133,
+   0.178,
+   0.02
+  ],
+  "foot_l": [
+   0.024,
+   0.18,
+   0.083
+  ],
+  "tris": 36140,
+  "faces_plus_x": true,
+  "right_hand_minus_y": true
+ },
+ "A_Clean": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   90.0
+  ],
+  "ref_range": [
+   0,
+   90
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.0,
+   "30": 0.0,
+   "45": 0.0,
+   "90": 0.0
+  }
+ },
+ "A_IdleStaff": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   226.0
+  ],
+  "ref_range": [
+   0,
+   226
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.0,
+   "75": 0.001,
+   "113": 0.001,
+   "226": 0.0
+  }
+ },
+ "A_Walk": {
+  "actions": [
+   "Armature|Scene"
+  ],
+  "frame_range": [
+   0.0,
+   19.0
+  ],
+  "ref_range": [
+   0,
+   19
+  ],
+  "bones": 53,
+  "same_hierarchy": true,
+  "meshes": 0,
+  "armature_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bone_pos_max_err_mm": {
+   "0": 0.0,
+   "6": 0.001,
+   "9": 0.001,
+   "19": 0.0
+  }
+ }
+}

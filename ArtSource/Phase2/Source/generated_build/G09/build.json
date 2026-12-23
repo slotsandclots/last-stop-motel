@@ -1,0 +1,123 @@
+{
+ "name": "G09",
+ "tris_total": 26500,
+ "tris": {
+  "body": 12336,
+  "eyes": 2040,
+  "eyebrows": 192,
+  "eyelashes": 368,
+  "hair": 2856,
+  "outfit": 1712,
+  "jacket": 3462,
+  "shoes": 2560,
+  "scalp": 974
+ },
+ "materials": [
+  "gen_eyebrow010_eyelashes02_browlash__604941",
+  "gen_eyes_hazel__FFFFFF",
+  "gen_outfit_female_casualsuit01__3D3E44",
+  "gen_outfit_toigo_fisherman_sweater__D39888",
+  "gen_shoes_shoes05__BECDA7",
+  "gen_skin_toigo_light_skin_female_bronze__CB8156",
+  "gen_toigo_inverted_bob_hair__56413A"
+ ],
+ "n_materials": 7,
+ "bones": 53,
+ "rig": "MPFB game_engine (UE-style names)",
+ "height_m": 1.636,
+ "assets": [
+  {
+   "kind": "skin",
+   "asset": "toigo_light_skin_female_bronze",
+   "file": "toigo_light_skin_female_bronze/toigo_light_skin_female_bronze.mhmat",
+   "pack": "skins01"
+  },
+  {
+   "kind": "eyes",
+   "asset": "high-poly",
+   "file": "high-poly/high-poly.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyebrows",
+   "asset": "eyebrow010",
+   "file": "eyebrow010/eyebrow010.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "eyelashes",
+   "asset": "eyelashes02",
+   "file": "eyelashes02/eyelashes02.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "hair",
+   "asset": "toigo_inverted_bob",
+   "file": "toigo_inverted_bob/toigo_inverted_bob.mhclo",
+   "pack": "hair01"
+  },
+  {
+   "kind": "outfit",
+   "asset": "female_casualsuit01",
+   "file": "female_casualsuit01/female_casualsuit01.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "jacket",
+   "asset": "toigo_fisherman_sweater",
+   "file": "toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+   "pack": "shirts01"
+  },
+  {
+   "kind": "shoes",
+   "asset": "shoes05",
+   "file": "shoes05/shoes05.mhclo",
+   "pack": "makehuman_system_assets"
+  },
+  {
+   "kind": "basemesh+targets+rig",
+   "asset": "hm08 basemesh, targets, game_engine rig",
+   "file": "(bundled in add-on)",
+   "pack": "mpfb add-on data"
+  }
+ ],
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.5,
+  "muscle": 0.586,
+  "weight": 0.405,
+  "height": 0.506,
+  "proportions": 0.696,
+  "race": {
+   "caucasian": 0.603,
+   "african": 0.331,
+   "asian": 0.066
+  },
+  "cupsize": 0.445
+ },
+ "targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.223,
+  "r-eye-scale-incr": 0.223,
+  "mouth-angles-up": 0.59,
+  "head-square": 0.258,
+  "nose-volume-decr": 0.109,
+  "nose-point-up": 0.085,
+  "forehead-scale-vert-incr": 0.196,
+  "l-eye-height2-decr": 0.15,
+  "r-eye-height2-decr": 0.15,
+  "mouth-upperlip-volume-decr": 0.171,
+  "mouth-scale-horiz-incr": 0.298,
+  "mouth-lowerlip-volume-decr": 0.222,
+  "l-cheek-bones-incr": 0.345,
+  "r-cheek-bones-incr": 0.345
+ },
+ "hair_through_hat": 0,
+ "clipping": {
+  "body_through_outfit": 0,
+  "body_through_jacket": 0,
+  "outfit_through_jacket": 0
+ }
+}

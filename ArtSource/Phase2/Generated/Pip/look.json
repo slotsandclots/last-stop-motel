@@ -133,6 +133,15 @@
   "rejected_attempts": [
    [
     "FAILED at prep (see /home/claude/art/phase2/generated/build/logs/Pip_prep.log)"
+   ],
+   [
+    "FAILED at anim (see /home/claude/art/phase2/generated/build/logs/Pip_anim.log)"
+   ],
+   [
+    "bag in legs (4 verts)"
+   ],
+   [
+    "bag in legs (8 verts)"
    ]
   ]
  },

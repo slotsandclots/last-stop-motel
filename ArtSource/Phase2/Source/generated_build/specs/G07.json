@@ -1,0 +1,196 @@
+{
+ "spec": {
+  "sex": "m",
+  "age": 20,
+  "group": "caucasian",
+  "band": "young",
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.462,
+   "muscle": 0.431,
+   "weight": 0.372,
+   "height": 0.475,
+   "proportions": 0.48,
+   "race": {
+    "caucasian": 0.94,
+    "african": 0.013,
+    "asian": 0.047
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.244,
+   "r-eye-scale-incr": 0.244,
+   "mouth-angles-up": 0.985,
+   "head-oval": 0.23,
+   "nose-scale-vert-incr": 0.143,
+   "chin-width-decr": 0.271,
+   "nose-flaring-incr": 0.212,
+   "mouth-lowerlip-volume-decr": 0.182,
+   "l-ear-scale-decr": 0.078,
+   "r-ear-scale-decr": 0.078,
+   "chin-height-decr": 0.156,
+   "l-eye-height2-incr": 0.1,
+   "r-eye-height2-incr": 0.1
+  },
+  "skin_src": "toigo_light_skin_male_bronze",
+  "skin_tone": "D29C78",
+  "beard": "stubble",
+  "iris": "blue_grey",
+  "brow": "eyebrow003",
+  "lash": "eyelashes01",
+  "hair": "short02",
+  "hair_params": {
+   "gain": 0.9,
+   "detail": 0.7
+  },
+  "hair_long": false,
+  "hair_hex": "3A2722",
+  "brow_hex": "3A2722",
+  "recede": 0.0,
+  "look": "longsleeve_jeans",
+  "garments": [
+   {
+    "role": "outfit",
+    "asset": "male_casualsuit02",
+    "parts": {
+     "0": {
+      "colour": "62789A",
+      "name": "denim_light"
+     },
+     "1": {
+      "colour": "3E5270",
+      "name": "denim"
+     }
+    }
+   }
+  ],
+  "shoes": {
+   "mhclo": "shoes02/shoes02.mhclo",
+   "kind": "sneaker",
+   "kill": [
+    0.83,
+    0,
+    1,
+    0.2
+   ],
+   "rough": 0.7,
+   "colour": "E6D9BF"
+  },
+  "glasses": null,
+  "hat": null,
+  "bag": {
+   "src": "Ria",
+   "lib": "leather",
+   "hex": "3A2E2A"
+  },
+  "earrings": null,
+  "name": "G07",
+  "seed": 66,
+  "sub_seed": 66007,
+  "attempt": 0,
+  "want": []
+ },
+ "C": {
+  "phenotype": {
+   "gender": 1.0,
+   "age": 0.462,
+   "muscle": 0.431,
+   "weight": 0.372,
+   "height": 0.475,
+   "proportions": 0.48,
+   "race": {
+    "caucasian": 0.94,
+    "african": 0.013,
+    "asian": 0.047
+   }
+  },
+  "targets": {
+   "head-scale-vert-incr": 0.35,
+   "head-scale-horiz-incr": 0.35,
+   "head-scale-depth-incr": 0.3,
+   "l-eye-scale-incr": 0.244,
+   "r-eye-scale-incr": 0.244,
+   "mouth-angles-up": 0.985,
+   "head-oval": 0.23,
+   "nose-scale-vert-incr": 0.143,
+   "chin-width-decr": 0.271,
+   "nose-flaring-incr": 0.212,
+   "mouth-lowerlip-volume-decr": 0.182,
+   "l-ear-scale-decr": 0.078,
+   "r-ear-scale-decr": 0.078,
+   "chin-height-decr": 0.156,
+   "l-eye-height2-incr": 0.1,
+   "r-eye-height2-incr": 0.1
+  },
+  "skin": "toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+  "eyebrows": "eyebrow003/eyebrow003.mhclo",
+  "eyelashes": "eyelashes01/eyelashes01.mhclo",
+  "hair": "short02/short02.mhclo",
+  "hair_long": false,
+  "recede": 0.0,
+  "dec_hands": 0.3,
+  "earrings": null,
+  "slots": {
+   "skin": "gen_skin_toigo_light_skin_male_bronze_stubble__F6B78D",
+   "eyes": "gen_eyes_blue_grey__FFFFFF",
+   "browlash": "gen_eyebrow003_eyelashes01_browlash__412C27",
+   "hair": "gen_short02_hair__3F2B25"
+  },
+  "clothes": [
+   {
+    "role": "outfit",
+    "mhclo": "male_casualsuit02/male_casualsuit02.mhclo",
+    "base": "gen_outfit_male_casualsuit02",
+    "parts": {
+     "0": "gen_outfit_male_casualsuit02__6D85AA",
+     "1": "gen_outfit_male_casualsuit02__455B7C"
+    }
+   },
+   {
+    "role": "shoes",
+    "mhclo": "shoes02/shoes02.mhclo",
+    "slot": "gen_shoes_shoes02__FFFFF7",
+    "kill": [
+     0.83,
+     0,
+     1,
+     0.2
+    ]
+   }
+  ]
+ },
+ "G": {
+  "idle_feet": {
+   "l": [
+    0.04,
+    0.12
+   ],
+   "r": [
+    -0.11,
+    -0.12
+   ]
+  },
+  "bag_off": [
+   0.0,
+   -0.16,
+   -0.47
+  ],
+  "hurry": {},
+  "no_walk": true,
+  "bag_src": "Ria",
+  "bag_tint": "3A2E2A",
+  "glasses_swatch": "frame_dark"
+ },
+ "colours": {
+  "skin": "D29C78",
+  "brows": "3A2722",
+  "hair": "3A2722",
+  "male_casualsuit02:0": "denim_light 62789A",
+  "male_casualsuit02:1": "denim 3E5270",
+  "shoes": "E6D9BF",
+  "bag": "leather__3A2E2A"
+ }
+}

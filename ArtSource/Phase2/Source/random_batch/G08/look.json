@@ -1,0 +1,117 @@
+{
+ "name": "G08",
+ "seed": 66,
+ "sub_seed": 66008,
+ "attempt": 0,
+ "sex": "f",
+ "age": 69,
+ "ethnicity_group": "mixed",
+ "race_macros": {
+  "caucasian": 0.5,
+  "african": 0.3,
+  "asian": 0.2
+ },
+ "height_m": 1.6599,
+ "phenotype": {
+  "gender": 0.0,
+  "age": 0.838,
+  "muscle": 0.431,
+  "weight": 0.806,
+  "height": 0.538,
+  "proportions": 0.598,
+  "race": {
+   "caucasian": 0.5,
+   "african": 0.3,
+   "asian": 0.2
+  },
+  "cupsize": 0.507
+ },
+ "face_targets": {
+  "head-scale-vert-incr": 0.35,
+  "head-scale-horiz-incr": 0.35,
+  "head-scale-depth-incr": 0.3,
+  "l-eye-scale-incr": 0.235,
+  "r-eye-scale-incr": 0.235,
+  "mouth-angles-up": 0.642,
+  "head-round": 0.226,
+  "l-ear-flap-incr": 0.095,
+  "r-ear-flap-incr": 0.095,
+  "neck-scale-horiz-decr": 0.137,
+  "forehead-scale-vert-incr": 0.258,
+  "mouth-upperlip-volume-decr": 0.195,
+  "mouth-scale-horiz-decr": 0.071,
+  "nose-point-down": 0.203,
+  "nose-scale-horiz-incr": 0.178,
+  "mouth-lowerlip-volume-incr": 0.258,
+  "head-age-incr": 0.644,
+  "l-eye-bag-incr": 0.556,
+  "r-eye-bag-incr": 0.556,
+  "mouth-laugh-lines-out": 0.556,
+  "head-fat-incr": 0.212,
+  "neck-double-incr": 0.159,
+  "l-cheek-volume-incr": 0.19,
+  "r-cheek-volume-incr": 0.19
+ },
+ "look": "skirt_suit",
+ "assets": {
+  "skin": "old_caucasian_female",
+  "beard": null,
+  "eyes": "brown_dark",
+  "eyebrows": "eyebrow011",
+  "eyelashes": "eyelashes02",
+  "hair": "rehmanpolanski_hair_bun_brown",
+  "receding": 0.0,
+  "garments": [
+   "toigo_female_suit"
+  ],
+  "shoes": "toigo_ballet_flats",
+  "glasses": null,
+  "hat": null,
+  "earrings": false,
+  "bag": "Phase 1 Sam_Prop (leather)"
+ },
+ "colours": {
+  "skin": "9C6442",
+  "brows": "4A3A33",
+  "hair": "B1ABA4",
+  "toigo_female_suit:0": "brown 5A4032",
+  "toigo_female_suit:1": "sage 8E9C7C",
+  "shoes": "5E4462",
+  "bag": "leather__3A2E2A"
+ },
+ "slots": [
+  "char_atlas",
+  "gen_eyebrow011_eyelashes02_browlash__534139",
+  "gen_eyes_brown_dark__FFFFFF",
+  "gen_outfit_toigo_female_suit__654839",
+  "gen_outfit_toigo_female_suit__A0B08C",
+  "gen_rehmanpolanski_hair_bun_brown_hair__C4BDB5",
+  "gen_shoes_toigo_ballet_flats__6A4D6F",
+  "gen_skin_old_caucasian_female__B7764F",
+  "leather__3A2E2A"
+ ],
+ "tris": 26827,
+ "hurry_cycle_m": 2.944,
+ "qa": {
+  "ok": true,
+  "verify": true,
+  "max_influences": 4,
+  "unweighted": 0,
+  "lowest_foot_z": {
+   "A_Hurry": -0.0001,
+   "A_Idle": -0.0001
+  },
+  "bag_verts_inside": 0,
+  "hair_through_hat": 0,
+  "clipping": {
+   "body_through_outfit": 0
+  },
+  "inward_area_fraction": {
+   "body": 0.0341,
+   "outfit": 0.0229,
+   "scalp": 0.0,
+   "shoes": 0.0053
+  },
+  "rejected_attempts": []
+ }
+}
