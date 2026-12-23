@@ -160,7 +160,9 @@ void AMotelSite::ShowCustomer()
     }
     Rig.Body->SetVisibility(true,true);
     Rig.Hit->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    Animate(Rig,Rig.Idle);
+    if(VisibleGuest!=Before) GuestQuiet=1.f;
+    // Someone in the middle of a line keeps talking (TickFaces).
+    if(VisibleGuest!=Before || Rig.Playing!=FName(TEXT("A_Talk"))) Animate(Rig,Rig.Idle);
     bGuestTurning=false;
     // Keeps the site ticking while someone waits, so they can follow the player with a turn.
     if(Rig.Mesh && HasActorBegunPlay()) SetActorTickEnabled(true);
@@ -220,7 +222,8 @@ bool AMotelSite::WalkGuest(float Dt)
     const FVector Dir=Goal-Here;
     const FRotator Facing=FMath::RInterpConstantTo(Root->GetRelativeRotation(),Dir.Rotation(),Dt,440);
     const bool Turning=FMath::Abs(FRotator::NormalizeAxis(Dir.Rotation().Yaw-Facing.Yaw))>45;
-    const float Speed=(Destination<0?265.f:204.f)*FFeel::GuestWalk/100.f;
+    // A purposeful walk. Much faster and the legs have to run while the rest of the body strolls.
+    const float Speed=(Destination<0?230.f:175.f)*FFeel::GuestWalk/100.f;
     const float Travel=Turning?0.f:Speed*Dt;
     const float PaceWas=Pace;
     const FVector Pos=Here+Dir.GetClampedToMaxSize(Travel);

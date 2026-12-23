@@ -5,6 +5,10 @@
 #include "Engine/SkeletalMesh.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimSequence.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#include "MotelPoses.h"
+#include "MotelSound.h"
 
 // Production art for the placeholder scenery. Tools/ImportArt.py imports ArtSource/Phase0 into
 // /Game/Art/Phase0; each mesh is modelled around the pivot of the placeholder it replaces.
@@ -39,7 +43,7 @@ namespace
 
     // Speed in cm/s that the Phase 2 walks were animated for, measured on the clips (GAITS.md beside each
     // character). One loop covers this times the clip's length, so everyone keeps their own stride. The game
-    // moves guests at 204 arriving and 265 leaving, and the housekeeper at 210.
+    // moves guests at 175 arriving and 230 leaving, and the housekeeper at 210.
     constexpr float GuestWalkSpeed=230.f;
     constexpr float HousekeeperWalkSpeed=210.f;
 
@@ -274,18 +278,28 @@ void AMotelSite::Animate(FTravelerRig& Rig, FName Anim, float Rate)
     if(Rig.Playing!=Anim)
     {
         const FString Name=Anim.ToString();
-        UAnimSequence* Clip=ArtAsset<UAnimSequence>(FString::Printf(TEXT("%s/%s.%s"),*Rig.AnimRoot,*Name,*Name));
+        const FString Path=FString::Printf(TEXT("%s/%s.%s"),*Rig.AnimRoot,*Name,*Name);
+        // Kept, so a clip isn't dropped from memory and loaded again between two lines.
+        TObjectPtr<UAnimSequence>& Clip=Clips.FindOrAdd(Path);
+        if(!Clip) Clip=ArtAsset<UAnimSequence>(Path);
         if(!Clip)
         {
             // Remembered, so a clip that was never imported isn't looked up again every frame.
             Rig.Missing=Anim;
             return;
         }
-        Rig.Mesh->PlayAnimation(Clip,true);
+        // In the editor a plain looping clip is enough. In play, each clip melts into the next,
+        // unless nobody was watching: someone who walked off and comes back starts in the new pose.
+        const UWorld* World=GetWorld();
+        if(World && World->IsGameWorld() && !Cast<UMotelPoses>(Rig.Mesh->GetAnimInstance()))
+            Rig.Mesh->SetAnimInstanceClass(UMotelPoses::StaticClass());
+        if(auto* Poses=Cast<UMotelPoses>(Rig.Mesh->GetAnimInstance())) Poses->Play(Clip,Rig.Mesh->WasRecentlyRendered(.2f)?.28f:0.f);
+        else Rig.Mesh->PlayAnimation(Clip,true);
         Rig.Playing=Anim;
         Rig.Length=Clip->GetPlayLength();
     }
-    Rig.Mesh->SetPlayRate(Rate);
+    if(auto* Poses=Cast<UMotelPoses>(Rig.Mesh->GetAnimInstance())) Poses->Rate=Rate;
+    else Rig.Mesh->SetPlayRate(Rate);
 }
 
 void AMotelSite::Stride(FTravelerRig& Rig, float Distance)
@@ -294,5 +308,81 @@ void AMotelSite::Stride(FTravelerRig& Rig, float Distance)
     Animate(Rig,Rig.Gait,0.f);
     if(Rig.Playing!=Rig.Gait) return;
     const float Cycle=Rig.Cycle>0.f?Rig.Cycle:Rig.GaitSpeed*Rig.Length;
-    if(Cycle>0.f) Rig.Mesh->SetPosition(FMath::Frac(Distance/Cycle)*Rig.Length,false);
+    if(Cycle<=0.f) return;
+    const float At=FMath::Frac(Distance/Cycle)*Rig.Length;
+    if(auto* Poses=Cast<UMotelPoses>(Rig.Mesh->GetAnimInstance())) Poses->SetAt(At);
+    else Rig.Mesh->SetPosition(At,false);
+}
+
+void AMotelSite::TickFace(FTravelerRig& Rig, float Dt, bool bTalking, float Mood, const FMouthShape& Mouth)
+{
+    const USkeletalMesh* Asset=Rig.Mesh->GetSkeletalMeshAsset();
+    static const FName Blink(TEXT("Blink"));
+    // The older characters have no moving face.
+    if(!Asset || !Asset->FindMorphTarget(Blink)) return;
+    bool Sees=false;
+    float Side=0.f,Up=0.f;
+    static const FName Head(TEXT("head"));
+    const APlayerController* PC=GetWorld()->GetFirstPlayerController();
+    if(PC && PC->PlayerCameraManager && Rig.Mesh->GetBoneIndex(Head)!=INDEX_NONE)
+    {
+        // Which way the head points now: how far it has turned from the pose it was modelled in, where it faced ahead.
+        const FTransform Now=Rig.Mesh->GetSocketTransform(Head,RTS_Component);
+        const FQuat Turned=Now.GetRotation()*Asset->GetComposedRefPoseMatrix(Head).GetMatrixWithoutScale().ToQuat().Inverse();
+        const FTransform Space=Rig.Mesh->GetComponentTransform();
+        const FQuat Facing=Space.GetRotation()*Turned*FRotator(0,-CharacterYaw,0).Quaternion();
+        // The eyes sit about 8 cm above and 9 cm in front of the head's joint.
+        const FVector Eyes=Space.TransformPosition(Now.GetLocation())+Facing.RotateVector(FVector(9,0,8));
+        const FVector To=Facing.UnrotateVector(PC->PlayerCameraManager->GetCameraLocation()-Eyes);
+        Sees=To.X>0 && To.SizeSquared()<FMath::Square(900.);
+        Side=-FMath::RadiansToDegrees(FMath::Atan2(To.Y,To.X));
+        Up=FMath::RadiansToDegrees(FMath::Atan2(To.Z,To.Size2D()));
+    }
+    if(!Rig.bFaceSeeded)
+    {
+        // Here and not when the figure is built, because figures are saved with the map and faces aren't.
+        Rig.Face=FFace(GetTypeHash(Rig.Mesh->GetName()));
+        Rig.bFaceSeeded=true;
+    }
+    FFace& F=Rig.Face;
+    F.Step(Dt,Sees,Side,Up,bTalking,Mood,Mouth);
+    auto Set=[&Rig](const TCHAR* Name,float Value) { Rig.Mesh->SetMorphTarget(FName(Name),FMath::Clamp(Value,0.f,1.f)); };
+    // Lids follow the eyes down.
+    Set(TEXT("Blink"),FMath::Max(F.Blink,-F.LookUp*.02f));
+    Set(TEXT("Smile"),F.Smile);
+    Set(TEXT("BrowUp"),F.BrowUp);
+    Set(TEXT("Jaw"),F.Mouth.Jaw*.85f);
+    Set(TEXT("Wide"),F.Mouth.Wide*.7f);
+    Set(TEXT("Round"),F.Mouth.Round*.8f);
+    // One unit is less than the furthest the eyes turn, so these go a little past 1.
+    auto Look=[&Rig](const TCHAR* Name,float Value) { Rig.Mesh->SetMorphTarget(FName(Name),FMath::Max(Value,0.f)); };
+    Look(TEXT("LookL"),F.LookSide/FFace::SideUnit);
+    Look(TEXT("LookR"),-F.LookSide/FFace::SideUnit);
+    Look(TEXT("LookU"),F.LookUp/FFace::UpUnit);
+    Look(TEXT("LookD"),-F.LookUp/FFace::DownUnit);
+}
+
+bool AMotelSite::TickFaces(float Dt)
+{
+    bool Any=false;
+    if(VisibleGuest!=INDEX_NONE && Figures[VisibleGuest].Mesh)
+    {
+        FTravelerRig& Rig=Figures[VisibleGuest];
+        FMouthShape Mouth;
+        const bool Talking=AMotelSound::Speaking(this,Mouth);
+        GuestQuiet=Talking?0.f:GuestQuiet+Dt;
+        // On the way out the legs have the body, and only the face still speaks.
+        if(!Walking()) Animate(Rig,GuestQuiet<.35f?FName(TEXT("A_Talk")):Rig.Idle);
+        TickFace(Rig,Dt,Talking,VisibleGuest==Register.Vip?.75f:.5f,Mouth);
+        Any=true;
+    }
+    for(FTravelerRig* Rig:{&KeeperRig,&ClerkRig,&HandyRig,&RunnerRig,&Couple[0],&Couple[1]})
+    {
+        if(!Rig->Mesh || !Rig->Body || !Rig->Body->IsVisible()) continue;
+        // Asleep on the job: eyes shut.
+        if(Rig->Playing==FName(TEXT("A_Nap"))) Rig->Mesh->SetMorphTarget(TEXT("Blink"),1.f);
+        else TickFace(*Rig,Dt,false,.4f,FMouthShape{});
+        Any=true;
+    }
+    return Any;
 }

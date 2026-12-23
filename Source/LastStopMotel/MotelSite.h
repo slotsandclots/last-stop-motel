@@ -25,6 +25,7 @@
 #include "Fame.h"
 #include "StockRunner.h"
 #include "Events.h"
+#include "FaceBook.h"
 #include "Tuning.h"
 #include "MotelSite.generated.h"
 
@@ -65,6 +66,9 @@ struct FTravelerRig
     FName Missing;
     // Folder the clips come from. Phase 2 characters each have their own; Phase 1 characters share one.
     UPROPERTY() FString AnimRoot;
+    // Blinks, eyes and mouth. Seeded at the first tick in play, so no two characters blink together.
+    FFace Face;
+    bool bFaceSeeded=false;
 };
 
 // Hex colours for a member of staff who walks the property (Staff.cpp). Everyone shares one figure.
@@ -764,6 +768,8 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> EventSets[FMotelEvents::Sets];
     UPROPERTY() TObjectPtr<USceneComponent> EventDays[FMotelEvents::Count];
     // The bride and groom: 0 is the groom.
+    // Every clip played so far, by path.
+    UPROPERTY(Transient) TMap<FString,TObjectPtr<UAnimSequence>> Clips;
     UPROPERTY() FTravelerRig Couple[2];
     UPROPERTY() TObjectPtr<USceneComponent> EventBunting;
     void BuildEvents();
@@ -832,6 +838,12 @@ private:
     void Animate(FTravelerRig& Rig, FName Anim, float Rate=1.f);
     // Poses the walk for the ground covered so far, in cm, so the planted foot stays put.
     void Stride(FTravelerRig& Rig, float Distance);
+    // Keeps every face in sight alive: the guest who is speaking moves their mouth, and everyone blinks and looks at the
+    // player. Mood is 0 to 1. True while there is a face to keep going.
+    bool TickFaces(float Dt);
+    void TickFace(FTravelerRig& Rig, float Dt, bool bTalking, float Mood, const FMouthShape& Mouth);
+    // Seconds since the guest at the counter last made a sound, so a pause for breath doesn't drop their hands.
+    float GuestQuiet = 10;
     USceneComponent* Part(USceneComponent* Component, FVector Pos, USceneComponent* Parent = nullptr);
     UStaticMeshComponent* Box(FVector Pos, FVector Dimensions, FString Hex, FName Tag=NAME_None,
         USceneComponent* Parent=nullptr, UStaticMesh* Shape=nullptr, bool Solid=true);

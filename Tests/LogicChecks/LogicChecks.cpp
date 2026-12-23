@@ -1747,6 +1747,7 @@ static void RepairChecks()
 #include "EventChecks.inl"
 #include "SoundChecks.inl"
 #include "VoiceChecks.inl"
+#include "FaceChecks.inl"
 #include "PolishChecks.inl"
 #include "BulbChecks.inl"
 // The road to five stars and the gold star rooms.
@@ -1800,6 +1801,7 @@ int main(int Many, char** Words)
     SoundRecipeChecks();
     SoundRuleChecks();
     VoiceChecks();
+    FaceChecks();
     ScreenChecks();
     QuietLineChecks();
     LobbyWayChecks();
